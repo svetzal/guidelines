@@ -85,6 +85,10 @@ class SteCheckTests(unittest.TestCase):
 
         self.assertEqual(len(MODULE.sentences(text)), 1)
 
+    def test_initial_in_a_name_does_not_end_a_sentence(self):
+        self.assertEqual(len(MODULE.sentences("LeRoy W. Gross wrote the game. It runs.")), 2)
+        self.assertEqual(len(MODULE.sentences("Use option B. Then stop.")), 2)
+
     def test_sentence_that_starts_with_inline_code_is_a_new_sentence(self):
         text = MODULE.clean("The tool reads the file. `check` compares each byte.")
 
