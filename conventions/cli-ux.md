@@ -59,6 +59,11 @@ For that workflow to be trustworthy, the dry run must *educate precisely*: name 
 Default output is for humans: tables, color, relative times. But every command that reports data also accepts `--json` — a tool without machine output is a tool that can't be composed, scripted, or watched by an agent. Rules:
 
 - Data goes to stdout; progress, warnings, and chatter go to stderr — so pipes carry data, not noise.
+- Tell three kinds of output apart by who each is for:
+  - **Product output** answers the command. It goes to stdout and would appear in the `--json` form.
+  - **Notices** speak to the person running the command now. They go to stderr.
+  - **Audit trace** records what the tool did and decided, for someone diagnosing it later. It is structured and not shown by default.
+- Printing is allowed in the presentation layer and nowhere else. Operations that have effects emit trace events.
 - Streams (logs, event feeds) emit JSONL, one object per line, jq-friendly.
 - Detect the terminal: no color and no interactive prompts when stdout isn't a TTY; respect `NO_COLOR`.
 - Exit codes are API: `0` success, nonzero distinguishes failure classes where callers care (cmx's `doctor` exiting `2` for "actionable issues found" is the pattern).

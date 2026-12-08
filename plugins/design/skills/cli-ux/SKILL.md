@@ -11,7 +11,7 @@ description: >
   apply, --json output, shell completions, exit codes, or "review my CLI".
 license: MIT
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
   author: Stacey Vetzal
 ---
 
@@ -105,6 +105,11 @@ Default output is for humans: tables, color, relative times. But every command t
 accepts `--json` — a tool without machine output can't be composed, scripted, or watched by an agent.
 
 - Data to stdout; progress, warnings, and chatter to stderr — so pipes carry data, not noise.
+- Tell three kinds of output apart by who each is for:
+  - **Product output** answers the command. It goes to stdout and would appear in the `--json` form.
+  - **Notices** speak to the person running the command now. They go to stderr.
+  - **Audit trace** records what the tool did and decided, for someone diagnosing it later. It is structured and not shown by default.
+- Printing is allowed in the presentation layer and nowhere else. Operations that have effects emit trace events.
 - Streams (logs, event feeds) emit JSONL, one object per line, jq-friendly.
 - Detect the terminal: no color and no interactive prompts when stdout isn't a TTY; respect `NO_COLOR`.
 - Exit codes are API: `0` success, nonzero distinguishes failure classes where callers care (e.g. a
