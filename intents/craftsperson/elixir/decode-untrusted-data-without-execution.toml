@@ -1,7 +1,7 @@
 id = "guidelines.intent.decode-untrusted-data-without-execution"
 title = "Decode untrusted data without execution"
 category = "architecture"
-tags = ["elixir", "phoenix", "testing", "formatting", "security", "trust-boundaries"]
+tags = ["elixir", "testing", "formatting", "security", "trust-boundaries", "authorization"]
 relations = [
   { type = "specializes", target = "craftsperson/enforce-security-at-trust-boundaries" },
 ]
