@@ -70,5 +70,11 @@ python3.11 site/enrich_intents.py
 
 The tool inserts or replaces the classification block immediately after each
 record's title. Existing prose, evidence, sources, and examples are preserved.
-Review its changes as editorial content: the rules provide a consistent first
-pass, not an excuse to skip domain judgment.
+
+The generalized intent a record specializes is an editorial decision, and the
+record owns it. To change it, edit the `specializes` target in the record and
+run the tool, which brings the category and shared tags into line. The tool
+never replaces a parent that is already there. For a record without one it
+suggests a parent from keywords and prints it. Read the general intent it
+suggests before you keep it: the keywords often match a word and miss the
+meaning.

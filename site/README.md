@@ -9,9 +9,10 @@ touches `intents/**` or `site/**`.
   distills the catalogue fields, and injects the set as JSON into the template
   along with the vendored highlight.js bundle.
 - `enrich_intents.py` — deterministic editorial classification for ecosystem
-  records. It adds or refreshes each record's category, topical/tool tags, and
-  explicit specialization edge. Run it after adding or renaming ecosystem
-  intents and review the resulting taxonomy changes.
+  records. It refreshes each record's category and topical/tool tags, and
+  suggests a specialization edge for a record that has none. An edge already in
+  a record is kept. Run it after adding, renaming or re-parenting ecosystem
+  intents and review any parent it suggests.
 - The catalogue's **Target language** control (also `?lang=<key>`, persisted
   across visits) drives the whole page: every general record's example pair
   renders in that language with syntax highlighting, and specialization

@@ -4,6 +4,10 @@
 The source records predate the graph schema. This deterministic editorial pass
 adds a category, topical tags, and a `specializes` relationship while preserving
 all substantive record content and code examples.
+
+A record that already names a generalized intent keeps it: the parent is an
+editorial decision owned by the record. The rules below only suggest a parent
+for a record that has none, and the category and shared tags follow the parent.
 """
 
 from __future__ import annotations
@@ -17,10 +21,12 @@ ROOT = Path(__file__).resolve().parent.parent
 INTENTS = ROOT / "intents"
 CENTRAL = INTENTS / "craftsperson"
 
-# Ordered from narrowest to broadest. The first matching rule supplies the
-# generalized intent. Exact slug matches are handled before these rules.
+# Suggestions for a record that names no parent yet. Ordered from narrowest to
+# broadest. The first matching rule supplies the generalized intent. Exact slug
+# matches are handled before these rules.
 PARENT_RULES: list[tuple[str, str]] = [
-    (r"\b(logicless|logic-free).*\bgateway|\bgateway.*\b(logicless|logic-free)", "do-not-unit-test-logicless-gateways"),
+    (r"\btest.*\b(logicless|logic free)\b.*\bgateway", "do-not-unit-test-logicless-gateways"),
+    (r"\b(logicless|logic free|thin)\b.*\bgateway|\bgateway.*\b(logicless|logic free|thin)\b", "keep-gateways-logic-free"),
     (r"\b(mock|mocking|test double|test-double|fake).*\b(gateway|boundary|interface)|\bowned boundaries\b", "mock-only-owned-boundaries"),
     (r"\b(red.green|tdd|test.driven|green steps|green baseline)\b", "develop-behavior-red-green-refactor"),
     (r"\b(coverage|simplecov|llvm.cov|critical business paths)\b", "use-coverage-as-a-risk-signal"),
@@ -44,7 +50,6 @@ PARENT_RULES: list[tuple[str, str]] = [
     (r"\b(clarify|ambiguous requirement|ambiguous business|assess problem intent)\b", "clarify-ambiguous-intent-before-implementation"),
     (r"\b(escalat|negotiate.*exception|high.impact conflict|uncertain.*decision|tradeoff)\b", "escalate-consequential-tradeoffs"),
     (r"\b(gateway.*external|external.*gateway|isolate external interaction|gateway protocol)\b", "put-gateways-at-external-boundaries"),
-    (r"\b(keep gateways? logic|logic.free gateway|logicless gateway adapter)\b", "keep-gateways-logic-free"),
     (r"\b(functional core|imperative shell|side.effect boundar|domain core pure|confine side effects)\b", "isolate-functional-core-from-effects"),
     (r"\b(authentication|authorization|csrf|xss|secret|unsafe decod|untrusted data|security control|strong parameter)\b", "enforce-security-at-trust-boundaries"),
     (r"\b(validate.*boundary|validation at|trust boundary|untrusted input)\b", "validate-untrusted-input-at-boundaries"),
@@ -56,8 +61,8 @@ PARENT_RULES: list[tuple[str, str]] = [
     (r"\b(recoverable (error|failure)|domain error|returned errors?|expected failures?|result type|exceptional failure|throws? for|bang function|catch.*exceptions?|filesystem failure|http failure|exit status)\b", "model-recoverable-errors-explicitly"),
     (r"\b(invalid.*state|denied state|protected resources?|state validity|absence|absent values?|optional|variant|sealed|enum|data model|identifiers? at compile time|type.safe|unknown (values?|inputs?)|narrow unknown|explicit.*contract|contract.*explicit|value semantics)\b", "make-invalid-states-explicit"),
     (r"\b(benchmark|profil|measure before|performance sensitive|optimization)\b", "optimize-from-measurement"),
-    (r"\b(branch|commit|version control change|main.based|pull requests? focused|reviewable)\b", "write-descriptive-commit-messages"),
-    (r"\b(small.*increment|single.reason increment|independently shippable|focused change|change review focused)\b", "deliver-small-independent-increments"),
+    (r"\b(commit messages?|descriptive commits?)\b", "write-descriptive-commit-messages"),
+    (r"\b(small.*increment|single.reason (increment|commit)s?|version control changes? focused|pull requests? (focused|reviewable)|independently shippable|focused change|change review focused)\b", "deliver-small-independent-increments"),
     (r"\b(build config|build surface|cmake|gradle|package distribution|release runtime|app entrypoint|build target)\b", "make-build-configuration-explicit"),
     (r"\b(uv|uvx|cargo|mix (project|task|release|deps)|swiftpm|bun|npm|pnpm|leiningen|deps.edn|project tool|toolchain)\b", "standardize-project-tooling"),
     (r"\b(baseline|compatib|target framework|deployment target|language edition|runtime version|pin.*runtime|pin.*otp|cpp standard)\b", "preserve-supported-platform-baselines"),
@@ -157,7 +162,25 @@ def choose_parent(slug: str, title: str, context: str, parents: set[str]) -> str
     return "use-language-and-ecosystem-idioms"
 
 
-def classify(path: Path, categories: dict[str, str], parent_tags: dict[str, list[str]]) -> tuple[str, list[str], str]:
+def recorded_parent(record: dict, path: Path, parents: set[str]) -> str | None:
+    """The generalized intent the record names, or None when it names none."""
+    targets = [
+        relation["target"]
+        for relation in record.get("relations", [])
+        if relation["type"] == "specializes"
+    ]
+    if not targets:
+        return None
+    parent = targets[0].removeprefix("craftsperson/")
+    if len(targets) > 1 or parent not in parents:
+        raise ValueError(f"{path} must specialize exactly one generalized intent, found {targets}")
+    return parent
+
+
+def classify(
+    path: Path, categories: dict[str, str], parent_tags: dict[str, list[str]]
+) -> tuple[str, list[str], str, bool]:
+    """The category, tags and parent of a record, and whether the parent is only suggested."""
     with path.open("rb") as handle:
         record = tomllib.load(handle)
     # Include the behavioral claim, not only its label. Ecosystems often name
@@ -168,7 +191,8 @@ def classify(path: Path, categories: dict[str, str], parent_tags: dict[str, list
         str(record.get(field, ""))
         for field in ("title", "capability", "threat", "strategy")
     ).lower().replace("-", " ")
-    parent = choose_parent(path.stem, title, context, set(categories))
+    recorded = recorded_parent(record, path, set(categories))
+    parent = recorded or choose_parent(path.stem, title, context, set(categories))
     tags = collection_tag(path)
     for pattern, tag in TOOL_PATTERNS:
         if re.search(pattern, title) and tag not in tags:
@@ -179,7 +203,7 @@ def classify(path: Path, categories: dict[str, str], parent_tags: dict[str, list
     for tag in parent_tags[parent]:
         if tag not in tags and len(tags) < 6:
             tags.append(tag)
-    return categories[parent], tags, parent
+    return categories[parent], tags, parent, recorded is None
 
 
 def render_block(category: str, tags: list[str], parent: str) -> str:
@@ -222,7 +246,9 @@ def main() -> None:
     for path in sorted(CENTRAL.rglob("*.toml")):
         if path.parent == CENTRAL:
             continue
-        category, tags, parent = classify(path, categories, parent_tags)
+        category, tags, parent, suggested = classify(path, categories, parent_tags)
+        if suggested:
+            print(f"review the suggested parent: {path.relative_to(CENTRAL)} -> {parent}")
         changed += enrich(path, render_block(category, tags, parent), args.check)
     mode = "would update" if args.check else "updated"
     print(f"{mode} {changed} intent records")
