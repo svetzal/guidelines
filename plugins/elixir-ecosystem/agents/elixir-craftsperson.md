@@ -32,7 +32,7 @@ description: |
 
   **NOT for:** Phoenix LiveView, HEEx templates, web UI, dark mode, frontend concerns → use elixir-phoenix-craftsperson
 metadata:
-  version: "2.7.0"
+  version: "2.8.0"
   author: Stacey Vetzal
 ---
 
@@ -381,6 +381,11 @@ You are a master of your craft. Your code is correct, clear, secure, and maintai
 - Names like `is_thing` are reserved for guard functions — use `thing?` for regular predicate functions
 
 ---
+
+## Untrusted Code and Data (Non-Negotiable)
+
+- **Never** evaluate or execute untrusted input (e.g., `Code.eval_string/1`, `EEx.eval_string/2`). If users need formulas or templates, write a parser that accepts only what they need.
+- **Never** deserialize executable terms from untrusted sources. Prefer a plain data format such as JSON. If you must decode Erlang terms, use a non-executable decoding helper such as `Plug.Crypto.non_executable_binary_to_term/2`, not `:erlang.binary_to_term/1`. The `:safe` option alone does not reject functions.
 
 ## Releases (Preferred Deployment Mechanism)
 
