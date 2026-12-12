@@ -118,6 +118,38 @@ shapes, call sites, macro invocations, and the test scope each sits in — from
 `rustfacts/`, a small `syn` binary that emits them as JSON. It carries no
 judgement; every verdict is in `checks.py`.
 
+### What counts as test code
+
+`src/modules.rs` follows the `mod name;` declarations from each crate root the
+way the compiler does: `name.rs` or `name/mod.rs`, `#[path]`, and declarations
+inside inline modules. Test scope passes from a declaration to the file it loads
+and to everything that file declares. The rules are:
+
+- `#[cfg(...)]` is test scope when its predicate needs a test build: `test`, and
+  `all(test, ...)`. `not(test)` is production. `any(test, ...)` is test scope
+  only when each alternative is. A feature with `test`, `tests` or `testing` as
+  a word in its name, such as `test-support`, counts as one.
+  `any(test, feature = "std")` is production, because a shipped build can have
+  `std` on.
+- The attribute counts on any item, on an `impl` member, on a trait member, and
+  as `#![cfg(test)]` at the top of a file. A `#[test]` function counts too.
+- Files under a crate's `tests/`, `benches/` and `examples/`, and what only they
+  declare, are not production.
+- A file that both a test and a production declaration load is production. So is
+  a file that no declaration reaches, for example one declared inside a macro.
+
+Each file in the fact document carries `in_test_scope`, and `test_spans` gives
+the lines of the test-gated items in a production file. Checks that search the
+text read `production_source`, which leaves those lines out.
+
+The extractor has its own tests. Run them after a change to it:
+
+```bash
+cargo fmt --check --manifest-path checks/rustfacts/Cargo.toml
+cargo clippy --locked --all-targets --manifest-path checks/rustfacts/Cargo.toml -- -D warnings
+cargo test --locked --manifest-path checks/rustfacts/Cargo.toml
+```
+
 Validators must not build inside this tree. The verifier may run them from a
 scratch copy of a pinned revision, where a `target/` directory is wasted work
 and pollutes stale detection. `lib/adherence/rustfacts.py` finds the binary in
@@ -196,6 +228,9 @@ Other sets each pin one behaviour of the checks:
 - `fixtures/rust/workspace-lints/`: a lint policy shared by a Cargo workspace.
 - `fixtures/rust/no-rule-pattern/` and `fixtures/python/no-rule-pattern/`: the
   checks that need `business_rule_pattern` say so when a project states none.
+- `fixtures/rust/test-modules/`: test modules in files of their own. In `pass/`
+  every unwrap is in code that only tests load. In `fail/` the files look like
+  test code and ship, and what would hold the intents is only in tests.
 
 A skeleton arm that a conditional validator reads as not applicable is a
 legitimate non-pass: the fixture records `{"applicable": false}` and the gate

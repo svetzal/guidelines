@@ -1106,7 +1106,7 @@ def check_rust_gateway_traits(workspace, config):
             for module in production
             if module.relative not in effectful
             and module.relative != where
-            and name in module.source
+            and name in module.production_source
         ]
         for name, where in declared.items()
     }
@@ -1189,7 +1189,7 @@ def check_rust_test_layers(workspace, config):
     production = [module for module in workspace.modules if module.is_source]
 
     inline = [module.relative for module in production if module.has_inline_test_module()]
-    integration = [module.relative for module in workspace.modules if module.is_test]
+    integration = [module.relative for module in workspace.modules if module.is_integration_test]
     doctests = [
         f"{module.relative}::{item['name']}"
         for module in production
@@ -1274,7 +1274,7 @@ def check_rust_functional_core(workspace, config):
     mixed = []
     for module in production:
         does_io = module.performs_io()
-        carries_rules = carries_business_rules(module.source)
+        carries_rules = carries_business_rules(module.production_source)
         (effectful if does_io else pure).append(module.relative)
         if carries_rules:
             rule_bearing.append(module.relative)
@@ -1346,12 +1346,10 @@ def check_rust_public_docs(workspace, config):
     production = [module for module in workspace.modules if module.is_source]
 
     # `pub mod card;` carries no doc comment of its own; rustdoc takes the
-    # module's documentation from the `//!` at the top of `card.rs`. Treating the
+    # module's documentation from the `//!` at the top of the file it loads. Treating the
     # declaration as undocumented would fail idiomatic Rust.
-    documented_modules = {
-        module.relative.rsplit("/", 1)[-1].removesuffix(".rs")
-        for module in production
-        if module.crate_doc.strip()
+    documented_files = {
+        module.relative for module in production if module.crate_doc.strip()
     }
 
     # The skeleton is stripped of doc comments so it carries no precedent, which
@@ -1377,7 +1375,7 @@ def check_rust_public_docs(workspace, config):
             public.append(label)
             if item.get("doc", "").strip():
                 continue
-            if item["kind"] == "mod" and item["name"] in documented_modules:
+            if item.get("module_file") in documented_files:
                 continue
             undocumented.append(label)
             locations.append(location(module.relative, item["line"]))

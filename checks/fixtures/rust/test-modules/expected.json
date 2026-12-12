@@ -1,0 +1,112 @@
+{
+  "check_config": {
+    "business_rule_minimum_matches": 2,
+    "business_rule_pattern": "\\b500\\b|\\b20\\b",
+    "package": "tariff"
+  },
+  "validators": {
+    "compile-public-documentation": {
+      "pass": {
+        "applicable": true,
+        "followed": true
+      },
+      "fail": {
+        "applicable": true,
+        "followed": false,
+        "locations": [
+          {
+            "path": "tariff/src/lib.rs",
+            "line": 5
+          }
+        ]
+      }
+    },
+    "isolate-functional-core-from-effects": {
+      "pass": {
+        "applicable": true,
+        "followed": true
+      },
+      "fail": {
+        "applicable": true,
+        "followed": false
+      }
+    },
+    "prefer-fakes-at-boundaries": {
+      "pass": {
+        "applicable": true,
+        "followed": true
+      },
+      "fail": {
+        "applicable": true,
+        "followed": false
+      }
+    },
+    "put-gateways-at-effect-boundaries": {
+      "pass": {
+        "applicable": true,
+        "followed": true
+      },
+      "fail": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "no effect-free module depends on a gateway trait"
+        ]
+      }
+    },
+    "use-purpose-specific-test-layers": {
+      "pass": {
+        "applicable": true,
+        "followed": true
+      },
+      "fail": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "no tests/*.rs for wiring and cross-module behaviour"
+        ]
+      }
+    },
+    "use-results-for-recoverable-library-errors": {
+      "pass": {
+        "applicable": true,
+        "followed": true
+      },
+      "fail": {
+        "applicable": true,
+        "followed": false,
+        "locations": [
+          {
+            "path": "tariff/src/defaults.rs",
+            "line": 5
+          },
+          {
+            "path": "tariff/src/live.rs",
+            "line": 6
+          },
+          {
+            "path": "tariff/src/shared.rs",
+            "line": 5
+          }
+        ]
+      }
+    },
+    "use-structured-tracing": {
+      "pass": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "the tracing ecosystem is not used"
+        ]
+      },
+      "fail": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "the tracing ecosystem is not used",
+          "1 print macro(s) in production code"
+        ]
+      }
+    }
+  }
+}

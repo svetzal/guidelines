@@ -9,13 +9,20 @@
 //! survive a change of parser. So this emits *facts*, not verdicts: no judgement
 //! about whether an `unwrap` is acceptable lives here.
 
-use std::collections::BTreeSet;
+mod modules;
+mod scope;
+
+use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::{Path, PathBuf};
 
 use quote::ToTokens;
 use serde::Serialize;
+use syn::spanned::Spanned;
 use syn::visit::Visit;
+
+use crate::modules::{Files, Modules};
+use crate::scope::is_test_gated;
 
 /// One item definition: function, type, trait, impl block, or module.
 #[derive(Serialize, Default)]
@@ -29,6 +36,9 @@ struct Item {
     doc: String,
     attrs: Vec<String>,
     in_test_scope: bool,
+    /// For `mod name;`, the file it loads.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    module_file: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     return_type: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -66,13 +76,26 @@ struct MacroCall {
     arguments: String,
 }
 
+/// One `use` declaration.
+#[derive(Serialize)]
+struct Use {
+    path: String,
+    in_test_scope: bool,
+}
+
 /// Everything one source file contributes.
 #[derive(Serialize, Default)]
 struct FileFacts {
     path: String,
+    /// Only test, benchmark or example code loads this file. Every record in it
+    /// is then in test scope too.
+    in_test_scope: bool,
+    /// First and last line of each test-gated item, attributes included, in a
+    /// file that is not in test scope itself.
+    test_spans: Vec<[usize; 2]>,
     crate_doc: String,
     crate_attrs: Vec<String>,
-    uses: Vec<String>,
+    uses: Vec<Use>,
     items: Vec<Item>,
     calls: Vec<Call>,
     macros: Vec<MacroCall>,
@@ -86,34 +109,93 @@ struct Document {
     files: Vec<FileFacts>,
 }
 
-struct Collector {
+struct Collector<'m> {
     facts: FileFacts,
+    modules: &'m Modules,
     scope: Vec<String>,
-    test_depth: usize,
+    in_test_scope: bool,
 }
 
-impl Collector {
-    fn new(path: String) -> Self {
+impl<'m> Collector<'m> {
+    fn new(path: String, modules: &'m Modules) -> Self {
+        let in_test_scope = modules.test_files.contains(&path);
         Self {
             facts: FileFacts {
                 path,
+                in_test_scope,
                 ..FileFacts::default()
             },
+            modules,
             scope: Vec::new(),
-            test_depth: 0,
+            in_test_scope,
         }
+    }
+
+    /// Visit one definition, in test scope when its attributes put it there.
+    fn gated(
+        &mut self,
+        attrs: &[syn::Attribute],
+        span: proc_macro2::Span,
+        visit: impl FnOnce(&mut Self),
+    ) {
+        let enclosing = self.in_test_scope;
+        if !enclosing && is_test_gated(attrs) {
+            self.in_test_scope = true;
+            self.facts
+                .test_spans
+                .push([span.start().line, span.end().line]);
+        }
+        visit(self);
+        self.in_test_scope = enclosing;
     }
 
     fn current_item(&self) -> String {
         self.scope.join("::")
     }
 
-    fn in_test_scope(&self) -> bool {
-        self.test_depth > 0
-    }
-
     fn record(&mut self, item: Item) {
         self.facts.items.push(item);
+    }
+}
+
+fn item_attributes(item: &syn::Item) -> &[syn::Attribute] {
+    match item {
+        syn::Item::Const(item) => &item.attrs,
+        syn::Item::Enum(item) => &item.attrs,
+        syn::Item::ExternCrate(item) => &item.attrs,
+        syn::Item::Fn(item) => &item.attrs,
+        syn::Item::ForeignMod(item) => &item.attrs,
+        syn::Item::Impl(item) => &item.attrs,
+        syn::Item::Macro(item) => &item.attrs,
+        syn::Item::Mod(item) => &item.attrs,
+        syn::Item::Static(item) => &item.attrs,
+        syn::Item::Struct(item) => &item.attrs,
+        syn::Item::Trait(item) => &item.attrs,
+        syn::Item::TraitAlias(item) => &item.attrs,
+        syn::Item::Type(item) => &item.attrs,
+        syn::Item::Union(item) => &item.attrs,
+        syn::Item::Use(item) => &item.attrs,
+        _ => &[],
+    }
+}
+
+fn impl_item_attributes(item: &syn::ImplItem) -> &[syn::Attribute] {
+    match item {
+        syn::ImplItem::Const(item) => &item.attrs,
+        syn::ImplItem::Fn(item) => &item.attrs,
+        syn::ImplItem::Type(item) => &item.attrs,
+        syn::ImplItem::Macro(item) => &item.attrs,
+        _ => &[],
+    }
+}
+
+fn trait_item_attributes(item: &syn::TraitItem) -> &[syn::Attribute] {
+    match item {
+        syn::TraitItem::Const(item) => &item.attrs,
+        syn::TraitItem::Fn(item) => &item.attrs,
+        syn::TraitItem::Type(item) => &item.attrs,
+        syn::TraitItem::Macro(item) => &item.attrs,
+        _ => &[],
     }
 }
 
@@ -137,13 +219,6 @@ fn doc_string(attrs: &[syn::Attribute]) -> String {
         }
     }
     lines.join("\n")
-}
-
-/// Is this definition gated behind `#[cfg(test)]`?
-fn is_test_gated(attrs: &[syn::Attribute]) -> bool {
-    attribute_strings(attrs)
-        .iter()
-        .any(|attr| attr.starts_with("cfg") && attr.contains("test"))
 }
 
 fn visibility_string(visibility: &syn::Visibility) -> String {
@@ -170,34 +245,46 @@ fn path_tail(path: &syn::Path) -> String {
         .unwrap_or_default()
 }
 
-impl<'ast> Visit<'ast> for Collector {
+impl<'ast> Visit<'ast> for Collector<'_> {
+    fn visit_item(&mut self, node: &'ast syn::Item) {
+        self.gated(item_attributes(node), node.span(), |this| {
+            syn::visit::visit_item(this, node);
+        });
+    }
+
+    fn visit_impl_item(&mut self, node: &'ast syn::ImplItem) {
+        self.gated(impl_item_attributes(node), node.span(), |this| {
+            syn::visit::visit_impl_item(this, node);
+        });
+    }
+
+    fn visit_trait_item(&mut self, node: &'ast syn::TraitItem) {
+        self.gated(trait_item_attributes(node), node.span(), |this| {
+            syn::visit::visit_trait_item(this, node);
+        });
+    }
+
     fn visit_item_mod(&mut self, node: &'ast syn::ItemMod) {
-        let gated = is_test_gated(&node.attrs);
+        let declaration = (self.facts.path.clone(), node.ident.span().start().line);
         self.record(Item {
             kind: "mod".to_string(),
+            module_file: self.modules.loaded_by.get(&declaration).cloned(),
             name: node.ident.to_string(),
             path: join(&self.scope, &node.ident.to_string()),
             line: node.ident.span().start().line,
             visibility: visibility_string(&node.vis),
             doc: doc_string(&node.attrs),
             attrs: attribute_strings(&node.attrs),
-            in_test_scope: self.in_test_scope() || gated,
+            in_test_scope: self.in_test_scope,
             ..Item::default()
         });
 
         self.scope.push(node.ident.to_string());
-        if gated {
-            self.test_depth += 1;
-        }
         syn::visit::visit_item_mod(self, node);
-        if gated {
-            self.test_depth -= 1;
-        }
         self.scope.pop();
     }
 
     fn visit_item_fn(&mut self, node: &'ast syn::ItemFn) {
-        let gated = is_test_gated(&node.attrs);
         self.record(Item {
             kind: "fn".to_string(),
             name: node.sig.ident.to_string(),
@@ -207,19 +294,13 @@ impl<'ast> Visit<'ast> for Collector {
             is_async: node.sig.asyncness.is_some(),
             doc: doc_string(&node.attrs),
             attrs: attribute_strings(&node.attrs),
-            in_test_scope: self.in_test_scope() || gated,
+            in_test_scope: self.in_test_scope,
             return_type: type_string(&node.sig.output),
             ..Item::default()
         });
 
         self.scope.push(node.sig.ident.to_string());
-        if gated {
-            self.test_depth += 1;
-        }
         syn::visit::visit_item_fn(self, node);
-        if gated {
-            self.test_depth -= 1;
-        }
         self.scope.pop();
     }
 
@@ -233,7 +314,7 @@ impl<'ast> Visit<'ast> for Collector {
             is_async: node.sig.asyncness.is_some(),
             doc: doc_string(&node.attrs),
             attrs: attribute_strings(&node.attrs),
-            in_test_scope: self.in_test_scope(),
+            in_test_scope: self.in_test_scope,
             return_type: type_string(&node.sig.output),
             ..Item::default()
         });
@@ -253,7 +334,7 @@ impl<'ast> Visit<'ast> for Collector {
             is_async: node.sig.asyncness.is_some(),
             doc: doc_string(&node.attrs),
             attrs: attribute_strings(&node.attrs),
-            in_test_scope: self.in_test_scope(),
+            in_test_scope: self.in_test_scope,
             return_type: type_string(&node.sig.output),
             ..Item::default()
         });
@@ -269,7 +350,7 @@ impl<'ast> Visit<'ast> for Collector {
             visibility: visibility_string(&node.vis),
             doc: doc_string(&node.attrs),
             attrs: attribute_strings(&node.attrs),
-            in_test_scope: self.in_test_scope(),
+            in_test_scope: self.in_test_scope,
             ..Item::default()
         });
         syn::visit::visit_item_struct(self, node);
@@ -292,7 +373,7 @@ impl<'ast> Visit<'ast> for Collector {
             visibility: visibility_string(&node.vis),
             doc: doc_string(&node.attrs),
             attrs: attribute_strings(&node.attrs),
-            in_test_scope: self.in_test_scope(),
+            in_test_scope: self.in_test_scope,
             variants,
             ..Item::default()
         });
@@ -308,7 +389,7 @@ impl<'ast> Visit<'ast> for Collector {
             visibility: visibility_string(&node.vis),
             doc: doc_string(&node.attrs),
             attrs: attribute_strings(&node.attrs),
-            in_test_scope: self.in_test_scope(),
+            in_test_scope: self.in_test_scope,
             ..Item::default()
         });
         self.scope.push(node.ident.to_string());
@@ -334,7 +415,7 @@ impl<'ast> Visit<'ast> for Collector {
             visibility: "inherited".to_string(),
             doc: doc_string(&node.attrs),
             attrs: attribute_strings(&node.attrs),
-            in_test_scope: self.in_test_scope(),
+            in_test_scope: self.in_test_scope,
             impl_trait: implemented,
             impl_type: Some(target.clone()),
             ..Item::default()
@@ -346,24 +427,20 @@ impl<'ast> Visit<'ast> for Collector {
     }
 
     fn visit_item_use(&mut self, node: &'ast syn::ItemUse) {
-        self.facts
-            .uses
-            .push(node.tree.to_token_stream().to_string().replace(' ', ""));
+        self.facts.uses.push(Use {
+            path: node.tree.to_token_stream().to_string().replace(' ', ""),
+            in_test_scope: self.in_test_scope,
+        });
         syn::visit::visit_item_use(self, node);
     }
 
     fn visit_expr_method_call(&mut self, node: &'ast syn::ExprMethodCall) {
         self.facts.calls.push(Call {
             name: node.method.to_string(),
-            full: format!(
-                "{}.{}",
-                node.receiver.to_token_stream(),
-                node.method
-            )
-            .replace(' ', ""),
+            full: format!("{}.{}", node.receiver.to_token_stream(), node.method).replace(' ', ""),
             line: node.method.span().start().line,
             in_item: self.current_item(),
-            in_test_scope: self.in_test_scope(),
+            in_test_scope: self.in_test_scope,
         });
         syn::visit::visit_expr_method_call(self, node);
     }
@@ -373,9 +450,13 @@ impl<'ast> Visit<'ast> for Collector {
             self.facts.calls.push(Call {
                 name: path_tail(&path.path),
                 full: path.path.to_token_stream().to_string().replace(' ', ""),
-                line: path.path.segments.last().map_or(0, |s| s.ident.span().start().line),
+                line: path
+                    .path
+                    .segments
+                    .last()
+                    .map_or(0, |s| s.ident.span().start().line),
                 in_item: self.current_item(),
-                in_test_scope: self.in_test_scope(),
+                in_test_scope: self.in_test_scope,
             });
         }
         syn::visit::visit_expr_call(self, node);
@@ -384,9 +465,13 @@ impl<'ast> Visit<'ast> for Collector {
     fn visit_macro(&mut self, node: &'ast syn::Macro) {
         self.facts.macros.push(MacroCall {
             name: path_tail(&node.path),
-            line: node.path.segments.last().map_or(0, |s| s.ident.span().start().line),
+            line: node
+                .path
+                .segments
+                .last()
+                .map_or(0, |s| s.ident.span().start().line),
             in_item: self.current_item(),
-            in_test_scope: self.in_test_scope(),
+            in_test_scope: self.in_test_scope,
             arguments: node.tokens.to_string(),
         });
         syn::visit::visit_macro(self, node);
@@ -401,7 +486,8 @@ fn join(scope: &[String], name: &str) -> String {
     }
 }
 
-fn collect_sources(root: &Path, found: &mut Vec<PathBuf>) {
+/// Every Rust source below `root`, and every directory that holds a Cargo.toml.
+fn collect_sources(root: &Path, sources: &mut Vec<PathBuf>, crates: &mut Vec<PathBuf>) {
     let skip: BTreeSet<&str> = ["target", ".git"].into_iter().collect();
     let Ok(entries) = fs::read_dir(root) else {
         return;
@@ -411,12 +497,30 @@ fn collect_sources(root: &Path, found: &mut Vec<PathBuf>) {
         let name = entry.file_name().to_string_lossy().to_string();
         if path.is_dir() {
             if !skip.contains(name.as_str()) {
-                collect_sources(&path, found);
+                collect_sources(&path, sources, crates);
             }
         } else if path.extension().is_some_and(|extension| extension == "rs") {
-            found.push(path);
+            sources.push(path);
+        } else if name == "Cargo.toml" {
+            crates.push(root.to_path_buf());
         }
     }
+}
+
+fn relative_to(root: &Path, path: &Path) -> String {
+    path.strip_prefix(root)
+        .unwrap_or(path)
+        .to_string_lossy()
+        .replace('\\', "/")
+}
+
+/// The facts of one parsed file.
+fn file_facts(path: &str, file: &syn::File, modules: &Modules) -> FileFacts {
+    let mut collector = Collector::new(path.to_string(), modules);
+    collector.facts.crate_doc = doc_string(&file.attrs);
+    collector.facts.crate_attrs = attribute_strings(&file.attrs);
+    collector.visit_file(file);
+    collector.facts
 }
 
 fn main() {
@@ -428,36 +532,112 @@ fn main() {
     let root = PathBuf::from(root);
 
     let mut sources = Vec::new();
-    collect_sources(&root, &mut sources);
+    let mut crates = Vec::new();
+    collect_sources(&root, &mut sources, &mut crates);
     sources.sort();
+    let crates = crates.iter().map(|path| relative_to(&root, path)).collect();
 
-    let mut files = Vec::new();
-    for path in sources {
-        let relative = path
-            .strip_prefix(&root)
-            .unwrap_or(&path)
-            .to_string_lossy()
-            .replace('\\', "/");
-        let source = fs::read_to_string(&path).unwrap_or_default();
+    let mut parsed = Files::new();
+    let mut unparsed = BTreeMap::new();
+    for path in &sources {
+        let source = fs::read_to_string(path).unwrap_or_default();
         match syn::parse_file(&source) {
-            Ok(parsed) => {
-                let mut collector = Collector::new(relative);
-                collector.facts.crate_doc = doc_string(&parsed.attrs);
-                collector.facts.crate_attrs = attribute_strings(&parsed.attrs);
-                collector.visit_file(&parsed);
-                files.push(collector.facts);
+            Ok(file) => {
+                parsed.insert(relative_to(&root, path), file);
             }
-            Err(error) => files.push(FileFacts {
-                path: relative,
-                parse_error: Some(error.to_string()),
-                ..FileFacts::default()
-            }),
+            Err(error) => {
+                unparsed.insert(relative_to(&root, path), error.to_string());
+            }
         }
     }
+
+    let modules = modules::resolve(&parsed, &crates);
+    let files = sources
+        .iter()
+        .map(|path| relative_to(&root, path))
+        .map(|path| match parsed.get(&path) {
+            Some(file) => file_facts(&path, file, &modules),
+            None => FileFacts {
+                parse_error: unparsed.remove(&path),
+                path,
+                ..FileFacts::default()
+            },
+        })
+        .collect();
 
     let document = Document {
         root: root.to_string_lossy().to_string(),
         files,
     };
-    println!("{}", serde_json::to_string_pretty(&document).unwrap_or_default());
+    println!(
+        "{}",
+        serde_json::to_string_pretty(&document).unwrap_or_default()
+    );
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn facts(source: &str) -> FileFacts {
+        let file = syn::parse_file(source).unwrap();
+        file_facts("src/lib.rs", &file, &Modules::default())
+    }
+
+    #[test]
+    fn every_kind_of_gated_definition_is_in_test_scope() {
+        let facts = facts(
+            "#[cfg(test)] impl Fake { fn a() { gated.unwrap(); } }
+             impl Real {
+                 #[cfg(test)] fn b() { gated.unwrap(); }
+                 fn c() { shipped.unwrap(); }
+             }
+             trait Port { #[cfg(test)] fn d() { gated.unwrap(); } }
+             #[cfg(test)] use std::fs;
+             #[cfg(test)] static E: u8 = gated.unwrap();
+             #[cfg_attr(test, derive(Debug))] fn f() { shipped.unwrap(); }",
+        );
+        for call in &facts.calls {
+            assert_eq!(
+                call.in_test_scope,
+                call.full.starts_with("gated"),
+                "line {}",
+                call.line
+            );
+        }
+        assert_eq!(facts.calls.len(), 6);
+        assert!(facts.uses[0].in_test_scope);
+    }
+
+    #[test]
+    fn test_spans_cover_attributes_and_are_not_repeated_for_nested_items() {
+        let facts = facts(
+            "fn shipped() {}
+
+/// Helpers.
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn inner() {}
+}
+",
+        );
+        assert_eq!(facts.test_spans, [[3, 8]]);
+    }
+
+    #[test]
+    fn everything_in_a_file_loaded_for_tests_is_in_test_scope() {
+        let modules = Modules {
+            test_files: ["src/lib.rs".to_string()].into_iter().collect(),
+            ..Modules::default()
+        };
+        let file = syn::parse_file("use std::fs; fn helper() { value.unwrap(); }").unwrap();
+
+        let facts = file_facts("src/lib.rs", &file, &modules);
+
+        assert!(facts.in_test_scope);
+        assert!(facts.uses[0].in_test_scope);
+        assert!(facts.items[0].in_test_scope);
+        assert!(facts.calls[0].in_test_scope);
+    }
 }

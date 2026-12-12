@@ -469,7 +469,9 @@ def location_from_label(label):
 #
 # The differences are real and worth naming. Rust's test scope is an attribute
 # (`#[cfg(test)]`) rather than a directory, so production and test code
-# interleave inside one file and the partition is per item, not per module.
+# interleave inside one file and the partition is per item, not per module. The
+# attribute can also sit on a `mod tests;` in another file, so the extractor
+# follows the module declarations and marks the files that only tests load.
 # Panicking is a macro, not a call. Substitution is a trait impl, not a patch.
 # --------------------------------------------------------------------------
 
@@ -497,10 +499,17 @@ RUST_IO_CALLS = {
 
 
 class RustModule:
-    """One Rust source file, as facts rather than as a tree."""
+    """One Rust source file, as facts rather than as a tree.
 
-    def __init__(self, facts):
+    `uses` and `production_source` leave out what is compiled only for tests, so
+    a check that asks them about production code gets an answer about production
+    code.
+    """
+
+    def __init__(self, facts, source=""):
         self.facts = facts
+        self.source = source
+        self.in_test_scope = facts.get("in_test_scope", False)
         self.relative = facts["path"]
         self.parts = tuple(self.relative.split("/"))
         self.parse_error = (
@@ -508,19 +517,35 @@ class RustModule:
         )
         self.crate_doc = facts.get("crate_doc", "")
         self.crate_attrs = facts.get("crate_attrs", [])
-        self.uses = facts.get("uses", [])
+        self.uses = [use["path"] for use in facts.get("uses", []) if not use["in_test_scope"]]
         self.items = facts.get("items", [])
         self.calls = facts.get("calls", [])
         self.macros = facts.get("macros", [])
 
     @property
-    def is_test(self):
-        """File-level only. Inline `#[cfg(test)]` items are handled per item."""
+    def is_integration_test(self):
+        """Built as its own test or benchmark target, outside the crate it uses."""
         return self.parts[0] in {"tests", "benches"}
 
     @property
+    def is_test(self):
+        """The whole file is test code: an integration test, or a module that only
+        test code declares. Inline `#[cfg(test)]` items are handled per item."""
+        return self.is_integration_test or self.in_test_scope
+
+    @property
     def is_source(self):
-        return self.parts[0] == "src"
+        return self.parts[0] == "src" and not self.in_test_scope
+
+    @property
+    def production_source(self):
+        """The source text with the lines of test-gated items blanked."""
+        if self.in_test_scope:
+            return ""
+        lines = self.source.split("\n")
+        for first, last in self.facts.get("test_spans", []):
+            lines[first - 1 : last] = [""] * (last - first + 1)
+        return "\n".join(lines)
 
     def label(self, record):
         return f"{self.relative}:{record.get('line', 0)}"
@@ -569,10 +594,9 @@ def collect_rust(root, binary):
     document = json.loads(completed.stdout)
     modules = []
     for facts in document["files"]:
-        module = RustModule(facts)
-        source = root / module.relative
-        module.source = source.read_text(encoding="utf-8", errors="replace") if source.is_file() else ""
-        modules.append(module)
+        path = root / facts["path"]
+        source = path.read_text(encoding="utf-8", errors="replace") if path.is_file() else ""
+        modules.append(RustModule(facts, source))
     return modules
 
 
