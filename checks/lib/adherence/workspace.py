@@ -1,6 +1,8 @@
 """A finished workspace, partitioned into the modules the checks read."""
 
-from .predicates import collect, collect_rust
+from pathlib import Path
+
+from .predicates import cargo_manifest, collect, collect_rust
 
 
 class Workspace:
@@ -16,7 +18,27 @@ class Workspace:
         self.root = root
         self.language = language
         if language == "rust":
-            self.modules = collect_rust(root, rustfacts)
+            modules = collect_rust(root, rustfacts)
+            manifest = cargo_manifest(root)
+            members = manifest.get("workspace", {}).get("members", [])
+            crate_roots = [Path(".")] if "package" in manifest else []
+            crate_roots.extend(
+                member.relative_to(root)
+                for pattern in members
+                for member in root.glob(pattern)
+                if (member / "Cargo.toml").is_file()
+            )
+            self.modules = []
+            for module in modules:
+                path = Path(module.relative)
+                for crate_root in crate_roots:
+                    if not path.is_relative_to(crate_root):
+                        continue
+                    parts = path.relative_to(crate_root).parts
+                    if parts and parts[0] in {"src", "tests", "benches"}:
+                        module.parts = parts
+                        self.modules.append(module)
+                        break
             self.production = [module for module in self.modules if module.is_source]
             self.tests = [module for module in self.modules if module.is_test]
         else:

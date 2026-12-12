@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Validator for craftsperson/rust/centralize-curated-lint-policy.
 
-Cargo.toml declares a [lints] table, so the lint policy lives in the manifest
-rather than in scattered crate-level attributes.
+Cargo.toml declares [lints] or [workspace.lints], with every workspace member
+inheriting the shared policy.
 
 A thin entry point: the check itself lives in ../lib/adherence/checks.py and
 the invocation protocol in ../README.md.

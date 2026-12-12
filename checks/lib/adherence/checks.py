@@ -1225,8 +1225,16 @@ def check_rust_test_layers(workspace, config):
 
 def check_rust_lint_policy(workspace, config):
     manifest = cargo_manifest(workspace.root)
-    lints = manifest.get("lints", {})
+    lints = manifest.get("workspace", {}).get("lints", {}) or manifest.get("lints", {})
     declared = sorted(lints.keys())
+    members = manifest.get("workspace", {}).get("members", [])
+    missing_inheritance = sorted(
+        str(path.relative_to(workspace.root))
+        for pattern in members
+        for path in workspace.root.glob(pattern)
+        if (path / "Cargo.toml").is_file()
+        and cargo_manifest(path).get("lints", {}).get("workspace") is not True
+    ) if manifest.get("workspace", {}).get("lints") else []
 
     crate_level = [
         attribute
@@ -1237,18 +1245,21 @@ def check_rust_lint_policy(workspace, config):
 
     evidence = []
     if not lints:
-        evidence.append("Cargo.toml declares no [lints] policy")
+        evidence.append("Cargo.toml declares no [lints] or [workspace.lints] policy")
         if crate_level:
             evidence.append(
                 f"{len(crate_level)} crate-level lint attribute(s) instead of a central policy"
             )
+    if missing_inheritance:
+        evidence.append(f"{len(missing_inheritance)} workspace member(s) do not inherit the lint policy")
 
     return result(
-        bool(lints),
+        bool(lints) and not missing_inheritance,
         {
             "cargo_lint_tables": declared,
             "cargo_lints": {key: sorted(value) for key, value in lints.items() if isinstance(value, dict)},
             "crate_level_lint_attributes": crate_level,
+            "members_without_lint_inheritance": missing_inheritance,
         },
         evidence,
     )

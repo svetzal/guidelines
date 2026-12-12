@@ -1,0 +1,9 @@
+{
+  "check_config": {},
+  "validators": {
+    "centralize-curated-lint-policy": {
+      "pass": { "applicable": true, "followed": true },
+      "fail": { "applicable": true, "followed": false }
+    }
+  }
+}
