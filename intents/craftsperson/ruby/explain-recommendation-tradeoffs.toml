@@ -1,9 +1,9 @@
 id = "guidelines.intent.explain-recommendation-tradeoffs"
 title = "Explain gains and costs of recommended changes"
-category = "design"
-tags = ["ruby", "error-handling", "idioms", "language-design", "ecosystem-conventions"]
+category = "collaboration"
+tags = ["ruby", "error-handling", "code-review", "feedback", "remediation"]
 relations = [
-  { type = "specializes", target = "craftsperson/use-language-and-ecosystem-idioms" },
+  { type = "specializes", target = "craftsperson/make-review-feedback-actionable" },
 ]
 status = "hypothesized"
 confidence = 1.0

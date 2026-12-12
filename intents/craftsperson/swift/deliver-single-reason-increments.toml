@@ -1,9 +1,9 @@
 id = "guidelines.intent.deliver-single-reason-increments"
 title = "Deliver single-reason increments"
 category = "delivery"
-tags = ["swift", "concurrency", "testing", "version-control", "history", "rationale"]
+tags = ["swift", "concurrency", "testing", "incremental-delivery", "change-scope", "reversibility"]
 relations = [
-  { type = "specializes", target = "craftsperson/write-descriptive-commit-messages" },
+  { type = "specializes", target = "craftsperson/deliver-small-independent-increments" },
 ]
 status = "hypothesized"
 confidence = 0.99

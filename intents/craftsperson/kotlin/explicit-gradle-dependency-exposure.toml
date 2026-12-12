@@ -1,9 +1,9 @@
 id = "guidelines.intent.explicit-gradle-dependency-exposure"
 title = "Expose only dependencies that form part of a module contract"
-category = "design"
-tags = ["kotlin", "gradle", "testing", "dependencies", "domain-modeling", "type-safety"]
+category = "dependencies"
+tags = ["kotlin", "gradle", "testing", "dependencies", "supply-chain", "complexity"]
 relations = [
-  { type = "specializes", target = "craftsperson/make-invalid-states-explicit" },
+  { type = "specializes", target = "craftsperson/minimize-dependency-surface" },
 ]
 status = "hypothesized"
 confidence = 0.99

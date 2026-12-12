@@ -1,9 +1,9 @@
 id = "guidelines.intent.acknowledge-engineering-uncertainty"
 title = "Acknowledge engineering uncertainty"
-category = "design"
-tags = ["java", "idioms", "language-design", "ecosystem-conventions"]
+category = "collaboration"
+tags = ["java", "requirements", "decision-making", "ambiguity"]
 relations = [
-  { type = "specializes", target = "craftsperson/use-language-and-ecosystem-idioms" },
+  { type = "specializes", target = "craftsperson/clarify-ambiguous-intent-before-implementation" },
 ]
 status = "hypothesized"
 confidence = 0.9

@@ -1,9 +1,9 @@
 id = "guidelines.intent.use-modern-null-safe-operators"
 title = "Express optional access and defaults with null-safe operators"
 category = "design"
-tags = ["typescript", "domain-modeling", "type-safety", "invariants"]
+tags = ["typescript", "idioms", "language-design", "ecosystem-conventions"]
 relations = [
-  { type = "specializes", target = "craftsperson/make-invalid-states-explicit" },
+  { type = "specializes", target = "craftsperson/use-language-and-ecosystem-idioms" },
 ]
 status = "hypothesized"
 confidence = 0.86

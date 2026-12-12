@@ -1,9 +1,9 @@
 id = "guidelines.intent.centralized-version-catalog"
 title = "Keep dependency versions consistent across modules"
-category = "delivery"
-tags = ["kotlin", "android", "dependencies", "builds", "configuration", "reproducibility"]
+category = "dependencies"
+tags = ["kotlin", "android", "dependencies", "reproducibility", "lockfiles", "build-stability"]
 relations = [
-  { type = "specializes", target = "craftsperson/make-build-configuration-explicit" },
+  { type = "specializes", target = "craftsperson/make-dependency-resolution-reproducible" },
 ]
 status = "hypothesized"
 confidence = 0.99

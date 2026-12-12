@@ -1,9 +1,9 @@
 id = "guidelines.intent.ship-small-single-reason-increments"
 title = "Ship small increments with one reason to change"
 category = "delivery"
-tags = ["ruby", "version-control", "history", "rationale"]
+tags = ["ruby", "incremental-delivery", "change-scope", "reversibility"]
 relations = [
-  { type = "specializes", target = "craftsperson/write-descriptive-commit-messages" },
+  { type = "specializes", target = "craftsperson/deliver-small-independent-increments" },
 ]
 status = "hypothesized"
 confidence = 0.99

@@ -1,9 +1,9 @@
 id = "guidelines.intent.review-correctness-before-style"
 title = "Review correctness before maintainability concerns"
-category = "design"
-tags = ["swift", "testing", "idioms", "language-design", "ecosystem-conventions"]
+category = "collaboration"
+tags = ["swift", "testing", "code-review", "feedback", "remediation"]
 relations = [
-  { type = "specializes", target = "craftsperson/use-language-and-ecosystem-idioms" },
+  { type = "specializes", target = "craftsperson/make-review-feedback-actionable" },
 ]
 status = "hypothesized"
 confidence = 0.97

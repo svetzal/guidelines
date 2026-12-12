@@ -1,9 +1,9 @@
 id = "guidelines.intent.pin-production-dependencies"
 title = "Pin production dependency versions"
 category = "dependencies"
-tags = ["java", "dependencies", "build-and-delivery", "supply-chain", "complexity", "maintainability"]
+tags = ["java", "dependencies", "build-and-delivery", "reproducibility", "lockfiles", "build-stability"]
 relations = [
-  { type = "specializes", target = "craftsperson/minimize-dependency-surface" },
+  { type = "specializes", target = "craftsperson/make-dependency-resolution-reproducible" },
 ]
 status = "hypothesized"
 confidence = 0.99

@@ -1,9 +1,9 @@
 id = "guidelines.intent.audit-known-dependency-vulnerabilities"
 title = "Audit dependencies for known vulnerabilities"
-category = "delivery"
-tags = ["python", "uv", "security", "dependencies", "build-and-delivery", "tooling"]
+category = "dependencies"
+tags = ["python", "uv", "security", "dependencies", "build-and-delivery", "vulnerability-management"]
 relations = [
-  { type = "specializes", target = "craftsperson/standardize-project-tooling" },
+  { type = "specializes", target = "craftsperson/audit-dependency-risk" },
 ]
 status = "hypothesized"
 confidence = 0.99

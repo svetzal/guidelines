@@ -1,9 +1,9 @@
 id = "guidelines.intent.bind-expression-results"
 title = "Bind expression results explicitly"
-category = "delivery"
-tags = ["elixir", "version-control", "history", "rationale"]
+category = "design"
+tags = ["elixir", "idioms", "language-design", "ecosystem-conventions"]
 relations = [
-  { type = "specializes", target = "craftsperson/write-descriptive-commit-messages" },
+  { type = "specializes", target = "craftsperson/use-language-and-ecosystem-idioms" },
 ]
 status = "hypothesized"
 confidence = 0.99

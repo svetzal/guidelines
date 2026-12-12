@@ -1,9 +1,9 @@
 id = "guidelines.intent.establish-success-and-failure-criteria"
 title = "Define success and failure before design"
-category = "testing"
-tags = ["go", "testing", "error-handling", "edge-cases", "failure-paths", "risk-based-testing"]
+category = "collaboration"
+tags = ["go", "testing", "error-handling", "requirements", "decision-making", "ambiguity"]
 relations = [
-  { type = "specializes", target = "craftsperson/cover-edge-cases-and-failure-paths" },
+  { type = "specializes", target = "craftsperson/clarify-ambiguous-intent-before-implementation" },
 ]
 status = "hypothesized"
 confidence = 0.97

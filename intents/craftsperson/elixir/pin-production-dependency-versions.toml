@@ -1,9 +1,9 @@
 id = "guidelines.intent.pin-production-dependency-versions"
 title = "Pin production dependency versions deliberately"
-category = "design"
-tags = ["elixir", "dependencies", "idioms", "language-design", "ecosystem-conventions"]
+category = "dependencies"
+tags = ["elixir", "dependencies", "reproducibility", "lockfiles", "build-stability"]
 relations = [
-  { type = "specializes", target = "craftsperson/use-language-and-ecosystem-idioms" },
+  { type = "specializes", target = "craftsperson/make-dependency-resolution-reproducible" },
 ]
 status = "hypothesized"
 confidence = 0.97

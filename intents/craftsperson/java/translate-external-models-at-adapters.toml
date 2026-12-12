@@ -1,9 +1,9 @@
 id = "guidelines.intent.translate-external-models-at-adapters"
 title = "Translate external models at adapter boundaries"
-category = "design"
-tags = ["java", "idioms", "language-design", "ecosystem-conventions"]
+category = "architecture"
+tags = ["java", "gateways", "external-systems", "dependency-inversion"]
 relations = [
-  { type = "specializes", target = "craftsperson/use-language-and-ecosystem-idioms" },
+  { type = "specializes", target = "craftsperson/put-gateways-at-external-boundaries" },
 ]
 status = "hypothesized"
 confidence = 0.99

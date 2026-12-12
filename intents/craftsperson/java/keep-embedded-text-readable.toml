@@ -1,9 +1,9 @@
 id = "guidelines.intent.keep-embedded-text-readable"
 title = "Keep embedded multi-line text readable"
-category = "quality"
-tags = ["java", "formatting", "error-handling", "automation", "consistency"]
+category = "design"
+tags = ["java", "formatting", "error-handling", "readability", "clarity", "maintainability"]
 relations = [
-  { type = "specializes", target = "craftsperson/require-canonical-formatting" },
+  { type = "specializes", target = "craftsperson/optimize-code-for-human-readers" },
 ]
 status = "hypothesized"
 confidence = 0.9

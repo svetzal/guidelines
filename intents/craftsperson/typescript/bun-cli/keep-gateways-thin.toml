@@ -1,9 +1,9 @@
 id = "guidelines.intent.keep-gateways-thin"
 title = "Keep gateways free of business logic"
-category = "reliability"
-tags = ["typescript", "bun", "cli", "testing", "resource-management", "cleanup"]
+category = "architecture"
+tags = ["typescript", "bun", "cli", "testing", "gateways", "business-logic"]
 relations = [
-  { type = "specializes", target = "craftsperson/manage-resource-lifetimes-explicitly" },
+  { type = "specializes", target = "craftsperson/keep-gateways-logic-free" },
 ]
 status = "hypothesized"
 confidence = 0.98

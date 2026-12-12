@@ -1,9 +1,9 @@
 id = "guidelines.intent.public-function-docstrings"
 title = "Document every public function at its definition"
 category = "documentation"
-tags = ["clojure", "documentation", "synchronization", "behavior", "maintenance"]
+tags = ["clojure", "documentation", "public-api", "contracts", "consumer-guidance"]
 relations = [
-  { type = "specializes", target = "craftsperson/keep-documentation-aligned" },
+  { type = "specializes", target = "craftsperson/document-public-contracts" },
 ]
 status = "hypothesized"
 confidence = 0.99

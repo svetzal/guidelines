@@ -1,9 +1,9 @@
 id = "guidelines.intent.document-every-unsafe-contract"
 title = "Document every unsafe contract at the call site"
 category = "documentation"
-tags = ["rust", "documentation", "dependencies", "synchronization", "behavior", "maintenance"]
+tags = ["rust", "documentation", "dependencies", "comments", "rationale", "maintainability"]
 relations = [
-  { type = "specializes", target = "craftsperson/keep-documentation-aligned" },
+  { type = "specializes", target = "craftsperson/use-comments-to-preserve-rationale" },
 ]
 status = "hypothesized"
 confidence = 0.99

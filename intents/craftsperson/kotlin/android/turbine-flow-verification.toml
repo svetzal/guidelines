@@ -1,9 +1,9 @@
 id = "guidelines.intent.turbine-flow-verification"
 title = "Verify stream emissions deterministically"
-category = "quality"
+category = "testing"
 tags = ["kotlin", "android", "concurrency", "testing", "persistence", "error-handling"]
 relations = [
-  { type = "specializes", target = "craftsperson/verify-before-declaring-completion" },
+  { type = "specializes", target = "craftsperson/test-observable-behavior" },
 ]
 status = "hypothesized"
 confidence = 0.99

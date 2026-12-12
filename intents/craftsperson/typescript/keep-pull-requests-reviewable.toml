@@ -1,9 +1,9 @@
 id = "guidelines.intent.keep-pull-requests-reviewable"
 title = "Keep pull requests focused and reviewable"
 category = "delivery"
-tags = ["typescript", "version-control", "history", "rationale"]
+tags = ["typescript", "incremental-delivery", "change-scope", "reversibility"]
 relations = [
-  { type = "specializes", target = "craftsperson/write-descriptive-commit-messages" },
+  { type = "specializes", target = "craftsperson/deliver-small-independent-increments" },
 ]
 status = "hypothesized"
 confidence = 0.99

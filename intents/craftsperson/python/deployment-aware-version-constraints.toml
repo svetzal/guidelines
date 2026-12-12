@@ -1,9 +1,9 @@
 id = "guidelines.intent.deployment-aware-version-constraints"
 title = "Choose version constraints according to deployment ownership"
-category = "reliability"
-tags = ["python", "dependencies", "build-and-delivery", "resource-management", "cleanup", "ownership"]
+category = "dependencies"
+tags = ["python", "dependencies", "build-and-delivery", "reproducibility", "lockfiles", "build-stability"]
 relations = [
-  { type = "specializes", target = "craftsperson/manage-resource-lifetimes-explicitly" },
+  { type = "specializes", target = "craftsperson/make-dependency-resolution-reproducible" },
 ]
 status = "hypothesized"
 confidence = 0.98

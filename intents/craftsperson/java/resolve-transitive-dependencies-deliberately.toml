@@ -1,9 +1,9 @@
 id = "guidelines.intent.resolve-transitive-dependencies-deliberately"
 title = "Resolve transitive dependencies deliberately"
-category = "design"
-tags = ["java", "testing", "dependencies", "build-and-delivery", "idioms", "language-design"]
+category = "dependencies"
+tags = ["java", "testing", "dependencies", "build-and-delivery", "reproducibility", "lockfiles"]
 relations = [
-  { type = "specializes", target = "craftsperson/use-language-and-ecosystem-idioms" },
+  { type = "specializes", target = "craftsperson/make-dependency-resolution-reproducible" },
 ]
 status = "hypothesized"
 confidence = 0.99

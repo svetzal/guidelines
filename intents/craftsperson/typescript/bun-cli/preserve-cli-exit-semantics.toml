@@ -1,9 +1,9 @@
 id = "guidelines.intent.preserve-cli-exit-semantics"
 title = "Preserve deliberate CLI exit semantics"
-category = "design"
-tags = ["typescript", "bun", "cli", "concurrency", "error-handling", "idioms"]
+category = "reliability"
+tags = ["typescript", "bun", "cli", "concurrency", "error-handling", "error-modeling"]
 relations = [
-  { type = "specializes", target = "craftsperson/use-language-and-ecosystem-idioms" },
+  { type = "specializes", target = "craftsperson/model-recoverable-errors-explicitly" },
 ]
 status = "hypothesized"
 confidence = 0.93

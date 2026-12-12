@@ -1,9 +1,9 @@
 id = "guidelines.intent.transients-for-hot-accumulation"
 title = "Use transients only for performance-critical accumulation"
-category = "design"
-tags = ["clojure", "performance", "idioms", "language-design", "ecosystem-conventions"]
+category = "performance"
+tags = ["clojure", "performance", "profiling", "evidence", "optimization"]
 relations = [
-  { type = "specializes", target = "craftsperson/use-language-and-ecosystem-idioms" },
+  { type = "specializes", target = "craftsperson/optimize-from-measurement" },
 ]
 status = "hypothesized"
 confidence = 0.91

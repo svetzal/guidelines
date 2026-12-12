@@ -1,9 +1,9 @@
 id = "guidelines.intent.audit-known-dependency-vulnerabilities"
 title = "Gate changes on known dependency vulnerabilities"
-category = "delivery"
-tags = ["typescript", "security", "dependencies", "tooling", "project-management", "repeatability"]
+category = "dependencies"
+tags = ["typescript", "security", "dependencies", "vulnerability-management", "lifecycle-risk"]
 relations = [
-  { type = "specializes", target = "craftsperson/standardize-project-tooling" },
+  { type = "specializes", target = "craftsperson/audit-dependency-risk" },
 ]
 status = "hypothesized"
 confidence = 0.99

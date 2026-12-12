@@ -1,9 +1,9 @@
 id = "guidelines.intent.validate-memory-and-undefined-behavior"
 title = "Validate memory and undefined behavior dynamically"
-category = "design"
-tags = ["cpp", "qt", "testing", "idioms", "language-design", "ecosystem-conventions"]
+category = "quality"
+tags = ["cpp", "qt", "testing", "static-analysis", "warnings", "automation"]
 relations = [
-  { type = "specializes", target = "craftsperson/use-language-and-ecosystem-idioms" },
+  { type = "specializes", target = "craftsperson/resolve-static-analysis-findings" },
 ]
 status = "hypothesized"
 confidence = 0.99

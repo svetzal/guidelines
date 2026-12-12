@@ -1,9 +1,9 @@
 id = "guidelines.intent.inspectable-error-contracts"
 title = "Give machine-readable identity to actionable failures"
-category = "delivery"
-tags = ["go", "testing", "error-handling", "version-control", "history", "rationale"]
+category = "reliability"
+tags = ["go", "testing", "error-handling", "error-modeling", "recoverability", "contracts"]
 relations = [
-  { type = "specializes", target = "craftsperson/write-descriptive-commit-messages" },
+  { type = "specializes", target = "craftsperson/model-recoverable-errors-explicitly" },
 ]
 status = "hypothesized"
 confidence = 0.98

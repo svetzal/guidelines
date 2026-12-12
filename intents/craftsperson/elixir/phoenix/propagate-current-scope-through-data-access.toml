@@ -1,9 +1,9 @@
 id = "guidelines.intent.propagate-current-scope-through-data-access"
 title = "Propagate current scope through data access"
-category = "reliability"
-tags = ["elixir", "phoenix", "security", "persistence", "data-integrity", "transactions"]
+category = "architecture"
+tags = ["elixir", "phoenix", "security", "persistence", "trust-boundaries", "authorization"]
 relations = [
-  { type = "specializes", target = "craftsperson/protect-persistent-data-integrity" },
+  { type = "specializes", target = "craftsperson/enforce-security-at-trust-boundaries" },
 ]
 status = "hypothesized"
 confidence = 0.99

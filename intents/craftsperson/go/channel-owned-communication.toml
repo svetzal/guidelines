@@ -1,9 +1,9 @@
 id = "guidelines.intent.channel-owned-communication"
 title = "Coordinate goroutines through explicit channel ownership"
 category = "reliability"
-tags = ["go", "concurrency", "resource-management", "cleanup", "ownership"]
+tags = ["go", "concurrency", "structured-concurrency", "cancellation"]
 relations = [
-  { type = "specializes", target = "craftsperson/manage-resource-lifetimes-explicitly" },
+  { type = "specializes", target = "craftsperson/structure-concurrent-lifetimes" },
 ]
 status = "hypothesized"
 confidence = 0.98

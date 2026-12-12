@@ -1,9 +1,9 @@
 id = "guidelines.intent.restrain-model-callbacks"
 title = "Use Rails model callbacks judiciously"
-category = "reliability"
-tags = ["ruby", "dependencies", "concurrency", "structured-concurrency", "cancellation"]
+category = "design"
+tags = ["ruby", "dependencies", "readability", "clarity", "maintainability"]
 relations = [
-  { type = "specializes", target = "craftsperson/structure-concurrent-lifetimes" },
+  { type = "specializes", target = "craftsperson/optimize-code-for-human-readers" },
 ]
 status = "hypothesized"
 confidence = 0.96

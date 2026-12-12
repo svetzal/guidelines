@@ -1,9 +1,9 @@
 id = "guidelines.intent.classify-dependencies-by-role"
 title = "Classify dependencies by runtime and development role"
-category = "design"
-tags = ["python", "uv", "dependencies", "domain-modeling", "type-safety", "invariants"]
+category = "dependencies"
+tags = ["python", "uv", "dependencies", "supply-chain", "complexity", "maintainability"]
 relations = [
-  { type = "specializes", target = "craftsperson/make-invalid-states-explicit" },
+  { type = "specializes", target = "craftsperson/minimize-dependency-surface" },
 ]
 status = "hypothesized"
 confidence = 0.98

@@ -1,9 +1,9 @@
 id = "guidelines.intent.declare-target-frameworks-explicitly"
 title = "Declare target frameworks explicitly"
-category = "design"
-tags = ["csharp", "idioms", "language-design", "ecosystem-conventions"]
+category = "delivery"
+tags = ["csharp", "compatibility", "runtime-versions", "platform-support"]
 relations = [
-  { type = "specializes", target = "craftsperson/use-language-and-ecosystem-idioms" },
+  { type = "specializes", target = "craftsperson/preserve-supported-platform-baselines" },
 ]
 status = "hypothesized"
 confidence = 0.99

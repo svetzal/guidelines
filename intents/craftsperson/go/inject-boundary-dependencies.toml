@@ -1,9 +1,9 @@
 id = "guidelines.intent.inject-boundary-dependencies"
 title = "Inject effectful dependencies through contracts"
-category = "design"
-tags = ["go", "testing", "dependencies", "cohesion", "single-responsibility", "maintainability"]
+category = "architecture"
+tags = ["go", "testing", "dependencies", "gateways", "external-systems", "dependency-inversion"]
 relations = [
-  { type = "specializes", target = "craftsperson/keep-code-units-cohesive" },
+  { type = "specializes", target = "craftsperson/put-gateways-at-external-boundaries" },
 ]
 status = "hypothesized"
 confidence = 0.98

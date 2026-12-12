@@ -1,9 +1,9 @@
 id = "guidelines.intent.escalate-uncertain-high-impact-decisions"
 title = "Escalate uncertain high-impact decisions"
-category = "performance"
-tags = ["elixir", "phoenix", "security", "performance", "profiling", "evidence"]
+category = "collaboration"
+tags = ["elixir", "phoenix", "security", "performance", "decision-making", "escalation"]
 relations = [
-  { type = "specializes", target = "craftsperson/optimize-from-measurement" },
+  { type = "specializes", target = "craftsperson/escalate-consequential-tradeoffs" },
 ]
 status = "hypothesized"
 confidence = 0.97

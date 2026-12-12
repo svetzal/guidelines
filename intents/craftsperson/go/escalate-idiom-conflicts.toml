@@ -1,9 +1,9 @@
 id = "guidelines.intent.escalate-idiom-conflicts"
 title = "Resolve conflicts between legacy conventions and idiomatic Go deliberately"
-category = "design"
-tags = ["go", "idioms", "language-design", "ecosystem-conventions"]
+category = "collaboration"
+tags = ["go", "decision-making", "escalation", "tradeoffs"]
 relations = [
-  { type = "specializes", target = "craftsperson/use-language-and-ecosystem-idioms" },
+  { type = "specializes", target = "craftsperson/escalate-consequential-tradeoffs" },
 ]
 status = "hypothesized"
 confidence = 0.95

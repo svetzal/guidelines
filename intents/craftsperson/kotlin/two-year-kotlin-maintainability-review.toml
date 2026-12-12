@@ -1,9 +1,9 @@
 id = "guidelines.intent.two-year-kotlin-maintainability-review"
 title = "Review Kotlin changes for a two-year maintenance horizon"
-category = "quality"
-tags = ["kotlin", "testing", "verification", "completion", "evidence"]
+category = "design"
+tags = ["kotlin", "testing", "readability", "clarity", "maintainability"]
 relations = [
-  { type = "specializes", target = "craftsperson/verify-before-declaring-completion" },
+  { type = "specializes", target = "craftsperson/optimize-code-for-human-readers" },
 ]
 status = "hypothesized"
 confidence = 0.92

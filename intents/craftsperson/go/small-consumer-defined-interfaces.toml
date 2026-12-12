@@ -1,9 +1,9 @@
 id = "guidelines.intent.small-consumer-defined-interfaces"
 title = "Define narrow interfaces beside their consumers"
-category = "reliability"
-tags = ["go", "dependencies", "resource-management", "cleanup", "ownership"]
+category = "design"
+tags = ["go", "dependencies", "composition", "inheritance", "coupling"]
 relations = [
-  { type = "specializes", target = "craftsperson/manage-resource-lifetimes-explicitly" },
+  { type = "specializes", target = "craftsperson/prefer-composition-over-inheritance" },
 ]
 status = "hypothesized"
 confidence = 0.99

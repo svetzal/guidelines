@@ -1,9 +1,9 @@
 id = "guidelines.intent.separate-unit-and-integration-tests"
 title = "Keep unit and integration feedback separable"
-category = "quality"
+category = "testing"
 tags = ["typescript", "bun", "cli", "testing", "dependencies", "error-handling"]
 relations = [
-  { type = "specializes", target = "craftsperson/verify-before-declaring-completion" },
+  { type = "specializes", target = "craftsperson/use-purpose-specific-test-layers" },
 ]
 status = "hypothesized"
 confidence = 0.94

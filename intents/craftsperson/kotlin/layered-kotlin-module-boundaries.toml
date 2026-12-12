@@ -1,9 +1,9 @@
 id = "guidelines.intent.layered-kotlin-module-boundaries"
 title = "Enforce dependency direction with Kotlin modules"
-category = "delivery"
-tags = ["kotlin", "dependencies", "builds", "configuration", "reproducibility"]
+category = "architecture"
+tags = ["kotlin", "dependencies", "functional-core", "side-effects", "separation-of-concerns"]
 relations = [
-  { type = "specializes", target = "craftsperson/make-build-configuration-explicit" },
+  { type = "specializes", target = "craftsperson/isolate-functional-core-from-effects" },
 ]
 status = "hypothesized"
 confidence = 0.99

@@ -1,9 +1,9 @@
 id = "guidelines.intent.explain-technical-rationale-and-tradeoffs"
 title = "Explain technical rationale and tradeoffs"
-category = "delivery"
-tags = ["csharp", "tooling", "project-management", "repeatability"]
+category = "collaboration"
+tags = ["csharp", "code-review", "feedback", "remediation"]
 relations = [
-  { type = "specializes", target = "craftsperson/standardize-project-tooling" },
+  { type = "specializes", target = "craftsperson/make-review-feedback-actionable" },
 ]
 status = "hypothesized"
 confidence = 0.98

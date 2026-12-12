@@ -1,9 +1,9 @@
 id = "guidelines.intent.preserve-repository-build-system"
 title = "Preserve the repository's established build system"
-category = "quality"
-tags = ["java", "documentation", "build-and-delivery", "verification", "completion", "evidence"]
+category = "delivery"
+tags = ["java", "documentation", "build-and-delivery", "tooling", "project-management", "repeatability"]
 relations = [
-  { type = "specializes", target = "craftsperson/verify-before-declaring-completion" },
+  { type = "specializes", target = "craftsperson/standardize-project-tooling" },
 ]
 status = "hypothesized"
 confidence = 0.99

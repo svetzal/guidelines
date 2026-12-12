@@ -1,9 +1,9 @@
 id = "guidelines.intent.avoid-process-dictionary-state"
 title = "Avoid hidden process-dictionary state"
-category = "design"
-tags = ["elixir", "phoenix", "concurrency", "testing", "dependencies", "idioms"]
+category = "architecture"
+tags = ["elixir", "phoenix", "concurrency", "testing", "dependencies", "functional-core"]
 relations = [
-  { type = "specializes", target = "craftsperson/use-language-and-ecosystem-idioms" },
+  { type = "specializes", target = "craftsperson/isolate-functional-core-from-effects" },
 ]
 status = "hypothesized"
 confidence = 0.94

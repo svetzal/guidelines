@@ -1,9 +1,9 @@
 id = "guidelines.intent.preserve-xctest-compatibility"
 title = "Preserve XCTest and XCUITest coverage"
-category = "testing"
-tags = ["swift", "testing", "persistence", "coverage", "risk", "critical-paths"]
+category = "delivery"
+tags = ["swift", "testing", "persistence", "tooling", "project-management", "repeatability"]
 relations = [
-  { type = "specializes", target = "craftsperson/use-coverage-as-a-risk-signal" },
+  { type = "specializes", target = "craftsperson/standardize-project-tooling" },
 ]
 status = "hypothesized"
 confidence = 0.96

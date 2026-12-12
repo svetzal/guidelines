@@ -1,9 +1,9 @@
 id = "guidelines.intent.time-bound-async-operations"
 title = "Time-bound external async operations"
 category = "reliability"
-tags = ["python", "uv", "concurrency", "dependencies", "structured-concurrency", "cancellation"]
+tags = ["python", "uv", "concurrency", "dependencies", "backpressure", "resource-bounds"]
 relations = [
-  { type = "specializes", target = "craftsperson/structure-concurrent-lifetimes" },
+  { type = "specializes", target = "craftsperson/bound-concurrent-work" },
 ]
 status = "hypothesized"
 confidence = 0.84

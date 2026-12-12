@@ -1,9 +1,9 @@
 id = "guidelines.intent.preserve-edition-and-resolver"
 title = "Preserve the declared Rust edition and resolver"
 category = "delivery"
-tags = ["rust", "dependencies", "formatting", "tooling", "project-management", "repeatability"]
+tags = ["rust", "dependencies", "formatting", "compatibility", "runtime-versions", "platform-support"]
 relations = [
-  { type = "specializes", target = "craftsperson/standardize-project-tooling" },
+  { type = "specializes", target = "craftsperson/preserve-supported-platform-baselines" },
 ]
 status = "hypothesized"
 confidence = 0.99

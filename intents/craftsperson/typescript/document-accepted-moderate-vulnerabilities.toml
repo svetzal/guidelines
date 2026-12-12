@@ -1,9 +1,9 @@
 id = "guidelines.intent.document-accepted-moderate-vulnerabilities"
 title = "Record accepted moderate dependency risk"
-category = "documentation"
-tags = ["typescript", "documentation", "dependencies", "synchronization", "behavior", "maintenance"]
+category = "dependencies"
+tags = ["typescript", "documentation", "dependencies", "security", "vulnerability-management", "lifecycle-risk"]
 relations = [
-  { type = "specializes", target = "craftsperson/keep-documentation-aligned" },
+  { type = "specializes", target = "craftsperson/audit-dependency-risk" },
 ]
 status = "hypothesized"
 confidence = 0.98

@@ -1,9 +1,9 @@
 id = "guidelines.intent.centralize-workspace-dependencies"
 title = "Centralize dependency versions across workspaces"
-category = "design"
-tags = ["rust", "dependencies", "knowledge-duplication", "single-source-of-truth", "maintainability"]
+category = "dependencies"
+tags = ["rust", "dependencies", "reproducibility", "lockfiles", "build-stability"]
 relations = [
-  { type = "specializes", target = "craftsperson/single-source-each-decision" },
+  { type = "specializes", target = "craftsperson/make-dependency-resolution-reproducible" },
 ]
 status = "hypothesized"
 confidence = 0.97

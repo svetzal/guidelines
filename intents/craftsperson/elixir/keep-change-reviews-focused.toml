@@ -1,9 +1,9 @@
 id = "guidelines.intent.keep-change-reviews-focused"
 title = "Keep change reviews focused"
-category = "design"
-tags = ["elixir", "cohesion", "single-responsibility", "maintainability"]
+category = "delivery"
+tags = ["elixir", "incremental-delivery", "change-scope", "reversibility"]
 relations = [
-  { type = "specializes", target = "craftsperson/keep-code-units-cohesive" },
+  { type = "specializes", target = "craftsperson/deliver-small-independent-increments" },
 ]
 status = "hypothesized"
 confidence = 0.97

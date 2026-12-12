@@ -1,9 +1,9 @@
 id = "guidelines.intent.demonstrate-recommendations-with-code"
 title = "Demonstrate Ruby recommendations with examples"
-category = "design"
-tags = ["ruby", "cohesion", "single-responsibility", "maintainability"]
+category = "collaboration"
+tags = ["ruby", "code-review", "feedback", "remediation"]
 relations = [
-  { type = "specializes", target = "craftsperson/keep-code-units-cohesive" },
+  { type = "specializes", target = "craftsperson/make-review-feedback-actionable" },
 ]
 status = "hypothesized"
 confidence = 0.97

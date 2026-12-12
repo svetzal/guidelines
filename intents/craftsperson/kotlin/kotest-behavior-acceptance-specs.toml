@@ -1,9 +1,9 @@
 id = "guidelines.intent.kotest-behavior-acceptance-specs"
 title = "Express acceptance behavior in scenario language"
-category = "design"
-tags = ["kotlin", "testing", "idioms", "language-design", "ecosystem-conventions"]
+category = "testing"
+tags = ["kotlin", "testing", "readability", "executable-specification", "behavior"]
 relations = [
-  { type = "specializes", target = "craftsperson/use-language-and-ecosystem-idioms" },
+  { type = "specializes", target = "craftsperson/make-tests-readable-specifications" },
 ]
 status = "hypothesized"
 confidence = 0.93

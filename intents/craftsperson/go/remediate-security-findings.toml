@@ -1,9 +1,9 @@
 id = "guidelines.intent.remediate-security-findings"
 title = "Resolve security findings before completion"
-category = "reliability"
-tags = ["go", "security", "dependencies", "data-integrity", "transactions", "database-constraints"]
+category = "quality"
+tags = ["go", "security", "dependencies", "static-analysis", "warnings", "automation"]
 relations = [
-  { type = "specializes", target = "craftsperson/protect-persistent-data-integrity" },
+  { type = "specializes", target = "craftsperson/resolve-static-analysis-findings" },
 ]
 status = "hypothesized"
 confidence = 0.98

@@ -1,9 +1,9 @@
 id = "guidelines.intent.consistent-kotlin-plugin-versions"
 title = "Apply a coherent plugin set across Kotlin builds"
-category = "documentation"
-tags = ["kotlin", "documentation", "dependencies", "build-and-delivery", "synchronization", "behavior"]
+category = "dependencies"
+tags = ["kotlin", "documentation", "dependencies", "build-and-delivery", "reproducibility", "lockfiles"]
 relations = [
-  { type = "specializes", target = "craftsperson/keep-documentation-aligned" },
+  { type = "specializes", target = "craftsperson/make-dependency-resolution-reproducible" },
 ]
 status = "hypothesized"
 confidence = 0.9

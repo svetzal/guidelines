@@ -1,9 +1,9 @@
 id = "guidelines.intent.verify-documentation-build"
 title = "Require the documentation site to build"
-category = "quality"
-tags = ["typescript", "documentation", "build-and-delivery", "verification", "completion", "evidence"]
+category = "documentation"
+tags = ["typescript", "documentation", "build-and-delivery", "synchronization", "behavior", "maintenance"]
 relations = [
-  { type = "specializes", target = "craftsperson/verify-before-declaring-completion" },
+  { type = "specializes", target = "craftsperson/keep-documentation-aligned" },
 ]
 status = "hypothesized"
 confidence = 0.99

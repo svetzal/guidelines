@@ -1,9 +1,9 @@
 id = "guidelines.intent.logicless-kotlin-gateway-adapters"
 title = "Keep gateway adapters mechanically thin"
-category = "testing"
-tags = ["kotlin", "testing", "gateways", "unit-testing", "test-value"]
+category = "architecture"
+tags = ["kotlin", "testing", "gateways", "business-logic", "separation-of-concerns"]
 relations = [
-  { type = "specializes", target = "craftsperson/do-not-unit-test-logicless-gateways" },
+  { type = "specializes", target = "craftsperson/keep-gateways-logic-free" },
 ]
 status = "hypothesized"
 confidence = 1.0

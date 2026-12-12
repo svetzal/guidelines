@@ -1,9 +1,9 @@
 id = "guidelines.intent.incremental-layered-delivery"
 title = "Preserve testable progress through architectural layers"
-category = "design"
-tags = ["kotlin", "android", "testing", "error-handling", "build-and-delivery", "idioms"]
+category = "delivery"
+tags = ["kotlin", "android", "testing", "error-handling", "build-and-delivery", "incremental-delivery"]
 relations = [
-  { type = "specializes", target = "craftsperson/use-language-and-ecosystem-idioms" },
+  { type = "specializes", target = "craftsperson/deliver-small-independent-increments" },
 ]
 status = "hypothesized"
 confidence = 0.97

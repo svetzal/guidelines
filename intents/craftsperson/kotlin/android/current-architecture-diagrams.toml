@@ -1,9 +1,9 @@
 id = "guidelines.intent.current-architecture-diagrams"
 title = "Keep system structure visually traceable"
-category = "design"
-tags = ["kotlin", "android", "documentation", "dependencies", "idioms", "language-design"]
+category = "documentation"
+tags = ["kotlin", "android", "documentation", "dependencies", "synchronization", "behavior"]
 relations = [
-  { type = "specializes", target = "craftsperson/use-language-and-ecosystem-idioms" },
+  { type = "specializes", target = "craftsperson/keep-documentation-aligned" },
 ]
 status = "hypothesized"
 confidence = 0.98

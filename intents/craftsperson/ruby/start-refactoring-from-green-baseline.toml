@@ -1,9 +1,9 @@
 id = "guidelines.intent.start-refactoring-from-green-baseline"
 title = "Begin refactoring only from a green baseline"
-category = "testing"
-tags = ["ruby", "concurrency", "testing", "error-handling", "tdd", "red-green-refactor"]
+category = "refactoring"
+tags = ["ruby", "concurrency", "testing", "error-handling", "behavior-preservation", "small-steps"]
 relations = [
-  { type = "specializes", target = "craftsperson/develop-behavior-red-green-refactor" },
+  { type = "specializes", target = "craftsperson/preserve-behavior-during-refactoring" },
 ]
 status = "hypothesized"
 confidence = 1.0

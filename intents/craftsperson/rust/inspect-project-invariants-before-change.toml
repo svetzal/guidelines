@@ -1,9 +1,9 @@
 id = "guidelines.intent.inspect-project-invariants-before-change"
 title = "Inspect project invariants before substantive change"
 category = "delivery"
-tags = ["rust", "testing", "build-and-delivery", "tooling", "project-management", "repeatability"]
+tags = ["rust", "testing", "build-and-delivery", "discovery", "project-conventions", "change-safety"]
 relations = [
-  { type = "specializes", target = "craftsperson/standardize-project-tooling" },
+  { type = "specializes", target = "craftsperson/inspect-project-context-before-changing-it" },
 ]
 status = "hypothesized"
 confidence = 0.98

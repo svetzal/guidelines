@@ -1,9 +1,9 @@
 id = "guidelines.intent.drive-behavior-test-first"
 title = "Clarify behavior with a failing test first"
-category = "collaboration"
-tags = ["typescript", "concurrency", "testing", "requirements", "decision-making", "ambiguity"]
+category = "testing"
+tags = ["typescript", "concurrency", "testing", "tdd", "red-green-refactor", "behavior"]
 relations = [
-  { type = "specializes", target = "craftsperson/clarify-ambiguous-intent-before-implementation" },
+  { type = "specializes", target = "craftsperson/develop-behavior-red-green-refactor" },
 ]
 status = "hypothesized"
 confidence = 0.99

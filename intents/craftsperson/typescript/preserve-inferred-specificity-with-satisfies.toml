@@ -1,9 +1,9 @@
 id = "guidelines.intent.preserve-inferred-specificity-with-satisfies"
 title = "Check structural conformance without widening inferred values"
-category = "quality"
-tags = ["typescript", "testing", "verification", "completion", "evidence"]
+category = "design"
+tags = ["typescript", "testing", "idioms", "language-design", "ecosystem-conventions"]
 relations = [
-  { type = "specializes", target = "craftsperson/verify-before-declaring-completion" },
+  { type = "specializes", target = "craftsperson/use-language-and-ecosystem-idioms" },
 ]
 status = "hypothesized"
 confidence = 0.85

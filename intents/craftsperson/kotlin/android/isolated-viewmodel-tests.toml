@@ -1,9 +1,9 @@
 id = "guidelines.intent.isolated-viewmodel-tests"
 title = "Verify presentation logic without Android infrastructure"
-category = "quality"
-tags = ["kotlin", "android", "testing", "verification", "completion", "evidence"]
+category = "testing"
+tags = ["kotlin", "android", "testing", "test-strategy", "test-pyramid", "risk-based-testing"]
 relations = [
-  { type = "specializes", target = "craftsperson/verify-before-declaring-completion" },
+  { type = "specializes", target = "craftsperson/use-purpose-specific-test-layers" },
 ]
 status = "hypothesized"
 confidence = 0.99

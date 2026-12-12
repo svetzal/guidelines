@@ -1,9 +1,9 @@
 id = "guidelines.intent.return-owned-values-not-local-references"
 title = "Return owned values, not local references"
-category = "design"
-tags = ["cpp", "qt", "idioms", "language-design", "ecosystem-conventions"]
+category = "reliability"
+tags = ["cpp", "qt", "resource-management", "cleanup", "ownership"]
 relations = [
-  { type = "specializes", target = "craftsperson/use-language-and-ecosystem-idioms" },
+  { type = "specializes", target = "craftsperson/manage-resource-lifetimes-explicitly" },
 ]
 status = "hypothesized"
 confidence = 0.99

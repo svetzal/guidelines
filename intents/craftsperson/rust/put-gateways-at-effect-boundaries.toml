@@ -1,9 +1,9 @@
 id = "guidelines.intent.put-gateways-at-effect-boundaries"
 title = "Put gateway traits at effect boundaries"
-category = "design"
-tags = ["rust", "testing", "idioms", "language-design", "ecosystem-conventions"]
+category = "architecture"
+tags = ["rust", "testing", "gateways", "external-systems", "dependency-inversion"]
 relations = [
-  { type = "specializes", target = "craftsperson/use-language-and-ecosystem-idioms" },
+  { type = "specializes", target = "craftsperson/put-gateways-at-external-boundaries" },
 ]
 status = "hypothesized"
 confidence = 0.97

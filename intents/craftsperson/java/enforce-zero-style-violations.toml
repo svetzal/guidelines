@@ -1,9 +1,9 @@
 id = "guidelines.intent.enforce-zero-style-violations"
 title = "Enforce a zero-violation style gate"
-category = "delivery"
-tags = ["java", "formatting", "builds", "configuration", "reproducibility"]
+category = "quality"
+tags = ["java", "formatting", "static-analysis", "warnings", "automation"]
 relations = [
-  { type = "specializes", target = "craftsperson/make-build-configuration-explicit" },
+  { type = "specializes", target = "craftsperson/resolve-static-analysis-findings" },
 ]
 status = "hypothesized"
 confidence = 0.99

@@ -1,9 +1,9 @@
 id = "guidelines.intent.synchronize-yard-documentation"
 title = "Keep YARD documentation synchronized with implementation"
 category = "documentation"
-tags = ["ruby", "documentation", "public-api", "contracts", "consumer-guidance"]
+tags = ["ruby", "documentation", "synchronization", "behavior", "maintenance"]
 relations = [
-  { type = "specializes", target = "craftsperson/document-public-contracts" },
+  { type = "specializes", target = "craftsperson/keep-documentation-aligned" },
 ]
 status = "hypothesized"
 confidence = 1.0

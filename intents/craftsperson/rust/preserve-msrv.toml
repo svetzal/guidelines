@@ -1,9 +1,9 @@
 id = "guidelines.intent.preserve-msrv"
 title = "Preserve the minimum supported Rust version"
-category = "architecture"
-tags = ["rust", "security", "dependencies", "build-and-delivery", "trust-boundaries", "authorization"]
+category = "delivery"
+tags = ["rust", "security", "dependencies", "build-and-delivery", "compatibility", "runtime-versions"]
 relations = [
-  { type = "specializes", target = "craftsperson/enforce-security-at-trust-boundaries" },
+  { type = "specializes", target = "craftsperson/preserve-supported-platform-baselines" },
 ]
 status = "hypothesized"
 confidence = 0.99

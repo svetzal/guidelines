@@ -1,9 +1,9 @@
 id = "guidelines.intent.clarify-test-coverage-tradeoffs"
 title = "Escalate coverage tradeoffs that require business judgment"
-category = "testing"
-tags = ["clojure", "testing", "dependencies", "coverage", "risk", "critical-paths"]
+category = "collaboration"
+tags = ["clojure", "testing", "dependencies", "decision-making", "escalation", "tradeoffs"]
 relations = [
-  { type = "specializes", target = "craftsperson/use-coverage-as-a-risk-signal" },
+  { type = "specializes", target = "craftsperson/escalate-consequential-tradeoffs" },
 ]
 status = "hypothesized"
 confidence = 0.98

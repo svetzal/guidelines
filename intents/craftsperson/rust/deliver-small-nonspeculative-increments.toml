@@ -1,9 +1,9 @@
 id = "guidelines.intent.deliver-small-nonspeculative-increments"
 title = "Deliver small non-speculative increments"
-category = "design"
-tags = ["rust", "testing", "yagni", "scope-control", "maintainability"]
+category = "delivery"
+tags = ["rust", "testing", "incremental-delivery", "change-scope", "reversibility"]
 relations = [
-  { type = "specializes", target = "craftsperson/avoid-speculative-capability" },
+  { type = "specializes", target = "craftsperson/deliver-small-independent-increments" },
 ]
 status = "hypothesized"
 confidence = 0.98

@@ -1,9 +1,9 @@
 id = "guidelines.intent.check-http-failures-before-decoding"
 title = "Classify HTTP failures before decoding success data"
-category = "design"
-tags = ["typescript", "error-handling", "idioms", "language-design", "ecosystem-conventions"]
+category = "reliability"
+tags = ["typescript", "error-handling", "error-modeling", "recoverability", "contracts"]
 relations = [
-  { type = "specializes", target = "craftsperson/use-language-and-ecosystem-idioms" },
+  { type = "specializes", target = "craftsperson/model-recoverable-errors-explicitly" },
 ]
 status = "hypothesized"
 confidence = 0.92

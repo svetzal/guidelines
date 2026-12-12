@@ -1,9 +1,9 @@
 id = "guidelines.intent.gosec-security-gate"
 title = "Gate Go code on security-focused static analysis"
-category = "design"
-tags = ["go", "security", "testing", "dependencies", "static-analysis", "cohesion"]
+category = "quality"
+tags = ["go", "security", "testing", "dependencies", "static-analysis", "warnings"]
 relations = [
-  { type = "specializes", target = "craftsperson/keep-code-units-cohesive" },
+  { type = "specializes", target = "craftsperson/resolve-static-analysis-findings" },
 ]
 status = "hypothesized"
 confidence = 0.99

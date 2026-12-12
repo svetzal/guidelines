@@ -1,9 +1,9 @@
 id = "guidelines.intent.justify-dangerous-casts"
 title = "Justify type-safety escape hatches"
 category = "documentation"
-tags = ["cpp", "qt", "documentation", "synchronization", "behavior", "maintenance"]
+tags = ["cpp", "qt", "documentation", "comments", "rationale", "maintainability"]
 relations = [
-  { type = "specializes", target = "craftsperson/keep-documentation-aligned" },
+  { type = "specializes", target = "craftsperson/use-comments-to-preserve-rationale" },
 ]
 status = "hypothesized"
 confidence = 0.98

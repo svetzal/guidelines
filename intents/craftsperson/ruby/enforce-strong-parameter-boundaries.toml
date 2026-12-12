@@ -1,9 +1,9 @@
 id = "guidelines.intent.enforce-strong-parameter-boundaries"
 title = "Whitelist Rails request parameters"
 category = "architecture"
-tags = ["ruby", "security", "trust-boundaries", "authorization"]
+tags = ["ruby", "validation", "trust-boundaries", "security"]
 relations = [
-  { type = "specializes", target = "craftsperson/enforce-security-at-trust-boundaries" },
+  { type = "specializes", target = "craftsperson/validate-untrusted-input-at-boundaries" },
 ]
 status = "hypothesized"
 confidence = 1.0

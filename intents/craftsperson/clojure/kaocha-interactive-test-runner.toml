@@ -1,9 +1,9 @@
 id = "guidelines.intent.kaocha-interactive-test-runner"
 title = "Use Kaocha when richer test feedback is available"
-category = "testing"
-tags = ["clojure", "kaocha", "testing", "error-handling", "readability", "executable-specification"]
+category = "delivery"
+tags = ["clojure", "kaocha", "testing", "error-handling", "tooling", "project-management"]
 relations = [
-  { type = "specializes", target = "craftsperson/make-tests-readable-specifications" },
+  { type = "specializes", target = "craftsperson/standardize-project-tooling" },
 ]
 status = "hypothesized"
 confidence = 0.87

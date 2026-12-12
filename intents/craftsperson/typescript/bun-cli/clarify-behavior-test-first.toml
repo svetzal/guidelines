@@ -1,9 +1,9 @@
 id = "guidelines.intent.clarify-behavior-test-first"
 title = "Clarify intended behavior with a failing test"
-category = "collaboration"
-tags = ["typescript", "bun", "cli", "testing", "requirements", "decision-making"]
+category = "testing"
+tags = ["typescript", "bun", "cli", "testing", "tdd", "red-green-refactor"]
 relations = [
-  { type = "specializes", target = "craftsperson/clarify-ambiguous-intent-before-implementation" },
+  { type = "specializes", target = "craftsperson/develop-behavior-red-green-refactor" },
 ]
 status = "hypothesized"
 confidence = 0.97

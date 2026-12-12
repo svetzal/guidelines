@@ -1,9 +1,9 @@
 id = "guidelines.intent.timestamp-persisted-schemas"
 title = "Timestamp persisted schemas"
 category = "reliability"
-tags = ["elixir", "phoenix", "persistence", "concurrency", "structured-concurrency", "cancellation"]
+tags = ["elixir", "phoenix", "persistence", "data-integrity", "transactions", "database-constraints"]
 relations = [
-  { type = "specializes", target = "craftsperson/structure-concurrent-lifetimes" },
+  { type = "specializes", target = "craftsperson/protect-persistent-data-integrity" },
 ]
 status = "hypothesized"
 confidence = 0.86

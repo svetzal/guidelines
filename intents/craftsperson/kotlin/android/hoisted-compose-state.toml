@@ -1,9 +1,9 @@
 id = "guidelines.intent.hoisted-compose-state"
 title = "Keep Compose UI reusable through explicit state ownership"
-category = "reliability"
-tags = ["kotlin", "android", "testing", "resource-management", "cleanup", "ownership"]
+category = "design"
+tags = ["kotlin", "android", "testing", "idioms", "language-design", "ecosystem-conventions"]
 relations = [
-  { type = "specializes", target = "craftsperson/manage-resource-lifetimes-explicitly" },
+  { type = "specializes", target = "craftsperson/use-language-and-ecosystem-idioms" },
 ]
 status = "hypothesized"
 confidence = 0.99

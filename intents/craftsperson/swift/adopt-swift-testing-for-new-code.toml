@@ -1,9 +1,9 @@
 id = "guidelines.intent.adopt-swift-testing-for-new-code"
 title = "Use Swift Testing for new behavior tests"
-category = "testing"
-tags = ["swift", "testing", "coverage", "risk", "critical-paths"]
+category = "delivery"
+tags = ["swift", "testing", "tooling", "project-management", "repeatability"]
 relations = [
-  { type = "specializes", target = "craftsperson/use-coverage-as-a-risk-signal" },
+  { type = "specializes", target = "craftsperson/standardize-project-tooling" },
 ]
 status = "hypothesized"
 confidence = 0.96

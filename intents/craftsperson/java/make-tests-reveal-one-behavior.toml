@@ -1,9 +1,9 @@
 id = "guidelines.intent.make-tests-reveal-one-behavior"
 title = "Make each test reveal one behavior"
-category = "design"
-tags = ["java", "testing", "error-handling", "cohesion", "single-responsibility", "maintainability"]
+category = "testing"
+tags = ["java", "testing", "error-handling", "readability", "executable-specification", "behavior"]
 relations = [
-  { type = "specializes", target = "craftsperson/keep-code-units-cohesive" },
+  { type = "specializes", target = "craftsperson/make-tests-readable-specifications" },
 ]
 status = "hypothesized"
 confidence = 0.97

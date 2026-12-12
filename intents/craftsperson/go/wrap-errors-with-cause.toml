@@ -1,9 +1,9 @@
 id = "guidelines.intent.wrap-errors-with-cause"
 title = "Add operational context without losing error identity"
-category = "design"
-tags = ["go", "testing", "error-handling", "idioms", "language-design", "ecosystem-conventions"]
+category = "reliability"
+tags = ["go", "testing", "error-handling", "diagnostics", "observability"]
 relations = [
-  { type = "specializes", target = "craftsperson/use-language-and-ecosystem-idioms" },
+  { type = "specializes", target = "craftsperson/preserve-error-context" },
 ]
 status = "hypothesized"
 confidence = 0.99

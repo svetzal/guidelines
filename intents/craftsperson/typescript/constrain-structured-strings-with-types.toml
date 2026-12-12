@@ -1,9 +1,9 @@
 id = "guidelines.intent.constrain-structured-strings-with-types"
 title = "Constrain structured strings with template literal types"
 category = "design"
-tags = ["typescript", "formatting", "abstraction", "evidence", "duplication"]
+tags = ["typescript", "formatting", "domain-modeling", "type-safety", "invariants"]
 relations = [
-  { type = "specializes", target = "craftsperson/delay-abstraction-until-evidence" },
+  { type = "specializes", target = "craftsperson/make-invalid-states-explicit" },
 ]
 status = "hypothesized"
 confidence = 0.86

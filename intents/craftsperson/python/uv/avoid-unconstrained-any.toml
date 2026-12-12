@@ -1,9 +1,9 @@
 id = "guidelines.intent.avoid-unconstrained-any"
 title = "Avoid unconstrained Any in typed code"
 category = "design"
-tags = ["python", "uv", "dependencies", "static-analysis", "composition", "inheritance"]
+tags = ["python", "uv", "dependencies", "static-analysis", "domain-modeling", "type-safety"]
 relations = [
-  { type = "specializes", target = "craftsperson/prefer-composition-over-inheritance" },
+  { type = "specializes", target = "craftsperson/make-invalid-states-explicit" },
 ]
 status = "hypothesized"
 confidence = 0.98

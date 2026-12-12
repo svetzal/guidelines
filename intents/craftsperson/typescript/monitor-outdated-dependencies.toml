@@ -1,9 +1,9 @@
 id = "guidelines.intent.monitor-outdated-dependencies"
 title = "Monitor dependency version drift"
 category = "dependencies"
-tags = ["typescript", "security", "dependencies", "reproducibility", "lockfiles", "build-stability"]
+tags = ["typescript", "security", "dependencies", "vulnerability-management", "lifecycle-risk"]
 relations = [
-  { type = "specializes", target = "craftsperson/make-dependency-resolution-reproducible" },
+  { type = "specializes", target = "craftsperson/audit-dependency-risk" },
 ]
 status = "hypothesized"
 confidence = 0.94

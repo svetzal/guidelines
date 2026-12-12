@@ -1,9 +1,9 @@
 id = "guidelines.intent.readable-kotlin-scope-functions"
 title = "Use scope functions only when their semantics clarify the flow"
-category = "collaboration"
-tags = ["kotlin", "testing", "requirements", "decision-making", "ambiguity"]
+category = "design"
+tags = ["kotlin", "testing", "readability", "clarity", "maintainability"]
 relations = [
-  { type = "specializes", target = "craftsperson/clarify-ambiguous-intent-before-implementation" },
+  { type = "specializes", target = "craftsperson/optimize-code-for-human-readers" },
 ]
 status = "hypothesized"
 confidence = 0.91

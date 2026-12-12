@@ -1,9 +1,9 @@
 id = "guidelines.intent.keep-gateways-logicless"
 title = "Keep gateways as logicless adapters"
-category = "testing"
-tags = ["python", "uv", "testing", "gateways", "unit-testing", "test-value"]
+category = "architecture"
+tags = ["python", "uv", "testing", "gateways", "business-logic", "separation-of-concerns"]
 relations = [
-  { type = "specializes", target = "craftsperson/do-not-unit-test-logicless-gateways" },
+  { type = "specializes", target = "craftsperson/keep-gateways-logic-free" },
 ]
 status = "hypothesized"
 confidence = 0.99

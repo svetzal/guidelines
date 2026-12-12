@@ -1,9 +1,9 @@
 id = "guidelines.intent.use-lockfiles-and-semver-ranges-by-artifact"
 title = "Use dependency resolution appropriate to the artifact"
-category = "delivery"
-tags = ["rust", "dependencies", "build-and-delivery", "version-control", "history", "rationale"]
+category = "dependencies"
+tags = ["rust", "dependencies", "build-and-delivery", "reproducibility", "lockfiles", "build-stability"]
 relations = [
-  { type = "specializes", target = "craftsperson/write-descriptive-commit-messages" },
+  { type = "specializes", target = "craftsperson/make-dependency-resolution-reproducible" },
 ]
 status = "hypothesized"
 confidence = 0.97

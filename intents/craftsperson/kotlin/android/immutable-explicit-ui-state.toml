@@ -1,9 +1,9 @@
 id = "guidelines.intent.immutable-explicit-ui-state"
 title = "Preserve stable and exhaustive UI state models"
 category = "design"
-tags = ["kotlin", "android", "idioms", "language-design", "ecosystem-conventions"]
+tags = ["kotlin", "android", "domain-modeling", "type-safety", "invariants"]
 relations = [
-  { type = "specializes", target = "craftsperson/use-language-and-ecosystem-idioms" },
+  { type = "specializes", target = "craftsperson/make-invalid-states-explicit" },
 ]
 status = "hypothesized"
 confidence = 0.99

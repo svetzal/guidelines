@@ -1,9 +1,9 @@
 id = "guidelines.intent.separate-unit-and-integration-tests"
 title = "Separate fast unit feedback from integration coverage"
 category = "testing"
-tags = ["typescript", "testing", "dependencies", "error-handling", "coverage", "risk"]
+tags = ["typescript", "testing", "dependencies", "error-handling", "test-strategy", "test-pyramid"]
 relations = [
-  { type = "specializes", target = "craftsperson/use-coverage-as-a-risk-signal" },
+  { type = "specializes", target = "craftsperson/use-purpose-specific-test-layers" },
 ]
 status = "hypothesized"
 confidence = 0.97

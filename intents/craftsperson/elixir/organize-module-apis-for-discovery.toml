@@ -1,9 +1,9 @@
 id = "guidelines.intent.organize-module-apis-for-discovery"
 title = "Organize module APIs for discovery"
 category = "design"
-tags = ["elixir", "dependencies", "idioms", "language-design", "ecosystem-conventions"]
+tags = ["elixir", "dependencies", "navigability", "module-boundaries", "project-structure"]
 relations = [
-  { type = "specializes", target = "craftsperson/use-language-and-ecosystem-idioms" },
+  { type = "specializes", target = "craftsperson/place-code-where-readers-will-look" },
 ]
 status = "hypothesized"
 confidence = 0.96

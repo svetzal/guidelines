@@ -1,9 +1,9 @@
 id = "guidelines.intent.minimize-livecomponent-boundaries"
 title = "Minimize LiveComponent boundaries"
-category = "reliability"
-tags = ["elixir", "phoenix", "testing", "resource-management", "cleanup", "ownership"]
+category = "design"
+tags = ["elixir", "phoenix", "testing", "simplicity", "design-priorities", "maintainability"]
 relations = [
-  { type = "specializes", target = "craftsperson/manage-resource-lifetimes-explicitly" },
+  { type = "specializes", target = "craftsperson/apply-simple-design-priorities" },
 ]
 status = "hypothesized"
 confidence = 0.9

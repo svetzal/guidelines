@@ -1,9 +1,9 @@
 id = "guidelines.intent.use-native-annotation-syntax"
 title = "Use native modern annotation syntax"
 category = "design"
-tags = ["python", "uv", "domain-modeling", "type-safety", "invariants"]
+tags = ["python", "uv", "idioms", "language-design", "ecosystem-conventions"]
 relations = [
-  { type = "specializes", target = "craftsperson/make-invalid-states-explicit" },
+  { type = "specializes", target = "craftsperson/use-language-and-ecosystem-idioms" },
 ]
 status = "hypothesized"
 confidence = 0.99

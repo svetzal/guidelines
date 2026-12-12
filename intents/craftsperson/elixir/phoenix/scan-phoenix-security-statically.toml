@@ -1,9 +1,9 @@
 id = "guidelines.intent.scan-phoenix-security-statically"
 title = "Scan Phoenix security statically"
-category = "design"
+category = "quality"
 tags = ["elixir", "phoenix", "security", "testing", "dependencies", "build-and-delivery"]
 relations = [
-  { type = "specializes", target = "craftsperson/use-language-and-ecosystem-idioms" },
+  { type = "specializes", target = "craftsperson/resolve-static-analysis-findings" },
 ]
 status = "hypothesized"
 confidence = 0.98

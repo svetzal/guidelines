@@ -1,9 +1,9 @@
 id = "guidelines.intent.run-static-defect-and-style-analysis"
 title = "Run static defect and style analysis"
-category = "design"
-tags = ["csharp", "idioms", "language-design", "ecosystem-conventions"]
+category = "quality"
+tags = ["csharp", "static-analysis", "warnings", "automation"]
 relations = [
-  { type = "specializes", target = "craftsperson/use-language-and-ecosystem-idioms" },
+  { type = "specializes", target = "craftsperson/resolve-static-analysis-findings" },
 ]
 status = "hypothesized"
 confidence = 0.99

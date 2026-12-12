@@ -1,9 +1,9 @@
 id = "guidelines.intent.keep-modules-cohesive"
 title = "Keep modules cohesive"
-category = "documentation"
-tags = ["elixir", "phoenix", "documentation", "dependencies", "synchronization", "behavior"]
+category = "design"
+tags = ["elixir", "phoenix", "documentation", "dependencies", "cohesion", "single-responsibility"]
 relations = [
-  { type = "specializes", target = "craftsperson/keep-documentation-aligned" },
+  { type = "specializes", target = "craftsperson/keep-code-units-cohesive" },
 ]
 status = "hypothesized"
 confidence = 0.95

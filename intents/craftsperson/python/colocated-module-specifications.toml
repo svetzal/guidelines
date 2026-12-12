@@ -1,9 +1,9 @@
 id = "guidelines.intent.colocated-module-specifications"
 title = "Keep each module's executable specification beside it"
-category = "testing"
-tags = ["python", "testing", "dependencies", "coverage", "risk", "critical-paths"]
+category = "design"
+tags = ["python", "testing", "dependencies", "navigability", "module-boundaries", "project-structure"]
 relations = [
-  { type = "specializes", target = "craftsperson/use-coverage-as-a-risk-signal" },
+  { type = "specializes", target = "craftsperson/place-code-where-readers-will-look" },
 ]
 status = "hypothesized"
 confidence = 1.0

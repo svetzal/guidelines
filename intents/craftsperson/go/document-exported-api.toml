@@ -1,9 +1,9 @@
 id = "guidelines.intent.document-exported-api"
 title = "Document every exported Go contract"
 category = "documentation"
-tags = ["go", "documentation", "dependencies", "synchronization", "behavior", "maintenance"]
+tags = ["go", "documentation", "dependencies", "public-api", "contracts", "consumer-guidance"]
 relations = [
-  { type = "specializes", target = "craftsperson/keep-documentation-aligned" },
+  { type = "specializes", target = "craftsperson/document-public-contracts" },
 ]
 status = "hypothesized"
 confidence = 0.99

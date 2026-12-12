@@ -1,9 +1,9 @@
 id = "guidelines.intent.constrain-templates-with-concepts"
 title = "Constrain templates with concepts"
 category = "design"
-tags = ["cpp", "qt", "idioms", "language-design", "ecosystem-conventions"]
+tags = ["cpp", "qt", "domain-modeling", "type-safety", "invariants"]
 relations = [
-  { type = "specializes", target = "craftsperson/use-language-and-ecosystem-idioms" },
+  { type = "specializes", target = "craftsperson/make-invalid-states-explicit" },
 ]
 status = "hypothesized"
 confidence = 0.98

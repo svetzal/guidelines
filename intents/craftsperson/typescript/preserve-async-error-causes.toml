@@ -1,9 +1,9 @@
 id = "guidelines.intent.preserve-async-error-causes"
 title = "Translate asynchronous failures without losing their cause"
 category = "reliability"
-tags = ["typescript", "concurrency", "error-handling", "structured-concurrency", "cancellation"]
+tags = ["typescript", "concurrency", "error-handling", "diagnostics", "observability"]
 relations = [
-  { type = "specializes", target = "craftsperson/structure-concurrent-lifetimes" },
+  { type = "specializes", target = "craftsperson/preserve-error-context" },
 ]
 status = "hypothesized"
 confidence = 0.97

@@ -1,9 +1,9 @@
 id = "guidelines.intent.ktor-route-integration-tests"
 title = "Exercise Ktor routes through the application boundary"
-category = "quality"
-tags = ["kotlin", "testing", "verification", "completion", "evidence"]
+category = "testing"
+tags = ["kotlin", "testing", "test-strategy", "test-pyramid", "risk-based-testing"]
 relations = [
-  { type = "specializes", target = "craftsperson/verify-before-declaring-completion" },
+  { type = "specializes", target = "craftsperson/use-purpose-specific-test-layers" },
 ]
 status = "hypothesized"
 confidence = 0.99

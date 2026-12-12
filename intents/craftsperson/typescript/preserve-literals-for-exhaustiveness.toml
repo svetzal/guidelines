@@ -1,9 +1,9 @@
 id = "guidelines.intent.preserve-literals-for-exhaustiveness"
 title = "Preserve literal sets for exhaustive handling"
 category = "design"
-tags = ["typescript", "idioms", "language-design", "ecosystem-conventions"]
+tags = ["typescript", "domain-modeling", "type-safety", "invariants"]
 relations = [
-  { type = "specializes", target = "craftsperson/use-language-and-ecosystem-idioms" },
+  { type = "specializes", target = "craftsperson/make-invalid-states-explicit" },
 ]
 status = "hypothesized"
 confidence = 0.97

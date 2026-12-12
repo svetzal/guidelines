@@ -1,9 +1,9 @@
 id = "guidelines.intent.human-owned-performance-tradeoffs"
 title = "Keep product-sensitive performance tradeoffs human-owned"
-category = "performance"
-tags = ["kotlin", "android", "performance", "profiling", "evidence", "optimization"]
+category = "collaboration"
+tags = ["kotlin", "android", "performance", "decision-making", "escalation", "tradeoffs"]
 relations = [
-  { type = "specializes", target = "craftsperson/optimize-from-measurement" },
+  { type = "specializes", target = "craftsperson/escalate-consequential-tradeoffs" },
 ]
 status = "hypothesized"
 confidence = 0.99

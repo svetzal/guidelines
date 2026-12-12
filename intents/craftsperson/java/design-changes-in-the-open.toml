@@ -1,9 +1,9 @@
 id = "guidelines.intent.design-changes-in-the-open"
 title = "Design changes in the open"
-category = "architecture"
-tags = ["java", "functional-core", "side-effects", "separation-of-concerns"]
+category = "collaboration"
+tags = ["java", "decision-making", "escalation", "tradeoffs"]
 relations = [
-  { type = "specializes", target = "craftsperson/isolate-functional-core-from-effects" },
+  { type = "specializes", target = "craftsperson/escalate-consequential-tradeoffs" },
 ]
 status = "hypothesized"
 confidence = 0.96

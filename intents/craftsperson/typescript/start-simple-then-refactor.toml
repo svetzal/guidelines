@@ -1,9 +1,9 @@
 id = "guidelines.intent.start-simple-then-refactor"
 title = "Start with the simplest working design, then refactor"
-category = "refactoring"
-tags = ["typescript", "concurrency", "testing", "behavior-preservation", "small-steps", "test-safety"]
+category = "design"
+tags = ["typescript", "concurrency", "testing", "simplicity", "design-priorities", "maintainability"]
 relations = [
-  { type = "specializes", target = "craftsperson/preserve-behavior-during-refactoring" },
+  { type = "specializes", target = "craftsperson/apply-simple-design-priorities" },
 ]
 status = "hypothesized"
 confidence = 0.97

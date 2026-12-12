@@ -1,9 +1,9 @@
 id = "guidelines.intent.type-public-api-contracts"
 title = "Type public API contracts"
-category = "quality"
-tags = ["python", "uv", "verification", "completion", "evidence"]
+category = "documentation"
+tags = ["python", "uv", "public-api", "contracts", "consumer-guidance"]
 relations = [
-  { type = "specializes", target = "craftsperson/verify-before-declaring-completion" },
+  { type = "specializes", target = "craftsperson/document-public-contracts" },
 ]
 status = "hypothesized"
 confidence = 0.99

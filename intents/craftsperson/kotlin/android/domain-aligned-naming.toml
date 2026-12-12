@@ -1,9 +1,9 @@
 id = "guidelines.intent.domain-aligned-naming"
 title = "Preserve business meaning in code vocabulary"
 category = "design"
-tags = ["kotlin", "android", "dependencies", "idioms", "language-design", "ecosystem-conventions"]
+tags = ["kotlin", "android", "dependencies", "readability", "clarity", "maintainability"]
 relations = [
-  { type = "specializes", target = "craftsperson/use-language-and-ecosystem-idioms" },
+  { type = "specializes", target = "craftsperson/optimize-code-for-human-readers" },
 ]
 status = "hypothesized"
 confidence = 0.96

@@ -1,9 +1,9 @@
 id = "guidelines.intent.reserve-exceptions-for-exceptional-failures"
 title = "Reserve exceptions for exceptional failures"
-category = "design"
-tags = ["cpp", "qt", "error-handling", "domain-modeling", "type-safety", "invariants"]
+category = "reliability"
+tags = ["cpp", "qt", "error-handling", "error-modeling", "recoverability", "contracts"]
 relations = [
-  { type = "specializes", target = "craftsperson/make-invalid-states-explicit" },
+  { type = "specializes", target = "craftsperson/model-recoverable-errors-explicitly" },
 ]
 status = "hypothesized"
 confidence = 0.98

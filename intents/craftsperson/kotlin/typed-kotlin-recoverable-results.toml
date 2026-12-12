@@ -1,9 +1,9 @@
 id = "guidelines.intent.typed-kotlin-recoverable-results"
 title = "Model recoverable outcomes as exhaustive result values"
-category = "design"
-tags = ["kotlin", "error-handling", "domain-modeling", "type-safety", "invariants"]
+category = "reliability"
+tags = ["kotlin", "error-handling", "error-modeling", "recoverability", "contracts"]
 relations = [
-  { type = "specializes", target = "craftsperson/make-invalid-states-explicit" },
+  { type = "specializes", target = "craftsperson/model-recoverable-errors-explicitly" },
 ]
 status = "hypothesized"
 confidence = 0.99

@@ -1,9 +1,9 @@
 id = "guidelines.intent.co-locate-specs-with-modules"
 title = "Co-locate specifications with their modules"
-category = "testing"
-tags = ["python", "uv", "testing", "dependencies", "readability", "executable-specification"]
+category = "design"
+tags = ["python", "uv", "testing", "dependencies", "navigability", "module-boundaries"]
 relations = [
-  { type = "specializes", target = "craftsperson/make-tests-readable-specifications" },
+  { type = "specializes", target = "craftsperson/place-code-where-readers-will-look" },
 ]
 status = "hypothesized"
 confidence = 0.99

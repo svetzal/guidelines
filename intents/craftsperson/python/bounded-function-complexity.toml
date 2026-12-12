@@ -1,9 +1,9 @@
 id = "guidelines.intent.bounded-function-complexity"
 title = "Keep each function below the agreed complexity ceiling"
-category = "delivery"
-tags = ["python", "testing", "version-control", "history", "rationale"]
+category = "design"
+tags = ["python", "testing", "cohesion", "single-responsibility", "maintainability"]
 relations = [
-  { type = "specializes", target = "craftsperson/write-descriptive-commit-messages" },
+  { type = "specializes", target = "craftsperson/keep-code-units-cohesive" },
 ]
 status = "hypothesized"
 confidence = 0.99

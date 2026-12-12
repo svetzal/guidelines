@@ -1,9 +1,9 @@
 id = "guidelines.intent.targeted-kotlin-inlining"
 title = "Inline only performance-critical Kotlin abstractions"
-category = "design"
-tags = ["kotlin", "performance", "idioms", "language-design", "ecosystem-conventions"]
+category = "performance"
+tags = ["kotlin", "performance", "profiling", "evidence", "optimization"]
 relations = [
-  { type = "specializes", target = "craftsperson/use-language-and-ecosystem-idioms" },
+  { type = "specializes", target = "craftsperson/optimize-from-measurement" },
 ]
 status = "hypothesized"
 confidence = 0.9

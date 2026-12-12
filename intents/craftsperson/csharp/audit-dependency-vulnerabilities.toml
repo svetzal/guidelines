@@ -1,9 +1,9 @@
 id = "guidelines.intent.audit-dependency-vulnerabilities"
 title = "Audit dependency vulnerabilities before delivery"
-category = "design"
-tags = ["csharp", "security", "dependencies", "build-and-delivery", "idioms", "language-design"]
+category = "dependencies"
+tags = ["csharp", "security", "dependencies", "build-and-delivery", "vulnerability-management", "lifecycle-risk"]
 relations = [
-  { type = "specializes", target = "craftsperson/use-language-and-ecosystem-idioms" },
+  { type = "specializes", target = "craftsperson/audit-dependency-risk" },
 ]
 status = "hypothesized"
 confidence = 0.99

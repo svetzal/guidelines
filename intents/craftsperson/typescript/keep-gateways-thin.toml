@@ -1,9 +1,9 @@
 id = "guidelines.intent.keep-gateways-thin"
 title = "Keep gateways thin and free of business logic"
 category = "architecture"
-tags = ["typescript", "testing", "gateways", "external-systems", "dependency-inversion"]
+tags = ["typescript", "testing", "gateways", "business-logic", "separation-of-concerns"]
 relations = [
-  { type = "specializes", target = "craftsperson/put-gateways-at-external-boundaries" },
+  { type = "specializes", target = "craftsperson/keep-gateways-logic-free" },
 ]
 status = "hypothesized"
 confidence = 0.99

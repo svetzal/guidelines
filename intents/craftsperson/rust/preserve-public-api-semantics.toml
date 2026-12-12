@@ -1,9 +1,9 @@
 id = "guidelines.intent.preserve-public-api-semantics"
 title = "Preserve public API and SemVer promises"
-category = "architecture"
-tags = ["rust", "concurrency", "security", "trust-boundaries", "authorization"]
+category = "refactoring"
+tags = ["rust", "concurrency", "security", "behavior-preservation", "small-steps", "test-safety"]
 relations = [
-  { type = "specializes", target = "craftsperson/enforce-security-at-trust-boundaries" },
+  { type = "specializes", target = "craftsperson/preserve-behavior-during-refactoring" },
 ]
 status = "hypothesized"
 confidence = 0.99

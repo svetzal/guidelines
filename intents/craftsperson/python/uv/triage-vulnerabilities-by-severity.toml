@@ -1,9 +1,9 @@
 id = "guidelines.intent.triage-vulnerabilities-by-severity"
 title = "Triage vulnerability findings by severity"
-category = "documentation"
-tags = ["python", "uv", "security", "documentation", "synchronization", "behavior"]
+category = "dependencies"
+tags = ["python", "uv", "security", "documentation", "vulnerability-management", "lifecycle-risk"]
 relations = [
-  { type = "specializes", target = "craftsperson/keep-documentation-aligned" },
+  { type = "specializes", target = "craftsperson/audit-dependency-risk" },
 ]
 status = "hypothesized"
 confidence = 0.99

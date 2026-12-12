@@ -1,9 +1,9 @@
 id = "guidelines.intent.escalate-performance-clarity-tradeoffs"
 title = "Escalate performance changes that compromise clarity"
-category = "performance"
-tags = ["typescript", "performance", "profiling", "evidence", "optimization"]
+category = "collaboration"
+tags = ["typescript", "performance", "decision-making", "escalation", "tradeoffs"]
 relations = [
-  { type = "specializes", target = "craftsperson/optimize-from-measurement" },
+  { type = "specializes", target = "craftsperson/escalate-consequential-tradeoffs" },
 ]
 status = "hypothesized"
 confidence = 0.99

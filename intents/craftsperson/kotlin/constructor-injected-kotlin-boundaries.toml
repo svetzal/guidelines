@@ -1,9 +1,9 @@
 id = "guidelines.intent.constructor-injected-kotlin-boundaries"
 title = "Make service dependencies explicit at construction"
-category = "design"
-tags = ["kotlin", "testing", "dependencies", "idioms", "language-design", "ecosystem-conventions"]
+category = "architecture"
+tags = ["kotlin", "testing", "dependencies", "gateways", "external-systems", "dependency-inversion"]
 relations = [
-  { type = "specializes", target = "craftsperson/use-language-and-ecosystem-idioms" },
+  { type = "specializes", target = "craftsperson/put-gateways-at-external-boundaries" },
 ]
 status = "hypothesized"
 confidence = 0.98

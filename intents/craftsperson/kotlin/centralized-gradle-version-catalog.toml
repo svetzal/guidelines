@@ -1,9 +1,9 @@
 id = "guidelines.intent.centralized-gradle-version-catalog"
 title = "Centralize dependency coordinates in a Gradle version catalog"
-category = "delivery"
-tags = ["kotlin", "gradle", "security", "testing", "dependencies", "builds"]
+category = "dependencies"
+tags = ["kotlin", "gradle", "security", "testing", "dependencies", "reproducibility"]
 relations = [
-  { type = "specializes", target = "craftsperson/make-build-configuration-explicit" },
+  { type = "specializes", target = "craftsperson/make-dependency-resolution-reproducible" },
 ]
 status = "hypothesized"
 confidence = 0.99

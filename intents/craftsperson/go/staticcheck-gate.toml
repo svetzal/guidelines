@@ -1,9 +1,9 @@
 id = "guidelines.intent.staticcheck-gate"
 title = "Gate changes on advanced Go static analysis"
-category = "design"
-tags = ["go", "testing", "dependencies", "static-analysis", "performance", "idioms"]
+category = "quality"
+tags = ["go", "testing", "dependencies", "static-analysis", "performance", "warnings"]
 relations = [
-  { type = "specializes", target = "craftsperson/use-language-and-ecosystem-idioms" },
+  { type = "specializes", target = "craftsperson/resolve-static-analysis-findings" },
 ]
 status = "hypothesized"
 confidence = 0.98

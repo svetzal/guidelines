@@ -1,9 +1,9 @@
 id = "guidelines.intent.resolve-consequential-uncertainty-with-the-user"
 title = "Resolve consequential uncertainty with the user"
-category = "testing"
-tags = ["swift", "edge-cases", "failure-paths", "risk-based-testing"]
+category = "collaboration"
+tags = ["swift", "requirements", "decision-making", "ambiguity"]
 relations = [
-  { type = "specializes", target = "craftsperson/cover-edge-cases-and-failure-paths" },
+  { type = "specializes", target = "craftsperson/clarify-ambiguous-intent-before-implementation" },
 ]
 status = "hypothesized"
 confidence = 1.0

@@ -1,9 +1,9 @@
 id = "guidelines.intent.current-platform-compatibility"
 title = "Stay compatible with the evolving Android platform"
-category = "design"
-tags = ["kotlin", "android", "idioms", "language-design", "ecosystem-conventions"]
+category = "delivery"
+tags = ["kotlin", "android", "compatibility", "runtime-versions", "platform-support"]
 relations = [
-  { type = "specializes", target = "craftsperson/use-language-and-ecosystem-idioms" },
+  { type = "specializes", target = "craftsperson/preserve-supported-platform-baselines" },
 ]
 status = "hypothesized"
 confidence = 0.98

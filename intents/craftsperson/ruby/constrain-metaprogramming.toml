@@ -1,9 +1,9 @@
 id = "guidelines.intent.constrain-metaprogramming"
 title = "Use metaprogramming only for substantial interface gains"
 category = "design"
-tags = ["ruby", "idioms", "language-design", "ecosystem-conventions"]
+tags = ["ruby", "readability", "clarity", "maintainability"]
 relations = [
-  { type = "specializes", target = "craftsperson/use-language-and-ecosystem-idioms" },
+  { type = "specializes", target = "craftsperson/optimize-code-for-human-readers" },
 ]
 status = "hypothesized"
 confidence = 1.0

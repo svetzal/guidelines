@@ -1,9 +1,9 @@
 id = "guidelines.intent.preserve-cross-platform-execution"
 title = "Preserve execution across target platforms"
-category = "design"
+category = "delivery"
 tags = ["typescript", "bun", "cli", "testing", "dependencies", "build-and-delivery"]
 relations = [
-  { type = "specializes", target = "craftsperson/use-language-and-ecosystem-idioms" },
+  { type = "specializes", target = "craftsperson/preserve-supported-platform-baselines" },
 ]
 status = "hypothesized"
 confidence = 0.98

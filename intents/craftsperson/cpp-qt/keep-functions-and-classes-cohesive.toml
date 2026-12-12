@@ -1,9 +1,9 @@
 id = "guidelines.intent.keep-functions-and-classes-cohesive"
 title = "Keep code behaviorally cohesive"
 category = "design"
-tags = ["cpp", "qt", "idioms", "language-design", "ecosystem-conventions"]
+tags = ["cpp", "qt", "cohesion", "single-responsibility", "maintainability"]
 relations = [
-  { type = "specializes", target = "craftsperson/use-language-and-ecosystem-idioms" },
+  { type = "specializes", target = "craftsperson/keep-code-units-cohesive" },
 ]
 status = "hypothesized"
 confidence = 0.96

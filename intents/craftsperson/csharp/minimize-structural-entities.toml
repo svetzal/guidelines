@@ -1,9 +1,9 @@
 id = "guidelines.intent.minimize-structural-entities"
 title = "Minimize structural entities"
 category = "design"
-tags = ["csharp", "testing", "cohesion", "single-responsibility", "maintainability"]
+tags = ["csharp", "testing", "simplicity", "design-priorities", "maintainability"]
 relations = [
-  { type = "specializes", target = "craftsperson/keep-code-units-cohesive" },
+  { type = "specializes", target = "craftsperson/apply-simple-design-priorities" },
 ]
 status = "hypothesized"
 confidence = 0.98

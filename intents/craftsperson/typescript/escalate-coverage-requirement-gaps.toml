@@ -1,9 +1,9 @@
 id = "guidelines.intent.escalate-coverage-requirement-gaps"
 title = "Escalate requirement gaps exposed by tests"
-category = "testing"
-tags = ["typescript", "testing", "coverage", "risk", "critical-paths"]
+category = "collaboration"
+tags = ["typescript", "testing", "requirements", "decision-making", "ambiguity"]
 relations = [
-  { type = "specializes", target = "craftsperson/use-coverage-as-a-risk-signal" },
+  { type = "specializes", target = "craftsperson/clarify-ambiguous-intent-before-implementation" },
 ]
 status = "hypothesized"
 confidence = 0.99

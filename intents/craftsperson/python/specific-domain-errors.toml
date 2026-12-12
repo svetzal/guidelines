@@ -1,9 +1,9 @@
 id = "guidelines.intent.specific-domain-errors"
 title = "Expose precise and documented failure contracts"
-category = "documentation"
-tags = ["python", "concurrency", "testing", "documentation", "error-handling", "synchronization"]
+category = "reliability"
+tags = ["python", "concurrency", "testing", "documentation", "error-handling", "error-modeling"]
 relations = [
-  { type = "specializes", target = "craftsperson/keep-documentation-aligned" },
+  { type = "specializes", target = "craftsperson/model-recoverable-errors-explicitly" },
 ]
 status = "hypothesized"
 confidence = 1.0

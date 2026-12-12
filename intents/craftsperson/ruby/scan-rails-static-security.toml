@@ -1,9 +1,9 @@
 id = "guidelines.intent.scan-rails-static-security"
 title = "Statically scan Rails changes for security defects"
-category = "architecture"
-tags = ["ruby", "security", "testing", "static-analysis", "build-and-delivery", "trust-boundaries"]
+category = "quality"
+tags = ["ruby", "security", "testing", "static-analysis", "build-and-delivery", "warnings"]
 relations = [
-  { type = "specializes", target = "craftsperson/enforce-security-at-trust-boundaries" },
+  { type = "specializes", target = "craftsperson/resolve-static-analysis-findings" },
 ]
 status = "hypothesized"
 confidence = 1.0

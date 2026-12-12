@@ -1,9 +1,9 @@
 id = "guidelines.intent.run-doctests-alongside-nextest"
 title = "Run doctests alongside cargo nextest"
-category = "delivery"
-tags = ["rust", "cargo", "testing", "documentation", "tooling", "project-management"]
+category = "quality"
+tags = ["rust", "cargo", "testing", "documentation", "test-gate", "completion"]
 relations = [
-  { type = "specializes", target = "craftsperson/standardize-project-tooling" },
+  { type = "specializes", target = "craftsperson/require-passing-tests-before-completion" },
 ]
 status = "hypothesized"
 confidence = 0.99

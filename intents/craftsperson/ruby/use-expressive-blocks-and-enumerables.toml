@@ -1,9 +1,9 @@
 id = "guidelines.intent.use-expressive-blocks-and-enumerables"
 title = "Express collection transformations with Ruby enumerables"
-category = "collaboration"
-tags = ["ruby", "concurrency", "requirements", "decision-making", "ambiguity"]
+category = "design"
+tags = ["ruby", "concurrency", "idioms", "language-design", "ecosystem-conventions"]
 relations = [
-  { type = "specializes", target = "craftsperson/clarify-ambiguous-intent-before-implementation" },
+  { type = "specializes", target = "craftsperson/use-language-and-ecosystem-idioms" },
 ]
 status = "hypothesized"
 confidence = 0.98

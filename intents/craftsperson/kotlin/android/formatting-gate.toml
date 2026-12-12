@@ -1,9 +1,9 @@
 id = "guidelines.intent.formatting-gate"
 title = "Prevent formatting drift from entering completed work"
-category = "design"
-tags = ["kotlin", "android", "formatting", "idioms", "language-design", "ecosystem-conventions"]
+category = "quality"
+tags = ["kotlin", "android", "formatting", "automation", "consistency"]
 relations = [
-  { type = "specializes", target = "craftsperson/use-language-and-ecosystem-idioms" },
+  { type = "specializes", target = "craftsperson/require-canonical-formatting" },
 ]
 status = "hypothesized"
 confidence = 1

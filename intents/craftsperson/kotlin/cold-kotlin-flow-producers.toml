@@ -1,9 +1,9 @@
 id = "guidelines.intent.cold-kotlin-flow-producers"
 title = "Keep deferred stream production cold by default"
-category = "reliability"
-tags = ["kotlin", "persistence", "build-and-delivery", "resource-management", "cleanup", "ownership"]
+category = "design"
+tags = ["kotlin", "persistence", "build-and-delivery", "idioms", "language-design", "ecosystem-conventions"]
 relations = [
-  { type = "specializes", target = "craftsperson/manage-resource-lifetimes-explicitly" },
+  { type = "specializes", target = "craftsperson/use-language-and-ecosystem-idioms" },
 ]
 status = "hypothesized"
 confidence = 0.96

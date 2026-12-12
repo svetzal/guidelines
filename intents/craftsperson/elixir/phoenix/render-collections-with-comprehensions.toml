@@ -1,9 +1,9 @@
 id = "guidelines.intent.render-collections-with-comprehensions"
 title = "Render template collections with comprehensions"
 category = "design"
-tags = ["elixir", "phoenix", "abstraction", "evidence", "duplication"]
+tags = ["elixir", "phoenix", "idioms", "language-design", "ecosystem-conventions"]
 relations = [
-  { type = "specializes", target = "craftsperson/delay-abstraction-until-evidence" },
+  { type = "specializes", target = "craftsperson/use-language-and-ecosystem-idioms" },
 ]
 status = "hypothesized"
 confidence = 0.98

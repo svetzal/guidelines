@@ -1,9 +1,9 @@
 id = "guidelines.intent.behavior-focused-tests"
 title = "Specify observable behavior rather than implementation structure"
-category = "design"
-tags = ["python", "concurrency", "testing", "error-handling", "cohesion", "single-responsibility"]
+category = "testing"
+tags = ["python", "concurrency", "testing", "error-handling", "behavior", "public-boundaries"]
 relations = [
-  { type = "specializes", target = "craftsperson/keep-code-units-cohesive" },
+  { type = "specializes", target = "craftsperson/test-observable-behavior" },
 ]
 status = "hypothesized"
 confidence = 0.99

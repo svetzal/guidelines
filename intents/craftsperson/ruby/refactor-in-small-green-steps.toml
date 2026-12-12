@@ -1,9 +1,9 @@
 id = "guidelines.intent.refactor-in-small-green-steps"
 title = "Refactor through small verified transformations"
-category = "testing"
-tags = ["ruby", "concurrency", "testing", "tdd", "red-green-refactor", "behavior"]
+category = "refactoring"
+tags = ["ruby", "concurrency", "testing", "behavior-preservation", "small-steps", "test-safety"]
 relations = [
-  { type = "specializes", target = "craftsperson/develop-behavior-red-green-refactor" },
+  { type = "specializes", target = "craftsperson/preserve-behavior-during-refactoring" },
 ]
 status = "hypothesized"
 confidence = 1.0

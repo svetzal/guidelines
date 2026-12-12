@@ -1,9 +1,9 @@
 id = "guidelines.intent.keep-business-core-pure"
 title = "Keep business logic deterministic and pure"
-category = "design"
-tags = ["typescript", "testing", "idioms", "language-design", "ecosystem-conventions"]
+category = "architecture"
+tags = ["typescript", "testing", "functional-core", "side-effects", "separation-of-concerns"]
 relations = [
-  { type = "specializes", target = "craftsperson/use-language-and-ecosystem-idioms" },
+  { type = "specializes", target = "craftsperson/isolate-functional-core-from-effects" },
 ]
 status = "hypothesized"
 confidence = 0.99

@@ -1,9 +1,9 @@
 id = "guidelines.intent.keep-comprehensions-readable"
 title = "Keep comprehensions shallow and readable"
 category = "design"
-tags = ["python", "uv", "idioms", "language-design", "ecosystem-conventions"]
+tags = ["python", "uv", "readability", "clarity", "maintainability"]
 relations = [
-  { type = "specializes", target = "craftsperson/use-language-and-ecosystem-idioms" },
+  { type = "specializes", target = "craftsperson/optimize-code-for-human-readers" },
 ]
 status = "hypothesized"
 confidence = 0.98

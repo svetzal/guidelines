@@ -1,9 +1,9 @@
 id = "guidelines.intent.optimize-code-for-clarity"
 title = "Optimize code for clarity and change safety"
 category = "design"
-tags = ["rust", "idioms", "language-design", "ecosystem-conventions"]
+tags = ["rust", "readability", "clarity", "maintainability"]
 relations = [
-  { type = "specializes", target = "craftsperson/use-language-and-ecosystem-idioms" },
+  { type = "specializes", target = "craftsperson/optimize-code-for-human-readers" },
 ]
 status = "hypothesized"
 confidence = 0.98

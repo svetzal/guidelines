@@ -1,9 +1,9 @@
 id = "guidelines.intent.type-hints-for-reflection-hotspots"
 title = "Eliminate reflection where measured performance requires it"
-category = "design"
-tags = ["clojure", "static-analysis", "performance", "abstraction", "evidence", "duplication"]
+category = "performance"
+tags = ["clojure", "static-analysis", "performance", "profiling", "evidence", "optimization"]
 relations = [
-  { type = "specializes", target = "craftsperson/delay-abstraction-until-evidence" },
+  { type = "specializes", target = "craftsperson/optimize-from-measurement" },
 ]
 status = "hypothesized"
 confidence = 0.9

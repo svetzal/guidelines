@@ -1,9 +1,9 @@
 id = "guidelines.intent.smoke-test-compiled-executable"
 title = "Smoke-test the compiled executable"
-category = "design"
-tags = ["typescript", "bun", "cli", "testing", "build-and-delivery", "idioms"]
+category = "quality"
+tags = ["typescript", "bun", "cli", "testing", "build-and-delivery", "verification"]
 relations = [
-  { type = "specializes", target = "craftsperson/use-language-and-ecosystem-idioms" },
+  { type = "specializes", target = "craftsperson/verify-before-declaring-completion" },
 ]
 status = "hypothesized"
 confidence = 0.99

@@ -1,9 +1,9 @@
 id = "guidelines.intent.exhaust-safe-alternatives-before-unsafe"
 title = "Exhaust safe alternatives before using unsafe"
-category = "quality"
-tags = ["rust", "performance", "verification", "completion", "evidence"]
+category = "design"
+tags = ["rust", "performance", "idioms", "language-design", "ecosystem-conventions"]
 relations = [
-  { type = "specializes", target = "craftsperson/verify-before-declaring-completion" },
+  { type = "specializes", target = "craftsperson/use-language-and-ecosystem-idioms" },
 ]
 status = "hypothesized"
 confidence = 0.97

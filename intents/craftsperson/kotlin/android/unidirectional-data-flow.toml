@@ -1,9 +1,9 @@
 id = "guidelines.intent.unidirectional-data-flow"
 title = "Preserve predictable UI state transitions"
-category = "quality"
-tags = ["kotlin", "android", "concurrency", "verification", "completion", "evidence"]
+category = "design"
+tags = ["kotlin", "android", "concurrency", "idioms", "language-design", "ecosystem-conventions"]
 relations = [
-  { type = "specializes", target = "craftsperson/verify-before-declaring-completion" },
+  { type = "specializes", target = "craftsperson/use-language-and-ecosystem-idioms" },
 ]
 status = "hypothesized"
 confidence = 0.99

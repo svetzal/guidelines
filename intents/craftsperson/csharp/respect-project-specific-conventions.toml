@@ -1,9 +1,9 @@
 id = "guidelines.intent.respect-project-specific-conventions"
 title = "Respect project-specific conventions"
-category = "documentation"
-tags = ["csharp", "testing", "documentation", "synchronization", "behavior", "maintenance"]
+category = "delivery"
+tags = ["csharp", "testing", "documentation", "discovery", "project-conventions", "change-safety"]
 relations = [
-  { type = "specializes", target = "craftsperson/keep-documentation-aligned" },
+  { type = "specializes", target = "craftsperson/inspect-project-context-before-changing-it" },
 ]
 status = "hypothesized"
 confidence = 0.99

@@ -1,9 +1,9 @@
 id = "guidelines.intent.precise-generic-abstractions"
 title = "Preserve type relationships in reusable abstractions"
 category = "design"
-tags = ["python", "composition", "inheritance", "coupling"]
+tags = ["python", "idioms", "language-design", "ecosystem-conventions"]
 relations = [
-  { type = "specializes", target = "craftsperson/prefer-composition-over-inheritance" },
+  { type = "specializes", target = "craftsperson/use-language-and-ecosystem-idioms" },
 ]
 status = "hypothesized"
 confidence = 0.95

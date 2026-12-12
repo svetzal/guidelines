@@ -1,9 +1,9 @@
 id = "guidelines.intent.scoped-non-swallowing-kotlin-catches"
 title = "Catch only failures that can be handled"
 category = "reliability"
-tags = ["kotlin", "error-handling", "concurrency", "structured-concurrency", "cancellation"]
+tags = ["kotlin", "error-handling", "error-modeling", "recoverability", "contracts"]
 relations = [
-  { type = "specializes", target = "craftsperson/structure-concurrent-lifetimes" },
+  { type = "specializes", target = "craftsperson/model-recoverable-errors-explicitly" },
 ]
 status = "hypothesized"
 confidence = 1.0

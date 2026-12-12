@@ -1,9 +1,9 @@
 id = "guidelines.intent.capture-subprocess-diagnostics"
 title = "Capture subprocess diagnostics"
-category = "architecture"
-tags = ["typescript", "bun", "cli", "concurrency", "error-handling", "gateways"]
+category = "reliability"
+tags = ["typescript", "bun", "cli", "concurrency", "error-handling", "diagnostics"]
 relations = [
-  { type = "specializes", target = "craftsperson/put-gateways-at-external-boundaries" },
+  { type = "specializes", target = "craftsperson/preserve-error-context" },
 ]
 status = "hypothesized"
 confidence = 0.98

@@ -1,9 +1,9 @@
 id = "guidelines.intent.keep-gateways-logicless"
 title = "Keep gateways free of policy"
-category = "testing"
-tags = ["cpp", "qt", "testing", "gateways", "unit-testing", "test-value"]
+category = "architecture"
+tags = ["cpp", "qt", "testing", "gateways", "business-logic", "separation-of-concerns"]
 relations = [
-  { type = "specializes", target = "craftsperson/do-not-unit-test-logicless-gateways" },
+  { type = "specializes", target = "craftsperson/keep-gateways-logic-free" },
 ]
 status = "hypothesized"
 confidence = 0.98

@@ -1,9 +1,9 @@
 id = "guidelines.intent.pin-nuget-dependency-versions"
 title = "Pin NuGet dependency versions"
-category = "design"
-tags = ["csharp", "dependencies", "build-and-delivery", "idioms", "language-design", "ecosystem-conventions"]
+category = "dependencies"
+tags = ["csharp", "dependencies", "build-and-delivery", "reproducibility", "lockfiles", "build-stability"]
 relations = [
-  { type = "specializes", target = "craftsperson/use-language-and-ecosystem-idioms" },
+  { type = "specializes", target = "craftsperson/make-dependency-resolution-reproducible" },
 ]
 status = "hypothesized"
 confidence = 0.99

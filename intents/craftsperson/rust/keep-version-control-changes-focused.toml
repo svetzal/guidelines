@@ -1,9 +1,9 @@
 id = "guidelines.intent.keep-version-control-changes-focused"
 title = "Keep version-control changes focused and green"
-category = "design"
-tags = ["rust", "error-handling", "build-and-delivery", "cohesion", "single-responsibility", "maintainability"]
+category = "delivery"
+tags = ["rust", "error-handling", "build-and-delivery", "incremental-delivery", "change-scope", "reversibility"]
 relations = [
-  { type = "specializes", target = "craftsperson/keep-code-units-cohesive" },
+  { type = "specializes", target = "craftsperson/deliver-small-independent-increments" },
 ]
 status = "hypothesized"
 confidence = 0.96

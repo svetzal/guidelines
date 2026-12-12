@@ -1,9 +1,9 @@
 id = "guidelines.intent.synchronize-tests-with-process-signals"
 title = "Synchronize process tests with observable signals"
-category = "design"
-tags = ["elixir", "concurrency", "testing", "idioms", "language-design", "ecosystem-conventions"]
+category = "testing"
+tags = ["elixir", "concurrency", "testing", "behavior", "public-boundaries", "refactor-safety"]
 relations = [
-  { type = "specializes", target = "craftsperson/use-language-and-ecosystem-idioms" },
+  { type = "specializes", target = "craftsperson/test-observable-behavior" },
 ]
 status = "hypothesized"
 confidence = 0.99

@@ -1,9 +1,9 @@
 id = "guidelines.intent.keep-docfx-documentation-structured"
 title = "Keep generated documentation on a conventional DocFX surface"
 category = "documentation"
-tags = ["csharp", "docfx", "documentation", "persistence", "build-and-delivery", "public-api"]
+tags = ["csharp", "docfx", "documentation", "persistence", "build-and-delivery", "synchronization"]
 relations = [
-  { type = "specializes", target = "craftsperson/document-public-contracts" },
+  { type = "specializes", target = "craftsperson/keep-documentation-aligned" },
 ]
 status = "hypothesized"
 confidence = 0.93

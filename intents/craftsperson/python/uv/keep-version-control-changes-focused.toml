@@ -1,9 +1,9 @@
 id = "guidelines.intent.keep-version-control-changes-focused"
 title = "Keep version-control changes focused and reviewable"
 category = "delivery"
-tags = ["python", "uv", "error-handling", "version-control", "history", "rationale"]
+tags = ["python", "uv", "error-handling", "incremental-delivery", "change-scope", "reversibility"]
 relations = [
-  { type = "specializes", target = "craftsperson/write-descriptive-commit-messages" },
+  { type = "specializes", target = "craftsperson/deliver-small-independent-increments" },
 ]
 status = "hypothesized"
 confidence = 0.98

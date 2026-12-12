@@ -3,7 +3,7 @@ title = "Track dependency staleness"
 category = "dependencies"
 tags = ["python", "uv", "security", "testing", "dependencies", "build-and-delivery"]
 relations = [
-  { type = "specializes", target = "craftsperson/minimize-dependency-surface" },
+  { type = "specializes", target = "craftsperson/audit-dependency-risk" },
 ]
 status = "hypothesized"
 confidence = 0.96

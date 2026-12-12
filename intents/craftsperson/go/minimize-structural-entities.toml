@@ -1,9 +1,9 @@
 id = "guidelines.intent.minimize-structural-entities"
 title = "Use no more structure than the solution needs"
 category = "design"
-tags = ["go", "idioms", "language-design", "ecosystem-conventions"]
+tags = ["go", "simplicity", "design-priorities", "maintainability"]
 relations = [
-  { type = "specializes", target = "craftsperson/use-language-and-ecosystem-idioms" },
+  { type = "specializes", target = "craftsperson/apply-simple-design-priorities" },
 ]
 status = "hypothesized"
 confidence = 0.98

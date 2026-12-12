@@ -1,9 +1,9 @@
 id = "guidelines.intent.fuzz-adversarial-input-surfaces"
 title = "Fuzz adversarial input surfaces"
-category = "delivery"
-tags = ["rust", "security", "tooling", "project-management", "repeatability"]
+category = "testing"
+tags = ["rust", "security", "edge-cases", "failure-paths", "risk-based-testing"]
 relations = [
-  { type = "specializes", target = "craftsperson/standardize-project-tooling" },
+  { type = "specializes", target = "craftsperson/cover-edge-cases-and-failure-paths" },
 ]
 status = "hypothesized"
 confidence = 0.96

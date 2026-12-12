@@ -1,9 +1,9 @@
 id = "guidelines.intent.access-lists-with-list-aware-operations"
 title = "Access lists with list-aware operations"
 category = "design"
-tags = ["elixir", "dependencies", "domain-modeling", "type-safety", "invariants"]
+tags = ["elixir", "dependencies", "idioms", "language-design", "ecosystem-conventions"]
 relations = [
-  { type = "specializes", target = "craftsperson/make-invalid-states-explicit" },
+  { type = "specializes", target = "craftsperson/use-language-and-ecosystem-idioms" },
 ]
 status = "hypothesized"
 confidence = 0.99

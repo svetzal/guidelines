@@ -1,9 +1,9 @@
 id = "guidelines.intent.compose-through-interfaces"
 title = "Compose behavior through interfaces"
-category = "reliability"
-tags = ["typescript", "bun", "cli", "concurrency", "structured-concurrency", "cancellation"]
+category = "design"
+tags = ["typescript", "bun", "cli", "composition", "inheritance", "coupling"]
 relations = [
-  { type = "specializes", target = "craftsperson/structure-concurrent-lifetimes" },
+  { type = "specializes", target = "craftsperson/prefer-composition-over-inheritance" },
 ]
 status = "hypothesized"
 confidence = 0.96

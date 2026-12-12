@@ -1,9 +1,9 @@
 id = "guidelines.intent.enforce-swiftlint"
 title = "Gate changes on SwiftLint compliance"
-category = "design"
-tags = ["swift", "swiftlint", "idioms", "language-design", "ecosystem-conventions"]
+category = "quality"
+tags = ["swift", "swiftlint", "static-analysis", "warnings", "automation"]
 relations = [
-  { type = "specializes", target = "craftsperson/use-language-and-ecosystem-idioms" },
+  { type = "specializes", target = "craftsperson/resolve-static-analysis-findings" },
 ]
 status = "hypothesized"
 confidence = 1.0

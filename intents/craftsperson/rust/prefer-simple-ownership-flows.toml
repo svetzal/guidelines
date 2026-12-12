@@ -1,9 +1,9 @@
 id = "guidelines.intent.prefer-simple-ownership-flows"
 title = "Prefer simple ownership flows"
-category = "reliability"
-tags = ["rust", "performance", "resource-management", "cleanup", "ownership"]
+category = "design"
+tags = ["rust", "performance", "readability", "clarity", "maintainability"]
 relations = [
-  { type = "specializes", target = "craftsperson/manage-resource-lifetimes-explicitly" },
+  { type = "specializes", target = "craftsperson/optimize-code-for-human-readers" },
 ]
 status = "hypothesized"
 confidence = 0.96

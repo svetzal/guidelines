@@ -1,9 +1,9 @@
 id = "guidelines.intent.explain-technical-rationale"
 title = "Explain the rationale behind technical guidance"
-category = "delivery"
-tags = ["java", "tooling", "project-management", "repeatability"]
+category = "collaboration"
+tags = ["java", "code-review", "feedback", "remediation"]
 relations = [
-  { type = "specializes", target = "craftsperson/standardize-project-tooling" },
+  { type = "specializes", target = "craftsperson/make-review-feedback-actionable" },
 ]
 status = "hypothesized"
 confidence = 0.9

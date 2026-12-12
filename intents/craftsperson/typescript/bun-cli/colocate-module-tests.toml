@@ -1,9 +1,9 @@
 id = "guidelines.intent.colocate-module-tests"
 title = "Co-locate each module with its specification"
-category = "delivery"
-tags = ["typescript", "bun", "cli", "testing", "dependencies", "tooling"]
+category = "design"
+tags = ["typescript", "bun", "cli", "testing", "dependencies", "navigability"]
 relations = [
-  { type = "specializes", target = "craftsperson/standardize-project-tooling" },
+  { type = "specializes", target = "craftsperson/place-code-where-readers-will-look" },
 ]
 status = "hypothesized"
 confidence = 0.98

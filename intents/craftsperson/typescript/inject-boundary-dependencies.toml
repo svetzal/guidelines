@@ -1,9 +1,9 @@
 id = "guidelines.intent.inject-boundary-dependencies"
 title = "Inject boundary dependencies through explicit contracts"
-category = "testing"
-tags = ["typescript", "testing", "dependencies", "build-and-delivery", "test-doubles", "boundaries"]
+category = "architecture"
+tags = ["typescript", "testing", "dependencies", "build-and-delivery", "gateways", "external-systems"]
 relations = [
-  { type = "specializes", target = "craftsperson/mock-only-owned-boundaries" },
+  { type = "specializes", target = "craftsperson/put-gateways-at-external-boundaries" },
 ]
 status = "hypothesized"
 confidence = 0.98

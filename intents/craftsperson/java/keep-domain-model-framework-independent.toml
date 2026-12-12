@@ -1,9 +1,9 @@
 id = "guidelines.intent.keep-domain-model-framework-independent"
 title = "Keep the domain model framework-independent"
-category = "reliability"
-tags = ["java", "testing", "dependencies", "concurrency", "structured-concurrency", "cancellation"]
+category = "architecture"
+tags = ["java", "testing", "dependencies", "functional-core", "side-effects", "separation-of-concerns"]
 relations = [
-  { type = "specializes", target = "craftsperson/structure-concurrent-lifetimes" },
+  { type = "specializes", target = "craftsperson/isolate-functional-core-from-effects" },
 ]
 status = "hypothesized"
 confidence = 0.99

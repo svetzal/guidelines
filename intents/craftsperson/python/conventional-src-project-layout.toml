@@ -1,9 +1,9 @@
 id = "guidelines.intent.conventional-src-project-layout"
 title = "Make package and architectural boundaries visible in a src layout"
-category = "documentation"
-tags = ["python", "documentation", "dependencies", "synchronization", "behavior", "maintenance"]
+category = "design"
+tags = ["python", "documentation", "dependencies", "navigability", "module-boundaries", "project-structure"]
 relations = [
-  { type = "specializes", target = "craftsperson/keep-documentation-aligned" },
+  { type = "specializes", target = "craftsperson/place-code-where-readers-will-look" },
 ]
 status = "hypothesized"
 confidence = 0.93

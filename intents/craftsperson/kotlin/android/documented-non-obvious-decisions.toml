@@ -1,9 +1,9 @@
 id = "guidelines.intent.documented-non-obvious-decisions"
 title = "Preserve rationale at surprising implementation choices"
 category = "documentation"
-tags = ["kotlin", "android", "documentation", "synchronization", "behavior", "maintenance"]
+tags = ["kotlin", "android", "documentation", "comments", "rationale", "maintainability"]
 relations = [
-  { type = "specializes", target = "craftsperson/keep-documentation-aligned" },
+  { type = "specializes", target = "craftsperson/use-comments-to-preserve-rationale" },
 ]
 status = "hypothesized"
 confidence = 0.99

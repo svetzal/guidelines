@@ -1,9 +1,9 @@
 id = "guidelines.intent.recover-through-supervision"
 title = "Recover exceptional process failures through supervision"
-category = "design"
-tags = ["elixir", "concurrency", "error-handling", "idioms", "language-design", "ecosystem-conventions"]
+category = "reliability"
+tags = ["elixir", "concurrency", "error-handling", "structured-concurrency", "cancellation"]
 relations = [
-  { type = "specializes", target = "craftsperson/use-language-and-ecosystem-idioms" },
+  { type = "specializes", target = "craftsperson/structure-concurrent-lifetimes" },
 ]
 status = "hypothesized"
 confidence = 0.98

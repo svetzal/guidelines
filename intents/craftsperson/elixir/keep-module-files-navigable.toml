@@ -1,9 +1,9 @@
 id = "guidelines.intent.keep-module-files-navigable"
 title = "Keep module files navigable"
 category = "design"
-tags = ["elixir", "dependencies", "cohesion", "single-responsibility", "maintainability"]
+tags = ["elixir", "dependencies", "navigability", "module-boundaries", "project-structure"]
 relations = [
-  { type = "specializes", target = "craftsperson/keep-code-units-cohesive" },
+  { type = "specializes", target = "craftsperson/place-code-where-readers-will-look" },
 ]
 status = "hypothesized"
 confidence = 0.92

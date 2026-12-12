@@ -1,9 +1,9 @@
 id = "guidelines.intent.descriptive-names"
 title = "Name code after its intent"
 category = "design"
-tags = ["go", "idioms", "language-design", "ecosystem-conventions"]
+tags = ["go", "readability", "clarity", "maintainability"]
 relations = [
-  { type = "specializes", target = "craftsperson/use-language-and-ecosystem-idioms" },
+  { type = "specializes", target = "craftsperson/optimize-code-for-human-readers" },
 ]
 status = "hypothesized"
 confidence = 0.99

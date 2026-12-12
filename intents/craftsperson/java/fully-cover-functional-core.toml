@@ -1,9 +1,9 @@
 id = "guidelines.intent.fully-cover-functional-core"
 title = "Fully cover business logic in the functional core"
-category = "architecture"
-tags = ["java", "testing", "error-handling", "functional-core", "side-effects", "separation-of-concerns"]
+category = "testing"
+tags = ["java", "testing", "error-handling", "coverage", "risk", "critical-paths"]
 relations = [
-  { type = "specializes", target = "craftsperson/isolate-functional-core-from-effects" },
+  { type = "specializes", target = "craftsperson/use-coverage-as-a-risk-signal" },
 ]
 status = "hypothesized"
 confidence = 0.97

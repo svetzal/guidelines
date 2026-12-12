@@ -1,9 +1,9 @@
 id = "guidelines.intent.keep-maven-modules-navigable"
 title = "Keep Maven modules and coordinates navigable"
-category = "reliability"
-tags = ["java", "dependencies", "build-and-delivery", "resource-management", "cleanup", "ownership"]
+category = "design"
+tags = ["java", "dependencies", "build-and-delivery", "navigability", "module-boundaries", "project-structure"]
 relations = [
-  { type = "specializes", target = "craftsperson/manage-resource-lifetimes-explicitly" },
+  { type = "specializes", target = "craftsperson/place-code-where-readers-will-look" },
 ]
 status = "hypothesized"
 confidence = 0.93

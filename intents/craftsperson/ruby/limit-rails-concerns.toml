@@ -1,9 +1,9 @@
 id = "guidelines.intent.limit-rails-concerns"
 title = "Reserve Rails concerns for genuinely shared behavior"
 category = "design"
-tags = ["ruby", "dependencies", "idioms", "language-design", "ecosystem-conventions"]
+tags = ["ruby", "dependencies", "composition", "inheritance", "coupling"]
 relations = [
-  { type = "specializes", target = "craftsperson/use-language-and-ecosystem-idioms" },
+  { type = "specializes", target = "craftsperson/prefer-composition-over-inheritance" },
 ]
 status = "hypothesized"
 confidence = 0.99

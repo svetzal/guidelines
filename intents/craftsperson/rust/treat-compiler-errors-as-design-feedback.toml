@@ -1,9 +1,9 @@
 id = "guidelines.intent.treat-compiler-errors-as-design-feedback"
 title = "Treat compiler diagnostics as design feedback"
-category = "reliability"
-tags = ["rust", "error-handling", "resource-management", "cleanup", "ownership"]
+category = "quality"
+tags = ["rust", "error-handling", "static-analysis", "warnings", "automation"]
 relations = [
-  { type = "specializes", target = "craftsperson/manage-resource-lifetimes-explicitly" },
+  { type = "specializes", target = "craftsperson/resolve-static-analysis-findings" },
 ]
 status = "hypothesized"
 confidence = 0.96

@@ -1,9 +1,9 @@
 id = "guidelines.intent.validate-untrusted-boundaries"
 title = "Validate untrusted data at runtime boundaries"
 category = "architecture"
-tags = ["typescript", "security", "trust-boundaries", "authorization"]
+tags = ["typescript", "validation", "trust-boundaries", "security"]
 relations = [
-  { type = "specializes", target = "craftsperson/enforce-security-at-trust-boundaries" },
+  { type = "specializes", target = "craftsperson/validate-untrusted-input-at-boundaries" },
 ]
 status = "hypothesized"
 confidence = 0.99

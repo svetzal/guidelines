@@ -1,9 +1,9 @@
 id = "guidelines.intent.isolated-compose-component-tests"
 title = "Verify reusable composables without full-screen assembly"
-category = "quality"
-tags = ["kotlin", "android", "testing", "verification", "completion", "evidence"]
+category = "testing"
+tags = ["kotlin", "android", "testing", "test-strategy", "test-pyramid", "risk-based-testing"]
 relations = [
-  { type = "specializes", target = "craftsperson/verify-before-declaring-completion" },
+  { type = "specializes", target = "craftsperson/use-purpose-specific-test-layers" },
 ]
 status = "hypothesized"
 confidence = 0.98

@@ -1,9 +1,9 @@
 id = "guidelines.intent.dependency-freshness-review"
 title = "Keep dependency age visible before it becomes migration debt"
-category = "design"
-tags = ["python", "concurrency", "dependencies", "persistence", "idioms", "language-design"]
+category = "dependencies"
+tags = ["python", "concurrency", "dependencies", "persistence", "security", "vulnerability-management"]
 relations = [
-  { type = "specializes", target = "craftsperson/use-language-and-ecosystem-idioms" },
+  { type = "specializes", target = "craftsperson/audit-dependency-risk" },
 ]
 status = "hypothesized"
 confidence = 0.92

@@ -1,9 +1,9 @@
 id = "guidelines.intent.explicit-design-tension-escalation"
 title = "Escalate decisions when engineering heuristics cannot resolve intent"
-category = "documentation"
-tags = ["python", "security", "testing", "documentation", "performance", "synchronization"]
+category = "collaboration"
+tags = ["python", "security", "testing", "documentation", "performance", "decision-making"]
 relations = [
-  { type = "specializes", target = "craftsperson/keep-documentation-aligned" },
+  { type = "specializes", target = "craftsperson/escalate-consequential-tradeoffs" },
 ]
 status = "hypothesized"
 confidence = 0.99

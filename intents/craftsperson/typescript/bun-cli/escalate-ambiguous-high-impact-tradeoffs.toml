@@ -1,9 +1,9 @@
 id = "guidelines.intent.escalate-ambiguous-high-impact-tradeoffs"
 title = "Escalate ambiguous high-impact tradeoffs"
-category = "delivery"
-tags = ["typescript", "bun", "cli", "security", "performance", "version-control"]
+category = "collaboration"
+tags = ["typescript", "bun", "cli", "security", "performance", "decision-making"]
 relations = [
-  { type = "specializes", target = "craftsperson/write-descriptive-commit-messages" },
+  { type = "specializes", target = "craftsperson/escalate-consequential-tradeoffs" },
 ]
 status = "hypothesized"
 confidence = 0.96

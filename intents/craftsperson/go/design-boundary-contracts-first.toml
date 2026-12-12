@@ -1,9 +1,9 @@
 id = "guidelines.intent.design-boundary-contracts-first"
 title = "Design boundary contracts before concrete integration code"
-category = "reliability"
-tags = ["go", "dependencies", "concurrency", "structured-concurrency", "cancellation"]
+category = "architecture"
+tags = ["go", "dependencies", "gateways", "external-systems", "dependency-inversion"]
 relations = [
-  { type = "specializes", target = "craftsperson/structure-concurrent-lifetimes" },
+  { type = "specializes", target = "craftsperson/put-gateways-at-external-boundaries" },
 ]
 status = "hypothesized"
 confidence = 0.96

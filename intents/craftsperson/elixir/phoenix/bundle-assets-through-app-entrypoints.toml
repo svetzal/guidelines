@@ -1,9 +1,9 @@
 id = "guidelines.intent.bundle-assets-through-app-entrypoints"
 title = "Bundle assets through application entrypoints"
-category = "reliability"
-tags = ["elixir", "phoenix", "dependencies", "performance", "build-and-delivery", "concurrency"]
+category = "delivery"
+tags = ["elixir", "phoenix", "dependencies", "performance", "build-and-delivery", "builds"]
 relations = [
-  { type = "specializes", target = "craftsperson/structure-concurrent-lifetimes" },
+  { type = "specializes", target = "craftsperson/make-build-configuration-explicit" },
 ]
 status = "hypothesized"
 confidence = 0.99

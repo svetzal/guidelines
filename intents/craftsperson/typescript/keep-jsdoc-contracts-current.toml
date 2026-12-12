@@ -1,9 +1,9 @@
 id = "guidelines.intent.keep-jsdoc-contracts-current"
 title = "Keep JSDoc aligned with code contracts"
-category = "design"
-tags = ["typescript", "documentation", "idioms", "language-design", "ecosystem-conventions"]
+category = "documentation"
+tags = ["typescript", "documentation", "synchronization", "behavior", "maintenance"]
 relations = [
-  { type = "specializes", target = "craftsperson/use-language-and-ecosystem-idioms" },
+  { type = "specializes", target = "craftsperson/keep-documentation-aligned" },
 ]
 status = "hypothesized"
 confidence = 0.97

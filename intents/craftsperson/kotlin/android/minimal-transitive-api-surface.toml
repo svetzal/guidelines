@@ -1,9 +1,9 @@
 id = "guidelines.intent.minimal-transitive-api-surface"
 title = "Prevent accidental dependency exposure"
-category = "delivery"
-tags = ["kotlin", "android", "dependencies", "builds", "configuration", "reproducibility"]
+category = "dependencies"
+tags = ["kotlin", "android", "dependencies", "supply-chain", "complexity", "maintainability"]
 relations = [
-  { type = "specializes", target = "craftsperson/make-build-configuration-explicit" },
+  { type = "specializes", target = "craftsperson/minimize-dependency-surface" },
 ]
 status = "hypothesized"
 confidence = 0.99

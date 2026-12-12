@@ -1,9 +1,9 @@
 id = "guidelines.intent.arrange-act-assert-test-shape"
 title = "Separate test setup, action, and observation"
-category = "design"
-tags = ["kotlin", "testing", "error-handling", "idioms", "language-design", "ecosystem-conventions"]
+category = "testing"
+tags = ["kotlin", "testing", "error-handling", "readability", "executable-specification", "behavior"]
 relations = [
-  { type = "specializes", target = "craftsperson/use-language-and-ecosystem-idioms" },
+  { type = "specializes", target = "craftsperson/make-tests-readable-specifications" },
 ]
 status = "hypothesized"
 confidence = 0.95

@@ -1,9 +1,9 @@
 id = "guidelines.intent.documented-kotlin-public-contracts"
 title = "Document every Kotlin public API contract"
 category = "documentation"
-tags = ["kotlin", "concurrency", "documentation", "error-handling", "synchronization", "behavior"]
+tags = ["kotlin", "concurrency", "documentation", "error-handling", "public-api", "contracts"]
 relations = [
-  { type = "specializes", target = "craftsperson/keep-documentation-aligned" },
+  { type = "specializes", target = "craftsperson/document-public-contracts" },
 ]
 status = "hypothesized"
 confidence = 1.0

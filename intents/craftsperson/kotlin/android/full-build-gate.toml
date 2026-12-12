@@ -1,9 +1,9 @@
 id = "guidelines.intent.full-build-gate"
 title = "Require a production-representative build before completion"
-category = "design"
+category = "quality"
 tags = ["kotlin", "android", "testing", "dependencies", "error-handling", "build-and-delivery"]
 relations = [
-  { type = "specializes", target = "craftsperson/keep-code-units-cohesive" },
+  { type = "specializes", target = "craftsperson/honor-the-project-quality-gate" },
 ]
 status = "hypothesized"
 confidence = 1

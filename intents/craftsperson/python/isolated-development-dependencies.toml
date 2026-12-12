@@ -1,9 +1,9 @@
 id = "guidelines.intent.isolated-development-dependencies"
 title = "Keep development tooling out of runtime requirements"
-category = "quality"
+category = "dependencies"
 tags = ["python", "security", "testing", "documentation", "dependencies", "static-analysis"]
 relations = [
-  { type = "specializes", target = "craftsperson/resolve-static-analysis-findings" },
+  { type = "specializes", target = "craftsperson/minimize-dependency-surface" },
 ]
 status = "hypothesized"
 confidence = 0.94

@@ -1,9 +1,9 @@
 id = "guidelines.intent.public-api-internal-separation"
 title = "Separate supported public APIs from internal helpers"
-category = "refactoring"
-tags = ["clojure", "concurrency", "dependencies", "behavior-preservation", "small-steps", "test-safety"]
+category = "documentation"
+tags = ["clojure", "concurrency", "dependencies", "public-api", "contracts", "consumer-guidance"]
 relations = [
-  { type = "specializes", target = "craftsperson/preserve-behavior-during-refactoring" },
+  { type = "specializes", target = "craftsperson/document-public-contracts" },
 ]
 status = "hypothesized"
 confidence = 0.97

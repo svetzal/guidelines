@@ -1,9 +1,9 @@
 id = "guidelines.intent.declare-gradle-dependency-visibility"
 title = "Declare Gradle dependency visibility precisely"
-category = "delivery"
-tags = ["java", "gradle", "testing", "dependencies", "builds", "configuration"]
+category = "dependencies"
+tags = ["java", "gradle", "testing", "dependencies", "supply-chain", "complexity"]
 relations = [
-  { type = "specializes", target = "craftsperson/make-build-configuration-explicit" },
+  { type = "specializes", target = "craftsperson/minimize-dependency-surface" },
 ]
 status = "hypothesized"
 confidence = 0.95

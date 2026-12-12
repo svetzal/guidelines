@@ -1,9 +1,9 @@
 id = "guidelines.intent.exercise-critical-flows-with-capybara"
 title = "Exercise critical Rails user flows end to end"
 category = "testing"
-tags = ["ruby", "capybara", "testing", "error-handling", "edge-cases", "failure-paths"]
+tags = ["ruby", "capybara", "testing", "error-handling", "test-strategy", "test-pyramid"]
 relations = [
-  { type = "specializes", target = "craftsperson/cover-edge-cases-and-failure-paths" },
+  { type = "specializes", target = "craftsperson/use-purpose-specific-test-layers" },
 ]
 status = "hypothesized"
 confidence = 1.0

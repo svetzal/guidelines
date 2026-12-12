@@ -1,9 +1,9 @@
 id = "guidelines.intent.record-dependency-audit-provenance"
 title = "Record dependency audit provenance for high assurance"
-category = "delivery"
-tags = ["rust", "dependencies", "tooling", "project-management", "repeatability"]
+category = "dependencies"
+tags = ["rust", "dependencies", "security", "vulnerability-management", "lifecycle-risk"]
 relations = [
-  { type = "specializes", target = "craftsperson/standardize-project-tooling" },
+  { type = "specializes", target = "craftsperson/audit-dependency-risk" },
 ]
 status = "hypothesized"
 confidence = 0.93

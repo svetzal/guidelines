@@ -1,9 +1,9 @@
 id = "guidelines.intent.namespace-purpose-docstrings"
 title = "State each namespace purpose at its declaration"
-category = "design"
-tags = ["clojure", "documentation", "dependencies", "cohesion", "single-responsibility", "maintainability"]
+category = "documentation"
+tags = ["clojure", "documentation", "dependencies", "public-api", "contracts", "consumer-guidance"]
 relations = [
-  { type = "specializes", target = "craftsperson/keep-code-units-cohesive" },
+  { type = "specializes", target = "craftsperson/document-public-contracts" },
 ]
 status = "hypothesized"
 confidence = 0.95

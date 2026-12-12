@@ -1,9 +1,9 @@
 id = "guidelines.intent.correct-remembered-state-lifetimes"
 title = "Match Compose state retention to semantic lifetime"
-category = "design"
-tags = ["kotlin", "android", "idioms", "language-design", "ecosystem-conventions"]
+category = "reliability"
+tags = ["kotlin", "android", "resource-management", "cleanup", "ownership"]
 relations = [
-  { type = "specializes", target = "craftsperson/use-language-and-ecosystem-idioms" },
+  { type = "specializes", target = "craftsperson/manage-resource-lifetimes-explicitly" },
 ]
 status = "hypothesized"
 confidence = 0.97

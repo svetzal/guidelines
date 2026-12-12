@@ -1,9 +1,9 @@
 id = "guidelines.intent.parametrized-behavior-cases"
 title = "Express equivalent behavior cases as data"
-category = "design"
-tags = ["python", "testing", "idioms", "language-design", "ecosystem-conventions"]
+category = "testing"
+tags = ["python", "testing", "readability", "executable-specification", "behavior"]
 relations = [
-  { type = "specializes", target = "craftsperson/use-language-and-ecosystem-idioms" },
+  { type = "specializes", target = "craftsperson/make-tests-readable-specifications" },
 ]
 status = "hypothesized"
 confidence = 0.9

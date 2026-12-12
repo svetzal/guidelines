@@ -1,9 +1,9 @@
 id = "guidelines.intent.reuse-bun-runtime-capabilities"
 title = "Prefer Bun capabilities before adding dependencies"
-category = "delivery"
-tags = ["typescript", "bun", "cli", "testing", "dependencies", "tooling"]
+category = "dependencies"
+tags = ["typescript", "bun", "cli", "testing", "dependencies", "supply-chain"]
 relations = [
-  { type = "specializes", target = "craftsperson/standardize-project-tooling" },
+  { type = "specializes", target = "craftsperson/minimize-dependency-surface" },
 ]
 status = "hypothesized"
 confidence = 0.97

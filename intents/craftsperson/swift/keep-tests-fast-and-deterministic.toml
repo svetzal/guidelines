@@ -1,9 +1,9 @@
 id = "guidelines.intent.keep-tests-fast-and-deterministic"
 title = "Keep tests fast and deterministic"
-category = "quality"
-tags = ["swift", "testing", "build-and-delivery", "test-gate", "completion", "regression-safety"]
+category = "testing"
+tags = ["swift", "testing", "build-and-delivery", "test-strategy", "test-pyramid", "risk-based-testing"]
 relations = [
-  { type = "specializes", target = "craftsperson/require-passing-tests-before-completion" },
+  { type = "specializes", target = "craftsperson/use-purpose-specific-test-layers" },
 ]
 status = "hypothesized"
 confidence = 1.0

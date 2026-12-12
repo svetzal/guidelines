@@ -1,9 +1,9 @@
 id = "guidelines.intent.prefer-enum-over-manual-recursion"
 title = "Prefer Enum over manual recursion"
 category = "design"
-tags = ["elixir", "testing", "domain-modeling", "type-safety", "invariants"]
+tags = ["elixir", "testing", "idioms", "language-design", "ecosystem-conventions"]
 relations = [
-  { type = "specializes", target = "craftsperson/make-invalid-states-explicit" },
+  { type = "specializes", target = "craftsperson/use-language-and-ecosystem-idioms" },
 ]
 status = "hypothesized"
 confidence = 0.94

@@ -1,9 +1,9 @@
 id = "guidelines.intent.make-ignored-results-visible"
 title = "Make consequential results non-discardable"
-category = "design"
-tags = ["cpp", "qt", "idioms", "language-design", "ecosystem-conventions"]
+category = "reliability"
+tags = ["cpp", "qt", "error-modeling", "recoverability", "contracts"]
 relations = [
-  { type = "specializes", target = "craftsperson/use-language-and-ecosystem-idioms" },
+  { type = "specializes", target = "craftsperson/model-recoverable-errors-explicitly" },
 ]
 status = "hypothesized"
 confidence = 0.98

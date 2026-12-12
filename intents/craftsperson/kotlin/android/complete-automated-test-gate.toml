@@ -1,9 +1,9 @@
 id = "guidelines.intent.complete-automated-test-gate"
 title = "Block completion on automated regression evidence"
-category = "reliability"
-tags = ["kotlin", "android", "concurrency", "testing", "structured-concurrency", "cancellation"]
+category = "quality"
+tags = ["kotlin", "android", "concurrency", "testing", "test-gate", "completion"]
 relations = [
-  { type = "specializes", target = "craftsperson/structure-concurrent-lifetimes" },
+  { type = "specializes", target = "craftsperson/require-passing-tests-before-completion" },
 ]
 status = "hypothesized"
 confidence = 1

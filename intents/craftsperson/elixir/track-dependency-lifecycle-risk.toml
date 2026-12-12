@@ -1,9 +1,9 @@
 id = "guidelines.intent.track-dependency-lifecycle-risk"
 title = "Track dependency lifecycle risk"
 category = "dependencies"
-tags = ["elixir", "security", "dependencies", "supply-chain", "complexity", "maintainability"]
+tags = ["elixir", "security", "dependencies", "vulnerability-management", "lifecycle-risk"]
 relations = [
-  { type = "specializes", target = "craftsperson/minimize-dependency-surface" },
+  { type = "specializes", target = "craftsperson/audit-dependency-risk" },
 ]
 status = "hypothesized"
 confidence = 0.94

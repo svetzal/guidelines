@@ -1,9 +1,9 @@
 id = "guidelines.intent.audit-dependency-security"
 title = "Audit dependencies for known vulnerabilities"
-category = "quality"
-tags = ["swift", "security", "testing", "dependencies", "build-and-delivery", "quality-gates"]
+category = "dependencies"
+tags = ["swift", "security", "testing", "dependencies", "build-and-delivery", "vulnerability-management"]
 relations = [
-  { type = "specializes", target = "craftsperson/honor-the-project-quality-gate" },
+  { type = "specializes", target = "craftsperson/audit-dependency-risk" },
 ]
 status = "hypothesized"
 confidence = 0.99
