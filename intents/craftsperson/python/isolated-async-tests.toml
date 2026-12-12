@@ -13,7 +13,7 @@ expectation = "The codebase will add more asynchronous collaborators and schedul
 strategy = "Run coroutine tests through pytest-asyncio, use AsyncMock for async collaborators, and explicitly clean up tasks created in tests."
 evidence = [
   { type = "test", description = "The async test suite passes with warnings treated as errors and reports no unawaited coroutine or pending-task cleanup warnings.", required = true },
-  { type = "static-check", language = "python", run = "checks/python/isolated-async-tests.py", description = "Async test functions exist, pytest declares `asyncio_mode` or the tests carry an asyncio or anyio marker, and an async test runner is declared as a dependency.", required = true },
+  { type = "static-check", language = "python", run = "checks/python/isolated-async-tests.py", description = "When test functions are async, pytest declares `asyncio_mode` or the tests carry an asyncio or anyio marker, and an async test runner is declared as a dependency.", required = true },
 ]
 tradeoff = "Async-specific fixtures and cleanup add test boilerplate and can make failures harder to diagnose."
 scope = { project = "guidelines", paths = ["plugins/python-ecosystem/agents/python-craftsperson.md"] }

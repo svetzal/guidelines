@@ -1,0 +1,183 @@
+{
+  "check_config": {
+    "blocking_symbols": ["time.sleep"],
+    "bounded_operations": ["client.get"],
+    "business_rule_pattern": "\\b0\\.12\\b|\\b0\\.31\\b"
+  },
+  "validators": {
+    "colocated-module-specifications": {
+      "absent": { "applicable": false },
+      "fail": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "1 test module(s) live in a separate tests directory",
+          "pytest discovery is not configured for *_spec.py"
+        ]
+      }
+    },
+    "deterministic-resource-cleanup": {
+      "absent": { "applicable": false },
+      "open": { "applicable": true, "followed": null },
+      "fail": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "1 resource(s) acquired outside a context manager"
+        ]
+      }
+    },
+    "functional-core-imperative-shell": {
+      "absent": { "applicable": false },
+      "open": { "applicable": true, "followed": null },
+      "fail": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "1 module(s) hold both the business rules and external I/O"
+        ]
+      }
+    },
+    "gateway-only-mocking": {
+      "absent": { "applicable": false },
+      "open": { "applicable": true, "followed": null },
+      "fail": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "1 test double(s) target a third-party library",
+          "external calls are not confined to an owned boundary"
+        ]
+      }
+    },
+    "graceful-async-timeouts-and-cancellation": {
+      "absent": { "applicable": false },
+      "open": { "applicable": true, "followed": null },
+      "fail": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "1 bounded operation(s) run with no timeout in scope",
+          "1 handler(s) catch cancellation without re-raising"
+        ]
+      }
+    },
+    "immutable-domain-models": {
+      "absent": { "applicable": false },
+      "fail": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "1 mutable domain model(s)"
+        ]
+      }
+    },
+    "interface-checked-mocks": {
+      "absent": { "applicable": false },
+      "open": { "applicable": true, "followed": null }
+    },
+    "isolated-async-tests": {
+      "absent": { "applicable": false },
+      "open": { "applicable": true, "followed": null },
+      "fail": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "no asyncio_mode setting and no asyncio/anyio marker",
+          "no async test runner declared as a dependency",
+          "warnings are not treated as errors, so leaked tasks stay quiet"
+        ]
+      }
+    },
+    "native-modern-type-syntax": {
+      "absent": { "applicable": false },
+      "fail": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "1 legacy typing alias reference(s)"
+        ]
+      }
+    },
+    "native-pytest-assertions": {
+      "absent": { "applicable": false },
+      "open": { "applicable": true, "followed": null },
+      "fail": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "unittest imported in 1 test module(s)",
+          "6 TestCase-style assertion call(s)",
+          "no plain assert statements"
+        ]
+      }
+    },
+    "no-shared-mutable-defaults": {
+      "absent": { "applicable": false },
+      "fail": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "1 mutable default argument(s)"
+        ]
+      }
+    },
+    "nonblocking-async-io": {
+      "absent": { "applicable": false },
+      "open": { "applicable": true, "followed": null },
+      "fail": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "1 blocking call(s) inside async functions"
+        ]
+      }
+    },
+    "parametrized-behavior-cases": {
+      "absent": { "applicable": false },
+      "open": { "applicable": true, "followed": null },
+      "fail": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "5 tests differ only in their literal values: test_nothing and those like it"
+        ]
+      }
+    },
+    "readable-bdd-specifications": {
+      "absent": { "applicable": false },
+      "fail": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "no Describe grouping classes",
+          "no should_* behaviour names"
+        ]
+      }
+    },
+    "specific-domain-errors": {
+      "absent": { "applicable": false },
+      "open": { "applicable": true, "followed": null },
+      "fail": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "1 bare except clause(s)",
+          "1 generic Exception raise(s)",
+          "no function documents the exceptions it raises"
+        ]
+      }
+    },
+    "structured-concurrent-lifetimes": {
+      "absent": { "applicable": false },
+      "open": { "applicable": true, "followed": null },
+      "fail": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "1 task(s) created outside any task group"
+        ]
+      }
+    }
+  }
+}

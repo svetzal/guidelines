@@ -1,0 +1,49 @@
+{
+  "check_config": {},
+  "validators": {
+    "centralize-curated-lint-policy": {
+      "pass": { "applicable": true, "followed": true },
+      "fail": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "1 crate(s) that the workspace does not list declare no lints of their own"
+        ],
+        "locations": [{ "path": "web/native/bridge/Cargo.toml" }]
+      }
+    },
+    "test-observable-behavior": {
+      "pass": {
+        "applicable": true,
+        "followed": null,
+        "signals": { "tests": 4, "tests_that_assert_nothing": [] }
+      },
+      "fail": {
+        "applicable": true,
+        "followed": false,
+        "locations": [{ "path": "web/native/bridge/src/lib.rs", "line": 13 }]
+      }
+    },
+    "use-results-for-recoverable-library-errors": {
+      "pass": {
+        "applicable": true,
+        "followed": null,
+        "signals": {
+          "panicking_macros_in_production": [],
+          "public_fallible_functions": [
+            "depot/src/lib.rs::weight",
+            "web/native/bridge/macros/src/lib.rs::framed",
+            "web/native/bridge/src/lib.rs::kind"
+          ],
+          "stated_invariants": [],
+          "unwrap_or_expect_in_production": []
+        }
+      },
+      "fail": {
+        "applicable": true,
+        "followed": false,
+        "locations": [{ "path": "web/native/bridge/src/lib.rs", "line": 5 }]
+      }
+    }
+  }
+}

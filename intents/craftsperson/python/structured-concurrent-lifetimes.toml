@@ -13,7 +13,7 @@ expectation = "I/O workflows will fan out into multiple concurrent operations wi
 strategy = "Use asyncio TaskGroup for structured concurrency and gather when aggregating concurrent operations is sufficient."
 evidence = [
   { type = "test", description = "A failure in one child operation causes the concurrency scope to exit only after sibling tasks are completed or cancelled, with no pending-task warnings.", required = true },
-  { type = "static-check", language = "python", run = "checks/python/structured-concurrent-lifetimes.py", description = "Concurrent work runs under an `asyncio.TaskGroup` or `asyncio.gather`, and no task is created with `create_task` or `ensure_future` outside a task group.", required = true },
+  { type = "static-check", language = "python", run = "checks/python/structured-concurrent-lifetimes.py", description = "Concurrent asyncio work runs under an `asyncio.TaskGroup` or `asyncio.gather`, and no task is created with `create_task` or `ensure_future` outside a task group.", required = true },
 ]
 tradeoff = "Structured groups can cancel useful sibling work and impose all-or-nothing lifetime boundaries."
 scope = { project = "guidelines", paths = ["plugins/python-ecosystem/agents/python-craftsperson.md"] }

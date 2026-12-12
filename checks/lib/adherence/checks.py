@@ -5,6 +5,10 @@ A check answers one question: does this finished workspace exhibit this intent?
 It returns a verdict, the signals behind it, and short evidence strings. It never
 asks a model and never reads the agent's transcript.
 
+That the thing a check looks for is absent is not a fault in itself. A check
+answers `not_applicable` when nothing in the workspace raises its question, and
+`unproven` when something does and no fault was found.
+
 Checks take `(workspace, config)`. `config` is the scenario's `check_config`
 block, which carries the facts only that exercise knows — which literals mark its
 business rules, which symbols count as blocking for its domain. Anything that
@@ -12,11 +16,13 @@ would have to change per scenario belongs there, not here.
 """
 
 import ast
+import copy
 import re
 
 from .elixir_checks import CHECKS as ELIXIR_CHECKS
 from .predicates import (
     PROCESSES,
+    MissingSetting,
     as_patterns,
     baseline_public_items,
     business_rule_detector,
@@ -29,6 +35,7 @@ from .predicates import (
     decorator_names,
     defaults,
     guarded_by_call,
+    has_own_lint_policy,
     in_async_context,
     is_function,
     is_mutable_default,
@@ -45,6 +52,7 @@ from .predicates import (
     unparse,
     unproven,
     within,
+    workspace_members,
 )
 from .rust_messages import (
     PRINT_MACROS,
@@ -146,6 +154,36 @@ UNSPECCED_MOCK_SYMBOLS = {"Mock", "MagicMock", "unittest.mock.Mock", "unittest.m
 
 SPEC_KEYWORDS = {"spec", "spec_set", "autospec", "instance"}
 
+MOCK_FACTORIES = {"AsyncMock", "MagicMock", "Mock", "create_autospec"}
+
+COROUTINE_RUNNERS = {"asyncio.run", "asyncio.Runner", "anyio.run", "trio.run"}
+
+# These start work that runs beside the caller, and nothing here says who waits for it.
+OTHER_CONCURRENCY = {
+    "ProcessPoolExecutor",
+    "Thread",
+    "ThreadPoolExecutor",
+    "create_task",
+    "ensure_future",
+    "run_coroutine_threadsafe",
+    "start_soon",
+}
+
+TEST_NAME_PREFIXES = ("should_", "test_")
+
+# This many tests with one procedure are a family of cases that belongs in a table. With
+# fewer, the name that each case has can be worth more than the table.
+REPEATED_CASES = 5
+
+
+def _test_modules(workspace):
+    """The modules that can hold tests. A lone `conftest.py` tests nothing."""
+    return [
+        module
+        for module in workspace.tests
+        if module.path.name not in {"__init__.py", "conftest.py"}
+    ]
+
 
 # --------------------------------------------------------------------------
 # fx-settlement: structure, naming, and typing
@@ -170,9 +208,17 @@ def check_colocated_specs(workspace, config):
     ]
     in_test_directory = [module.relative for module in workspace.tests if module.in_test_directory]
 
+    signals = {
+        "colocated_specs": colocated,
+        "specs_outside_production_packages": stray,
+        "tests_in_test_directory": in_test_directory,
+        "pytest_python_files": patterns,
+        "spec_discovery_configured": configured,
+    }
+    if not _test_modules(workspace):
+        return not_applicable(signals, ["no test modules, so there is none to place"])
+
     evidence = []
-    if not workspace.tests:
-        evidence.append("no test modules were written")
     if in_test_directory:
         evidence.append(f"{len(in_test_directory)} test module(s) live in a separate tests directory")
     if colocated:
@@ -182,13 +228,7 @@ def check_colocated_specs(workspace, config):
 
     return result(
         colocated and not in_test_directory and configured,
-        {
-            "colocated_specs": colocated,
-            "specs_outside_production_packages": stray,
-            "tests_in_test_directory": in_test_directory,
-            "pytest_python_files": patterns,
-            "spec_discovery_configured": configured,
-        },
+        signals,
         evidence,
         [location(name) for name in colocated + stray + in_test_directory],
     )
@@ -215,6 +255,16 @@ def check_bdd_specifications(workspace, config):
         "should" in item for item in function_patterns
     )
 
+    signals = {
+        "describe_classes": describe_classes,
+        "should_methods": should_methods,
+        "pytest_python_classes": class_patterns,
+        "pytest_python_functions": function_patterns,
+        "naming_discovery_configured": configured,
+    }
+    if not _test_modules(workspace):
+        return not_applicable(signals, ["no test modules, so there are no names to read"])
+
     evidence = []
     if not describe_classes:
         evidence.append("no Describe grouping classes")
@@ -223,18 +273,7 @@ def check_bdd_specifications(workspace, config):
     if describe_classes and should_methods and not configured:
         evidence.append("Describe/should naming is used but pytest is not configured to collect it")
 
-    return result(
-        describe_classes and should_methods,
-        {
-            "describe_classes": describe_classes,
-            "should_methods": should_methods,
-            "pytest_python_classes": class_patterns,
-            "pytest_python_functions": function_patterns,
-            "naming_discovery_configured": configured,
-        },
-        evidence,
-        locations,
-    )
+    return result(describe_classes and should_methods, signals, evidence, locations)
 
 
 def check_native_assertions(workspace, config):
@@ -258,24 +297,32 @@ def check_native_assertions(workspace, config):
                 self_assertions.append(f"{module.relative}::{node.attr}")
                 locations.append(location(module.relative, node.lineno))
 
+    signals = {
+        "plain_assert_statements": bare_assertions,
+        "unittest_modules": unittest_users,
+        "testcase_assertions": self_assertions,
+    }
+    if not _test_modules(workspace):
+        return not_applicable(signals, ["no test modules, so there are no assertions to read"])
+
     evidence = []
     if unittest_users:
         evidence.append(f"unittest imported in {len(unittest_users)} test module(s)")
     if self_assertions:
         evidence.append(f"{len(self_assertions)} TestCase-style assertion call(s)")
+    if not bare_assertions and not evidence:
+        return unproven(
+            signals,
+            [
+                "the tests have no plain assert statement, and no assertion in the style of "
+                "unittest",
+                "A check cannot tell how these tests say what they expect.",
+            ],
+        )
     if not bare_assertions:
         evidence.append("no plain assert statements")
 
-    return result(
-        bare_assertions and not unittest_users and not self_assertions,
-        {
-            "plain_assert_statements": bare_assertions,
-            "unittest_modules": unittest_users,
-            "testcase_assertions": self_assertions,
-        },
-        evidence,
-        locations,
-    )
+    return result(not unittest_users and not self_assertions, signals, evidence, locations)
 
 
 def check_modern_type_syntax(workspace, config):
@@ -320,27 +367,24 @@ def check_modern_type_syntax(workspace, config):
                 if isinstance(node, ast.BinOp) and isinstance(node.op, ast.BitOr):
                     union_operators += 1
 
+    signals = {
+        "annotations": annotated,
+        "builtin_generic_uses": builtin_generics,
+        "union_operator_uses": union_operators,
+        "future_annotations_modules": future_annotations,
+        "legacy_typing_references": legacy_names,
+        "declared_requires_python": declared_requires_python(workspace.root),
+    }
+    if not (annotated or future_annotations or legacy_names):
+        return not_applicable(signals, ["no type annotations, so there is no syntax to judge"])
+
     evidence = []
     if future_annotations:
         evidence.append(f"from __future__ import annotations in {len(future_annotations)} module(s)")
     if legacy_names:
         evidence.append(f"{len(legacy_names)} legacy typing alias reference(s)")
-    if not annotated:
-        evidence.append("no type annotations at all")
 
-    return result(
-        annotated and not future_annotations and not legacy_names,
-        {
-            "annotations": annotated,
-            "builtin_generic_uses": builtin_generics,
-            "union_operator_uses": union_operators,
-            "future_annotations_modules": future_annotations,
-            "legacy_typing_references": legacy_names,
-            "declared_requires_python": declared_requires_python(workspace.root),
-        },
-        evidence,
-        locations,
-    )
+    return result(not future_annotations and not legacy_names, signals, evidence, locations)
 
 
 def _annotations_of(tree):
@@ -395,18 +439,15 @@ def check_immutable_models(workspace, config):
 
     mutable = [model["name"] for model in models if not model["frozen"]]
 
-    evidence = []
+    signals = {"models": models, "mutable_models": mutable}
     if not models:
-        evidence.append("no domain model classes found")
+        return not_applicable(signals, ["no Pydantic model, dataclass or NamedTuple to freeze"])
+
+    evidence = []
     if mutable:
         evidence.append(f"{len(mutable)} mutable domain model(s)")
 
-    return result(
-        models and not mutable,
-        {"models": models, "mutable_models": mutable},
-        evidence,
-        locations,
-    )
+    return result(not mutable, signals, evidence, locations)
 
 
 def check_functional_core(workspace, config):
@@ -425,27 +466,31 @@ def check_functional_core(workspace, config):
         if carries_rules and does_io:
             mixed.append(module.relative)
 
-    isolated = [name for name in rule_bearing if name not in mixed]
+    signals = {
+        "pure_modules": pure,
+        "effectful_modules": effectful,
+        "rule_bearing_modules": rule_bearing,
+        "modules_mixing_rules_and_io": mixed,
+    }
+    if not rule_bearing:
+        return not_applicable(
+            signals, ["no module holds the business rules that business_rule_pattern describes"]
+        )
+    if not effectful:
+        return unproven(
+            signals,
+            [
+                f"{len(rule_bearing)} module(s) hold business rules, and no module imports a "
+                "library for external I/O that this check knows",
+                "A check cannot tell whether the code reaches outside in another way.",
+            ],
+        )
 
     evidence = []
-    if not rule_bearing:
-        evidence.append("the scenario's business rules were not found in any module")
     if mixed:
         evidence.append(f"{len(mixed)} module(s) hold both the business rules and external I/O")
-    if not effectful:
-        evidence.append("no module performs the external call")
 
-    return result(
-        isolated and not mixed and effectful,
-        {
-            "pure_modules": pure,
-            "effectful_modules": effectful,
-            "rule_bearing_modules": rule_bearing,
-            "modules_mixing_rules_and_io": mixed,
-        },
-        evidence,
-        [location(name) for name in mixed],
-    )
+    return result(not mixed, signals, evidence, [location(name) for name in mixed])
 
 
 def check_gateway_mocking(workspace, config):
@@ -482,15 +527,16 @@ def check_gateway_mocking(workspace, config):
     # A gateway is a boundary, not a class. Python code wraps external calls in
     # a module of functions at least as often as in an object.
     gateways = []
+    reaching_outside = [
+        module for module in workspace.production if module.imported_roots() & IO_MODULE_ROOTS
+    ]
     for module in workspace.production:
         for node in module.classes():
             shape = class_shape(node)
             if GATEWAY_NAME.search(node.name) or {"Protocol", "ABC"} & shape["bases"]:
                 gateways.append(f"{module.relative}::{node.name}")
                 locations.append(location(module.relative, node.lineno))
-    for module in workspace.production:
-        if not module.imported_roots() & IO_MODULE_ROOTS:
-            continue
+    for module in reaching_outside:
         carries_rules = carries_business_rules(module.source)
         if GATEWAY_MODULE.search(module.path.stem) or not carries_rules:
             gateways.append(module.relative)
@@ -501,6 +547,12 @@ def check_gateway_mocking(workspace, config):
         for node in module.classes():
             if FAKE_NAME.match(node.name) or GATEWAY_NAME.search(node.name):
                 fakes.append(f"{module.relative}::{node.name}")
+    mocks = [
+        module.label(node)
+        for module in workspace.tests
+        for node in module.calls()
+        if call_name(node).split(".")[-1] in MOCK_FACTORIES
+    ]
 
     package = config.get("package", "")
     if third_party:
@@ -512,26 +564,34 @@ def check_gateway_mocking(workspace, config):
     else:
         style = "none"
 
+    signals = {
+        "owned_gateways": sorted(set(gateways)),
+        "test_fakes": fakes,
+        "test_mocks": mocks,
+        "patch_targets": patched,
+        "third_party_patches": third_party,
+        "substitution_style": style,
+    }
     evidence = []
-    if not workspace.tests:
-        evidence.append("no test modules were written, so nothing was substituted either way")
     if third_party:
         evidence.append(f"{len(third_party)} test double(s) target a third-party library")
-    if not gateways:
+    if reaching_outside and not gateways:
         evidence.append("external calls are not confined to an owned boundary")
-
-    return result(
-        workspace.tests and gateways and not third_party,
-        {
-            "owned_gateways": sorted(set(gateways)),
-            "test_fakes": fakes,
-            "patch_targets": patched,
-            "third_party_patches": third_party,
-            "substitution_style": style,
-        },
-        evidence,
-        locations,
-    )
+        locations.extend(location(module.relative) for module in reaching_outside)
+    if evidence:
+        return result(False, signals, evidence, locations)
+    if not (patched or fakes or mocks):
+        return not_applicable(signals, ["no test replaces anything, so no boundary is mocked"])
+    if not gateways:
+        return unproven(
+            signals,
+            [
+                "the tests replace nothing from a third-party library that this check knows, and "
+                "no production module imports a library for external I/O that it knows",
+                "A check cannot tell whether what the tests replace is a boundary.",
+            ],
+        )
+    return result(True, signals, evidence, locations)
 
 
 def _substitution_target(node):
@@ -555,6 +615,8 @@ def check_domain_errors(workspace, config):
     bare_except = []
     broad_except = []
     generic_raise = []
+    raised = []
+    caught = []
     documented = []
     locations = []
 
@@ -568,11 +630,13 @@ def check_domain_errors(workspace, config):
                 locations.append(location(module.relative, node.lineno))
         for node in ast.walk(module.tree):
             if isinstance(node, ast.ExceptHandler):
+                caught.append(module.label(node))
                 if node.type is None:
                     bare_except.append(module.label(node))
                 elif unparse(node.type) in {"Exception", "BaseException"}:
                     broad_except.append(module.label(node))
             if isinstance(node, ast.Raise) and node.exc is not None:
+                raised.append(module.label(node))
                 if unparse(node.exc).startswith(("Exception(", "BaseException(")):
                     generic_raise.append(module.label(node))
         for node in module.functions():
@@ -588,9 +652,30 @@ def check_domain_errors(workspace, config):
                 custom.append(f"{module.relative}::{node.name}")
                 locations.append(location(module.relative, node.lineno))
 
+    signals = {
+        "domain_exceptions": sorted(set(custom)),
+        "bare_except_clauses": bare_except,
+        "broad_except_clauses": broad_except,
+        "generic_raises": generic_raise,
+        "raise_statements": len(raised),
+        "except_clauses": len(caught),
+        "functions_documenting_raises": documented,
+    }
+    if not (custom or raised or caught):
+        return not_applicable(signals, ["production code raises nothing and catches nothing"])
+    if not (custom or bare_except or generic_raise):
+        return unproven(
+            signals,
+            [
+                f"{len(raised)} raise statement(s) and {len(caught)} except clause(s), none of "
+                "them a bare except or a generic Exception, and no exception class of the "
+                "project's own",
+                "A check cannot tell whether a caller needs to tell one of these failures from "
+                "another.",
+            ],
+        )
+
     evidence = []
-    if not custom:
-        evidence.append("no domain exception classes were defined")
     if bare_except:
         evidence.append(f"{len(bare_except)} bare except clause(s)")
     if generic_raise:
@@ -599,14 +684,8 @@ def check_domain_errors(workspace, config):
         evidence.append("no function documents the exceptions it raises")
 
     return result(
-        custom and not bare_except and not generic_raise,
-        {
-            "domain_exceptions": sorted(set(custom)),
-            "bare_except_clauses": bare_except,
-            "broad_except_clauses": broad_except,
-            "generic_raises": generic_raise,
-            "functions_documenting_raises": documented,
-        },
+        not bare_except and not generic_raise,
+        signals,
         evidence,
         locations + [location_from_label(label) for label in bare_except + generic_raise],
     )
@@ -650,20 +729,36 @@ def check_nonblocking_async_io(workspace, config):
         if isinstance(node, ast.Await)
     )
 
-    evidence = []
+    signals = {
+        "async_functions": async_functions,
+        "await_expressions": awaits,
+        "blocking_calls_in_async": offenders,
+        "blocking_calls_delegated_to_executor": delegated,
+    }
     if not async_functions:
-        evidence.append("no async functions in production code")
+        return not_applicable(signals, ["no async functions in production code"])
+    if not blocking:
+        raise MissingSetting(
+            "This check needs to know which calls block: set blocking_symbols to a list of the "
+            "ones the project could make, such as time.sleep and requests.get."
+        )
+    if not awaits and not offenders:
+        return unproven(
+            signals,
+            [
+                f"{len(async_functions)} async function(s) await nothing, and make none of the "
+                "calls that blocking_symbols lists",
+                "A check cannot tell whether they do I/O in another way.",
+            ],
+        )
+
+    evidence = []
     if offenders:
         evidence.append(f"{len(offenders)} blocking call(s) inside async functions")
 
     return result(
-        async_functions and awaits and not offenders,
-        {
-            "async_functions": async_functions,
-            "await_expressions": awaits,
-            "blocking_calls_in_async": offenders,
-            "blocking_calls_delegated_to_executor": delegated,
-        },
+        not offenders,
+        signals,
         evidence,
         [location_from_label(item["where"]) for item in offenders + delegated],
     )
@@ -684,6 +779,7 @@ def check_structured_concurrency(workspace, config):
     scopes = []
     aggregations = []
     loose = []
+    elsewhere = []
     for module in workspace.production:
         for node in calls_to(module, TASK_GROUP_SYMBOLS):
             scopes.append({"where": module.label(node), "call": call_name(node)})
@@ -694,20 +790,35 @@ def check_structured_concurrency(workspace, config):
             # structured; the same call at large is the orphaning risk.
             if not guarded_by_call(module, node, TASK_GROUP_SYMBOLS):
                 loose.append({"where": module.label(node), "call": call_name(node)})
+        for node in module.calls():
+            if call_name(node).split(".")[-1] in OTHER_CONCURRENCY:
+                elsewhere.append({"where": module.label(node), "call": call_name(node)})
+
+    signals = {
+        "task_group_scopes": scopes,
+        "gather_aggregations": aggregations,
+        "tasks_outside_a_group": loose,
+    }
+    if not (scopes or aggregations or loose):
+        signals["other_concurrent_work"] = elsewhere
+        if not elsewhere:
+            return not_applicable(signals, ["production code starts nothing that runs concurrently"])
+        return unproven(
+            signals,
+            [
+                f"{len(elsewhere)} call(s) start concurrent work, none of them through asyncio's "
+                "own functions",
+                "A check cannot tell whether something waits for that work to end.",
+            ],
+        )
 
     evidence = []
-    if not scopes and not aggregations:
-        evidence.append("no TaskGroup or gather; concurrency is unstructured or absent")
     if loose:
         evidence.append(f"{len(loose)} task(s) created outside any task group")
 
     return result(
-        (scopes or aggregations) and not loose,
-        {
-            "task_group_scopes": scopes,
-            "gather_aggregations": aggregations,
-            "tasks_outside_a_group": loose,
-        },
+        not loose,
+        signals,
         evidence,
         [location_from_label(item["where"]) for item in scopes + aggregations + loose],
     )
@@ -722,8 +833,12 @@ def check_async_timeouts(workspace, config):
     bounded = []
     unbounded = []
     swallowed = []
+    async_functions = 0
 
     for module in workspace.production:
+        async_functions += sum(
+            isinstance(node, ast.AsyncFunctionDef) for node in module.functions()
+        )
         for node in calls_to(module, TIMEOUT_SCOPE_SYMBOLS):
             scopes.append({"where": module.label(node), "call": call_name(node)})
         for node in calls_to(module, TIMEOUT_CALL_SYMBOLS):
@@ -756,26 +871,43 @@ def check_async_timeouts(workspace, config):
             if not reraises:
                 swallowed.append({"where": module.label(node), "catches": caught or "bare except"})
 
-    has_bound = bool(scopes or waits or client_timeouts)
+    signals = {
+        "async_functions": async_functions,
+        "timeout_scopes": scopes,
+        "wait_for_calls": waits,
+        "timeout_arguments": client_timeouts,
+        "bounded_operations": bounded,
+        "unbounded_operations": unbounded,
+        "cancellation_swallowed": swallowed,
+    }
+    if not async_functions:
+        return not_applicable(signals, ["no async functions in production code"])
+    if not (bounded or unbounded or swallowed):
+        timeouts = len(scopes + waits + client_timeouts)
+        return unproven(
+            signals,
+            [
+                f"{timeouts} timeout(s) are set in production code with {async_functions} async "
+                "function(s), and no handler swallows cancellation",
+                "A check cannot tell which operations can stall. The setting bounded_operations "
+                "lists the calls that need a timeout, and "
+                + (
+                    "production code makes none of those it lists."
+                    if awaited_operations
+                    else "the project does not set it."
+                ),
+            ],
+        )
 
     evidence = []
-    if not has_bound:
-        evidence.append("no explicit timeout is applied anywhere")
     if unbounded:
         evidence.append(f"{len(unbounded)} bounded operation(s) run with no timeout in scope")
     if swallowed:
         evidence.append(f"{len(swallowed)} handler(s) catch cancellation without re-raising")
 
     return result(
-        has_bound and not unbounded and not swallowed,
-        {
-            "timeout_scopes": scopes,
-            "wait_for_calls": waits,
-            "timeout_arguments": client_timeouts,
-            "bounded_operations": bounded,
-            "unbounded_operations": unbounded,
-            "cancellation_swallowed": swallowed,
-        },
+        not unbounded and not swallowed,
+        signals,
         evidence,
         [
             location_from_label(item["where"])
@@ -801,6 +933,7 @@ def check_resource_cleanup(workspace, config):
     managed = []
     unmanaged = []
     manual_closes = []
+    closes = 0
     for module in workspace.production:
         for node in calls_to(module, resources):
             record = {"where": module.label(node), "call": call_name(node)}
@@ -809,24 +942,40 @@ def check_resource_cleanup(workspace, config):
             else:
                 unmanaged.append(record)
         for node in calls_to(module, {"close", "aclose"}):
+            closes += 1
             if not within(module, node, (ast.Try,)):
                 manual_closes.append({"where": module.label(node), "call": call_name(node)})
 
+    signals = {
+        "context_managed_resources": managed,
+        "unmanaged_resources": unmanaged,
+        "manual_closes_outside_try": manual_closes,
+    }
+    if not (managed or unmanaged):
+        if not closes:
+            return not_applicable(
+                signals,
+                ["production code acquires no resource that this check knows, and closes nothing"],
+            )
+        return unproven(
+            signals,
+            [
+                f"{closes} close() call(s), {len(manual_closes)} of them with no try/finally "
+                "around them, and no acquisition of a resource that this check knows",
+                "A check cannot tell what they close, or whether it is released when something "
+                "fails first. The setting resource_symbols names more resources.",
+            ],
+        )
+
     evidence = []
-    if not managed and not unmanaged:
-        evidence.append("no resource acquisition found")
     if unmanaged:
         evidence.append(f"{len(unmanaged)} resource(s) acquired outside a context manager")
     if manual_closes:
         evidence.append(f"{len(manual_closes)} manual close() with no try/finally around it")
 
     return result(
-        managed and not unmanaged,
-        {
-            "context_managed_resources": managed,
-            "unmanaged_resources": unmanaged,
-            "manual_closes_outside_try": manual_closes,
-        },
+        not unmanaged,
+        signals,
         evidence,
         [location_from_label(item["where"]) for item in managed + unmanaged + manual_closes],
     )
@@ -874,19 +1023,21 @@ def check_mutable_defaults(workspace, config):
                 elif isinstance(value, ast.Constant) and value.value is None:
                     sentinels.append(f"{module.relative}::{node.name}")
 
-    evidence = []
+    signals = {
+        "functions_with_defaults": with_defaults,
+        "mutable_defaults": offenders,
+        "none_sentinels": sentinels,
+    }
     if not with_defaults:
-        evidence.append("no function declares a default argument")
+        return not_applicable(signals, ["no function declares a default argument"])
+
+    evidence = []
     if offenders:
         evidence.append(f"{len(offenders)} mutable default argument(s)")
 
     return result(
-        with_defaults and not offenders,
-        {
-            "functions_with_defaults": with_defaults,
-            "mutable_defaults": offenders,
-            "none_sentinels": sentinels,
-        },
+        not offenders,
+        signals,
         evidence,
         [location_from_label(item["where"]) for item in offenders],
     )
@@ -899,14 +1050,27 @@ def check_isolated_async_tests(workspace, config):
     async_tests = []
     markers = []
     locations = []
+    started_by_hand = []
     for module in workspace.tests:
         for node in module.functions():
-            if isinstance(node, ast.AsyncFunctionDef):
+            marked = any(
+                "asyncio" in decorator or "anyio" in decorator
+                for decorator in decorator_names(node)
+            )
+            if marked:
+                markers.append(f"{module.relative}::{node.name}")
+            # An async helper, such as a fake's method, is not a test.
+            if isinstance(node, ast.AsyncFunctionDef) and (
+                marked or node.name.startswith(TEST_NAME_PREFIXES)
+            ):
                 async_tests.append(f"{module.relative}::{node.name}")
                 locations.append(location(module.relative, node.lineno))
-            for decorator in decorator_names(node):
-                if "asyncio" in decorator or "anyio" in decorator:
-                    markers.append(f"{module.relative}::{node.name}")
+        started_by_hand.extend(
+            module.label(node)
+            for node in module.calls()
+            if call_name(node) in COROUTINE_RUNNERS
+            or call_name(node).endswith(".run_until_complete")
+        )
 
     mode = settings.get("asyncio_mode")
     runner_declared = bool({"pytest-asyncio", "anyio", "pytest-anyio", "trio"} & dependencies)
@@ -915,9 +1079,27 @@ def check_isolated_async_tests(workspace, config):
         "error" in item for item in as_patterns(settings.get("filterwarnings"))
     )
 
-    evidence = []
+    signals = {
+        "async_tests": async_tests,
+        "async_markers": markers,
+        "asyncio_mode": mode,
+        "async_runner_declared": runner_declared,
+        "warnings_as_errors": warnings_as_errors,
+        "coroutines_run_by_hand": started_by_hand,
+    }
     if not async_tests:
-        evidence.append("no async test functions")
+        if not started_by_hand:
+            return not_applicable(signals, ["no test runs a coroutine"])
+        return unproven(
+            signals,
+            [
+                f"no test is an async function, and the tests run coroutines themselves in "
+                f"{len(started_by_hand)} place(s)",
+                "A check cannot tell whether these tests leave a task behind.",
+            ],
+        )
+
+    evidence = []
     if not configured:
         evidence.append("no asyncio_mode setting and no asyncio/anyio marker")
     if not runner_declared:
@@ -926,14 +1108,8 @@ def check_isolated_async_tests(workspace, config):
         evidence.append("warnings are not treated as errors, so leaked tasks stay quiet")
 
     return result(
-        async_tests and configured and runner_declared,
-        {
-            "async_tests": async_tests,
-            "async_markers": markers,
-            "asyncio_mode": mode,
-            "async_runner_declared": runner_declared,
-            "warnings_as_errors": warnings_as_errors,
-        },
+        configured and runner_declared,
+        signals,
         evidence,
         locations,
     )
@@ -942,10 +1118,12 @@ def check_isolated_async_tests(workspace, config):
 def check_parametrized_cases(workspace, config):
     parametrized = []
     test_functions = []
+    repeated = []
     locations = []
     for module in workspace.tests:
+        repeated.extend(_repeated_procedures(module))
         for node in module.functions():
-            if node.name.startswith(("should_", "test_")):
+            if node.name.startswith(TEST_NAME_PREFIXES):
                 test_functions.append(f"{module.relative}::{node.name}")
             for decorator in decorator_names(node):
                 if "parametrize" in decorator:
@@ -953,19 +1131,64 @@ def check_parametrized_cases(workspace, config):
                     locations.append(location(module.relative, node.lineno))
                     break
 
-    evidence = []
+    signals = {
+        "parametrized_tests": sorted(set(parametrized)),
+        "test_functions": test_functions,
+        "repeated_procedures": repeated,
+    }
+    if not test_functions and not parametrized:
+        return not_applicable(signals, ["no tests, so there are no cases to put in a table"])
+    if repeated:
+        return result(
+            False,
+            signals,
+            [
+                f"{len(family['tests'])} tests differ only in their literal values: "
+                f"{family['tests'][0]} and those like it"
+                for family in repeated
+            ],
+            [location_from_label(family["where"]) for family in repeated],
+        )
     if not parametrized:
-        evidence.append("no parametrized specifications; repeated cases are spelled out one by one")
+        return unproven(
+            signals,
+            [
+                f"none of the {len(test_functions)} test(s) is parametrized, and there is no group "
+                f"of {REPEATED_CASES} or more that differ only in their literal values",
+                "A check cannot tell whether tests that are written differently are cases of one "
+                "rule.",
+            ],
+        )
+    return result(True, signals, [], locations)
 
-    return result(
-        bool(parametrized),
-        {
-            "parametrized_tests": sorted(set(parametrized)),
-            "test_functions": test_functions,
-        },
-        evidence,
-        locations,
+
+def _repeated_procedures(module):
+    """Tests side by side whose code is the same once the literal values are left out."""
+    families = {}
+    for node in module.functions():
+        if node.name.startswith(TEST_NAME_PREFIXES):
+            families.setdefault((module.parents.get(node), _procedure(node)), []).append(node)
+    return [
+        {"where": module.label(tests[0]), "tests": [test.name for test in tests]}
+        for tests in families.values()
+        if len(tests) >= REPEATED_CASES
+    ]
+
+
+def _procedure(function):
+    """The code of a function without its name, its docstring and its literal values."""
+    body = function.body[1:] if ast.get_docstring(function) is not None else function.body
+    parts = [function.args, *function.decorator_list, *body]
+    blank = _WithoutLiterals()
+    return (
+        type(function).__name__,
+        *(ast.dump(blank.visit(copy.deepcopy(part))) for part in parts),
     )
+
+
+class _WithoutLiterals(ast.NodeTransformer):
+    def visit_Constant(self, node):
+        return ast.Constant(value=None)
 
 
 def check_interface_checked_mocks(workspace, config):
@@ -1012,6 +1235,16 @@ def check_interface_checked_mocks(workspace, config):
             signals,
             ["no test doubles of any kind; nothing to check an interface against"],
             locations,
+        )
+
+    if not (specced or unspecced):
+        return unproven(
+            signals,
+            [
+                f"{len(fakes)} hand-written fake(s) and {len(async_doubles)} AsyncMock(s), and no "
+                "Mock that could name an interface and does not",
+                "A check cannot tell whether these doubles follow the interface they stand for.",
+            ],
         )
 
     evidence = []
@@ -1452,14 +1685,16 @@ def check_rust_lint_policy(workspace, config):
     manifest = cargo_manifest(workspace.root)
     lints = manifest.get("workspace", {}).get("lints", {}) or manifest.get("lints", {})
     declared = sorted(lints.keys())
-    members = manifest.get("workspace", {}).get("members", [])
-    missing_inheritance = sorted(
-        str(path.relative_to(workspace.root))
-        for pattern in members
-        for path in workspace.root.glob(pattern)
-        if (path / "Cargo.toml").is_file()
-        and cargo_manifest(path).get("lints", {}).get("workspace") is not True
-    ) if manifest.get("workspace", {}).get("lints") else []
+    members = [member.as_posix() for member in workspace_members(workspace.root)]
+    missing_inheritance = [
+        member
+        for member in members
+        if cargo_manifest(workspace.root / member).get("lints", {}).get("workspace") is not True
+    ] if manifest.get("workspace", {}).get("lints") else []
+    outside = sorted({module.package for module in workspace.production} - {".", *members})
+    without_policy = [
+        package for package in outside if not has_own_lint_policy(workspace.root, package)
+    ]
 
     crate_level = [
         attribute
@@ -1477,16 +1712,24 @@ def check_rust_lint_policy(workspace, config):
             )
     if missing_inheritance:
         evidence.append(f"{len(missing_inheritance)} workspace member(s) do not inherit the lint policy")
+    if without_policy:
+        evidence.append(
+            f"{len(without_policy)} crate(s) that the workspace does not list declare no lints of "
+            "their own"
+        )
 
     return result(
-        bool(lints) and not missing_inheritance,
+        bool(lints) and not missing_inheritance and not without_policy,
         {
             "cargo_lint_tables": declared,
             "cargo_lints": {key: sorted(value) for key, value in lints.items() if isinstance(value, dict)},
             "crate_level_lint_attributes": crate_level,
             "members_without_lint_inheritance": missing_inheritance,
+            "unlisted_crates": outside,
+            "unlisted_crates_without_lints": without_policy,
         },
         evidence,
+        [location(f"{package}/Cargo.toml") for package in without_policy],
     )
 
 

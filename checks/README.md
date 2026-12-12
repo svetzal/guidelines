@@ -162,6 +162,20 @@ A verifier must not count `null` as held or as a violation. A validator answers
 }
 ```
 
+### When what a check looks for is not there
+
+That something is absent is not a fault in itself. A folder of small scripts has no
+domain models to freeze, and no async functions that could block. The Python checks
+answer:
+
+- `"applicable": false`, when nothing in the project raises the question of the
+  intent. Without tests, there is nothing to say about their names or their place.
+- `"followed": null`, when something raises it and the check finds no fault. Code
+  that raises only built-in exceptions is an example: a check cannot tell whether a
+  caller needs one of the project's own.
+- `"followed": false`, only when the code that the intent is about is there, and lacks
+  what the intent asks of it. Tests that do not have the agreed names are an example.
+
 ### When there is no verdict
 
 Anything else is a nonzero exit with the reason as the first line of stderr: the fact
@@ -180,11 +194,14 @@ Config keys the current Python and Rust checks read (the Elixir and Phoenix chec
 read none): `business_rule_pattern` and
 `business_rule_minimum_matches` (which literals mark a project's business rules,
 for the functional-core checks and the Python gateway-mocking check, which give
-no verdict without the pattern), `package` (the project's package name). Two
-more are harness affordances: `rustfacts_binary` (see below) and
-`baseline_root`, a workspace whose public items are subtracted so only new work
-is scored — the benchmark passes the untouched scenario skeleton. Both do
-nothing when absent.
+no verdict without the pattern), `package` (the project's package name),
+`blocking_symbols` (the calls that block, for the check on async I/O, which gives
+no verdict on async code without them), `bounded_operations` (the awaited calls that
+need a timeout) and `resource_symbols` (what has to be closed, besides the files,
+sockets and HTTP clients that the check knows). Two more are harness affordances:
+`rustfacts_binary` (see below) and `baseline_root`, a workspace whose public items
+are subtracted so only new work is scored — the benchmark passes the untouched
+scenario skeleton. Both do nothing when absent.
 
 ## Two rules that read messages
 
@@ -229,6 +246,24 @@ the prints are diagnostic messages.
 Messages sent through the `log` crate are findings, and so are trace events when all
 of them put their data in the text and none has a named field. When nothing is
 found the answer is `null`: a check cannot tell which operations are worth tracing.
+
+## Which crates the Rust checks read
+
+A Rust check reads every crate in the folder it is given and below it: each folder
+with a `Cargo.toml` that has a `[package]`. The crate does not have to be a member of
+the workspace. The rules are:
+
+- Hidden folders are left out, and so are `node_modules`, `vendor`, `third_party`,
+  `deps`, `target`, `_build`, `fixtures` and `testdata`. A crate there is read only
+  when the workspace lists it as a member.
+- A file belongs to the innermost crate it is in, so nothing is counted twice.
+- A crate under the `tests/` or `benches/` of another crate is test code of that
+  crate. One under its `examples/` is not read, unless the workspace lists it.
+- The checks do not read `.gitignore`. A crate that it leaves out is read too.
+
+`centralize-curated-lint-policy` asks two things. A member inherits the lints of the
+workspace. A crate that the workspace does not list cannot inherit them, so it has a
+`[lints]` table of its own, or inherits from a workspace of its own.
 
 ## The `rustfacts` helper binary
 
@@ -492,17 +527,23 @@ exercise:
   check on tracing finds nothing to judge, and the 3 checks that need tests to
   read are not applicable.
 - `fixtures/python/fx-settlement/` — 8 Python validators (structure, naming,
-  typing); `pass/` 8 of 8 followed, `fail/` 0 of 8 followed.
+  typing); `pass/` 8 of 8 followed, `fail/` none applicable.
 - `fixtures/python/probe-fanout/` — 8 Python validators (concurrency and
-  resource lifetime); `pass/` 8 of 8 followed, `fail/` 0 of 7 followed with
-  `interface-checked-mocks` not applicable, since a skeleton with no tests has
-  no doubles to spec.
+  resource lifetime); `pass/` 7 of 8 followed, and `interface-checked-mocks` finds
+  only `AsyncMock`s, which it cannot judge. `fail/` none applicable.
+
+The two Python skeletons hold one lookup function and no tests, so they do nothing
+wrong and raise no question. The Python validators are refuted in other sets.
 
 Other sets each pin one behaviour of the checks:
 
 - `fixtures/rust/workspace-lints/`: a lint policy shared by a Cargo workspace.
+- `fixtures/rust/unlisted-crates/`: crates that the workspace does not list. In
+  `pass/` they hold the intents, one of them is inside another, and the copied and
+  the hidden code beside them is not read. In `fail/` every fault is in such a crate.
 - `fixtures/rust/no-rule-pattern/` and `fixtures/python/no-rule-pattern/`: the
-  checks that need `business_rule_pattern` say so when a project states none.
+  checks that need `business_rule_pattern` say so when a project states none, and the
+  Python check that needs `blocking_symbols` does too.
 - `fixtures/rust/test-modules/`: test modules in files of their own. In `pass/`
   every unwrap is in code that only tests load, and one test writes a real file. In `fail/` the files look like
   test code and ship, and what would hold the intents is only in tests.
@@ -545,6 +586,10 @@ Other sets each pin one behaviour of the checks:
 - `fixtures/phoenix/cast-fields/`: in `pass/`, the owner is set by the code, dropped from
   the parameters or replaced in them. In `fail/`, a request reaches it. `no-casts/` has
   no changeset.
+- `fixtures/python/absent-conditions/`: in `absent/`, small scripts that raise none
+  of the questions the Python checks ask. In `open/`, code that raises them and has
+  no fault a check can find. In `fail/`, a fault for each check but the one on mocks,
+  which `mock-interfaces/` refutes.
 
 A skeleton arm that a conditional validator reads as not applicable is a
 legitimate outcome for that arm: the fixture records `{"applicable": false}`. It is

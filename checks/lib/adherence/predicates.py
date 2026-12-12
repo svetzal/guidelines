@@ -693,6 +693,44 @@ def cargo_manifest(root):
         return {}
 
 
+def workspace_members(root):
+    """The folders of the crates that the workspace at `root` lists, relative to it.
+
+    As in Cargo, `exclude` takes back what a pattern matches, and not a folder that
+    `members` names in full.
+    """
+    workspace = cargo_manifest(root).get("workspace", {})
+    excluded = [root / folder for folder in workspace.get("exclude", [])]
+    return sorted(
+        {
+            folder.relative_to(root)
+            for pattern in workspace.get("members", [])
+            # `members = ["."]` is the root package, and `glob` does not take it.
+            for folder in ([root / pattern] if (root / pattern).is_dir() else root.glob(pattern))
+            if (folder / "Cargo.toml").is_file()
+            and (
+                folder == root / pattern
+                or not any(folder.is_relative_to(other) for other in excluded)
+            )
+        }
+    )
+
+
+def has_own_lint_policy(root, package):
+    """Does this crate, which the workspace at `root` does not list, state its lints?
+
+    It cannot inherit the lints of a workspace it is not in. It can have its own
+    `[lints]`, or be in a workspace of its own, whose lints it inherits.
+    """
+    lints = cargo_manifest(root / package).get("lints", {})
+    if lints.get("workspace") is not True:
+        return bool(lints)
+    folders = [pathlib.Path(package), *pathlib.Path(package).parents]
+    return any(
+        cargo_manifest(root / folder).get("workspace", {}).get("lints") for folder in folders
+    )
+
+
 def packages_of_programs(root, modules):
     """The packages whose code runs as a program of this workspace, by directory.
 

@@ -1,0 +1,7 @@
+[workspace]
+members = ["depot"]
+exclude = ["web/native/bridge"]
+resolver = "3"
+
+[workspace.lints.rust]
+unsafe_code = "deny"

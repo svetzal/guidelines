@@ -1,0 +1,12 @@
+[package]
+name = "macros"
+version = "0.1.0"
+edition = "2024"
+
+[workspace]
+
+[workspace.lints.rust]
+unsafe_code = "deny"
+
+[lints]
+workspace = true

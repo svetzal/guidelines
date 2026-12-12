@@ -10,6 +10,11 @@
       "undecided": {
         "unchecked": "This check needs to know which values in the code are business rules: set business_rule_pattern to a regular expression that matches them, such as the rates and limits the project works with."
       }
+    },
+    "nonblocking-async-io": {
+      "undecided": {
+        "unchecked": "This check needs to know which calls block: set blocking_symbols to a list of the ones the project could make, such as time.sleep and requests.get."
+      }
     }
   }
 }
