@@ -1,0 +1,15 @@
+{
+  "check_config": {},
+  "validators": {
+    "functional-core-imperative-shell": {
+      "undecided": {
+        "unchecked": "This check needs to know which values in the code are business rules: set business_rule_pattern to a regular expression that matches them, such as the rates and limits the project works with."
+      }
+    },
+    "gateway-only-mocking": {
+      "undecided": {
+        "unchecked": "This check needs to know which values in the code are business rules: set business_rule_pattern to a regular expression that matches them, such as the rates and limits the project works with."
+      }
+    }
+  }
+}

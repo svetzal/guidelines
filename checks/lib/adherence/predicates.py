@@ -24,6 +24,7 @@ Everything scenario-specific stays in the check that needs it. A constant like
 import ast
 import configparser
 import pathlib
+import re
 import tomllib
 
 SKIP_DIRECTORIES = {
@@ -332,6 +333,32 @@ def tool_config(root, tool):
             settings.update(dict(parser.items(heading)))
 
     return settings
+
+
+class MissingSetting(Exception):
+    """A check cannot decide until the project supplies a setting.
+
+    The message is a whole sentence for the person who can fix it: the runner
+    prints it as it stands, and the verifier shows it beside the intent.
+    """
+
+
+def business_rule_detector(config):
+    """A predicate over source text: does it state the project's business rules?
+
+    Which literals are business rules is something only the project knows, so a
+    check that asks cannot decide until the project says.
+    """
+    pattern = config.get("business_rule_pattern")
+    if not isinstance(pattern, str) or not pattern:
+        raise MissingSetting(
+            "This check needs to know which values in the code are business rules: set "
+            "business_rule_pattern to a regular expression that matches them, such as the "
+            "rates and limits the project works with."
+        )
+    rule = re.compile(pattern)
+    minimum = config.get("business_rule_minimum_matches", 2)
+    return lambda source: len(set(rule.findall(source))) >= minimum
 
 
 def as_patterns(value):

@@ -32,7 +32,7 @@ checks/
     expected.json        per-validator expected verdicts and the config the
                          validators receive
     <arm>/               a workspace fixture, e.g. pass/ and fail/
-  fixtures/rust/rate-card/           the three current sets: one Rust,
+  fixtures/rust/rate-card/           the three exercise sets: one Rust,
   fixtures/python/fx-settlement/     two Python, each a reference solution
   fixtures/python/probe-fanout/      (pass/) and an untouched skeleton (fail/)
 ```
@@ -98,9 +98,14 @@ reason as the first line of stderr. The verifier records that intent as
 *unchecked*. A validator never prints a verdict it did not compute, and
 everything diagnostic goes to stderr; stdout is the verdict alone.
 
+A check that needs a setting the project has not supplied raises
+`MissingSetting` with one plain sentence that says what the check needs and
+names the setting. The runner prints that sentence as it stands.
+
 Config keys the current checks read: `business_rule_pattern` and
 `business_rule_minimum_matches` (which literals mark a project's business rules,
-for the functional-core check), `package` (the project's package name). Two
+for the functional-core checks and the Python gateway-mocking check, which give
+no verdict without the pattern), `package` (the project's package name). Two
 more are harness affordances: `rustfacts_binary` (see below) and
 `baseline_root`, a workspace whose public items are subtracted so only new work
 is scored — the benchmark passes the untouched scenario skeleton. Both do
@@ -125,7 +130,8 @@ this order:
    where `<digest>` is a SHA-256 over `Cargo.toml`, `Cargo.lock`, and every
    file under `src/`, sorted by path. On a miss it runs
    `cargo build --release --locked --manifest-path checks/rustfacts/Cargo.toml --target-dir <that directory>`
-   with all cargo output on stderr.
+   and puts cargo's output on stderr if the build fails. A build that works
+   writes nothing, so the first line of stderr stays the check's own reason.
 
 Same helper source, same digest, same binary, same facts, wherever the tree was
 copied. A change to the helper's source changes the digest and triggers one
@@ -152,6 +158,14 @@ slug and per fixture arm, the verdict fields that must hold, plus the
 }
 ```
 
+An arm whose validator must refuse names the first line of stderr instead of
+verdict fields. It is green when the validator exits nonzero with exactly that
+line and writes nothing to stdout:
+
+```json
+{ "undecided": { "unchecked": "This check needs to know ..." } }
+```
+
 The gate:
 
 ```bash
@@ -164,7 +178,7 @@ stdout, prints a table, and exits nonzero on any mismatch. It also fails a
 validator that has no fixtures or whose fixtures never expect both a pass and a
 non-pass. A validator change is not done until calibration is green.
 
-The three current fixture sets are the reference solution (`pass/`) and the
+Three fixture sets are the reference solution (`pass/`) and the
 untouched skeleton (`fail/`) of a context-mixer benchmark exercise, one set per
 exercise:
 
@@ -176,6 +190,12 @@ exercise:
   resource lifetime); `pass/` 8 of 8 followed, `fail/` 0 of 7 followed with
   `interface-checked-mocks` not applicable, since a skeleton with no tests has
   no doubles to spec.
+
+Other sets each pin one behaviour of the checks:
+
+- `fixtures/rust/workspace-lints/`: a lint policy shared by a Cargo workspace.
+- `fixtures/rust/no-rule-pattern/` and `fixtures/python/no-rule-pattern/`: the
+  checks that need `business_rule_pattern` say so when a project states none.
 
 A skeleton arm that a conditional validator reads as not applicable is a
 legitimate non-pass: the fixture records `{"applicable": false}` and the gate

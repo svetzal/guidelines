@@ -14,7 +14,7 @@ is found in this order:
    A miss builds with `cargo build --release --locked` into that directory.
 
 Same helper source, same digest, same binary, same facts, wherever the tree was
-copied. All cargo output goes to stderr; stdout stays reserved for the verdict.
+copied. Cargo output goes to stderr when a build fails; stdout stays reserved for the verdict.
 """
 
 import hashlib
@@ -67,11 +67,11 @@ def cached_binary(crate=CRATE):
 
 
 def build(crate, target):
-    """Build the extractor into `target`, forwarding cargo's output to stderr.
+    """Build the extractor into `target`, forwarding cargo's output if it fails.
 
-    The output is forwarded after the build rather than streamed so that, on a
-    failure, the first line of stderr is the reason — a verifier reports that
-    line — and cargo's own diagnostics follow it.
+    A verifier reports the first line of stderr as the reason a check gave no
+    verdict. So a failed build states its reason before cargo's diagnostics, and
+    a build that works says nothing: the check may still refuse after it.
     """
     target.mkdir(parents=True, exist_ok=True)
     completed = subprocess.run(
@@ -94,5 +94,3 @@ def build(crate, target):
         sys.stderr.write(f"rustfacts build failed (cargo exited {completed.returncode})\n")
         sys.stderr.write(completed.stdout)
         raise RuntimeError(f"could not build rustfacts into {target}")
-    sys.stderr.write(f"built rustfacts into {target}\n")
-    sys.stderr.write(completed.stdout)

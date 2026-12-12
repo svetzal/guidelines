@@ -71,11 +71,28 @@ def state(verdict):
 
 
 def describe(expectation):
+    if "unchecked" in expectation:
+        return "unchecked"
     return state(expectation) if "applicable" in expectation else "?"
+
+
+def calibrate_unchecked(entry, workspace, config_path, reason):
+    """A row for a validator that must refuse: nonzero exit, `reason` as the
+    first line of stderr, and no verdict on stdout."""
+    runs = [invoke(entry, workspace, config_path) for _ in range(2)]
+    deterministic = runs[0].stderr == runs[1].stderr and runs[0].returncode == runs[1].returncode
+    first = runs[0]
+    said = next(iter(first.stderr.splitlines()), "no stderr")
+    refused = first.returncode != 0 and first.stdout == ""
+    actual = "unchecked" if refused and said == reason else f"exit {first.returncode}: {said}"
+    green = actual == "unchecked" and deterministic
+    return "unchecked", actual, "yes" if deterministic else "NO", green
 
 
 def calibrate_one(entry, workspace, config_path, expectation):
     """A row: expected, actual, deterministic, and whether it is green."""
+    if "unchecked" in expectation:
+        return calibrate_unchecked(entry, workspace, config_path, expectation["unchecked"])
     first = invoke(entry, workspace, config_path)
     if first.returncode != 0:
         reason = next(

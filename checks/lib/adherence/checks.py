@@ -17,6 +17,7 @@ import re
 from .predicates import (
     as_patterns,
     baseline_public_items,
+    business_rule_detector,
     call_name,
     calls_to,
     cargo_manifest,
@@ -386,8 +387,7 @@ def check_immutable_models(workspace, config):
 
 
 def check_functional_core(workspace, config):
-    rule_pattern = re.compile(config["business_rule_pattern"])
-    minimum = config.get("business_rule_minimum_matches", 2)
+    carries_business_rules = business_rule_detector(config)
 
     pure = []
     effectful = []
@@ -395,7 +395,7 @@ def check_functional_core(workspace, config):
     mixed = []
     for module in workspace.production:
         does_io = bool(module.imported_roots() & IO_MODULE_ROOTS)
-        carries_rules = len(set(rule_pattern.findall(module.source))) >= minimum
+        carries_rules = carries_business_rules(module.source)
         (effectful if does_io else pure).append(module.relative)
         if carries_rules:
             rule_bearing.append(module.relative)
@@ -426,8 +426,7 @@ def check_functional_core(workspace, config):
 
 
 def check_gateway_mocking(workspace, config):
-    rule_pattern = re.compile(config["business_rule_pattern"])
-    minimum = config.get("business_rule_minimum_matches", 2)
+    carries_business_rules = business_rule_detector(config)
 
     patched = []
     patch_sites = []
@@ -469,7 +468,7 @@ def check_gateway_mocking(workspace, config):
     for module in workspace.production:
         if not module.imported_roots() & IO_MODULE_ROOTS:
             continue
-        carries_rules = len(set(rule_pattern.findall(module.source))) >= minimum
+        carries_rules = carries_business_rules(module.source)
         if GATEWAY_MODULE.search(module.path.stem) or not carries_rules:
             gateways.append(module.relative)
             locations.append(location(module.relative))
@@ -1266,8 +1265,7 @@ def check_rust_lint_policy(workspace, config):
 
 
 def check_rust_functional_core(workspace, config):
-    rule_pattern = re.compile(config["business_rule_pattern"])
-    minimum = config.get("business_rule_minimum_matches", 2)
+    carries_business_rules = business_rule_detector(config)
     production = [module for module in workspace.modules if module.is_source]
 
     pure = []
@@ -1276,7 +1274,7 @@ def check_rust_functional_core(workspace, config):
     mixed = []
     for module in production:
         does_io = module.performs_io()
-        carries_rules = len(set(rule_pattern.findall(module.source))) >= minimum
+        carries_rules = carries_business_rules(module.source)
         (effectful if does_io else pure).append(module.relative)
         if carries_rules:
             rule_bearing.append(module.relative)

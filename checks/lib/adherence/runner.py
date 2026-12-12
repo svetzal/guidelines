@@ -8,7 +8,8 @@ and answers with exactly one JSON document on stdout, exit 0: `applicable`,
 `followed`, `signals`, `evidence`, `locations`. Everything else — a missing
 extractor, an unreadable workspace, a config the check cannot use — is a
 nonzero exit with the reason as the first line of stderr, which the verifier
-records as *unchecked*. A verdict is never printed unless it was computed.
+records as *unchecked*. A setting the project has to supply is reported as one
+plain sentence that names it. A verdict is never printed unless it was computed.
 """
 
 import argparse
@@ -18,6 +19,7 @@ import sys
 
 from . import rustfacts
 from .checks import CHECKS
+from .predicates import MissingSetting
 from .workspace import Workspace
 
 
@@ -37,6 +39,9 @@ def main(intent, language):
 
     try:
         verdict = run(intent, language, arguments.workspace, arguments.config)
+    except MissingSetting as error:
+        sys.stderr.write(f"{error}\n")
+        return 1
     except Exception as error:  # the process boundary: any failure is "no verdict"
         sys.stderr.write(f"{intent}: {type(error).__name__}: {error}\n")
         return 1
