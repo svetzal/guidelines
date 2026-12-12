@@ -4,7 +4,7 @@ facet: principles
 scope: "Code review philosophy, version control practices, collaboration mindset"
 does-not-cover: "Language-specific tooling, CI/CD configuration"
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
   author: Stacey Vetzal
 ---
 
@@ -12,7 +12,7 @@ metadata:
 
 **Version Control:**
 - Write descriptive commit messages that explain intent
-- Branch from `main` for all work
+- Start each change from the current `main` and integrate it within hours or days
 - Ensure CI is green before merging
 - PRs should be reviewable (focused scope, clear description)
 

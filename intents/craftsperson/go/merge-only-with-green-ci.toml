@@ -14,4 +14,4 @@ strategy = "Require the branch's CI checks to be green before merging."
 evidence = [{ type = "ci_gate", description = "Every required CI check reports success for the exact revision merged to main.", required = true }]
 tradeoff = "CI outages, queue latency, or flaky checks can delay an otherwise correct change."
 scope = { project = "guidelines", paths = ["plugins/go-ecosystem/agents/go-craftsperson.md"] }
-sources = [{ type = "document", ref = "plugins/go-ecosystem/agents/go-craftsperson.md#small-safe-increments", summary = "Requires green CI before merging a branch from main.", confidence = 1.0 }]
+sources = [{ type = "document", ref = "plugins/go-ecosystem/agents/go-craftsperson.md#small-safe-increments", summary = "Requires green CI before merging.", confidence = 1.0 }]

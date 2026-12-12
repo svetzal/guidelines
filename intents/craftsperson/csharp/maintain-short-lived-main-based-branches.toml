@@ -1,17 +1,17 @@
 id = "guidelines.intent.maintain-short-lived-main-based-branches"
-title = "Maintain short-lived branches from main"
+title = "Keep work close to main"
 category = "delivery"
-tags = ["csharp", "version-control", "history", "rationale"]
+tags = ["csharp", "version-control", "integration", "main-line"]
 relations = [
-  { type = "specializes", target = "craftsperson/write-descriptive-commit-messages" },
+  { type = "specializes", target = "craftsperson/start-from-and-return-to-the-main-line" },
 ]
 status = "hypothesized"
 confidence = 0.98
 capability = "Parallel work stays close enough to the integration baseline to merge predictably."
-threat = "Long-lived or stale-base branches accumulate conflicts and untested assumptions about neighboring changes."
+threat = "Work kept apart from main accumulates conflicts and untested assumptions about neighboring changes."
 expectation = "Other contributors will continue changing main while feature work is underway."
-strategy = "Create feature branches from main and keep their lifetime and divergence small."
-evidence = [{ type = "history_review", description = "Feature branches begin from a recent main revision and integrate after limited divergence without avoidable large conflict resolution.", required = true }]
-tradeoff = "Frequent synchronization interrupts feature work and a branch still adds workflow overhead for very small changes."
+strategy = "Start each change from the current main and integrate it within hours or days."
+evidence = [{ type = "history_review", description = "Each change begins from a recent main revision and integrates after limited divergence without avoidable large conflict resolution.", required = true }]
+tradeoff = "Integrating this often interrupts feature work and puts unfinished work on main, where it must be safe to ship."
 scope = { project = "guidelines", paths = ["plugins/dotnet-ecosystem/agents/csharp-craftsperson.md"] }
-sources = [{ type = "document", ref = "plugins/dotnet-ecosystem/agents/csharp-craftsperson.md#version-control-etiquette", summary = "Requires branching from main and keeping feature branches short-lived.", confidence = 1.0 }]
+sources = [{ type = "document", ref = "plugins/dotnet-ecosystem/agents/csharp-craftsperson.md#version-control-etiquette", summary = "Starts each change from the current main and integrates it within hours or days.", confidence = 1.0 }]

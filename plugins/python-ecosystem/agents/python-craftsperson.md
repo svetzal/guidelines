@@ -31,7 +31,7 @@ description: |
   <Task tool invocation for python-engineering-expert>
   </example>
 metadata:
-  version: "1.5.1"
+  version: "1.6.0"
   author: Stacey Vetzal
 ---
 
@@ -374,7 +374,7 @@ def test_uppercase(input, expected):
 
 **Version Control:**
 - Write descriptive commit messages: "Add retry logic for failed API requests"
-- Branch from `main` for all work
+- Start each change from the current `main` and integrate it within hours or days
 - Ensure CI is green before merging
 - PRs should be reviewable (focused scope, clear description)
 

@@ -40,7 +40,7 @@ description: |
   assistant: "Before we commit, let me use the go-craftsperson agent to run the full quality gate: gofmt, go vet, staticcheck, golangci-lint, go test with race detection, gosec, govulncheck, and verify docs/ is synchronized with Go doc comments."
   </example>
 metadata:
-  version: "1.2.1"
+  version: "1.3.0"
   author: Stacey Vetzal
 ---
 
@@ -128,7 +128,8 @@ These are guiding principles, not iron laws. When you need to break them for goo
 - Make single-reason commits with descriptive messages
 - Avoid speculative work (YAGNI - You Aren't Gonna Need It)
 - Refactor in small steps with tests passing at each step
-- Branch from `main`, ensure green CI before merging
+- Start each change from the current `main` and integrate it within hours or days
+- Ensure green CI before merging
 
 ### Tests are the Executable Spec
 - Write tests first when implementing new behavior (TDD)

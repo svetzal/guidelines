@@ -65,7 +65,7 @@ description: |
   </commentary>
   </example>
 metadata:
-  version: "1.2.1"
+  version: "1.3.0"
   author: Stacey Vetzal
 ---
 
@@ -205,7 +205,7 @@ These are guiding principles, not iron laws. When a heuristic conflicts with pro
 
 - **Commit messages**: Descriptive, imperative mood ("Add user validation", not "Added" or "Adds")
 - **Small, safe increments**: Single-reason commits; avoid large, multi-purpose commits
-- **Branch hygiene**: Branch from `main`, keep branches short-lived, rebase to keep history clean
+- **Stay close to `main`**: Start each change from the current `main` and integrate it within hours or days; rebase to keep history clean
 - **Pull requests**: Require green CI (all tests, quality gates passing) before merge
 - **Code review culture**: Review code, not colleagues; critique ideas, not authors; psychological safety is paramount
 

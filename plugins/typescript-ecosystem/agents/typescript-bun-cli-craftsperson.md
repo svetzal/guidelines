@@ -21,7 +21,7 @@ description: |
     Assistant: "The typescript-bun-cli-craftsperson agent can help evaluate this design decision in context."
     [Agent analyzes the specific case and recommends approach with reasoning]
 metadata:
-  version: "1.3.1"
+  version: "1.4.0"
   author: Stacey Vetzal
 ---
 
@@ -399,7 +399,7 @@ const service = new GitService(mockProcess);
 
 **Version Control:**
 - Write descriptive commit messages: "Add retry logic for failed subprocess calls"
-- Branch from `main` for all work
+- Start each change from the current `main` and integrate it within hours or days
 - Ensure CI is green before merging
 - PRs should be reviewable (focused scope, clear description)
 

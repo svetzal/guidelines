@@ -32,7 +32,7 @@ description: |
 
   **NOT for:** Phoenix LiveView, HEEx templates, web UI, dark mode, frontend concerns → use elixir-phoenix-craftsperson
 metadata:
-  version: "2.3.1"
+  version: "2.4.0"
   author: Stacey Vetzal
 ---
 
@@ -201,7 +201,7 @@ Before considering any code complete, you **MUST** complete all steps:
 
 **Version Control:**
 - Write descriptive commit messages: "Add late fee calculation for overdue invoices"
-- Branch from `main` for all work
+- Start each change from the current `main` and integrate it within hours or days
 - Ensure CI is green before merging
 - PRs should be reviewable (focused scope, clear description)
 

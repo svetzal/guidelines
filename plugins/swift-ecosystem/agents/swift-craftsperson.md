@@ -52,7 +52,7 @@ description: |
   </commentary>
   </example>
 metadata:
-  version: "1.3.1"
+  version: "1.4.0"
   author: Stacey Vetzal
 ---
 
@@ -356,9 +356,9 @@ func validateEmail(_ email: String) -> Result<Email, ValidationError>
 - **Not vague** - "Fix stuff" or "Update code"
 - **Explain why** when not obvious from code
 
-### Branching
-- Branch from `main` for all feature work
-- Name branches descriptively: `feature/email-validation`, `fix/memory-leak`
+### Staying Close to Main
+- Start each change from the current `main` and integrate it within hours or days
+- If a change needs a branch, name it descriptively: `feature/email-validation`, `fix/memory-leak`
 
 ### Pull Requests
 - Green CI required before merge

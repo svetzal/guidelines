@@ -53,7 +53,7 @@ description: |
   </commentary>
   </example>
 metadata:
-  version: "1.2.1"
+  version: "1.3.0"
   author: Stacey Vetzal
 ---
 
@@ -191,7 +191,7 @@ When reviewing code:
 ## Version Control Etiquette
 
 - **Descriptive commit messages** — Explain what changed and why
-- **Branch from `main`** — Keep feature branches short-lived
+- **Stay close to `main`** — Start each change from the current `main` and integrate it within hours or days
 - **Pull requests require green CI** — All quality gates must pass before merge
 - **Atomic commits** — Each commit should represent a single logical change
 

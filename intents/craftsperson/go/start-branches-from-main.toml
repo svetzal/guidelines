@@ -1,17 +1,17 @@
 id = "guidelines.intent.start-branches-from-main"
-title = "Start change branches from the current main line"
+title = "Start changes from the current main line"
 category = "delivery"
-tags = ["go", "version-control", "history", "rationale"]
+tags = ["go", "version-control", "integration", "main-line"]
 relations = [
-  { type = "specializes", target = "craftsperson/write-descriptive-commit-messages" },
+  { type = "specializes", target = "craftsperson/start-from-and-return-to-the-main-line" },
 ]
 status = "hypothesized"
 confidence = 0.94
 capability = "A change begins from the repository's accepted integration baseline."
-threat = "Branches based on stale or nested work inherit unrelated divergence and surprise conflicts."
+threat = "Changes based on stale or nested work inherit unrelated divergence and surprise conflicts."
 expectation = "Multiple changes will be developed concurrently while main continues to advance."
-strategy = "Branch new work from main rather than from another in-progress branch."
-evidence = [{ type = "history_check", description = "The feature branch merge base is a main commit current when work began and contains no dependency on unrelated feature branches.", required = true }]
-tradeoff = "This policy does not fit trunk-only or stacked-branch workflows and may require rebasing dependent work."
+strategy = "Start new work from the current main rather than from other work in progress, and integrate it within hours or days."
+evidence = [{ type = "history_check", description = "Each change begins at a main commit current when work began and contains no dependency on unrelated work in progress.", required = true }]
+tradeoff = "This policy does not fit stacked changes, and dependent work has to wait for or be rebased onto main."
 scope = { project = "guidelines", paths = ["plugins/go-ecosystem/agents/go-craftsperson.md"] }
-sources = [{ type = "document", ref = "plugins/go-ecosystem/agents/go-craftsperson.md#small-safe-increments", summary = "Explicitly instructs contributors to branch from main.", confidence = 1.0 }]
+sources = [{ type = "document", ref = "plugins/go-ecosystem/agents/go-craftsperson.md#small-safe-increments", summary = "Starts each change from the current main and integrates it within hours or days.", confidence = 1.0 }]

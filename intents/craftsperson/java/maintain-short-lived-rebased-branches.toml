@@ -1,17 +1,17 @@
 id = "guidelines.intent.maintain-short-lived-rebased-branches"
-title = "Maintain short-lived rebased branches"
+title = "Integrate soon onto current main"
 category = "delivery"
-tags = ["java", "version-control", "history", "rationale"]
+tags = ["java", "version-control", "integration", "main-line"]
 relations = [
-  { type = "specializes", target = "craftsperson/write-descriptive-commit-messages" },
+  { type = "specializes", target = "craftsperson/start-from-and-return-to-the-main-line" },
 ]
 status = "hypothesized"
 confidence = 0.95
 capability = "Parallel Java work integrates with a readable history and minimal divergence from main."
-threat = "Long-lived branches accumulate conflicts and merge commits that obscure the change sequence."
+threat = "Work kept apart for long accumulates conflicts and merge commits that obscure the change sequence."
 expectation = "Multiple contributors will change nearby code while feature work is in progress."
-strategy = "Branch from main, keep branches short-lived, and rebase them onto current main before integration."
-evidence = [{ type = "history_review", description = "Feature branches have limited divergence and integrate without avoidable merge commits or stale-base conflicts.", required = true }]
-tradeoff = "Rebasing rewrites branch history and requires coordination when a branch is shared."
+strategy = "Start each change from the current main, integrate it within hours or days, and rebase it onto main before integration."
+evidence = [{ type = "history_review", description = "Changes have limited divergence and integrate without avoidable merge commits or stale-base conflicts.", required = true }]
+tradeoff = "Rebasing rewrites history that has not been integrated and requires coordination when that work is shared."
 scope = { project = "guidelines", paths = ["plugins/jvm-ecosystem/agents/java-craftsperson.md"] }
-sources = [{ type = "document", ref = "plugins/jvm-ecosystem/agents/java-craftsperson.md#version-control-and-collaboration", summary = "Directs branches to start from main, remain short-lived, and rebase for clean history.", confidence = 1.0 }]
+sources = [{ type = "document", ref = "plugins/jvm-ecosystem/agents/java-craftsperson.md#version-control-and-collaboration", summary = "Starts each change from the current main and integrates it within hours or days.", confidence = 1.0 }]

@@ -1,0 +1,21 @@
+id = "guidelines.intent.start-from-and-return-to-the-main-line"
+title = "Start from the main line and return to it soon"
+category = "delivery"
+tags = ["version-control", "integration", "main-line"]
+relations = [
+  { type = "related-to", target = "craftsperson/deliver-small-independent-increments" },
+]
+status = "proposed"
+confidence = 0.8
+capability = "Work done in parallel comes together without a separate effort to reconcile it."
+threat = "Work drifts away from the main line unseen, and the conflicts surface only when it is brought back."
+expectation = "The main line will keep moving while a change is being made."
+strategy = "Begin each change from the current main line, take in what lands there while working, and integrate within hours or days rather than weeks."
+evidence = [{ type = "history_review", description = "Each integrated change began at a recent point on the main line and reached it without a commit whose only purpose was to reconcile long-separated work.", required = true }]
+tradeoff = "Unfinished work reaches the main line, so it has to be safe to ship before it is complete."
+scope = { project = "guidelines", paths = ["plugins/dotnet-ecosystem/agents/csharp-craftsperson.md", "plugins/elixir-ecosystem/agents/elixir-craftsperson.md", "plugins/go-ecosystem/agents/go-craftsperson.md", "plugins/jvm-ecosystem/agents/java-craftsperson.md", "plugins/ruby-ecosystem/agents/ruby-craftsperson.md", "plugins/rust-ecosystem/agents/rust-craftsperson.md", "plugins/swift-ecosystem/agents/swift-craftsperson.md", "plugins/typescript-ecosystem/agents/typescript-craftsperson.md"] }
+sources = [
+  { type = "document", ref = "plugins/dotnet-ecosystem/agents/csharp-craftsperson.md#version-control-etiquette", summary = "Starts each change from the current main and integrates it within hours or days.", confidence = 1.0 },
+  { type = "document", ref = "plugins/jvm-ecosystem/agents/java-craftsperson.md#version-control-and-collaboration", summary = "Starts from the current main, integrates within hours or days and rebases before that.", confidence = 1.0 },
+  { type = "document", ref = "plugins/rust-ecosystem/agents/rust-craftsperson.md#workflow--collaboration", summary = "Starts each change from the current main and integrates it within hours or days.", confidence = 1.0 },
+]
