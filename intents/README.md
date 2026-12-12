@@ -50,6 +50,12 @@ nothing to do with the language, such as how work reaches the main line, is
 said once in the general record. Copies of it under each language add nothing
 and drift apart.
 
+The same rule holds one level down. Phoenix is a specialization of Elixir, so
+the Elixir records apply to a Phoenix project, and `craftsperson/elixir/phoenix/`
+holds only what Phoenix changes. uv inherits from Python, Android from Kotlin,
+and the Bun CLI from TypeScript. `ecosystems.toml` declares each of these pairs
+with `implies`.
+
 Categories organize the catalogue and provide large-scale landmarks in the
 graph. Tags connect intents laterally. Neither replaces an explicit
 relationship when one intent is a recognizable specialization of another.

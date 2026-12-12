@@ -996,6 +996,28 @@ function renderOverviewPanel() {
   document.getElementById("navCount").textContent = `${DATA.length} records`;
   bindNavigatorLinks();
 }
+// Phoenix builds on Elixir, so a Phoenix reader needs the Elixir records too. When a
+// search names a nested ecosystem, find what it inherits from the ecosystems above it.
+const NESTED_ECOSYSTEMS = [...new Set(DATA.map(record => record.collection))]
+  .filter(collection => collection.split("/").length > 2);
+function inheritedMatches(terms) {
+  const groups = [];
+  for (const collection of NESTED_ECOSYSTEMS) {
+    const parts = collection.split("/");
+    const names = parts.at(-1).split("-");
+    if (!terms.includes(names[0])) continue;
+    const rest = terms.filter(term => !names.includes(term));
+    for (let depth = parts.length - 1; depth > 1; depth--) {
+      const parent = parts.slice(0, depth).join("/");
+      const records = DATA.filter(record => record.collection === parent
+        && rest.every(term => recordSearchText(record).includes(term)))
+        .sort((left, right) => left.title.localeCompare(right.title));
+      const child = names.map(prettyPart).join(" ");
+      if (records.length) groups.push({parent: prettyPart(parts[depth - 1]), child, records});
+    }
+  }
+  return groups;
+}
 function renderSearchPanel(query) {
   const terms = query.split(/\s+/).filter(Boolean);
   const matches = DATA.filter(record => {
@@ -1004,12 +1026,21 @@ function renderSearchPanel(query) {
   })
     .sort((left, right) => (left.kind === "general" ? -1 : 1) - (right.kind === "general" ? -1 : 1)
       || left.title.localeCompare(right.title)).slice(0, 100);
+  const shown = new Set(matches);
+  const inherited = inheritedMatches(terms)
+    .map(group => ({...group, records: group.records.filter(record => !shown.has(record))}))
+    .filter(group => group.records.length);
+  const total = matches.length + inherited.reduce((sum, group) => sum + group.records.length, 0);
   navContent.innerHTML = `<button class="home-link" type="button" data-home>← Categories</button>
     <div class="nav-section-title"><span>Search results</span><span>${matches.length}${matches.length === 100 ? "+" : ""}</span></div>
     ${matches.length ? `<div class="nav-list">${matches.map(record =>
       navLink(record, prettyCollection(record.collection))).join("")}</div>` :
-      `<div class="empty-state">No intents match that search.</div>`}`;
-  document.getElementById("navCount").textContent = `${matches.length} matches`;
+      `<div class="empty-state">No intents match that search.</div>`}
+    ${inherited.map(group => `<div class="nav-section-title">
+      <span>${esc(group.parent)} intents that also apply to ${esc(group.child)}</span><span>${group.records.length}</span></div>
+      <div class="nav-list">${group.records.map(record =>
+        navLink(record, prettyCollection(record.collection))).join("")}</div>`).join("")}`;
+  document.getElementById("navCount").textContent = `${total} matches`;
   bindNavigatorLinks();
 }
 function categoryDetail(category) {
