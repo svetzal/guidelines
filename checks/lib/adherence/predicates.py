@@ -486,6 +486,9 @@ RUST_IO_SYMBOLS = {
     "tokio::net",
 }
 
+# Under an I/O path, but plain data: naming an exit status reaches nothing.
+RUST_INERT_SYMBOLS = {"std::process::ExitCode"}
+
 RUST_IO_CALLS = {
     "read_to_string",
     "write",
@@ -573,11 +576,22 @@ class RustModule:
         )
 
     def performs_io(self):
-        """Does this file reach outside the process?"""
-        if any(any(symbol in use for symbol in RUST_IO_SYMBOLS) for use in self.uses):
+        """Does this file reach outside the process?
+
+        `self.open()` is the file's own method, whatever its name suggests. If it
+        does reach outside, its body says so.
+        """
+        if any(
+            any(symbol in use for symbol in RUST_IO_SYMBOLS)
+            for use in self.uses
+            if use not in RUST_INERT_SYMBOLS
+        ):
             return True
         return any(
-            call["name"] in RUST_IO_CALLS and not call["in_test_scope"] for call in self.calls
+            call["name"] in RUST_IO_CALLS
+            and call["full"] != f"self.{call['name']}"
+            and not call["in_test_scope"]
+            for call in self.calls
         )
 
 

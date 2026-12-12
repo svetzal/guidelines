@@ -76,7 +76,7 @@ struct MacroCall {
     arguments: String,
 }
 
-/// One `use` declaration.
+/// One path a `use` declaration imports. `use std::{env, fs};` gives two.
 #[derive(Serialize)]
 struct Use {
     path: String,
@@ -155,6 +155,32 @@ impl<'m> Collector<'m> {
 
     fn record(&mut self, item: Item) {
         self.facts.items.push(item);
+    }
+}
+
+/// Every full path in a `use` tree, under the names the paths have where they
+/// are declared rather than any `as` name.
+fn imported_paths(tree: &syn::UseTree, prefix: &[String], paths: &mut Vec<String>) {
+    let mut leaf = |name: String| {
+        let mut segments = prefix.to_vec();
+        if name != "self" || segments.is_empty() {
+            segments.push(name);
+        }
+        paths.push(segments.join("::"));
+    };
+    match tree {
+        syn::UseTree::Name(name) => leaf(name.ident.to_string()),
+        syn::UseTree::Rename(rename) => leaf(rename.ident.to_string()),
+        syn::UseTree::Glob(_) => leaf("*".to_string()),
+        syn::UseTree::Path(path) => {
+            let prefix = [prefix, &[path.ident.to_string()]].concat();
+            imported_paths(&path.tree, &prefix, paths);
+        }
+        syn::UseTree::Group(group) => {
+            for tree in &group.items {
+                imported_paths(tree, prefix, paths);
+            }
+        }
     }
 }
 
@@ -427,10 +453,13 @@ impl<'ast> Visit<'ast> for Collector<'_> {
     }
 
     fn visit_item_use(&mut self, node: &'ast syn::ItemUse) {
-        self.facts.uses.push(Use {
-            path: node.tree.to_token_stream().to_string().replace(' ', ""),
-            in_test_scope: self.in_test_scope,
-        });
+        let mut paths = Vec::new();
+        imported_paths(&node.tree, &[], &mut paths);
+        let in_test_scope = self.in_test_scope;
+        self.facts.uses.extend(paths.into_iter().map(|path| Use {
+            path,
+            in_test_scope,
+        }));
         syn::visit::visit_item_use(self, node);
     }
 
@@ -607,6 +636,22 @@ mod tests {
         }
         assert_eq!(facts.calls.len(), 6);
         assert!(facts.uses[0].in_test_scope);
+    }
+
+    #[test]
+    fn a_grouped_import_is_one_path_for_each_name() {
+        let facts = facts("use std::{env, fs::{self, File as Handle}, io::*}; use serde;");
+        let paths: Vec<&str> = facts.uses.iter().map(|import| &*import.path).collect();
+        assert_eq!(
+            paths,
+            [
+                "std::env",
+                "std::fs",
+                "std::fs::File",
+                "std::io::*",
+                "serde"
+            ]
+        );
     }
 
     #[test]

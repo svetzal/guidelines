@@ -231,6 +231,9 @@ Other sets each pin one behaviour of the checks:
 - `fixtures/rust/test-modules/`: test modules in files of their own. In `pass/`
   every unwrap is in code that only tests load. In `fail/` the files look like
   test code and ship, and what would hold the intents is only in tests.
+- `fixtures/rust/effect-facts/`: which files reach outside the process. A
+  grouped `use std::{fs, ...}` does. An `ExitCode` and a file's own method named
+  `open` do not.
 
 A skeleton arm that a conditional validator reads as not applicable is a
 legitimate non-pass: the fixture records `{"applicable": false}` and the gate

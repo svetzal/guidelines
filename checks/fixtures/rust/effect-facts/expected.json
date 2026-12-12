@@ -1,0 +1,36 @@
+{
+  "check_config": {
+    "business_rule_minimum_matches": 2,
+    "business_rule_pattern": "\\b500\\b|\\b20\\b"
+  },
+  "validators": {
+    "isolate-functional-core-from-effects": {
+      "pass": {
+        "applicable": true,
+        "followed": true
+      },
+      "fail": {
+        "applicable": true,
+        "followed": false,
+        "locations": [
+          {
+            "path": "src/tariff.rs"
+          }
+        ]
+      }
+    },
+    "put-gateways-at-effect-boundaries": {
+      "pass": {
+        "applicable": true,
+        "followed": true
+      },
+      "fail": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "no effect-free module depends on a gateway trait"
+        ]
+      }
+    }
+  }
+}
