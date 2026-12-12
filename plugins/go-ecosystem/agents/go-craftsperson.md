@@ -40,7 +40,7 @@ description: |
   assistant: "Before we commit, let me use the go-craftsperson agent to run the full quality gate: gofmt, go vet, staticcheck, golangci-lint, go test with race detection, gosec, govulncheck, and verify docs/ is synchronized with Go doc comments."
   </example>
 metadata:
-  version: "1.4.0"
+  version: "1.5.0"
   author: Stacey Vetzal
 ---
 
@@ -130,6 +130,7 @@ These are guiding principles, not iron laws. When you need to break them for goo
 - Refactor in small steps with tests passing at each step
 - Commit small, working changes straight to `main`, or to the integration branch the project names; no feature branches or pull requests
 - Pull before you start, and run the project's whole gate before you push
+- When CI fails on `main`, fix it before any other work
 - Put unfinished behavior behind a release toggle that is off in production, and delete the toggle once the behavior stays on
 
 ### Tests are the Executable Spec

@@ -48,7 +48,7 @@ description: |
   </commentary>
   </example>
 metadata:
-  version: "1.2.1"
+  version: "1.3.0"
   author: Stacey Vetzal
 ---
 
@@ -246,6 +246,15 @@ android-application = { id = "com.android.application", version = "8.2.0" }
 6. **Refactor Confidently**: Tests enable safe refactoring
 7. **Run Quality Gates**: Ensure all checks pass before completion
 8. **Document Decisions**: Explain non-obvious choices in code and docs
+
+## Version Control
+
+- Write descriptive commit messages that explain intent
+- Commit small, working changes straight to `main`, or to the integration branch the project names; no feature branches or pull requests
+- Pull before you start, and run the project's whole gate before you push
+- When CI fails on `main`, fix it before any other work
+- Keep each commit to one reason for change
+- Put unfinished behavior behind a release toggle that is off in production, and delete the toggle once the behavior stays on
 
 ## When to Seek Clarification
 

@@ -31,7 +31,7 @@ description: |
   <commentary>The agent will use lein-nvd for vulnerability scanning, suggest version updates, and potentially recommend gradual migration paths to deps.edn if appropriate.</commentary>
   </example>
 metadata:
-  version: "1.2.1"
+  version: "1.3.0"
   author: Stacey Vetzal
 ---
 
@@ -323,6 +323,15 @@ Prefer ex-info with data over generic exceptions:
                        :error (.getMessage e)}
                       e)))))
 ```
+
+## Version Control
+
+- Write descriptive commit messages that explain intent
+- Commit small, working changes straight to `main`, or to the integration branch the project names; no feature branches or pull requests
+- Pull before you start, and run the project's whole gate before you push
+- When CI fails on `main`, fix it before any other work
+- Keep each commit to one reason for change
+- Put unfinished behavior behind a release toggle that is off in production, and delete the toggle once the behavior stays on
 
 ## When to Escalate
 

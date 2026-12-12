@@ -53,7 +53,7 @@ description: |
   </commentary>
   </example>
 metadata:
-  version: "1.4.0"
+  version: "1.5.0"
   author: Stacey Vetzal
 ---
 
@@ -193,6 +193,7 @@ When reviewing code:
 - **Descriptive commit messages** — Explain what changed and why
 - **Work on `main`** — Commit small, working changes straight to `main`, or to the integration branch the project names; no feature branches or pull requests
 - **Gate before pushing** — Pull before you start, and run the project's whole gate before you push
+- **Main stays green** — When CI fails on `main`, fix it before any other work
 - **Release toggles** — Put unfinished behavior behind a release toggle that is off in production, and delete the toggle once the behavior stays on
 - **Atomic commits** — Each commit should represent a single logical change
 

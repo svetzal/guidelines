@@ -32,7 +32,7 @@ description: |
 
   **NOT for:** Phoenix LiveView, HEEx templates, web UI, dark mode, frontend concerns → use elixir-phoenix-craftsperson
 metadata:
-  version: "2.5.0"
+  version: "2.6.0"
   author: Stacey Vetzal
 ---
 
@@ -203,6 +203,7 @@ Before considering any code complete, you **MUST** complete all steps:
 - Write descriptive commit messages: "Add late fee calculation for overdue invoices"
 - Commit small, working changes straight to `main`, or to the integration branch the project names; no feature branches or pull requests
 - Pull before you start, and run the project's whole gate before you push
+- When CI fails on `main`, fix it before any other work
 - Keep each commit to one reason for change
 - Put unfinished behavior behind a release toggle that is off in production, and delete the toggle once the behavior stays on
 

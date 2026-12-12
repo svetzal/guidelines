@@ -14,8 +14,5 @@ expectation = "Some behavior will take longer to build than the time between rel
 strategy = "Put unfinished behavior behind a toggle that is off in production, turn it on when the behavior is ready, and delete the toggle once it stays on."
 evidence = [{ type = "release_review", description = "With every unfinished toggle off, the whole gate passes and users see no sign of the unfinished behavior. No toggle remains for behavior that is on for everyone.", required = true }]
 tradeoff = "Each toggle is a second path through the code that has to be tested until the toggle is deleted."
-scope = { project = "guidelines", paths = ["plugins/dotnet-ecosystem/agents/csharp-craftsperson.md", "plugins/elixir-ecosystem/agents/elixir-craftsperson.md", "plugins/go-ecosystem/agents/go-craftsperson.md", "plugins/jvm-ecosystem/agents/java-craftsperson.md", "plugins/ruby-ecosystem/agents/ruby-craftsperson.md", "plugins/rust-ecosystem/agents/rust-craftsperson.md", "plugins/swift-ecosystem/agents/swift-craftsperson.md", "plugins/typescript-ecosystem/agents/typescript-craftsperson.md"] }
-sources = [
-  { type = "document", ref = "plugins/rust-ecosystem/agents/rust-craftsperson.md#workflow--collaboration", summary = "Puts unfinished behavior behind a release toggle and deletes the toggle once the behavior stays on.", confidence = 1.0 },
-  { type = "document", ref = "plugins/jvm-ecosystem/agents/java-craftsperson.md#version-control-and-collaboration", summary = "Puts unfinished behavior behind a release toggle and deletes the toggle once the behavior stays on.", confidence = 1.0 },
-]
+scope = { project = "guidelines", paths = ["facets/principles/code-review.md"] }
+sources = [{ type = "document", ref = "facets/principles/code-review.md#workflow--collaboration", summary = "Puts unfinished behavior behind a release toggle and deletes the toggle once the behavior stays on.", confidence = 1.0 }]

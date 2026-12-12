@@ -52,7 +52,7 @@ description: |
   </commentary>
   </example>
 metadata:
-  version: "1.5.0"
+  version: "1.6.0"
   author: Stacey Vetzal
 ---
 
@@ -359,6 +359,7 @@ func validateEmail(_ email: String) -> Result<Email, ValidationError>
 ### Working on Main
 - Commit small, working changes straight to `main`, or to the integration branch the project names; no feature branches or pull requests
 - Pull before you start, and run the project's whole gate before you push
+- When CI fails on `main`, fix it before any other work
 - Keep each commit to one reason for change
 - Put unfinished behavior behind a release toggle that is off in production, and delete the toggle once the behavior stays on
 

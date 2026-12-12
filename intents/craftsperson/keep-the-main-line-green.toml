@@ -1,0 +1,18 @@
+id = "guidelines.intent.keep-the-main-line-green"
+title = "Keep the main line green"
+category = "quality"
+tags = ["trunk-based-development", "quality-gates", "continuous-integration"]
+relations = [
+  { type = "related-to", target = "craftsperson/work-directly-on-the-main-line" },
+  { type = "related-to", target = "craftsperson/honor-the-project-quality-gate" },
+]
+status = "proposed"
+confidence = 0.9
+capability = "Anyone can start work from the main line and trust that a failure they see is their own."
+threat = "A broken main line passes its failure on to everyone who starts from it."
+expectation = "Some failures will show only in CI, after the change is already on the main line."
+strategy = "Run the project's whole gate before each push, and when CI fails on the main line, fix it before any other work."
+evidence = [{ type = "history_review", description = "The whole gate passed on each change before it was pushed, and the next push after a CI failure on the main line is its fix.", required = true }]
+tradeoff = "A CI failure interrupts whatever else was under way, even when it has nothing to do with that work."
+scope = { project = "guidelines", paths = ["facets/principles/code-review.md"] }
+sources = [{ type = "document", ref = "facets/principles/code-review.md#workflow--collaboration", summary = "Runs the whole gate before pushing and fixes a CI failure on main before any other work.", confidence = 1.0 }]

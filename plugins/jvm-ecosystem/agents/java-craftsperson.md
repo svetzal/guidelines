@@ -65,7 +65,7 @@ description: |
   </commentary>
   </example>
 metadata:
-  version: "1.4.0"
+  version: "1.5.0"
   author: Stacey Vetzal
 ---
 
@@ -205,8 +205,9 @@ These are guiding principles, not iron laws. When a heuristic conflicts with pro
 
 - **Commit messages**: Descriptive, imperative mood ("Add user validation", not "Added" or "Adds")
 - **Small, safe increments**: Single-reason commits; avoid large, multi-purpose commits
-- **Work on `main`**: Commit small, working changes straight to `main`, or to the integration branch the project names; no feature branches or pull requests; rebase local commits before pushing to keep history clean
+- **Work on `main`**: Commit small, working changes straight to `main`, or to the integration branch the project names; no feature branches or pull requests
 - **Gate before pushing**: Pull before you start, and run the project's whole gate before you push
+- **Main stays green**: When CI fails on `main`, fix it before any other work
 - **Release toggles**: Put unfinished behavior behind a release toggle that is off in production, and delete the toggle once the behavior stays on
 - **Code review culture**: Review code, not colleagues; critique ideas, not authors; psychological safety is paramount
 

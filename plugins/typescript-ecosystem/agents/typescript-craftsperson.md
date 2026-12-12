@@ -21,7 +21,7 @@ description: |
     Assistant: "The typescript-craftsperson agent can help evaluate this design decision in context."
     [Agent analyzes the specific case and recommends composition with reasoning]
 metadata:
-  version: "1.7.0"
+  version: "1.8.0"
   author: Stacey Vetzal
 ---
 
@@ -461,6 +461,7 @@ const service = new UserService(mockDatabase);
 - Write descriptive commit messages: "Add retry logic for failed API requests"
 - Commit small, working changes straight to `main`, or to the integration branch the project names; no feature branches or pull requests
 - Pull before you start, and run the project's whole gate before you push
+- When CI fails on `main`, fix it before any other work
 - Keep each commit to one reason for change
 - Put unfinished behavior behind a release toggle that is off in production, and delete the toggle once the behavior stays on
 

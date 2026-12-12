@@ -44,6 +44,12 @@ framework, tool, or narrower operating context. Use `related-to` for a
 meaningful non-hierarchical association. A record may have more than one
 relationship; the graph is not a tree.
 
+Write an ecosystem record only when the ecosystem changes what someone does: a
+tool to run, a construct to use, a failure peculiar to it. A practice that has
+nothing to do with the language, such as how work reaches the main line, is
+said once in the general record. Copies of it under each language add nothing
+and drift apart.
+
 Categories organize the catalogue and provide large-scale landmarks in the
 graph. Tags connect intents laterally. Neither replaces an explicit
 relationship when one intent is a recognizable specialization of another.

@@ -3,6 +3,7 @@ title = "Work directly on the main line"
 category = "delivery"
 tags = ["trunk-based-development", "version-control", "integration"]
 relations = [
+  { type = "related-to", target = "craftsperson/keep-the-main-line-green" },
   { type = "related-to", target = "craftsperson/keep-unfinished-work-behind-a-release-toggle" },
   { type = "related-to", target = "craftsperson/deliver-small-independent-increments" },
 ]
@@ -14,9 +15,5 @@ expectation = "The main line will keep moving while a change is being made."
 strategy = "Commit small working changes straight to the main line, pulling what others have landed before each one."
 evidence = [{ type = "history_review", description = "The history shows small changes landing on the main line one after another, with no long-lived branches and no commits whose only purpose is to reconcile them.", required = true }]
 tradeoff = "Unfinished work reaches the main line, so it has to be kept out of users' way until it is ready."
-scope = { project = "guidelines", paths = ["plugins/dotnet-ecosystem/agents/csharp-craftsperson.md", "plugins/elixir-ecosystem/agents/elixir-craftsperson.md", "plugins/go-ecosystem/agents/go-craftsperson.md", "plugins/jvm-ecosystem/agents/java-craftsperson.md", "plugins/ruby-ecosystem/agents/ruby-craftsperson.md", "plugins/rust-ecosystem/agents/rust-craftsperson.md", "plugins/swift-ecosystem/agents/swift-craftsperson.md", "plugins/typescript-ecosystem/agents/typescript-craftsperson.md"] }
-sources = [
-  { type = "document", ref = "plugins/dotnet-ecosystem/agents/csharp-craftsperson.md#version-control-etiquette", summary = "Commits small, working changes straight to main, without feature branches or pull requests.", confidence = 1.0 },
-  { type = "document", ref = "plugins/jvm-ecosystem/agents/java-craftsperson.md#version-control-and-collaboration", summary = "Commits small, working changes straight to main, without feature branches or pull requests.", confidence = 1.0 },
-  { type = "document", ref = "plugins/rust-ecosystem/agents/rust-craftsperson.md#workflow--collaboration", summary = "Commits small, working changes straight to main, without feature branches or pull requests.", confidence = 1.0 },
-]
+scope = { project = "guidelines", paths = ["facets/principles/code-review.md"] }
+sources = [{ type = "document", ref = "facets/principles/code-review.md#workflow--collaboration", summary = "Commits small, working changes straight to main, without feature branches or pull requests.", confidence = 1.0 }]
