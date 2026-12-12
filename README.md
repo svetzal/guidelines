@@ -7,7 +7,7 @@ consistent.
 ## What's Here
 
 - **`agents/`** — Opinionated "craftsperson" agents for 16 language/framework
-  stacks. Each agent enforces quality gates, TDD workflow, and
+  stacks. Each agent enforces quality gates, vertical slices, and
   language-idiomatic patterns. See [agents/README.md](agents/README.md).
 - **`skills/`** — Reusable skills following the [Agent Skills
   specification](https://agentskills.io/specification). See
@@ -60,7 +60,8 @@ principles to follow:
   duplication, minimal entities
 - **Functional core / imperative shell** — pure logic at the center, I/O at the
   boundaries
-- **TDD workflow** — red, green, refactor
+- **Vertical slices** — one user outcome at a time, through every layer
+- **Stable contracts** — care over changes that other systems rely on
 - **Documentation sync** — docs stay aligned with code
 
 ## Getting Started

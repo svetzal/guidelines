@@ -36,7 +36,7 @@ Every craftsperson agent enforces:
 1. **Quality Gates** — Mandatory checks (tests, linting, security) that must pass before work is complete
 2. **Engineering Principles** — Simple Design Heuristics, functional core/imperative shell, compose over inherit
 3. **Language Idioms** — Technology-appropriate patterns and common mistakes to avoid
-4. **TDD Workflow** — Test-first development with red → green → refactor cycle
+4. **Vertical Slices and Contracts** — One user outcome at a time, and care over contracts that other systems rely on
 5. **Documentation Sync** — Keeping docs aligned with implementation
 
 ## Choosing an Agent
@@ -88,7 +88,7 @@ All agents teach the same foundational principles:
 
 **Architectural Pattern**: Functional core (pure logic) + Imperative shell (I/O at boundaries)
 
-**Workflow**: Understand → Test-first → Implement → Refactor → Quality gates → Document → Commit
+**Workflow**: Understand → Choose a slice → Design contract, code and tests together → Refactor → Quality gates → Document → Commit
 
 ### Quality Gate Pattern
 
@@ -211,7 +211,7 @@ All agents present these in identical priority order:
 - Avoid speculative work
 
 ##### Tests as Executable Specification
-- Write tests first (TDD: red → green → refactor)
+- Design the contract, the implementation and the tests together
 - Test behavior, not implementation details
 - Mock external boundaries
 
@@ -275,8 +275,8 @@ Consistent workflow guidance across all agents:
 
 1. **Understand requirements** — Clarify before coding
 2. **Design in the open** — Sketch approach, key types
-3. **Test-first** — Write failing test capturing expected behavior
-4. **Implement minimally** — Satisfy test with simplest code
+3. **Choose a slice** — One user outcome, taken through every layer
+4. **Build it whole** — Contract, simplest implementation and tests together
 5. **Refactor** — Improve design while keeping tests green
 6. **Run quality gates** — All checks must pass
 7. **Update docs** — Sync documentation

@@ -1,0 +1,19 @@
+id = "guidelines.intent.change-established-contracts-deliberately"
+title = "Change established contracts deliberately"
+category = "architecture"
+tags = ["contracts", "compatibility", "stability", "cross-repository"]
+relations = [
+  { type = "related-to", target = "craftsperson/verify-shared-boundary-contracts" },
+  { type = "related-to", target = "craftsperson/escalate-consequential-tradeoffs" },
+  { type = "related-to", target = "craftsperson/document-public-contracts" },
+]
+status = "proposed"
+confidence = 0.8
+capability = "Systems on both sides of a contract keep working while it changes."
+threat = "A contract changes as a side effect of other work, and breaks a system that nobody working here can see."
+expectation = "A stable system will have consumers and suppliers that live outside the local codebase."
+strategy = "Design a new contract, its implementation and its tests together. Once something else relies on a contract, find out what before changing it, looking outside the local codebase as well, and ask when you cannot tell. Add to the contract rather than altering it, and when it has to break, keep the old form working until everything that relies on it has moved."
+evidence = [{ type = "review", description = "Each change to an established contract names what relies on it, including systems outside the codebase, and shows that each one still works or has moved.", required = true }]
+tradeoff = "Finding out who relies on a contract takes time, and the old and new forms have to be maintained side by side for a while."
+scope = { project = "guidelines", paths = ["facets/principles/engineering.md"] }
+sources = [{ type = "document", ref = "facets/principles/engineering.md#engineering-principles-your-north-star", summary = "Designs contract, implementation and tests together, and takes care over contracts that other systems rely on.", confidence = 1.0 }]

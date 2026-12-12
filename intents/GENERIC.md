@@ -371,7 +371,7 @@ composition provides retraction.
 The current catalogue could support useful slices such as:
 
 - a universal craftsperson baseline;
-- test-first feature implementation;
+- feature delivery in vertical slices;
 - dependency selection and upgrade review;
 - quality-gate diagnosis and remediation;
 - documentation synchronization;

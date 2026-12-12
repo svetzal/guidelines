@@ -28,7 +28,6 @@ PARENT_RULES: list[tuple[str, str]] = [
     (r"\btest.*\b(logicless|logic free)\b.*\bgateway", "do-not-unit-test-logicless-gateways"),
     (r"\b(logicless|logic free|thin)\b.*\bgateway|\bgateway.*\b(logicless|logic free|thin)\b", "keep-gateways-logic-free"),
     (r"\b(mock|mocking|test double|test-double|fake).*\b(gateway|boundary|interface)|\bowned boundaries\b", "mock-only-owned-boundaries"),
-    (r"\b(red.green|tdd|test.driven|green steps|green baseline)\b", "develop-behavior-red-green-refactor"),
     (r"\b(coverage|simplecov|llvm.cov|critical business paths)\b", "use-coverage-as-a-risk-signal"),
     (r"\b(edge cases?|edge and error|error paths?|failure paths?|property tests?|critical flows?|algorithmic invariants?)\b", "cover-edge-cases-and-failure-paths"),
     (r"\b(test layer|test pyramid|integration test|end.to.end|capybara|ui test|instrumented test)\b", "use-purpose-specific-test-layers"),

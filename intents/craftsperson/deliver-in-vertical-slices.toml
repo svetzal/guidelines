@@ -1,0 +1,19 @@
+id = "guidelines.intent.deliver-in-vertical-slices"
+title = "Deliver in vertical slices"
+category = "delivery"
+tags = ["vertical-slices", "outcomes", "incremental-delivery"]
+relations = [
+  { type = "related-to", target = "craftsperson/deliver-small-independent-increments" },
+  { type = "related-to", target = "craftsperson/keep-unfinished-work-behind-a-release-toggle" },
+  { type = "related-to", target = "craftsperson/avoid-speculative-capability" },
+]
+status = "proposed"
+confidence = 0.8
+capability = "Each delivery gives a stakeholder or user something they can use and respond to."
+threat = "Work is delivered one layer at a time, so it adds no value until the last layer arrives, and only then does anyone learn whether it was right."
+expectation = "People will find out what they need by using early versions."
+strategy = "Choose one outcome for a stakeholder or user and build the thinnest path through every layer that delivers it. Then choose the next outcome."
+evidence = [{ type = "review", description = "Each delivered slice names who it is for and what they can now do that they could not do before.", required = true }]
+tradeoff = "Early slices touch every layer for a small result, and later ones will rework what they share."
+scope = { project = "guidelines", paths = ["facets/principles/engineering.md"] }
+sources = [{ type = "document", ref = "facets/principles/engineering.md#engineering-principles-your-north-star", summary = "Delivers stakeholder and user outcomes through every layer, never a layer on its own.", confidence = 1.0 }]
