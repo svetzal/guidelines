@@ -108,7 +108,7 @@ Commit: "expire stale carts as requested"
 
 [examples.go]
 good = '''
-PR discussion, before implementation:
+Message to the product owner, before implementation:
 
   Me: Spec says "expire idle sessions after 30m". Two readings:
       (a) idle = no HTTP requests; (b) idle = no user activity.

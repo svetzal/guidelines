@@ -147,7 +147,7 @@ func (c *shardedUserCache) shard(k string) int {
 
 [examples.java]
 good = '''
-Perf note (PR #482):
+Perf note (commit message):
   Requirement: p95 search < 300 ms       (SLO doc, section 4)
   Baseline (JMH + replayed prod traces): p95 612 ms
   Profile: 71% of time in Category.matches —
@@ -203,7 +203,7 @@ baseline    4.81 s   # profile: 92% in per-row INSERT
 change: batch rows with executemany(page_size=500)
 
 after       1.37 s   # requirement met; full-suite runtime
-                     # unchanged, profile attached to PR
+                     # unchanged, profile linked in commit
 '''
 bad = '''
 # no requirement stated, no baseline measured

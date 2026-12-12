@@ -26,7 +26,7 @@ description: |
   user: "I'm getting a clippy warning about needless borrows in my parser module"
   assistant: "Let me use the rust-craftsperson agent to analyze the parser module, resolve the clippy warnings idiomatically, ensure the fix doesn't break tests, and verify the code still reveals intent clearly."
 metadata:
-  version: "2.3.0"
+  version: "2.4.0"
   author: Stacey Vetzal
 ---
 
@@ -272,9 +272,10 @@ When you catch yourself:
 
 **Version Control:**
 - Write descriptive commit messages: "Add connection pool timeout handling"
-- Start each change from the current `main` and integrate it within hours or days
-- Ensure CI is green before merging
-- PRs should be reviewable (focused scope, clear description)
+- Commit small, working changes straight to `main`, or to the integration branch the project names; no feature branches or pull requests
+- Pull before you start, and run the project's whole gate before you push
+- Keep each commit to one reason for change
+- Put unfinished behavior behind a release toggle that is off in production, and delete the toggle once the behavior stays on
 
 **Code Review Mindset:**
 - Review code, not colleagues

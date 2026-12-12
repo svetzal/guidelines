@@ -69,7 +69,7 @@ $ dotnet test /p:CollectCoverage=true
 uncovered: RefundService.cs 88–101 (partial refunds)
 → added Partial_refund_returns_remaining_balance
 uncovered: StartupBanner.cs (console art)
-→ judged no-risk, noted in the PR description
+→ judged no-risk, noted in the commit message
 '''
 bad = '''
 // written to move the number, asserts nothing
@@ -115,7 +115,7 @@ $ go tool cover -func=c.out | awk '$3 == "0.0%"'
 refund.go:74:   reverseTransfer   0.0%
 
 # the uncovered path moves money — a test was added before
-# merge instead of arguing the number was already high enough
+# pushing instead of arguing the number was already high enough
 '''
 bad = '''
 // exists to push the number over the 80% gate
@@ -137,7 +137,7 @@ Report inspected, not just the number:
   -> added refundOverRemainingBalanceIsRejected()
      (it failed: the branch had a real bug)
   Generated DTO accessors uncovered
-  -> judged low risk, noted in the PR description
+  -> judged low risk, noted in the commit message
 '''
 bad = '''
 // written to move the number from 79% to 85%
@@ -207,7 +207,7 @@ Uncovered in this change: refund.rb #partial_refund branch.
 That path moves money — added refund_spec cases for it.
 
 Still uncovered: #inspect debug formatting — judged low risk
-and noted as such in the PR description.
+and noted as such in the commit message.
 '''
 bad = '''
 # floor is 90% — met by executing code, asserting nothing
@@ -274,7 +274,7 @@ Uncovered lines in this change, inspected one by one:
   src/refunds.ts 41-58 — partial-refund path. Real risk:
     added refund.spec.ts for split and over-refund cases.
   src/cli/banner.ts — static help text. Judged low risk,
-    left uncovered with that note in the PR.
+    left uncovered with that note in the commit.
 '''
 bad = '''
 // The 85% gate said no, so lines got "covered":

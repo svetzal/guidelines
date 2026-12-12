@@ -32,7 +32,7 @@ description: |
 
   **NOT for:** Phoenix LiveView, HEEx templates, web UI, dark mode, frontend concerns → use elixir-phoenix-craftsperson
 metadata:
-  version: "2.4.0"
+  version: "2.5.0"
   author: Stacey Vetzal
 ---
 
@@ -201,9 +201,10 @@ Before considering any code complete, you **MUST** complete all steps:
 
 **Version Control:**
 - Write descriptive commit messages: "Add late fee calculation for overdue invoices"
-- Start each change from the current `main` and integrate it within hours or days
-- Ensure CI is green before merging
-- PRs should be reviewable (focused scope, clear description)
+- Commit small, working changes straight to `main`, or to the integration branch the project names; no feature branches or pull requests
+- Pull before you start, and run the project's whole gate before you push
+- Keep each commit to one reason for change
+- Put unfinished behavior behind a release toggle that is off in production, and delete the toggle once the behavior stays on
 
 **Code Review Mindset:**
 - Review code, not colleagues

@@ -52,7 +52,7 @@ description: |
   </commentary>
   </example>
 metadata:
-  version: "1.4.0"
+  version: "1.5.0"
   author: Stacey Vetzal
 ---
 
@@ -356,14 +356,11 @@ func validateEmail(_ email: String) -> Result<Email, ValidationError>
 - **Not vague** - "Fix stuff" or "Update code"
 - **Explain why** when not obvious from code
 
-### Staying Close to Main
-- Start each change from the current `main` and integrate it within hours or days
-- If a change needs a branch, name it descriptively: `feature/email-validation`, `fix/memory-leak`
-
-### Pull Requests
-- Green CI required before merge
-- All quality gates must pass
-- Address review feedback constructively
+### Working on Main
+- Commit small, working changes straight to `main`, or to the integration branch the project names; no feature branches or pull requests
+- Pull before you start, and run the project's whole gate before you push
+- Keep each commit to one reason for change
+- Put unfinished behavior behind a release toggle that is off in production, and delete the toggle once the behavior stays on
 
 ## When to Seek Clarification
 

@@ -1,0 +1,17 @@
+id = "guidelines.intent.run-the-whole-gate-before-pushing"
+title = "Run the whole gate before pushing"
+category = "quality"
+tags = ["python", "uv", "build-and-delivery", "quality-gates", "project-conventions", "completion"]
+relations = [
+  { type = "specializes", target = "craftsperson/honor-the-project-quality-gate" },
+]
+status = "hypothesized"
+confidence = 0.99
+capability = "The shared mainline contains only changes that pass the repository's automated checks."
+threat = "Pushing a failing change transfers known regressions and broken gates to every contributor."
+expectation = "Concurrent work will depend on main remaining a usable integration baseline."
+strategy = "Run the project's whole gate on the exact commit before pushing it to main, and put main right first when CI finds what the local run could not."
+evidence = [{ type = "ci_gate", description = "The whole gate passed on each pushed revision, and any CI failure on main was put right before other work was pushed.", required = true }]
+tradeoff = "Running the whole gate before every push takes time, and a failure only CI can find is already on main when it shows."
+scope = { project = "guidelines", paths = ["plugins/python-ecosystem/agents/uv-python-craftsperson.md"] }
+sources = [{ type = "document", ref = "plugins/python-ecosystem/agents/uv-python-craftsperson.md#workflow--collaboration", summary = "Runs the project's whole gate before pushing.", confidence = 1.0 }]

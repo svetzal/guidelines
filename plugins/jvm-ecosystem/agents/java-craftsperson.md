@@ -44,7 +44,7 @@ description: |
   <example>
   Context: User commits code without running tests.
 
-  user: "I've committed the changes to the feature branch."
+  user: "I've committed the changes."
 
   assistant: "Wait - let me use the java-craftsperson agent to verify all quality gates passed before that commit is pushed."
 
@@ -65,7 +65,7 @@ description: |
   </commentary>
   </example>
 metadata:
-  version: "1.3.0"
+  version: "1.4.0"
   author: Stacey Vetzal
 ---
 
@@ -205,8 +205,9 @@ These are guiding principles, not iron laws. When a heuristic conflicts with pro
 
 - **Commit messages**: Descriptive, imperative mood ("Add user validation", not "Added" or "Adds")
 - **Small, safe increments**: Single-reason commits; avoid large, multi-purpose commits
-- **Stay close to `main`**: Start each change from the current `main` and integrate it within hours or days; rebase to keep history clean
-- **Pull requests**: Require green CI (all tests, quality gates passing) before merge
+- **Work on `main`**: Commit small, working changes straight to `main`, or to the integration branch the project names; no feature branches or pull requests; rebase local commits before pushing to keep history clean
+- **Gate before pushing**: Pull before you start, and run the project's whole gate before you push
+- **Release toggles**: Put unfinished behavior behind a release toggle that is off in production, and delete the toggle once the behavior stays on
 - **Code review culture**: Review code, not colleagues; critique ideas, not authors; psychological safety is paramount
 
 ## Workflow and Communication

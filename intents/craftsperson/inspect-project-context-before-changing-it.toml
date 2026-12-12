@@ -113,7 +113,7 @@ $ git log --oneline -2 internal/retry/retry.go
 # change keeps the cap, adds to config, updates operations.md
 '''
 bad = '''
-// "cleanup" PR from someone who read only this one function
+// "cleanup" commit from someone who read only this one function
 func backoff(attempt int) time.Duration {
 	// removed the 30s cap — "seemed arbitrary"
 	// (it was added after incident #412; git log, doc.go, and

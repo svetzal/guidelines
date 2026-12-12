@@ -73,7 +73,7 @@ review: CartService.cs:58 [question → maybe blocking]
 What led to caching the cart here? I may be missing
 context, but with two web nodes I think a stale cart
 can survive checkout — if so that's a defect we should
-fix before merge. The extraction below is a suggestion
+fix before release. The extraction below is a suggestion
 only, take it or leave it. Nice catch on the decimal
 rounding in Totals(), by the way — that was subtle.
 '''
@@ -82,7 +82,7 @@ review: CartService.cs:58
 Did you even read the codebase before touching it?
 Caching here is obviously wrong — anyone who has
 worked on carts knows better. This is sloppy work,
-and honestly typical of your last few PRs. Rewrite
+and honestly typical of your last few commits. Rewrite
 it properly this time.
 '''
 
@@ -180,7 +180,7 @@ it properly this time, the way I showed you."
 [examples.python]
 good = '''
 The cache key omits the tenant id, so two tenants can read
-each other's reports — must-fix before merge, I think.
+each other's reports — must-fix before release, I think.
 `key = f"{tenant.id}:{report.id}"` would close it.
 
 Nice call making the export streaming — that removes the

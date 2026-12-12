@@ -148,7 +148,7 @@ bad = '''
 
 # no location, no consequence, no severity, no path
 # forward — the author must guess what to change and
-# whether any of it blocks the merge
+# whether any of it has to change now
 '''
 
 [examples.kotlin]
@@ -257,7 +257,7 @@ Review on OrderSync.swift:
 "Naming needs work throughout."
 
 No location, consequence, severity, or path forward — the
-author must guess what to change and what may merge as-is.
+author must guess what to change and what may stay as it is.
 '''
 
 [examples.typescript]

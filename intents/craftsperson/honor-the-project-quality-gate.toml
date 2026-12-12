@@ -152,10 +152,10 @@ $ mvn test -Dtest=InvoiceTest   # the gate is `make check`
 [INFO] Tests run: 5, Failures: 0
 BUILD SUCCESS
 
-Status update: "All checks pass, ready to merge."
+Status update: "All checks pass, ready to push."
 
 # formatter, errorprone, and the integration suite never
-# ran — two of them fail on this branch; a convenient
+# ran — two of them fail on this commit; a convenient
 # subset was substituted for the shared definition of done
 '''
 

@@ -199,12 +199,12 @@ $ git diff --stat
   app/services/refund.rb | 14 +++++++-------
   # behavior change only — canonical style means no style noise
 
-CI gate: rubocop must report zero offenses to merge.
+Gate before pushing: rubocop must report zero offenses.
 '''
 bad = '''
 def refund( amount ,reason:nil)   # hand-rolled spacing
     if amount>0 then
-          process( amount )       # tabs-vs-spaces PR argument
+          process( amount )       # tabs-vs-spaces review argument
     end
 end
 

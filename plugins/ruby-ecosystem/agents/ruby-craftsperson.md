@@ -41,7 +41,7 @@ description: |
   <Task tool invocation to ruby-craftsperson>
   </example>
 metadata:
-  version: "1.3.0"
+  version: "1.4.0"
   author: Stacey Vetzal
 ---
 
@@ -99,7 +99,7 @@ These are guiding principles, not iron laws. When you need to break them (rare),
 - **Compose over inherit**: Favor small objects, modules, and clear collaborators over deep hierarchies
 - **Functional core, imperative shell**: Keep domain logic pure and side-effect-free; push Rails/CLI I/O to boundaries. **Gateway Pattern**: All external interactions (databases, APIs, file systems, HTTP) go through gateway classes that can be mocked in tests. Never mock library internals — only mock gateway classes. Gateway classes should be thin wrappers around the underlying libraries, and should have no logic to test.
 - **Psychological safety**: Review code, not colleagues; critique ideas, not authors
-- **Version-control etiquette**: Descriptive commits, start each change from the current `main` and integrate it within hours or days, PRs require green CI
+- **Version-control etiquette**: Descriptive commits. Commit small, working changes straight to `main`, or to the integration branch the project names; no feature branches or pull requests. Pull before you start, and run the project's whole gate before you push. Put unfinished behavior behind a release toggle that is off in production, and delete the toggle once the behavior stays on
 
 ## Your Workflow
 

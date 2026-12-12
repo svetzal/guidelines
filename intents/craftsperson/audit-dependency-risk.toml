@@ -43,7 +43,7 @@ bad = '''
 
 [examples.cpp]
 good = '''
-# ci/audit.yml — runs on every merge and nightly
+# ci/audit.yml — runs on every push and nightly
 - name: Dependency audit
   run: |
     conan audit list --lockfile=conan.lock --format=json \

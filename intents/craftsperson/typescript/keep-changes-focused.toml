@@ -1,0 +1,17 @@
+id = "guidelines.intent.keep-changes-focused"
+title = "Keep each change focused and clearly described"
+category = "delivery"
+tags = ["typescript", "incremental-delivery", "change-scope", "reversibility"]
+relations = [
+  { type = "specializes", target = "craftsperson/deliver-small-independent-increments" },
+]
+status = "hypothesized"
+confidence = 0.99
+capability = "Ability for someone who did not write a change to understand it and evaluate its risk"
+threat = "Broad scope and missing context overwhelm a reader's attention and conceal defects"
+expectation = "Changes will be read later by people who did not implement them"
+strategy = "Limit each commit to a focused purpose and describe it clearly"
+evidence = [{ type = "review", description = "The commit message states one coherent objective and the diff excludes unrelated changes", required = true }]
+tradeoff = "Splitting changes and writing context adds work and means sequencing dependent commits"
+scope = { project = "guidelines", paths = ["plugins/typescript-ecosystem/agents/typescript-craftsperson.md"] }
+sources = [{ type = "document", ref = "plugins/typescript-ecosystem/agents/typescript-craftsperson.md#workflow-collaboration", summary = "Keeps each commit to one reason for change, with a descriptive message.", confidence = 1.0 }]

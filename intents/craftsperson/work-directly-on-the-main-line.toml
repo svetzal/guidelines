@@ -1,0 +1,22 @@
+id = "guidelines.intent.work-directly-on-the-main-line"
+title = "Work directly on the main line"
+category = "delivery"
+tags = ["trunk-based-development", "version-control", "integration"]
+relations = [
+  { type = "related-to", target = "craftsperson/keep-unfinished-work-behind-a-release-toggle" },
+  { type = "related-to", target = "craftsperson/deliver-small-independent-increments" },
+]
+status = "proposed"
+confidence = 0.8
+capability = "Work done in parallel comes together without a separate effort to reconcile it."
+threat = "Work drifts away from the main line unseen, and the conflicts surface only when it is brought back."
+expectation = "The main line will keep moving while a change is being made."
+strategy = "Commit small working changes straight to the main line, pulling what others have landed before each one."
+evidence = [{ type = "history_review", description = "The history shows small changes landing on the main line one after another, with no long-lived branches and no commits whose only purpose is to reconcile them.", required = true }]
+tradeoff = "Unfinished work reaches the main line, so it has to be kept out of users' way until it is ready."
+scope = { project = "guidelines", paths = ["plugins/dotnet-ecosystem/agents/csharp-craftsperson.md", "plugins/elixir-ecosystem/agents/elixir-craftsperson.md", "plugins/go-ecosystem/agents/go-craftsperson.md", "plugins/jvm-ecosystem/agents/java-craftsperson.md", "plugins/ruby-ecosystem/agents/ruby-craftsperson.md", "plugins/rust-ecosystem/agents/rust-craftsperson.md", "plugins/swift-ecosystem/agents/swift-craftsperson.md", "plugins/typescript-ecosystem/agents/typescript-craftsperson.md"] }
+sources = [
+  { type = "document", ref = "plugins/dotnet-ecosystem/agents/csharp-craftsperson.md#version-control-etiquette", summary = "Commits small, working changes straight to main, without feature branches or pull requests.", confidence = 1.0 },
+  { type = "document", ref = "plugins/jvm-ecosystem/agents/java-craftsperson.md#version-control-and-collaboration", summary = "Commits small, working changes straight to main, without feature branches or pull requests.", confidence = 1.0 },
+  { type = "document", ref = "plugins/rust-ecosystem/agents/rust-craftsperson.md#workflow--collaboration", summary = "Commits small, working changes straight to main, without feature branches or pull requests.", confidence = 1.0 },
+]

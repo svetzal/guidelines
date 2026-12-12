@@ -1,0 +1,17 @@
+id = "guidelines.intent.work-directly-on-the-main-line"
+title = "Work directly on main"
+category = "delivery"
+tags = ["elixir", "trunk-based-development", "version-control", "integration"]
+relations = [
+  { type = "specializes", target = "craftsperson/work-directly-on-the-main-line" },
+]
+status = "hypothesized"
+confidence = 0.94
+capability = "Each line of work begins from the current integration baseline."
+threat = "Work kept apart from main inherits hidden divergence and surprises whoever combines it."
+expectation = "Main and concurrent work will continue changing while features are developed."
+strategy = "Commit small working changes straight to main, pulling what others have landed before each one."
+evidence = [{ type = "history_review", description = "Main's history shows small changes landing one after another, with no long-lived branches and no commits that only reconcile them.", required = true }]
+tradeoff = "Long-running work must repeatedly absorb main changes, and unfinished work that reaches main must be safe to ship."
+scope = { project = "guidelines", paths = ["plugins/elixir-ecosystem/agents/elixir-craftsperson.md"] }
+sources = [{ type = "document", ref = "plugins/elixir-ecosystem/agents/elixir-craftsperson.md#workflow--collaboration", summary = "Commits small, working changes straight to main, without feature branches or pull requests.", confidence = 1.0 }]

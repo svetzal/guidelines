@@ -1,0 +1,21 @@
+id = "guidelines.intent.keep-unfinished-work-behind-a-release-toggle"
+title = "Keep unfinished work behind a release toggle"
+category = "delivery"
+tags = ["release-toggles", "trunk-based-development", "release"]
+relations = [
+  { type = "related-to", target = "craftsperson/work-directly-on-the-main-line" },
+  { type = "related-to", target = "craftsperson/deliver-small-independent-increments" },
+]
+status = "proposed"
+confidence = 0.8
+capability = "The main line can be released at any moment, whatever is still being built on it."
+threat = "Half-finished behavior reaches users because it shipped alongside something that was ready."
+expectation = "Some behavior will take longer to build than the time between releases."
+strategy = "Put unfinished behavior behind a toggle that is off in production, turn it on when the behavior is ready, and delete the toggle once it stays on."
+evidence = [{ type = "release_review", description = "With every unfinished toggle off, the whole gate passes and users see no sign of the unfinished behavior. No toggle remains for behavior that is on for everyone.", required = true }]
+tradeoff = "Each toggle is a second path through the code that has to be tested until the toggle is deleted."
+scope = { project = "guidelines", paths = ["plugins/dotnet-ecosystem/agents/csharp-craftsperson.md", "plugins/elixir-ecosystem/agents/elixir-craftsperson.md", "plugins/go-ecosystem/agents/go-craftsperson.md", "plugins/jvm-ecosystem/agents/java-craftsperson.md", "plugins/ruby-ecosystem/agents/ruby-craftsperson.md", "plugins/rust-ecosystem/agents/rust-craftsperson.md", "plugins/swift-ecosystem/agents/swift-craftsperson.md", "plugins/typescript-ecosystem/agents/typescript-craftsperson.md"] }
+sources = [
+  { type = "document", ref = "plugins/rust-ecosystem/agents/rust-craftsperson.md#workflow--collaboration", summary = "Puts unfinished behavior behind a release toggle and deletes the toggle once the behavior stays on.", confidence = 1.0 },
+  { type = "document", ref = "plugins/jvm-ecosystem/agents/java-craftsperson.md#version-control-and-collaboration", summary = "Puts unfinished behavior behind a release toggle and deletes the toggle once the behavior stays on.", confidence = 1.0 },
+]

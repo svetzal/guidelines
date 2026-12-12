@@ -94,7 +94,7 @@ defp deps do
   ]
 end
 
-# declined this sprint, with reasons in the PR:
+# declined this sprint, with reasons in the commit message:
 #   :timex — DateTime/Calendar cover our two use sites
 #   :uuid  — Ecto.UUID.generate/0 is already here
 '''
@@ -136,7 +136,7 @@ func slugify(title string) string {
 
 [examples.java]
 good = '''
-PR note: declined adding commons-lang3 (a 2.9 MB jar) for
+Commit message: declined adding commons-lang3 (a 2.9 MB jar) for
 one call site. The platform already covers the need:
 
     static boolean isBlank(String s) {
@@ -229,7 +229,7 @@ good = '''
 [dependencies]
 serde = { version = "1", features = ["derive"] }
 
-# PR note: considered `padding-helpers` for the report
+# Commit message: considered `padding-helpers` for the report
 # column layout; `format!` width specifiers already do it:
 pub fn pad_left(s: &str, width: usize) -> String {
     format!("{s:>width$}")
@@ -276,7 +276,7 @@ export const chunk = <T>(xs: T[], size: number): T[][] =>
     : [xs.slice(0, size), ...chunk(xs.slice(size), size)];
 
 // zod stays: schema validation is maintained capability we
-// should not rebuild — rationale recorded in the PR.
+// should not rebuild — rationale recorded in the commit.
 '''
 bad = '''
 $ npm install lodash left-pad is-odd moment uuid-tools \

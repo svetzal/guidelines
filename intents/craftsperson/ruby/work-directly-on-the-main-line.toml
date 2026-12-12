@@ -1,0 +1,17 @@
+id = "guidelines.intent.work-directly-on-the-main-line"
+title = "Work directly on main"
+category = "delivery"
+tags = ["ruby", "trunk-based-development", "version-control", "integration"]
+relations = [
+  { type = "specializes", target = "craftsperson/work-directly-on-the-main-line" },
+]
+status = "hypothesized"
+confidence = 0.94
+capability = "Ability to develop changes against the current integration baseline"
+threat = "Changes based on stale or secondary lines accumulate hidden divergence and integration surprises"
+expectation = "Parallel changes will continue to land on the main development line"
+strategy = "Commit small working changes straight to main, pulling what others have landed before each one."
+evidence = [{ type = "gate", description = "Main's history shows small changes landing one after another, with no long-lived branches and no commits that only reconcile them.", required = true }]
+tradeoff = "Taking in what lands on main can introduce conflicts before the feature itself is complete"
+scope = { project = "guidelines", paths = ["plugins/ruby-ecosystem/agents/ruby-craftsperson.md"] }
+sources = [{ type = "document", ref = "plugins/ruby-ecosystem/agents/ruby-craftsperson.md#additional-principles", summary = "Commits small, working changes straight to main, without feature branches or pull requests.", confidence = 1.0 }]

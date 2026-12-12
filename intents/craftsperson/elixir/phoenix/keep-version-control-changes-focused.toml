@@ -1,17 +1,17 @@
 id = "guidelines.intent.keep-version-control-changes-focused"
 title = "Keep version-control changes focused"
 category = "delivery"
-tags = ["elixir", "phoenix", "error-handling", "build-and-delivery", "incremental-delivery", "change-scope"]
+tags = ["elixir", "phoenix", "error-handling", "incremental-delivery", "change-scope", "reversibility"]
 relations = [
   { type = "specializes", target = "craftsperson/deliver-small-independent-increments" },
 ]
 status = "hypothesized"
 confidence = 0.96
-capability = "Changes can be reviewed and merged with one clear purpose and known gate status."
+capability = "Each change on main has one clear purpose and known gate status."
 threat = "Broad changes and ambiguous commits mix risks, obscure intent, and make failures hard to isolate."
-expectation = "Multiple contributors will deliver changes concurrently through review and CI."
-strategy = "Start from the current main, use descriptive commits, keep pull requests narrowly scoped with clear descriptions, and merge only after CI is green."
-evidence = [{ type = "history_review", description = "Each reviewed change has one coherent purpose, a descriptive history and summary, and successful required CI checks before merge.", required = true }]
-tradeoff = "Focused delivery creates more review cycles and can postpone adjacent cleanup."
+expectation = "Multiple contributors will deliver changes to main concurrently."
+strategy = "Commit straight to main, with one reason for change in each commit, a descriptive message, and the whole gate passing before each push."
+evidence = [{ type = "history_review", description = "Each commit has one coherent purpose and a descriptive message, and the whole gate passed on it before it was pushed.", required = true }]
+tradeoff = "Focused delivery means more commits and can postpone adjacent cleanup."
 scope = { project = "guidelines", paths = ["plugins/elixir-ecosystem/agents/elixir-phoenix-craftsperson.md"] }
-sources = [{ type = "document", ref = "plugins/elixir-ecosystem/agents/elixir-phoenix-craftsperson.md#workflow--collaboration", summary = "Requires descriptive commits, changes started from the current main, green CI, and focused reviewable pull requests.", confidence = 1.0 }]
+sources = [{ type = "document", ref = "plugins/elixir-ecosystem/agents/elixir-phoenix-craftsperson.md#workflow--collaboration", summary = "Commits straight to main, keeps each commit to one reason for change and runs the whole gate before pushing.", confidence = 1.0 }]
