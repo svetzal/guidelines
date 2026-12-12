@@ -2,9 +2,9 @@
 
 Codified validators for intent records. An intent record may declare, as an
 evidence entry, an executable that decides from source alone whether a project
-holds the intent. The verifier — `cmv`, in the
-[context-mixer](https://github.com/svetzal/context-mixer2) repository, whose
-`CMV.md` is the authoritative protocol — runs them. Nothing here asks a model,
+holds the intent. The verifier that runs them is `assay`, part of
+[Alloy](https://github.com/svetzal/alloy). It replaces `cmv`, which is being
+retired. This file is the authoritative protocol. Nothing here asks a model,
 reads an agent transcript, touches the network, or reads the clock, so a verdict
 is reproducible wherever the code and this tree are copied.
 
@@ -53,7 +53,7 @@ evidence = [
 
 `run` is relative to the repository root. `language` is the source language the
 validator reads; the verifier runs the entries matching the languages it detects
-in the project. `description` is what an agent sees — cmf renders it into the
+in the project. `description` is what an agent sees, because it goes into the
 guidance — so write it as the observable expectation the check enforces, not as
 "runs a script". `required` decides whether a failing verdict fails the
 verification run.
@@ -67,7 +67,7 @@ The verifier runs each validator as a subprocess, from the repository root:
 ```
 
 `--config` names a JSON file holding the intent's block from the project's
-`cmv.toml` (an empty object when there is none). The validator writes exactly
+`assay.toml` (an empty object when there is none). The validator writes exactly
 one JSON document to stdout and exits 0:
 
 ```json

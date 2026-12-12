@@ -91,9 +91,9 @@ name an executable validator. The validators live in `checks/` beside the
 records they serve: `checks/<language>/<slug>.py` is the entry point, the checks
 themselves are in `checks/lib/adherence/`, and `checks/README.md` documents the
 layout and the helper-binary convention. The invocation protocol and verdict
-contract are owned by the verifier, `cmv`, and specified in `CMV.md` of the
-context-mixer repository (https://github.com/svetzal/context-mixer2); this
-repository implements that protocol, it does not define it.
+contract are specified in `checks/README.md`. Alloy's `assay`
+(https://github.com/svetzal/alloy) runs them, so a change to the protocol needs
+a change there too. Context Mixer's `cmv` also runs them until it is retired.
 
 Every validator ships with a fixture it is expected to pass and one it is
 expected to not pass, under `checks/fixtures/<language>/`, and the calibration
