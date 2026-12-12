@@ -61,18 +61,26 @@ evidence = [
 
 `run` is relative to the repository root. `language` is the source language the
 validator reads; the verifier runs the entries matching the languages it detects
-in the project. `description` is what an agent sees, because it goes into the
-guidance — so write it as the observable expectation the check enforces, not as
-"runs a script". `required` decides whether a failing verdict fails the
-verification run.
+in each project of the codebase (see below). `description` is what an agent sees,
+because it goes into the guidance — so write it as the observable expectation the
+check enforces, not as "runs a script". `required` decides whether a failing
+verdict fails the verification run.
 
 ## Invocation protocol
 
 The verifier runs each validator as a subprocess, from the repository root:
 
 ```text
-<repository-root>/checks/<language>/<slug>.py --workspace <project-root> --config <json-file>
+<repository-root>/checks/<language>/<slug>.py --workspace <project-folder> --config <json-file>
 ```
+
+`--workspace` is the folder of one project: the outermost folder of the codebase
+in which `ecosystems.toml` recognizes the validator's language. That is often the
+root, and can be a folder such as `apps/shop`. The validator reads that folder and
+what is below it. When a codebase has several such folders beside each other, the
+verifier runs the validator once for each, and puts the verdicts together: the
+intent is held only when each of them that it applies to holds it. Lists, maps and
+counts of the same signal name are added up. All of them get the same `--config`.
 
 `--config` names a JSON file holding the intent's block from the project's
 `assay.toml` (an empty object when there is none). The validator writes exactly
@@ -100,7 +108,8 @@ one JSON document to stdout and exits 0:
 - `locations` — where the observations were made, as workspace-relative paths
   with an optional one-based line, so the verifier can render `path:line`
   diagnostics the way a linter does. A check with no natural location leaves
-  it empty.
+  it empty. The verifier records a location relative to the root of the codebase,
+  and the `where` of an item in a signal list too.
 
 ### When a check cannot show that an intent is held
 
