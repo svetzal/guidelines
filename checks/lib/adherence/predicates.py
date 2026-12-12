@@ -538,6 +538,7 @@ class RustModule:
         self.in_test_scope = facts.get("in_test_scope", False)
         self.relative = facts["path"]
         self.parts = tuple(self.relative.split("/"))
+        self.package = "."
         self.parse_error = (
             f"{self.relative}: {facts['parse_error']}" if facts.get("parse_error") else None
         )
@@ -648,7 +649,10 @@ def rust_calls(modules, names, in_test=None):
                 continue
             if in_test is not None and call["in_test_scope"] != in_test:
                 continue
-            found.append({"where": module.label(call), "call": call["full"]})
+            record = {"where": module.label(call), "call": call["full"]}
+            if "message" in call:
+                record["message"] = call["message"]
+            found.append(record)
     return found
 
 
@@ -680,6 +684,48 @@ def cargo_manifest(root):
         return tomllib.loads(manifest.read_text(encoding="utf-8"))
     except tomllib.TOMLDecodeError:
         return {}
+
+
+def packages_of_programs(root, modules):
+    """The packages whose code runs as a program of this workspace, by directory.
+
+    Cargo builds a program from `src/main.rs`, from `src/bin/`, and from a
+    `[[bin]]`. A library of the workspace that such a package depends on, directly
+    or through another one, is part of the program too.
+    """
+    manifests = {module.package: cargo_manifest(root / module.package) for module in modules}
+    directories = {
+        manifest.get("package", {}).get("name"): package
+        for package, manifest in manifests.items()
+    }
+    found = set()
+    waiting = [
+        module.package
+        for module in modules
+        if module.parts[1:] == ("main.rs",)
+        or module.parts[1:2] == ("bin",)
+        or manifests[module.package].get("bin")
+    ]
+    while waiting:
+        package = waiting.pop()
+        if package in found:
+            continue
+        found.add(package)
+        for name, detail in manifests[package].get("dependencies", {}).items():
+            renamed = detail.get("package") if isinstance(detail, dict) else None
+            if (renamed or name) in directories:
+                waiting.append(directories[renamed or name])
+    return found
+
+
+def packages_using(crate, root, modules):
+    """The packages that depend on this crate or name it in a `use`."""
+    return {
+        module.package
+        for module in modules
+        if crate in cargo_manifest(root / module.package).get("dependencies", {})
+        or any(use.split("::")[0] == crate for use in module.uses)
+    }
 
 
 def baseline_public_items(config):

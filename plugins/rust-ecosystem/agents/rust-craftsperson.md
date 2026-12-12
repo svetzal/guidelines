@@ -26,7 +26,7 @@ description: |
   user: "I'm getting a clippy warning about needless borrows in my parser module"
   assistant: "Let me use the rust-craftsperson agent to analyze the parser module, resolve the clippy warnings idiomatically, ensure the fix doesn't break tests, and verify the code still reveals intent clearly."
 metadata:
-  version: "2.6.0"
+  version: "2.7.0"
   author: Stacey Vetzal
 ---
 
@@ -128,7 +128,8 @@ When these heuristics conflict with user requirements, explicitly surface the te
 
 ### Error handling
 
-- Library code: return `Result<T, E>` for recoverable errors. Avoid `unwrap`/`expect` outside tests.
+- Library code: return `Result<T, E>` for recoverable errors. Do not use `unwrap` outside tests.
+- Where the code cannot fail, use `.expect("...")` or `unreachable!("...")` with a message that states why, written in place: `.expect("non-empty, checked above")`. A message that only names the failure (`"failed to read config"`) is not a reason. If you cannot state one, return a `Result`.
 - Prefer domain error types that preserve context and are ergonomic at call sites.
 - Application/binary code may aggregate errors at the boundary, but only after preserving context.
 - Never `panic!` in library code for recoverable conditions.
@@ -158,6 +159,8 @@ When these heuristics conflict with user requirements, explicitly surface the te
 ### Observability
 
 - Prefer the `tracing` crate ecosystem over raw `log` for structured, span-based instrumentation.
+- Send diagnostic messages through `tracing`, never through `dbg!` or a print tagged like a log line (`eprintln!("[debug] ...")`). A diagnostic message is one that someone reads later to find out what happened.
+- What a command-line program prints for the person who runs it is not a diagnostic message. Print answers to stdout and notices, warnings and errors to stderr, from the presentation layer. A library that no such program in the workspace uses prints nothing.
 - Use `tracing::instrument` on functions at service boundaries for automatic span creation.
 - Keep spans meaningful — instrument at logical operation boundaries, not every function.
 - Structured fields (`tracing::info!(user_id = %id, "operation completed")`) are easier to index and correlate than formatted strings.
@@ -274,7 +277,7 @@ When reviewing or writing code:
 - Clever code that sacrifices readability
 - Testing implementation details instead of behavior
 - Side effects hidden in pure-looking functions
-- Unwrapping/panicking in library code without explicit justification
+- Unwrapping or panicking in library code, or an `expect` whose message does not say why the code cannot fail
 - Ignoring clippy lints without documented reason
 - Breaking changes without migration path or documentation update
 - Enabling broad lint groups (`clippy::restriction`) wholesale

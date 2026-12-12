@@ -35,6 +35,8 @@ from .predicates import (
     location,
     location_from_label,
     not_applicable,
+    packages_of_programs,
+    packages_using,
     result,
     rust_calls,
     rust_macros,
@@ -42,6 +44,14 @@ from .predicates import (
     unparse,
     unproven,
     within,
+)
+from .rust_messages import (
+    PRINT_MACROS,
+    has_named_fields,
+    interpolates,
+    is_diagnostic_print,
+    speaks_to_cargo,
+    states_a_reason,
 )
 from .rust_tests import (
     CLOCK,
@@ -1041,18 +1051,38 @@ CHECKS = {
 
 FALLIBLE_SHORTCUTS = {"unwrap", "expect"}
 
-PRINT_MACROS = {"println", "print", "eprintln", "eprint", "dbg"}
+LOG_MACROS = {"trace", "debug", "info", "warn", "error"}
 
-TRACING_MACROS = {"trace", "debug", "info", "warn", "error", "event", "span", "info_span"}
+SPAN_MACROS = {"span", "trace_span", "debug_span", "info_span", "warn_span", "error_span"}
+
+TRACING_MACROS = LOG_MACROS | SPAN_MACROS | {"event"}
 
 DOCUMENTED_KINDS = {"fn", "struct", "enum", "trait", "mod", "type", "const"}
 
 
 def check_rust_result_errors(workspace, config):
+    """Looks for code that stops the process and does not say why it never will.
+
+    `.expect("..")` and `unreachable!("..")` are allowed when the message states a
+    reason. The check reads the form of the message. It reports every reason it
+    accepted, because only a reader can tell whether a reason is true.
+    """
     production = [module for module in workspace.modules if module.is_source]
 
-    shortcuts = rust_calls(production, FALLIBLE_SHORTCUTS, in_test=False)
+    # `self.expect(..)` is the type's own method, such as a parser's.
+    shortcuts = [
+        call
+        for call in rust_calls(production, FALLIBLE_SHORTCUTS, in_test=False)
+        if not call["call"].startswith("self.")
+    ]
     panics = rust_macros(production, PANIC_MACROS, in_test=False)
+    stated = [call for call in shortcuts if states_a_reason(call.get("message", ""))] + [
+        panic
+        for panic in panics
+        if panic["macro"] == "unreachable" and states_a_reason(panic["arguments"])
+    ]
+    shortcuts = [call for call in shortcuts if call not in stated]
+    panics = [panic for panic in panics if panic not in stated]
     fallible_api = [
         f"{module.relative}::{item['name']}"
         for module in production
@@ -1060,23 +1090,42 @@ def check_rust_result_errors(workspace, config):
         if item["visibility"].startswith("pub") and "Result" in (item.get("return_type") or "")
     ]
 
+    signals = {
+        "public_fallible_functions": fallible_api,
+        "unwrap_or_expect_in_production": shortcuts,
+        "panicking_macros_in_production": panics,
+        "stated_invariants": stated,
+    }
     evidence = []
     if not fallible_api:
         evidence.append("no public function returns a Result")
     if shortcuts:
-        evidence.append(f"{len(shortcuts)} unwrap/expect outside test code")
+        evidence.append(
+            f"{len(shortcuts)} unwrap/expect outside test code with no stated reason why it "
+            "cannot fail"
+        )
     if panics:
-        evidence.append(f"{len(panics)} panicking macro(s) outside test code")
-
-    return result(
-        fallible_api and not shortcuts and not panics,
-        {
-            "public_fallible_functions": fallible_api,
-            "unwrap_or_expect_in_production": shortcuts,
-            "panicking_macros_in_production": panics,
-        },
-        evidence,
-        [location_from_label(item["where"]) for item in shortcuts + panics],
+        evidence.append(
+            f"{len(panics)} panicking macro(s) outside test code with no stated reason why the "
+            "code cannot get there"
+        )
+    relied_on = f"{len(stated)} place(s) rest on a stated reason why the code cannot fail"
+    if evidence:
+        return result(
+            False,
+            signals,
+            evidence + ([relied_on] if stated else []),
+            [location_from_label(item["where"]) for item in shortcuts + panics],
+        )
+    return unproven(
+        signals,
+        [
+            f"{len(fallible_api)} public function(s) return a Result, and no unwrap, expect or "
+            "panicking macro outside test code lacks a stated reason",
+            relied_on,
+            "A check cannot tell whether a stated reason is true, or whether a failure the "
+            "caller should hear about is dropped or replaced by a default.",
+        ],
     )
 
 
@@ -1481,40 +1530,101 @@ def check_rust_functional_core(workspace, config):
 
 
 def check_rust_tracing(workspace, config):
-    production = [module for module in workspace.modules if module.is_source]
+    """Looks for diagnostic messages that are not trace events with named fields.
 
-    prints = rust_macros(production, PRINT_MACROS, in_test=False)
-    tracing_declared = any(
-        any(use.startswith("tracing") for use in module.uses) for module in production
-    ) or "tracing" in cargo_manifest(workspace.root).get("dependencies", {})
-    emissions = rust_macros(production, TRACING_MACROS, in_test=False) if tracing_declared else []
-    structured = [item for item in emissions if "=" in item["arguments"]]
+    What a program prints for the person who runs it is not a diagnostic message.
+    So in a package that builds a program, and in the libraries of the workspace
+    that it uses, a print is a finding only when it is `dbg!` or is tagged like a
+    log line. Any other library does not own the output of the process it runs in,
+    so there any print is a finding, except the lines a build script sends to Cargo.
+    """
+    production = [module for module in workspace.modules if module.is_source]
+    programs = packages_of_programs(workspace.root, production)
+    tracing = packages_using("tracing", workspace.root, production)
+    logging = packages_using("log", workspace.root, production) - tracing
+
+    in_programs = [module for module in production if module.package in programs]
+    in_libraries = [module for module in production if module.package not in programs]
+    diagnostic = [
+        macro
+        for macro in rust_macros(in_programs, PRINT_MACROS, in_test=False)
+        if is_diagnostic_print(macro["macro"], macro["arguments"])
+    ]
+    unaddressed = [
+        macro
+        for macro in rust_macros(in_libraries, PRINT_MACROS, in_test=False)
+        if not speaks_to_cargo(macro["arguments"])
+    ]
+    flat_logs = rust_macros(
+        [module for module in production if module.package in logging], LOG_MACROS, in_test=False
+    )
+    emissions = rust_macros(
+        [module for module in production if module.package in tracing],
+        TRACING_MACROS,
+        in_test=False,
+    )
+    structured = [
+        item for item in emissions if has_named_fields(item["macro"], item["arguments"])
+    ]
     instrumented = [
         f"{module.relative}::{item['name']}"
         for module in production
         for item in module.production_items()
         if any("instrument" in attribute for attribute in item.get("attrs", []))
     ]
+    # `#[instrument]` records the arguments of the function under their names.
+    interpolated = (
+        []
+        if structured or instrumented
+        else [item for item in emissions if interpolates(item["arguments"])]
+    )
 
+    signals = {
+        "packages_of_programs": sorted(programs),
+        "diagnostic_prints": diagnostic,
+        "library_prints": unaddressed,
+        "log_crate_messages": flat_logs,
+        "tracing_declared": bool(tracing),
+        "tracing_emissions": emissions,
+        "structured_emissions": structured,
+        "instrumented_functions": instrumented,
+    }
     evidence = []
-    if not tracing_declared:
-        evidence.append("the tracing ecosystem is not used")
-    if prints:
-        evidence.append(f"{len(prints)} print macro(s) in production code")
-    if tracing_declared and not structured:
+    if diagnostic:
+        evidence.append(f"{len(diagnostic)} diagnostic message(s) are printed, not traced")
+    if unaddressed:
+        evidence.append(
+            f"{len(unaddressed)} print macro(s) in a library that no program here uses, so its "
+            "output belongs to somebody else"
+        )
+    if flat_logs:
+        evidence.append(
+            f"{len(flat_logs)} diagnostic message(s) go through the log crate, not tracing"
+        )
+    if interpolated:
         evidence.append("tracing emits interpolated strings rather than named fields")
-
-    return result(
-        tracing_declared and structured and not prints,
-        {
-            "print_macros": prints,
-            "tracing_declared": tracing_declared,
-            "tracing_emissions": emissions,
-            "structured_emissions": structured,
-            "instrumented_functions": instrumented,
-        },
-        evidence,
-        [location_from_label(item["where"]) for item in prints + structured],
+    if evidence:
+        faults = diagnostic + unaddressed + flat_logs + interpolated
+        return result(
+            False, signals, evidence, [location_from_label(item["where"]) for item in faults]
+        )
+    if not emissions and not instrumented:
+        return unproven(
+            signals,
+            [
+                "no diagnostic messages were found, traced or printed",
+                "A check cannot tell whether the code has operations that are worth tracing.",
+            ],
+        )
+    return unproven(
+        signals,
+        [
+            f"{len(structured)} of {len(emissions)} trace event(s) and span(s) carry named fields, "
+            f"{len(instrumented)} function(s) are instrumented, and no diagnostic message is "
+            "printed",
+            "A check cannot tell whether every operation that needs a trace has one, or whether "
+            "its spans can be followed from one operation to the next.",
+        ],
     )
 
 

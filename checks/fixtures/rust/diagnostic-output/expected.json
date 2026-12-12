@@ -1,0 +1,75 @@
+{
+  "check_config": {},
+  "validators": {
+    "use-structured-tracing": {
+      "pass": {
+        "applicable": true,
+        "followed": null
+      },
+      "quiet": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          "no diagnostic messages were found, traced or printed",
+          "A check cannot tell whether the code has operations that are worth tracing."
+        ]
+      },
+      "fail": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "5 diagnostic message(s) are printed, not traced",
+          "1 print macro(s) in a library that no program here uses, so its output belongs to somebody else",
+          "1 diagnostic message(s) go through the log crate, not tracing"
+        ],
+        "locations": [
+          {
+            "path": "counter/src/main.rs",
+            "line": 4
+          },
+          {
+            "path": "counter/src/main.rs",
+            "line": 5
+          },
+          {
+            "path": "counter/src/main.rs",
+            "line": 6
+          },
+          {
+            "path": "counter/src/main.rs",
+            "line": 7
+          },
+          {
+            "path": "counter/src/main.rs",
+            "line": 8
+          },
+          {
+            "path": "rates/src/lib.rs",
+            "line": 5
+          },
+          {
+            "path": "ledger/src/lib.rs",
+            "line": 5
+          }
+        ]
+      },
+      "interpolated": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "tracing emits interpolated strings rather than named fields"
+        ],
+        "locations": [
+          {
+            "path": "src/lib.rs",
+            "line": 5
+          },
+          {
+            "path": "src/lib.rs",
+            "line": 6
+          }
+        ]
+      }
+    }
+  }
+}

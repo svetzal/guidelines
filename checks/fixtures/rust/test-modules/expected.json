@@ -79,7 +79,7 @@
     "use-results-for-recoverable-library-errors": {
       "pass": {
         "applicable": true,
-        "followed": true
+        "followed": null
       },
       "fail": {
         "applicable": true,
@@ -103,17 +103,13 @@
     "use-structured-tracing": {
       "pass": {
         "applicable": true,
-        "followed": false,
-        "evidence": [
-          "the tracing ecosystem is not used"
-        ]
+        "followed": null
       },
       "fail": {
         "applicable": true,
         "followed": false,
         "evidence": [
-          "the tracing ecosystem is not used",
-          "1 print macro(s) in production code"
+          "1 print macro(s) in a library that no program here uses, so its output belongs to somebody else"
         ]
       }
     }

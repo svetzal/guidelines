@@ -85,7 +85,7 @@
     "use-results-for-recoverable-library-errors": {
       "pass": {
         "applicable": true,
-        "followed": true
+        "followed": null
       },
       "fail": {
         "applicable": true,
@@ -95,11 +95,11 @@
     "use-structured-tracing": {
       "pass": {
         "applicable": true,
-        "followed": true
+        "followed": null
       },
       "fail": {
         "applicable": true,
-        "followed": false
+        "followed": null
       }
     }
   }

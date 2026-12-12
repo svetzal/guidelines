@@ -19,6 +19,8 @@ checks/
                          construct shape, declared tool config
     rust_tests.py        what Rust test code does: which tests can fail, and what
                          they reach outside their own process
+    rust_messages.py     what the messages in Rust source say: stated reasons,
+                         diagnostic prints, and named fields
     checks.py            one check per intent, and the CHECKS map from intent
                          key to check
     workspace.py         a finished workspace partitioned into production and
@@ -155,6 +157,50 @@ more are harness affordances: `rustfacts_binary` (see below) and
 `baseline_root`, a workspace whose public items are subtracted so only new work
 is scored — the benchmark passes the untouched scenario skeleton. Both do
 nothing when absent.
+
+## Two rules that read messages
+
+### A reason why the code cannot fail
+
+`use-results-for-recoverable-library-errors` allows `.expect("..")` and
+`unreachable!("..")` outside test code when the message states why the code cannot
+fail: "ListRowJson is serializable", "non-empty, checked above". Every other
+`expect`, `unwrap`, `unreachable!`, `panic!`, `todo!` and `unimplemented!` is a
+finding. A message states no reason when:
+
+- it is empty, or is one word
+- it starts by naming a failure: "failed to", "could not", "unable to", "cannot",
+  "invalid", "missing", "unexpected" and the like ("cannot fail" and "cannot be"
+  state a reason)
+- it ends by naming one, as in "weight not found" or "lock poisoned"
+- it is not written in place. A reader should not have to look up a constant to
+  learn why a line is safe. The text of a `format!` counts, without its
+  placeholders.
+
+The check reads the form of the message only. So `signals.stated_invariants` lists
+each place it accepted, and the evidence says how many there are. Whether the
+reasons are true is for a reader to judge, and so the check never answers `true`.
+It also does not see an `unwrap` inside the arguments of a macro in production
+code.
+
+### A diagnostic message
+
+`use-structured-tracing` asks where diagnostic messages go. `conventions/cli-ux.md`
+section 6 tells them apart from the output of a command and from notices to the
+person who runs it. In a package that builds a program, and in the workspace
+libraries that such a package depends on, a print is a finding only when it is
+`dbg!` or its text has a log tag: `[debug]` (or another level in brackets),
+`DEBUG:`, `debug:`, `trace:`, `INFO:`, `WARN:`. A line that starts with `warning:`,
+`error:` or `info:` is a notice.
+
+In any other library every print is a finding, except a `cargo:` line for a build
+script. Such a library cannot know who reads the output of its caller. In a sample
+of 400 published crates, 19 libraries print in production code, and in most of them
+the prints are diagnostic messages.
+
+Messages sent through the `log` crate are findings, and so are trace events when all
+of them put their data in the text and none has a named field. When nothing is
+found the answer is `null`: a check cannot tell which operations are worth tracing.
 
 ## The `rustfacts` helper binary
 
@@ -299,9 +345,10 @@ Three fixture sets are the reference solution (`pass/`) and the
 untouched skeleton (`fail/`) of a context-mixer benchmark exercise, one set per
 exercise:
 
-- `fixtures/rust/rate-card/` — 10 Rust validators; `pass/` 6 of 10 followed and
-  the 4 checks on tests find nothing wrong. `fail/` 0 of 7 followed, and the 3
-  checks that need tests to read are not applicable.
+- `fixtures/rust/rate-card/` — 10 Rust validators; `pass/` 4 of 10 followed, and
+  the other 6 look only for faults and find none. `fail/` 0 of 6 followed, the
+  check on tracing finds nothing to judge, and the 3 checks that need tests to
+  read are not applicable.
 - `fixtures/python/fx-settlement/` — 8 Python validators (structure, naming,
   typing); `pass/` 8 of 8 followed, `fail/` 0 of 8 followed.
 - `fixtures/python/probe-fanout/` — 8 Python validators (concurrency and
@@ -326,6 +373,13 @@ Other sets each pin one behaviour of the checks:
   in `pass/`. In `fail/`, the ways it can accept any.
 - `fixtures/rust/fast-layer/`: in `pass/`, tests whose names and types sound like
   the outside world and reach none of it. In `fail/`, tests that do.
+- `fixtures/rust/stated-reasons/`: in `pass/`, every `expect` and `unreachable!`
+  says why the code cannot fail. In `fail/`, the messages name the failure, are
+  empty, or are held somewhere else.
+- `fixtures/rust/diagnostic-output/`: in `pass/`, a program that speaks to the
+  person who runs it, next to a library that traces. In `fail/`, diagnostic
+  messages that are printed or logged. In `interpolated/`, trace events with their
+  data in the text. In `quiet/`, no diagnostic messages at all.
 - `fixtures/python/mock-interfaces/`: a mock with the interface it stands for, and
   one without.
 

@@ -79,6 +79,9 @@ struct Call {
     line: usize,
     in_item: String,
     in_test_scope: bool,
+    /// For `.expect(..)`, what is between the brackets.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    message: Option<String>,
 }
 
 /// One macro invocation, which in Rust is where `panic!` and `println!` live.
@@ -537,6 +540,7 @@ impl<'ast> Visit<'ast> for Collector<'_> {
             line: node.method.span().start().line,
             in_item: self.current_item(),
             in_test_scope: self.in_test_scope,
+            message: (node.method == "expect").then(|| node.args.to_token_stream().to_string()),
         });
         syn::visit::visit_expr_method_call(self, node);
     }
@@ -553,6 +557,7 @@ impl<'ast> Visit<'ast> for Collector<'_> {
                     .map_or(0, |s| s.ident.span().start().line),
                 in_item: self.current_item(),
                 in_test_scope: self.in_test_scope,
+                message: None,
             });
         }
         syn::visit::visit_expr_call(self, node);
@@ -762,6 +767,32 @@ mod tests {
         let calls: Vec<&str> = facts.calls.iter().map(|call| &*call.full).collect();
         assert_eq!(calls, ["a.load", "b.load", "c.load", "d.load"]);
         assert!(facts.calls.iter().all(|call| call.in_item == "gated"));
+    }
+
+    #[test]
+    fn an_expect_shows_its_message_as_written() {
+        let facts = facts(
+            "fn shipped() {
+                 a.expect(\"non-empty, checked above\");
+                 b.expect(REASON);
+                 c.unwrap();
+                 expect(\"a function of that name\");
+             }",
+        );
+        let messages: Vec<Option<&str>> = facts
+            .calls
+            .iter()
+            .map(|call| call.message.as_deref())
+            .collect();
+        assert_eq!(
+            messages,
+            [
+                Some("\"non-empty, checked above\""),
+                Some("REASON"),
+                None,
+                None
+            ]
+        );
     }
 
     #[test]

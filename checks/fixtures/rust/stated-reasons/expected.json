@@ -1,0 +1,86 @@
+{
+  "check_config": {},
+  "validators": {
+    "use-results-for-recoverable-library-errors": {
+      "pass": {
+        "applicable": true,
+        "followed": null
+      },
+      "fail": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "10 unwrap/expect outside test code with no stated reason why it cannot fail",
+          "6 panicking macro(s) outside test code with no stated reason why the code cannot get there",
+          "1 place(s) rest on a stated reason why the code cannot fail"
+        ],
+        "locations": [
+          {
+            "path": "src/lib.rs",
+            "line": 13
+          },
+          {
+            "path": "src/lib.rs",
+            "line": 14
+          },
+          {
+            "path": "src/lib.rs",
+            "line": 15
+          },
+          {
+            "path": "src/lib.rs",
+            "line": 16
+          },
+          {
+            "path": "src/lib.rs",
+            "line": 17
+          },
+          {
+            "path": "src/lib.rs",
+            "line": 18
+          },
+          {
+            "path": "src/lib.rs",
+            "line": 19
+          },
+          {
+            "path": "src/lib.rs",
+            "line": 20
+          },
+          {
+            "path": "src/lib.rs",
+            "line": 21
+          },
+          {
+            "path": "src/lib.rs",
+            "line": 22
+          },
+          {
+            "path": "src/lib.rs",
+            "line": 30
+          },
+          {
+            "path": "src/lib.rs",
+            "line": 31
+          },
+          {
+            "path": "src/lib.rs",
+            "line": 32
+          },
+          {
+            "path": "src/lib.rs",
+            "line": 33
+          },
+          {
+            "path": "src/lib.rs",
+            "line": 34
+          },
+          {
+            "path": "src/lib.rs",
+            "line": 35
+          }
+        ]
+      }
+    }
+  }
+}

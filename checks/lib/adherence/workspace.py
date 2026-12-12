@@ -37,6 +37,7 @@ class Workspace:
                     parts = path.relative_to(crate_root).parts
                     if parts and parts[0] in {"src", "tests", "benches"}:
                         module.parts = parts
+                        module.package = crate_root.as_posix()
                         self.modules.append(module)
                         break
             self.production = [module for module in self.modules if module.is_source]
