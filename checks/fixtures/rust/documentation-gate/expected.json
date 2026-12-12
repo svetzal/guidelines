@@ -1,0 +1,36 @@
+{
+  "check_config": {},
+  "validators": {
+    "compile-public-documentation": {
+      "workflow": {
+        "applicable": true,
+        "followed": true
+      },
+      "gate-file": {
+        "applicable": true,
+        "followed": true
+      },
+      "no-gate": {
+        "applicable": true,
+        "followed": null
+      },
+      "gate-in-a-comment": {
+        "applicable": true,
+        "followed": null
+      },
+      "undocumented": {
+        "applicable": true,
+        "followed": false,
+        "locations": [
+          {
+            "path": "src/lib.rs",
+            "line": 3
+          }
+        ]
+      },
+      "nothing-public": {
+        "applicable": false
+      }
+    }
+  }
+}

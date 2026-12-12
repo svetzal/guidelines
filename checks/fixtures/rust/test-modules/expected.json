@@ -8,7 +8,7 @@
     "compile-public-documentation": {
       "pass": {
         "applicable": true,
-        "followed": true
+        "followed": null
       },
       "fail": {
         "applicable": true,

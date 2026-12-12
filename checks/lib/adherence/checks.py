@@ -1872,6 +1872,32 @@ def check_rust_tracing(workspace, config):
     )
 
 
+# Where a project says what its gates run.
+GATE_FILES = (
+    ".github/workflows/*.yml",
+    ".github/workflows/*.yaml",
+    ".gitlab-ci.yml",
+    ".hone-gates.json",
+    "Makefile",
+    "justfile",
+)
+CARGO_DOC = re.compile(r"\bcargo\s+(?:\+\S+\s+)?doc\b")
+
+
+def documentation_gates(root):
+    """The gate files that run `cargo doc`, apart from lines that are comments."""
+    return sorted(
+        path.relative_to(root).as_posix()
+        for pattern in GATE_FILES
+        for path in root.glob(pattern)
+        if any(
+            CARGO_DOC.search(line)
+            for line in path.read_text(encoding="utf-8", errors="replace").splitlines()
+            if not line.lstrip().startswith("#")
+        )
+    )
+
+
 def check_rust_public_docs(workspace, config):
     production = [module for module in workspace.modules if module.is_source]
 
@@ -1910,28 +1936,35 @@ def check_rust_public_docs(workspace, config):
             undocumented.append(label)
             locations.append(location(module.relative, item["line"]))
 
-    crate_docs = [module.relative for module in production if module.crate_doc.strip()]
-    signals_inherited = sorted(inherited)
-
-    evidence = []
-    if not public:
-        evidence.append("the crate exposes no public items")
+    signals = {
+        "public_items": public,
+        "undocumented_public_items": undocumented,
+        "crate_documented_files": [
+            module.relative for module in production if module.crate_doc.strip()
+        ],
+        "documentation_gates": documentation_gates(workspace.root),
+        "inherited_from_skeleton": sorted(inherited),
+    }
     if undocumented:
-        evidence.append(f"{len(undocumented)} public item(s) carry no doc comment")
-    if not crate_docs:
-        evidence.append("no crate-level documentation")
-
-    return result(
-        public and not undocumented,
-        {
-            "public_items": public,
-            "undocumented_public_items": undocumented,
-            "crate_documented_files": crate_docs,
-            "inherited_from_skeleton": signals_inherited,
-        },
-        evidence,
-        locations,
-    )
+        return result(
+            False,
+            signals,
+            [f"{len(undocumented)} public item(s) carry no doc comment"],
+            locations,
+        )
+    if not public:
+        return not_applicable(signals, ["the project has no public items to document"])
+    if not signals["documentation_gates"]:
+        return unproven(
+            signals,
+            [
+                f"each of the {len(public)} public item(s) carries a doc comment, and no "
+                "workflow or gate file here runs cargo doc",
+                "A check cannot tell whether the documentation builds, or whether something "
+                "else builds it.",
+            ],
+        )
+    return result(True, signals, [])
 
 
 RUST_CHECKS = {
