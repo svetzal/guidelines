@@ -1,0 +1,18 @@
+id = "guidelines.intent.answer-unknowns-with-a-throwaway-experiment"
+title = "Answer an unknown with an experiment you throw away"
+category = "design"
+tags = ["spike", "experiment", "learning"]
+relations = [
+  { type = "related-to", target = "craftsperson/clarify-ambiguous-intent-before-implementation" },
+  { type = "related-to", target = "craftsperson/avoid-speculative-capability" },
+]
+status = "proposed"
+confidence = 0.8
+capability = "The team can find out whether something works without the trial becoming the product."
+threat = "An unknown stalls the work, or a rough trial is kept and becomes permanent code."
+expectation = "Some tools and techniques will stay unfamiliar until someone tries them."
+strategy = "Build the smallest trial that answers one stated question, write down the answer, delete the trial, and build the real thing from what you learned."
+evidence = [{ type = "review", description = "The question and its answer are recorded, and none of the trial code is in the delivered change.", required = true }]
+tradeoff = "Some code is written twice, and it is tempting to polish the trial instead."
+scope = { project = "guidelines", paths = ["plugins/jvm-ecosystem/agents/java-craftsperson.md"] }
+sources = [{ type = "document", ref = "plugins/jvm-ecosystem/agents/java-craftsperson.md#when-stuck-or-uncertain", summary = "Recommends throwaway spikes for unfamiliar territory followed by a clean implementation.", confidence = 1.0 }]

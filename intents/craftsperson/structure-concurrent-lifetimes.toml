@@ -11,8 +11,8 @@ confidence = 0.98
 capability = "Concurrent work completes, fails, or cancels within an explicit owning lifetime."
 threat = "Detached tasks and processes outlive their callers, leak resources, hide failures, or continue after their results are irrelevant."
 expectation = "Applications will use language-specific tasks, actors, processes, threads, or async runtimes to overlap work."
-strategy = "Give concurrent work an owner, propagate cancellation and failure, and join or supervise it before the owning scope ends."
+strategy = "Give concurrent work an owner, propagate cancellation and failure, and join or supervise it before the owning scope ends. Start concurrent work only for I/O or for parallelism you have measured a need for."
 evidence = [{ type = "concurrency_test", description = "Tests demonstrate completion, failure propagation, cancellation, and cleanup for owned concurrent work.", required = true }]
 tradeoff = "Structured lifetimes require coordination code and can reduce the convenience of fire-and-forget execution."
 scope = { project = "guidelines", paths = ["plugins"] }
-sources = [{ type = "synthesis", ref = "intents", summary = "Generalizes task, process, thread, actor, and async lifetime guidance across ecosystems.", confidence = 0.98 }]
+sources = [{ type = "synthesis", ref = "intents", summary = "Generalizes task, process, thread, actor, and async lifetime guidance across ecosystems.", confidence = 0.98 }, { type = "document", ref = "plugins/go-ecosystem/agents/go-craftsperson.md#concurrency-patterns", summary = "Limits goroutine use to I/O-bound operations and true parallelism.", confidence = 1.0 }]

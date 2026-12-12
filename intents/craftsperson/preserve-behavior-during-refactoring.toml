@@ -7,7 +7,7 @@ confidence = 0.98
 capability = "Internal design can improve without silently changing externally relied-upon behavior."
 threat = "Structural cleanup and behavior change become entangled, making regressions difficult to distinguish from intended outcomes."
 expectation = "Healthy codebases will require recurring internal change while consumers continue relying on current contracts."
-strategy = "Establish a green behavior baseline, refactor in small steps, and keep protected behavior passing throughout."
+strategy = "Establish a green behavior baseline, refactor in small steps, and keep protected behavior passing throughout. When a refactoring replaces a test, keep the behavior the test covered."
 evidence = [{ type = "test_history", description = "Behavior tests pass before, during, and after the refactoring, with any intended behavior change isolated explicitly.", required = true }]
 tradeoff = "Characterization tests and small steps increase the time needed for a broad structural improvement."
 scope = { project = "guidelines", paths = ["plugins/go-ecosystem/agents/go-craftsperson.md", "plugins/ruby-ecosystem/agents/ruby-craftsperson.md", "plugins/swift-ecosystem/agents/swift-craftsperson.md", "plugins/rust-ecosystem/agents/rust-craftsperson.md"] }
@@ -26,7 +26,7 @@ good = '''
 
 ;; assertions untouched: same inputs, same observable totals.
 ;; the new :vip tier ships as a separate change with its own
-;; failing test first
+;; test
 '''
 bad = '''
 ;; commit message: "refactor pricing (no behavior change)"
@@ -96,8 +96,8 @@ step 2: inline legacy total_v2/1    -> mix test: green
 step 3: rename disc -> discount     -> mix test: green
 
 The intended behavior change (new premium tier) is
-deferred to its own change set, opened with its own
-failing test — structure and behavior never entangle.
+deferred to its own change set, with its own
+test — structure and behavior never entangle.
 '''
 bad = '''
 # one "refactor" commit that also changes the rounding
@@ -185,7 +185,7 @@ b21f7 Inline redundant PricingHelper           (128 passed)
 a90c3 Rename charge_v2 -> charge               (128 passed)
 
 # the intended behavior change (new tariff rates) ships
-# separately, with its own failing-then-passing test
+# separately, with its own test
 '''
 bad = '''
 $ git show --stat 3f7a1c9
@@ -254,7 +254,7 @@ Step 2: inline redundant wrapper             -> tests green
 Step 3: rename to reflect domain terms       -> tests green
 
 The intended behavior change (new tax rule) is excluded —
-it lands separately with its own failing-first test.
+it lands separately with its own test.
 '''
 bad = '''
 Commit: "Refactor pricing + fix tax edge case + cleanup"
@@ -275,7 +275,7 @@ $ npx vitest run          # green baseline before any edit
 Step 1: extract PricingRules (structure only) — 216 passed
 Step 2: inline the dead branch            — 216 passed
 Step 3: the intended behavior change ships separately,
-        with its own failing-then-passing test.
+        with its own test.
 
 $ git log --oneline -1
 c3d4e5f refactor: extract PricingRules (no behavior change)
