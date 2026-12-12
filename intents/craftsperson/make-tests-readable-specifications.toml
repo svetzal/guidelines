@@ -38,7 +38,7 @@ bad = '''
 ; implementation knows
 '''
 
-[examples.cpp]
+[examples.cpp-qt]
 good = '''
 TEST(Refunds, RejectsRefundLargerThanOriginalCharge) {
   // arrange

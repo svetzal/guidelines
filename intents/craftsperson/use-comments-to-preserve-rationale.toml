@@ -36,7 +36,7 @@ bad = '''
 ; (WHY 499, and that 500 double-settles) lives nowhere
 '''
 
-[examples.cpp]
+[examples.cpp-qt]
 good = '''
 // Retry once, not three times: the vendor gateway treats a
 // third attempt within 60s as fraud and locks the merchant

@@ -35,7 +35,7 @@ bad = '''
       (throw (IllegalArgumentException. "no such invoice"))))
 '''
 
-[examples.cpp]
+[examples.cpp-qt]
 good = '''
 $ cat CONTRIBUTING.md          # read the guidance first
   "All public APIs return Result<T>; exceptions are

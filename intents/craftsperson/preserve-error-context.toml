@@ -42,7 +42,7 @@ bad = '''
 ; which row, which field, or the underlying parse error
 '''
 
-[examples.cpp]
+[examples.cpp-qt]
 good = '''
 try {
   return parseManifest(readFile(path));

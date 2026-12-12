@@ -42,7 +42,7 @@ bad = '''
 ; card processor, and control of the system clock
 '''
 
-[examples.cpp]
+[examples.cpp-qt]
 good = '''
 // Core: pure decision — tests need no DB, clock, or network.
 Discount discountFor(const Cart& cart, LocalDate today) {

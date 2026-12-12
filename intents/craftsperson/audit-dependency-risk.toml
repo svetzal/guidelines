@@ -41,7 +41,7 @@ bad = '''
 ; nobody knows which of these has open CVEs, and nothing asks
 '''
 
-[examples.cpp]
+[examples.cpp-qt]
 good = '''
 # ci/audit.yml — runs on every push and nightly
 - name: Dependency audit

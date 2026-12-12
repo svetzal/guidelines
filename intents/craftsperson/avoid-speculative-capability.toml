@@ -41,7 +41,7 @@ bad = '''
              :export/plugin-dir "plugins/"})       ; unused
 '''
 
-[examples.cpp]
+[examples.cpp-qt]
 good = '''
 // One format, one caller, built for today's requirement.
 class CsvExporter {

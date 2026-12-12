@@ -43,7 +43,7 @@ bad = '''
 ; to see — or, worse, doesn't
 '''
 
-[examples.cpp]
+[examples.cpp-qt]
 good = '''
 // Boundary: parse once, reject explicitly, narrow the type.
 std::expected<TransferOrder, ValidationError>

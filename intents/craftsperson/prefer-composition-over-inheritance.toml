@@ -43,7 +43,7 @@ bad = '''
 ; nothing can be swapped without the whole hierarchy
 '''
 
-[examples.cpp]
+[examples.cpp-qt]
 good = '''
 class ReportScheduler {
 public:

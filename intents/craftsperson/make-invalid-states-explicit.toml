@@ -47,7 +47,7 @@ bad = '''
 ; and each guesses differently
 '''
 
-[examples.cpp]
+[examples.cpp-qt]
 good = '''
 class Email {
 public:

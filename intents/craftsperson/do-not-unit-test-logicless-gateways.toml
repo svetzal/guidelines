@@ -41,7 +41,7 @@ bad = '''
     (is (string? (fetch-customer "42")))))
 '''
 
-[examples.cpp]
+[examples.cpp-qt]
 good = '''
 // SqlOrderStore::save forwards to QSqlQuery — no unit test
 // mirrors it. The boundary's real risk (SQL, mapping, schema)

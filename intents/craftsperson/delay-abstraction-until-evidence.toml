@@ -40,7 +40,7 @@ bad = '''
 ; froze a guessed seam before any real variation appeared
 '''
 
-[examples.cpp]
+[examples.cpp-qt]
 good = '''
 // Second exporter duplicates a little formatting; kept inline
 // until a third format reveals what actually varies.

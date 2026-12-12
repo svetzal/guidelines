@@ -35,7 +35,7 @@ bad = '''
 ; discussing behavior
 '''
 
-[examples.cpp]
+[examples.cpp-qt]
 good = '''
 $ clang-format --dry-run --Werror \
     $(git diff --name-only main -- '*.h' '*.cpp')

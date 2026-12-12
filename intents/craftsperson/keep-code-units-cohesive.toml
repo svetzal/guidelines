@@ -44,7 +44,7 @@ bad = '''
       {:status 400 :body (json/write-str {:err "bad email"})})))
 '''
 
-[examples.cpp]
+[examples.cpp-qt]
 good = '''
 class InvoiceCalculator {    // one reason to change: pricing
 public:

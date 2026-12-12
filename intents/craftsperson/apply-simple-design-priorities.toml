@@ -38,7 +38,7 @@ bad = '''
 ; unnamed, and the behavior is unverified
 '''
 
-[examples.cpp]
+[examples.cpp-qt]
 good = '''
 // Duplicated tax knowledge unified; names still reveal intent;
 // the behavioral test stays green and stays in the tree.

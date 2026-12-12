@@ -578,12 +578,15 @@ const esc = value => String(value ?? "").replace(/[&<>"']/g, character =>
   ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[character]));
 const fold = value => String(value ?? "").toLocaleLowerCase();
 const prettyPart = part => part === "uv" ? "uv" : part === "cpp" ? "C++" :
+  part === "cpp-qt" ? "C++ · Qt" :
   part === "csharp" ? "C#" : part === "typescript" ? "TypeScript" :
   part === "cli" ? "CLI" : part[0].toUpperCase() + part.slice(1);
 const prettyCollection = collection => collection === "craftsperson" ? "General craftsperson" :
   collection.split("/").filter(part => part && part !== "craftsperson")
     .flatMap(part => part.split("-")).map(prettyPart).join(" · ");
-const EXAMPLE_LANGUAGE_ORDER = ["clojure","cpp","csharp","elixir","go","java","kotlin",
+// The highlighter knows languages, not ecosystems.
+const codeLanguage = ecosystem => ecosystem === "cpp-qt" ? "cpp" : ecosystem;
+const EXAMPLE_LANGUAGE_ORDER = ["clojure","cpp-qt","csharp","elixir","go","java","kotlin",
   "python","ruby","rust","swift","typescript"];
 const EXAMPLE_LANGUAGES = [...new Set(DATA.flatMap(record => Object.keys(record.examples || {})))]
   .sort((left, right) => {
@@ -1059,9 +1062,9 @@ function exampleDetails(record) {
   const languageLabel = prettyPart(exampleLanguage);
   const body = example && (example.good || example.bad) ?
     `<div class="example"><b>${esc(languageLabel)} · earns the intent</b>
-      <pre><code class="language-${esc(exampleLanguage)}">${esc(example.good || "—")}</code></pre></div>
+      <pre><code class="language-${esc(codeLanguage(exampleLanguage))}">${esc(example.good || "—")}</code></pre></div>
      <div class="example"><b>${esc(languageLabel)} · violates the intent</b>
-      <pre><code class="language-${esc(exampleLanguage)}">${esc(example.bad || "—")}</code></pre></div>` :
+      <pre><code class="language-${esc(codeLanguage(exampleLanguage))}">${esc(example.bad || "—")}</code></pre></div>` :
     `<p class="example-empty">No ${esc(languageLabel)} example is defined for this intent.</p>`;
   return `<details class="more-detail"><summary>Examples · ${esc(languageLabel)}</summary>
     <div class="more-detail-body">${body}</div></details>`;

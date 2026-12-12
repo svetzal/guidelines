@@ -46,7 +46,7 @@ bad = '''
          :retry-with-less)))
 '''
 
-[examples.cpp]
+[examples.cpp-qt]
 good = '''
 enum class ChargeError { CardExpired, InsufficientFunds,
                          GatewayUnavailable };

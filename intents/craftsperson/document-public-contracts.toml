@@ -41,7 +41,7 @@ bad = '''
 ; learn them only by reading the implementation — or in prod
 '''
 
-[examples.cpp]
+[examples.cpp-qt]
 good = '''
 /// Reserves stock for an order.
 ///

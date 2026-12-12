@@ -93,7 +93,7 @@ themselves are in `checks/lib/adherence/`, and `checks/README.md` documents the
 layout and the helper-binary convention. The invocation protocol and verdict
 contract are specified in `checks/README.md`. Alloy's `assay`
 (https://github.com/svetzal/alloy) runs them, so a change to the protocol needs
-a change there too. Context Mixer's `cmv` also runs them until it is retired.
+a change there too.
 
 Every validator ships with a fixture of good code, which it passes or finds
 nothing wrong with, and one it refutes, under `checks/fixtures/<language>/`, and the calibration

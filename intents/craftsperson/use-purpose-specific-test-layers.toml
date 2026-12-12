@@ -41,7 +41,7 @@ bad = '''
 ; runs locally; a one-line discount bug takes an hour to find
 '''
 
-[examples.cpp]
+[examples.cpp-qt]
 good = '''
 tests/
   unit/pricing_test.cpp      # core rules; ms-fast, no I/O

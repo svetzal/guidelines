@@ -44,7 +44,7 @@ bad = '''
 ; the stock does not
 '''
 
-[examples.cpp]
+[examples.cpp-qt]
 good = '''
 TEST(Cart, RemovingLastItemYieldsEmptyCart) {
   Cart cart;

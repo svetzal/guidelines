@@ -39,7 +39,7 @@ bad = '''
 ; treadmill — to pad an id and capitalize a label
 '''
 
-[examples.cpp]
+[examples.cpp-qt]
 good = '''
 // Need: left-pad an id to 8 chars. The standard library
 // already covers it — no new third-party code taken on.

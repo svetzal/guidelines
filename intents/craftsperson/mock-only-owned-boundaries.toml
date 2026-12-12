@@ -42,7 +42,7 @@ bad = '''
     (is true)))
 '''
 
-[examples.cpp]
+[examples.cpp-qt]
 good = '''
 // Owned contract, defined by this application:
 struct RateSource {

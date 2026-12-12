@@ -35,7 +35,7 @@ update handler.clj
 ; `git log` answers nothing and `git revert` is a gamble
 '''
 
-[examples.cpp]
+[examples.cpp-qt]
 good = '''
 fix: reject coupons at expiry instant, not a day later
 

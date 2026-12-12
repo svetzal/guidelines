@@ -40,7 +40,7 @@ bad = '''
       p)))
 '''
 
-[examples.cpp]
+[examples.cpp-qt]
 good = '''
 // Gateway: translate and forward — nothing else.
 std::optional<Customer> HttpCrm::findCustomer(Email e) {

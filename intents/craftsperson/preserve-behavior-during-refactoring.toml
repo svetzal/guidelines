@@ -38,7 +38,7 @@ bad = '''
 ; totals so the suite stayed green while behavior changed
 '''
 
-[examples.cpp]
+[examples.cpp-qt]
 good = '''
 $ ctest                        # green baseline before touching
   214/214 tests passed

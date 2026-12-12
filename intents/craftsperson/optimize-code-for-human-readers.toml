@@ -38,7 +38,7 @@ bad = '''
 ; what the previous version simply said
 '''
 
-[examples.cpp]
+[examples.cpp-qt]
 good = '''
 bool isLeapYear(int year) {
   const bool divisibleBy4   = year % 4 == 0;

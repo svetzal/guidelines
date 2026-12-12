@@ -38,7 +38,7 @@ bad = '''
 ; no ADR, no thread, no reviewer flagged for the tradeoff
 '''
 
-[examples.cpp]
+[examples.cpp-qt]
 good = '''
 To: @stacey (product owner)
 

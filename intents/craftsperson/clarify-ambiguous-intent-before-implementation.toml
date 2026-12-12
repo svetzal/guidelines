@@ -36,7 +36,7 @@ bad = '''
 ; the unexamined assumption is now baked into code and test
 '''
 
-[examples.cpp]
+[examples.cpp-qt]
 good = '''
 Task: "Expire idle sessions after inactivity."
 

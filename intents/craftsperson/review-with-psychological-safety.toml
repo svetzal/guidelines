@@ -42,7 +42,7 @@ Rewrite it properly this time.
 ; never actually explained
 '''
 
-[examples.cpp]
+[examples.cpp-qt]
 good = '''
 Nice catch using a scoped connection here — that plugs the
 leak pattern from last sprint.

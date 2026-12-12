@@ -38,7 +38,7 @@ bad = '''
 ; clarity was spent and nothing measurable was bought
 '''
 
-[examples.cpp]
+[examples.cpp-qt]
 good = '''
 Requirement: catalog search p95 < 150ms (SLO doc, sec 3).
 

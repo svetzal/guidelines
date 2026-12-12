@@ -43,7 +43,7 @@ bad = '''
 ; all unspecified — regressions there ship silently
 '''
 
-[examples.cpp]
+[examples.cpp-qt]
 good = '''
 TEST(ParseQuantity, AcceptsTypicalValue) {
   EXPECT_EQ(parseQuantity("12"), 12);

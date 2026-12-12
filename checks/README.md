@@ -3,8 +3,7 @@
 Codified validators for intent records. An intent record may declare, as an
 evidence entry, an executable that decides from source alone whether a project
 holds the intent. The verifier that runs them is `assay`, part of
-[Alloy](https://github.com/svetzal/alloy). It replaces `cmv`, which is being
-retired. This file is the authoritative protocol. Nothing here asks a model,
+[Alloy](https://github.com/svetzal/alloy). This file is the authoritative protocol. Nothing here asks a model,
 reads an agent transcript, touches the network, or reads the clock, so a verdict
 is reproducible wherever the code and this tree are copied.
 

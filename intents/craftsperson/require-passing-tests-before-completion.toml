@@ -36,7 +36,7 @@ FAIL in checkout-test/rejects-empty-cart
 someone should look at them at some point)"
 '''
 
-[examples.cpp]
+[examples.cpp-qt]
 good = '''
 $ ctest --output-on-failure
   ...

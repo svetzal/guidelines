@@ -41,7 +41,7 @@ commit: "checkout updates"
 ; formatting; review cannot isolate any single intent
 '''
 
-[examples.cpp]
+[examples.cpp-qt]
 good = '''
 commit 4f2a91c
   fix: reject expired coupons at checkout

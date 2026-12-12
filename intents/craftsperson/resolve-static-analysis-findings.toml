@@ -37,7 +37,7 @@ bad = '''
 ; now arrives pre-hidden
 '''
 
-[examples.cpp]
+[examples.cpp-qt]
 good = '''
 // clang-tidy flagged a real use-after-move — fixed:
 auto session = std::move(pending);

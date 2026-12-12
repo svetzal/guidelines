@@ -37,7 +37,7 @@ bad = '''
 ; idea of the dependency set on any given day
 '''
 
-[examples.cpp]
+[examples.cpp-qt]
 good = '''
 # conanfile.txt — versions decided once, centrally
 [requires]

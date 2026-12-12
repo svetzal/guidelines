@@ -42,7 +42,7 @@ $ clojure -M:test --focus app.checkout-test  ; convenient subset
 ; fail — none of it was run, none of it was disclosed
 '''
 
-[examples.cpp]
+[examples.cpp-qt]
 good = '''
 $ cmake --preset ci && ctest --preset ci
   100% tests passed, 214/214

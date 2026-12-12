@@ -35,7 +35,7 @@ works as expected."
 ; gap exists but is disclosed nowhere
 '''
 
-[examples.cpp]
+[examples.cpp-qt]
 good = '''
 Done: coupon expiry fix (src/coupons.cpp).
 

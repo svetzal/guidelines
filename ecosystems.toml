@@ -5,7 +5,7 @@
 # every one must be a directory the realization hierarchy under intents/ uses
 # (`python` for intents/craftsperson/python/, `uv` for the nested
 # intents/craftsperson/python/uv/), and a nested ecosystem must `implies` its
-# parent. The tooling (assay, cmf, cmv) only evaluates this file — it validates it
+# parent. The tooling (assay, smelt) only evaluates this file — it validates it
 # against the records at scan time and never edits it.
 #
 # An ecosystem is detected when any signature holds. Predicate kinds:

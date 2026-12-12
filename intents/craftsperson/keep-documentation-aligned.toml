@@ -37,7 +37,7 @@ bad = '''
 ;; guide still documents the old maximum of 100
 '''
 
-[examples.cpp]
+[examples.cpp-qt]
 good = '''
 commit 3c9d1f0
   feat: reserve() now holds stock for 15 min (was 5)

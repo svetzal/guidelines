@@ -42,7 +42,7 @@ bad = '''
 ; gets the memo?
 '''
 
-[examples.cpp]
+[examples.cpp-qt]
 good = '''
 // pricing/constants.h — the one authoritative representation
 inline constexpr Rate kStandardVatRate{0.20};

@@ -36,7 +36,7 @@ bad = '''
 ; the number is met; every refund outcome remains unprotected
 '''
 
-[examples.cpp]
+[examples.cpp-qt]
 good = '''
 $ gcovr --fail-under-line 85
   TOTAL: 91%   (project floor: 85% — met)
