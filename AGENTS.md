@@ -95,8 +95,8 @@ contract are specified in `checks/README.md`. Alloy's `assay`
 (https://github.com/svetzal/alloy) runs them, so a change to the protocol needs
 a change there too. Context Mixer's `cmv` also runs them until it is retired.
 
-Every validator ships with a fixture it is expected to pass and one it is
-expected to not pass, under `checks/fixtures/<language>/`, and the calibration
+Every validator ships with a fixture of good code, which it passes or finds
+nothing wrong with, and one it refutes, under `checks/fixtures/<language>/`, and the calibration
 gate runs all of them the way the verifier would, twice, requiring identical
 output:
 

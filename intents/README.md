@@ -68,8 +68,8 @@ carries `language` (the source language it reads) and `run` (a path relative to
 the repository root, under `checks/`) alongside the `description` and `required`
 every evidence entry has. The description is what an agent sees in compiled
 guidance, so it states the observable expectation the check enforces. The
-validators, their protocol, and the calibration fixtures that prove each one can
-both pass and fail are documented in [checks/README.md](../checks/README.md).
+validators, their protocol, and the calibration fixtures that prove each one
+accepts good code and refutes bad code are documented in [checks/README.md](../checks/README.md).
 
 ## Enrichment
 

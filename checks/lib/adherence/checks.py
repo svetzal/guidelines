@@ -15,6 +15,7 @@ import ast
 import re
 
 from .predicates import (
+    PROCESSES,
     as_patterns,
     baseline_public_items,
     business_rule_detector,
@@ -39,7 +40,18 @@ from .predicates import (
     rust_macros,
     tool_config,
     unparse,
+    unproven,
     within,
+)
+from .rust_tests import (
+    CLOCK,
+    PANIC_MACROS,
+    SLEEP,
+    Names,
+    asserting_functions,
+    only_builds_commands,
+    test_functions,
+    what_a_path_reaches,
 )
 
 LEGACY_TYPING_NAMES = {
@@ -1027,8 +1039,6 @@ CHECKS = {
 # collaborator is implementing a trait, not patching a name.
 # --------------------------------------------------------------------------
 
-PANIC_MACROS = {"panic", "unreachable", "todo", "unimplemented"}
-
 FALLIBLE_SHORTCUTS = {"unwrap", "expect"}
 
 PRINT_MACROS = {"println", "print", "eprintln", "eprint", "dbg"}
@@ -1178,11 +1188,20 @@ def check_rust_fakes(workspace, config):
             signals, ["no owned trait to substitute; the gateway intent covers that"], locations
         )
 
-    evidence = []
     if not fakes:
-        evidence.append("tests substitute nothing that implements an owned trait")
+        return result(
+            False, signals, ["tests substitute nothing that implements an owned trait"]
+        )
 
-    return result(bool(fakes), signals, evidence, locations)
+    faked = {fake["trait"] for fake in fakes}
+    return unproven(
+        signals,
+        [
+            f"{len(faked)} of {len(declared)} owned trait(s) have a fake",
+            "A check cannot tell whether the tests use the fakes well, or whether a "
+            "trait without one needs it.",
+        ],
+    )
 
 
 def check_rust_test_layers(workspace, config):
@@ -1196,30 +1215,187 @@ def check_rust_test_layers(workspace, config):
         for item in module.items
         if "```" in item.get("doc", "")
     ]
+    reaches = _fast_layer_reaches(workspace.modules)
 
-    locations = [
-        location(module.relative, item["line"])
-        for module in production
-        for item in module.items
-        if item["kind"] == "mod" and item["in_test_scope"]
-    ] + [location(name) for name in integration]
-
+    signals = {
+        "inline_unit_modules": inline,
+        "integration_test_files": integration,
+        "documented_examples": doctests,
+        "fast_layer_reaches": reaches,
+    }
     evidence = []
     if not inline:
         evidence.append("no inline #[cfg(test)] module for unit-level behaviour")
     if not integration:
         evidence.append("no tests/*.rs for wiring and cross-module behaviour")
+    by_label = {}
+    for reach in reaches:
+        by_label.setdefault(reach["reaches"], []).append(reach)
+    for label, found in sorted(by_label.items()):
+        evidence.append(f"{len(found)} call(s) in the tests under src reach {label}")
 
-    return result(
-        inline and integration,
-        {
-            "inline_unit_modules": inline,
-            "integration_test_files": integration,
-            "documented_examples": doctests,
-        },
-        evidence,
-        locations,
+    if evidence:
+        lines = dict.fromkeys(reach["where"] for reach in reaches)
+        return result(False, signals, evidence, [location_from_label(line) for line in lines])
+    return unproven(
+        signals,
+        [
+            "unit tests and integration tests are both present, and no test under src was found "
+            "to call the file system, the network, another process, the clock, sleep or "
+            "randomness itself",
+            "A check cannot tell whether each behavior is tested in the layer that suits it, "
+            "or whether the code a test runs reaches outside.",
+        ],
     )
+
+
+def _fast_layer_reaches(modules):
+    """The calls in test code under `src` that reach outside the test process.
+
+    A test marked `#[ignore]` is not part of a normal run, so it is not in the fast
+    layer.
+    """
+    names = Names(modules)
+    functions = {
+        (function.module.relative, function.path): function
+        for function in test_functions(modules)
+    }
+    reaches = []
+    for module in modules:
+        if module.parts[0] != "src":
+            continue
+        for call in module.calls:
+            label = names.reached(module, call) if call["in_test_scope"] else None
+            if label is None:
+                continue
+            function = functions.get((module.relative, call["in_item"]))
+            if function and (
+                function.is_ignored
+                or (function.has_paused_clock and label in {CLOCK, SLEEP})
+                or (label == PROCESSES and only_builds_commands(function))
+            ):
+                continue
+            reaches.append(
+                {
+                    "where": module.label(call),
+                    "call": call["full"],
+                    "reaches": label,
+                    # A gateway's own tests read differently from a rule's tests.
+                    "implementation_does_too": _implementation_reaches(names, module, label),
+                }
+            )
+    return reaches
+
+
+def _implementation_reaches(names, module, label):
+    """Does the production code that these tests sit beside reach the same thing?"""
+    implementation = names.implementation_of(module)
+    if implementation is None:
+        return False
+    # A file that imports `std::process::Command` may only receive one and run it.
+    imported = {what_a_path_reaches(f"{path}::call") for path in implementation.uses}
+    return label in imported or any(
+        names.reached(implementation, call) == label
+        for call in implementation.calls
+        if not call["in_test_scope"]
+    )
+
+
+def check_rust_tests_assert(workspace, config):
+    tests = [function for function in test_functions(workspace.modules) if function.is_test]
+    if not tests:
+        return not_applicable({"tests": 0}, ["no tests, so there is nothing they could assert"])
+
+    asserting = {
+        (function.module.relative, function.path, function.line)
+        for function in asserting_functions(workspace.modules)
+    }
+    silent = [
+        {"where": f"{test.module.relative}:{test.line}", "test": test.path}
+        for test in tests
+        if (test.module.relative, test.path, test.line) not in asserting
+    ]
+    signals = {"tests": len(tests), "tests_that_assert_nothing": silent}
+    if silent:
+        return result(
+            False,
+            signals,
+            [f"{len(silent)} of {len(tests)} test(s) assert nothing"],
+            [location_from_label(test["where"]) for test in silent],
+        )
+    return unproven(
+        signals,
+        [
+            f"each of the {len(tests)} test(s) can fail on an outcome",
+            "A check cannot tell whether a test asserts the behavior that matters, or only how "
+            "the code is built.",
+        ],
+    )
+
+
+# These give `Err` for "there is none" or "not in time", and the error says no more
+# than that. An assertion that the result is an error is then the whole outcome.
+ABSENCE_REPORTED_AS_ERROR = {
+    "metadata",
+    "recv_timeout",
+    "symlink_metadata",
+    "timeout",
+    "try_recv",
+    "var",
+}
+
+
+def check_rust_failures_are_named(workspace, config):
+    tests = [function for function in test_functions(workspace.modules) if function.is_test]
+    if not tests:
+        return not_applicable({"tests": 0}, ["no tests, so no failure is tested either way"])
+
+    without_detail = _functions_with_unit_errors(workspace.modules)
+    vague = []
+    for test in tests:
+        where = test.module.relative
+        if test.should_panic and not test.says_which_panic:
+            vague.append({"where": f"{where}:{test.line}", "claim": "#[should_panic]"})
+        for claim in test.module.asserted_errors:
+            given_by = (claim.get("given_by") or "").rpartition("::")[2]
+            if (
+                claim["in_item"] == test.path
+                and not claim["used_elsewhere"]
+                and given_by not in ABSENCE_REPORTED_AS_ERROR | without_detail
+            ):
+                vague.append({"where": test.module.label(claim), "claim": claim["subject"]})
+
+    signals = {"tests": len(tests), "failures_not_named": vague}
+    if vague:
+        return result(
+            False,
+            signals,
+            [
+                f"{len(vague)} assertion(s) accept any failure: the test does not say which "
+                "failure it expects"
+            ],
+            [location_from_label(claim["where"]) for claim in vague],
+        )
+    return unproven(
+        signals,
+        [
+            f"none of the {len(tests)} test(s) accepts just any failure",
+            "A check cannot tell which edge cases and failures matter here, or whether a test "
+            "covers them.",
+        ],
+    )
+
+
+def _functions_with_unit_errors(modules):
+    """Names that only functions returning `Result<_, ()>` have."""
+    gives_detail, gives_none = set(), set()
+    for module in modules:
+        for item in module.items:
+            if item["kind"] in {"fn", "trait_fn"}:
+                returned = item.get("return_type") or ""
+                bare = re.search(r", \(\) >$", returned)
+                (gives_none if bare else gives_detail).add(item["name"])
+    return gives_none - gives_detail
 
 
 def check_rust_lint_policy(workspace, config):
@@ -1406,6 +1582,7 @@ def check_rust_public_docs(workspace, config):
 
 CHECKS.update(
     {
+        "craftsperson/cover-edge-cases-and-failure-paths": check_rust_failures_are_named,
         "craftsperson/rust/centralize-curated-lint-policy": check_rust_lint_policy,
         "craftsperson/rust/compile-public-documentation": check_rust_public_docs,
         "craftsperson/rust/isolate-functional-core-from-effects": check_rust_functional_core,
@@ -1414,5 +1591,6 @@ CHECKS.update(
         "craftsperson/rust/use-purpose-specific-test-layers": check_rust_test_layers,
         "craftsperson/rust/use-results-for-recoverable-library-errors": check_rust_result_errors,
         "craftsperson/rust/use-structured-tracing": check_rust_tracing,
+        "craftsperson/test-observable-behavior": check_rust_tests_assert,
     }
 )

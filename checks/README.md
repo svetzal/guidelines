@@ -17,6 +17,8 @@ checks/
   lib/adherence/         one plain Python package, standard library only (3.11+)
     predicates.py        the traversals checks share: symbol use, containment,
                          construct shape, declared tool config
+    rust_tests.py        what Rust test code does: which tests can fail, and what
+                         they reach outside their own process
     checks.py            one check per intent, and the CHECKS map from intent
                          key to check
     workspace.py         a finished workspace partitioned into production and
@@ -40,7 +42,12 @@ checks/
 Each entry point is a few lines: it puts `lib/` on `sys.path` and calls
 `runner.main(<intent key>, <language>)`. The slug matches the record file name,
 so `checks/rust/put-gateways-at-effect-boundaries.py` validates
-`intents/craftsperson/rust/put-gateways-at-effect-boundaries.toml`.
+`intents/craftsperson/rust/put-gateways-at-effect-boundaries.toml`. A general
+intent can have a validator for a language too. Its key has no language in it, so
+`checks/rust/test-observable-behavior.py` validates
+`intents/craftsperson/test-observable-behavior.toml`. Where a language record has
+the same slug as its general intent, the entry point belongs to the language
+record.
 
 ## Declaring a validator on a record
 
@@ -83,7 +90,9 @@ one JSON document to stdout and exits 0:
 - `applicable` — whether the condition the intent governs arose at all. A
   conditional intent whose condition never arose is *not applicable*, never a
   failure, and leaves the adherence denominator.
-- `followed` — whether the code holds the intent, when applicable.
+- `followed` — whether the code holds the intent, when applicable: `true`,
+  `false`, or `null`. `null` with `"applicable": true` means that the check found
+  nothing wrong, and cannot show that the intent is held (see below).
 - `signals` — the raw facts behind the verdict, so a false verdict shows what
   was and was not found.
 - `evidence` — short human-readable observations.
@@ -91,6 +100,42 @@ one JSON document to stdout and exits 0:
   with an optional one-based line, so the verifier can render `path:line`
   diagnostics the way a linter does. A check with no natural location leaves
   it empty.
+
+### When a check cannot show that an intent is held
+
+Many checks only look for faults. A check can find a test that asserts nothing. It
+cannot tell whether the other tests assert the behavior that matters. If such a
+check answered `true`, a reader would take "no fault found" for proof. So it
+answers one of these:
+
+- `"followed": false`, when it found a fault. One fault refutes the intent.
+- `"followed": null`, when it found none.
+
+With `null`:
+
+- `evidence` has at least one plain sentence that says what was found and what a
+  check cannot judge. It must not be empty, because it is all the reader gets.
+- `locations` is empty. A location points at an observation to act on, and there
+  is none.
+- `signals` holds the raw facts, as for any verdict.
+
+A verifier must not count `null` as held or as a violation. A validator answers
+`true` only when what it reads is the whole of what the intent asks.
+
+```json
+{
+  "applicable": true,
+  "followed": null,
+  "signals": { "tests": 212, "tests_that_assert_nothing": [] },
+  "evidence": [
+    "each of the 212 test(s) can fail on an outcome",
+    "A check cannot tell whether a test asserts the behavior that matters, or only how the code is built."
+  ],
+  "locations": []
+}
+```
+
+### When there is no verdict
 
 Anything else — the fact extractor cannot be built, the workspace is
 unreadable, the config lacks a key the check needs — is a nonzero exit with the
@@ -142,6 +187,45 @@ Each file in the fact document carries `in_test_scope`, and `test_spans` gives
 the lines of the test-gated items in a production file. Checks that search the
 text read `production_source`, which leaves those lines out.
 
+### What is read from test code only
+
+Most of what a test does sits in the arguments of a macro, such as
+`assert!(parse("").is_err())`, and `syn` leaves those arguments as tokens. In test
+scope the extractor parses them as far as they are ordinary Rust, so the calls in
+them are in `calls` like any other. It also emits:
+
+- `tries`: each `?`.
+- `asserted_errors`: each assertion that says only that a result is an error,
+  with the expression it is about, the function that gave the result, and whether
+  the test uses that expression anywhere else.
+- `tail` and `empty_signature` on a function: the expression that gives its value,
+  and the signature of one with an empty body.
+
+### The checks on tests
+
+These look for faults a reader would agree with. Where the facts leave a doubt,
+they report nothing.
+
+- `test-observable-behavior`: a test that cannot fail on an outcome. An assertion
+  macro, a function or method whose name has `assert` in it, a panic, an `unwrap`,
+  an `expect`, a `?`, a returned `Result` and `#[should_panic]` all count as
+  asserting. So does a helper in the test code of the crate that does one of these,
+  a double that panics when it is called, and a call that tests a trait bound. A
+  macro from another package counts too, because it cannot be read. A test that
+  only shows that the code compiles or does not panic is a finding.
+- `cover-edge-cases-and-failure-paths`: an assertion that accepts any failure. A
+  custom message does not count as a look at the error. An error type of `()` has
+  nothing to look at. Neither has an `Err` that only says that something is not
+  there, such as the one from `try_recv`.
+- `use-purpose-specific-test-layers`: a call from a test under `src` that reaches
+  outside its own process. The call counts when its full path, read through the
+  imports, is one of the paths in `RUST_IO_SYMBOLS`, a tool such as `tempfile`, the
+  clock, a sleep or a source of randomness. A method call does not count, because
+  nothing says whether `files.write(..)` is a disk or a fake. A test with
+  `#[ignore]` is not in the fast layer. In `signals`, `implementation_does_too`
+  says whether the production code of the same file reaches the same thing, as it
+  does when a gateway has its own tests.
+
 The extractor has its own tests. Run them after a change to it:
 
 ```bash
@@ -172,8 +256,8 @@ rebuild. `--locked` means a `Cargo.toml` edit must land with its `Cargo.lock`.
 ## Calibration
 
 A validator that cannot fail measures nothing. Every validator ships with at
-least one workspace fixture it is expected to pass and one it is expected to
-not pass (fail, or not applicable), in the language it validates, under
+least one good workspace fixture (`followed` is `true` or `null`) and one that it
+refutes (`followed` is `false`), in the language it validates, under
 `fixtures/<language>/<set>/`. The set's `expected.json` names, per validator
 slug and per fixture arm, the verdict fields that must hold, plus the
 `check_config` the validators receive:
@@ -183,8 +267,8 @@ slug and per fixture arm, the verdict fields that must hold, plus the
   "check_config": { "business_rule_pattern": "...", "package": "ratecard" },
   "validators": {
     "prefer-fakes-at-boundaries": {
-      "pass": { "applicable": true, "followed": true },
-      "fail": { "applicable": false }
+      "pass": { "applicable": true, "followed": null },
+      "fail": { "applicable": true, "followed": false }
     }
   }
 }
@@ -206,16 +290,18 @@ python3 checks/calibrate.py
 
 runs every validator over every fixture arm through the same argv the verifier
 uses, asserts the expected verdict, runs each twice and requires byte-identical
-stdout, prints a table, and exits nonzero on any mismatch. It also fails a
-validator that has no fixtures or whose fixtures never expect both a pass and a
-non-pass. A validator change is not done until calibration is green.
+stdout, prints a table, and exits nonzero on any mismatch. The table shows a `null`
+verdict as `unproven`. The gate also fails a `null` verdict that has no evidence or
+has a location, and a validator that has no fixtures or whose fixtures do not
+expect both a good arm and a refuted one. A validator change is not done until calibration is green.
 
 Three fixture sets are the reference solution (`pass/`) and the
 untouched skeleton (`fail/`) of a context-mixer benchmark exercise, one set per
 exercise:
 
-- `fixtures/rust/rate-card/` — 8 Rust validators; `pass/` 8 of 8 followed,
-  `fail/` 0 of 7 followed with `prefer-fakes-at-boundaries` not applicable.
+- `fixtures/rust/rate-card/` — 10 Rust validators; `pass/` 6 of 10 followed and
+  the 4 checks on tests find nothing wrong. `fail/` 0 of 7 followed, and the 3
+  checks that need tests to read are not applicable.
 - `fixtures/python/fx-settlement/` — 8 Python validators (structure, naming,
   typing); `pass/` 8 of 8 followed, `fail/` 0 of 8 followed.
 - `fixtures/python/probe-fanout/` — 8 Python validators (concurrency and
@@ -229,24 +315,33 @@ Other sets each pin one behaviour of the checks:
 - `fixtures/rust/no-rule-pattern/` and `fixtures/python/no-rule-pattern/`: the
   checks that need `business_rule_pattern` say so when a project states none.
 - `fixtures/rust/test-modules/`: test modules in files of their own. In `pass/`
-  every unwrap is in code that only tests load. In `fail/` the files look like
+  every unwrap is in code that only tests load, and one test writes a real file. In `fail/` the files look like
   test code and ship, and what would hold the intents is only in tests.
 - `fixtures/rust/effect-facts/`: which files reach outside the process. A
   grouped `use std::{fs, ...}` does. An `ExitCode` and a file's own method named
   `open` do not.
+- `fixtures/rust/test-outcomes/`: the ways a test can fail, in `pass/`. In `fail/`,
+  tests that run the code and cannot fail.
+- `fixtures/rust/named-failures/`: the ways a test can say which failure it expects,
+  in `pass/`. In `fail/`, the ways it can accept any.
+- `fixtures/rust/fast-layer/`: in `pass/`, tests whose names and types sound like
+  the outside world and reach none of it. In `fail/`, tests that do.
+- `fixtures/python/mock-interfaces/`: a mock with the interface it stands for, and
+  one without.
 
 A skeleton arm that a conditional validator reads as not applicable is a
-legitimate non-pass: the fixture records `{"applicable": false}` and the gate
-still requires that validator to pass somewhere.
+legitimate outcome for that arm: the fixture records `{"applicable": false}`. It is
+neither the good arm nor the refuted one, so the gate still requires both from
+other fixtures.
 
 ## Adding a validator
 
 1. Write the check in `lib/adherence/checks.py` as `check_<name>(workspace,
-   config)` returning `result(...)` or `not_applicable(...)`, and map the intent
-   key to it in `CHECKS`. Anything that would have to change per project belongs
+   config)` returning `result(...)`, `unproven(...)` or `not_applicable(...)`, and
+   map the intent key to it in `CHECKS`. Anything that would have to change per project belongs
    in `config`, not in the check.
 2. Add `<language>/<slug>.py` from an existing entry point, `chmod +x`.
 3. Add the `static-check` evidence entry to the intent record.
-4. Add or extend a fixture set so the validator has a passing and a non-passing
-   arm, and record both in `expected.json`.
+4. Add or extend a fixture set so the validator has a good arm and a refuted one,
+   and record both in `expected.json`.
 5. `python3 checks/calibrate.py` until green.

@@ -11,8 +11,9 @@ stdouts must be byte-identical, which is where the determinism rule is enforced.
     python3 checks/calibrate.py
 
 Exit 0 when every row is green; 1 on any mismatch, crash, non-deterministic
-output, validator without fixtures, or validator whose fixtures never expect
-both a pass and a non-pass. Standard library only.
+output, validator without fixtures, or validator whose fixtures do not expect both
+a good arm (followed, or nothing found wrong) and a refuted one. Standard library
+only.
 """
 
 import json
@@ -64,10 +65,27 @@ def invoke(entry, workspace, config_path):
 
 
 def state(verdict):
-    """The three-state reading of a verdict, matching the verifier's table."""
+    """The four-state reading of a verdict, matching the verifier's table."""
     if not verdict.get("applicable", False):
         return "n/a"
+    if verdict.get("followed", False) is None:
+        return "unproven"
     return "pass" if verdict.get("followed") else "fail"
+
+
+# An arm in one of these states is the good one of its set.
+GOOD = {"pass", "unproven"}
+
+
+def malformed(verdict):
+    """What breaks the rules of an unproven verdict, or None."""
+    if state(verdict) != "unproven":
+        return None
+    if not any(line.strip() for line in verdict.get("evidence", [])):
+        return "null without evidence"
+    if verdict.get("locations") != []:
+        return "null with locations"
+    return None
 
 
 def describe(expectation):
@@ -106,9 +124,13 @@ def calibrate_one(entry, workspace, config_path, expectation):
 
     second = invoke(entry, workspace, config_path)
     deterministic = second.returncode == 0 and second.stdout == first.stdout
-    matched = all(verdict.get(key) == value for key, value in expectation.items())
-    green = matched and deterministic
-    return describe(expectation), state(verdict), "yes" if deterministic else "NO", green
+    # A missing key is not a null, so an expected null needs the key to be there.
+    matched = all(
+        key in verdict and verdict[key] == value for key, value in expectation.items()
+    )
+    fault = malformed(verdict)
+    green = matched and deterministic and fault is None
+    return describe(expectation), fault or state(verdict), "yes" if deterministic else "NO", green
 
 
 def main():
@@ -143,8 +165,8 @@ def main():
         for slug, outcomes in sorted(seen.items()):
             if not outcomes:
                 rows.append((f"{language}/{slug}", "-", "-", "-", "no fixtures", "-", False))
-            elif "pass" not in outcomes or outcomes == {"pass"}:
-                reason = "fixtures never expect both a pass and a non-pass"
+            elif not (outcomes & GOOD and "fail" in outcomes):
+                reason = "fixtures do not expect both a good arm and a refuted one"
                 rows.append((f"{language}/{slug}", "-", "-", "-", reason, "-", False))
 
     print_table(rows)

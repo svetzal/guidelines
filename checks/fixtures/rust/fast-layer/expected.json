@@ -1,0 +1,47 @@
+{
+  "check_config": {},
+  "validators": {
+    "use-purpose-specific-test-layers": {
+      "pass": {
+        "applicable": true,
+        "followed": null
+      },
+      "fail": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "1 call(s) in the tests under src reach other processes",
+          "1 call(s) in the tests under src reach sleep",
+          "1 call(s) in the tests under src reach the clock",
+          "3 call(s) in the tests under src reach the file system"
+        ],
+        "locations": [
+          {
+            "path": "src/hours/tests.rs",
+            "line": 15
+          },
+          {
+            "path": "src/hours/tests.rs",
+            "line": 23
+          },
+          {
+            "path": "src/hours/tests.rs",
+            "line": 24
+          },
+          {
+            "path": "src/hours/tests.rs",
+            "line": 30
+          },
+          {
+            "path": "src/hours/tests.rs",
+            "line": 35
+          },
+          {
+            "path": "src/store/tests.rs",
+            "line": 11
+          }
+        ]
+      }
+    }
+  }
+}

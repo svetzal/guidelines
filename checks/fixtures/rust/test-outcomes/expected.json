@@ -1,0 +1,36 @@
+{
+  "check_config": {},
+  "validators": {
+    "test-observable-behavior": {
+      "pass": {
+        "applicable": true,
+        "followed": null
+      },
+      "fail": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "4 of 5 test(s) assert nothing"
+        ],
+        "locations": [
+          {
+            "path": "src/tests.rs",
+            "line": 13
+          },
+          {
+            "path": "src/tests.rs",
+            "line": 18
+          },
+          {
+            "path": "src/tests.rs",
+            "line": 24
+          },
+          {
+            "path": "src/tests.rs",
+            "line": 31
+          }
+        ]
+      }
+    }
+  }
+}

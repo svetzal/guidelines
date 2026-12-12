@@ -9,6 +9,7 @@
 //! survive a change of parser. So this emits *facts*, not verdicts: no judgement
 //! about whether an `unwrap` is acceptable lives here.
 
+mod asserted;
 mod modules;
 mod scope;
 
@@ -21,6 +22,7 @@ use serde::Serialize;
 use syn::spanned::Spanned;
 use syn::visit::Visit;
 
+use crate::asserted::{asserted_errors, Arguments, AssertedError};
 use crate::modules::{Files, Modules};
 use crate::scope::is_test_gated;
 
@@ -31,6 +33,16 @@ struct Item {
     name: String,
     path: String,
     line: usize,
+    /// For a function, the last line of its body.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    end_line: Option<usize>,
+    /// For a function in test scope, the expression that gives its value.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    tail: Option<String>,
+    /// For a function in test scope with nothing in its body, its signature. Only
+    /// the compiler gets anything from a call to it.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    empty_signature: Option<String>,
     visibility: String,
     is_async: bool,
     doc: String,
@@ -57,6 +69,9 @@ struct Variant {
 }
 
 /// One call site. `name` is the method or final path segment.
+///
+/// In test scope the calls in a macro's arguments are here too, because most of
+/// what a test does sits inside `assert!`. Elsewhere they are not.
 #[derive(Serialize)]
 struct Call {
     name: String,
@@ -74,12 +89,24 @@ struct MacroCall {
     in_item: String,
     in_test_scope: bool,
     arguments: String,
+    /// For `macro_rules!`, the macro it defines.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    defines: Option<String>,
+}
+
+/// One `?` in test scope.
+#[derive(Serialize)]
+struct Try {
+    line: usize,
+    in_item: String,
 }
 
 /// One path a `use` declaration imports. `use std::{env, fs};` gives two.
 #[derive(Serialize)]
 struct Use {
     path: String,
+    /// The name the path has in this file.
+    name: String,
     in_test_scope: bool,
 }
 
@@ -99,6 +126,8 @@ struct FileFacts {
     items: Vec<Item>,
     calls: Vec<Call>,
     macros: Vec<MacroCall>,
+    tries: Vec<Try>,
+    asserted_errors: Vec<AssertedError>,
     #[serde(skip_serializing_if = "Option::is_none")]
     parse_error: Option<String>,
 }
@@ -156,22 +185,47 @@ impl<'m> Collector<'m> {
     fn record(&mut self, item: Item) {
         self.facts.items.push(item);
     }
+
+    /// What only test code is read for: the claims one function body makes.
+    fn read_assertions(&mut self, body: &syn::Block) {
+        if self.in_test_scope {
+            let found = asserted_errors(body, &self.current_item());
+            self.facts.asserted_errors.extend(found);
+        }
+    }
+
+    fn empty_signature(&self, signature: &syn::Signature, body: &syn::Block) -> Option<String> {
+        (self.in_test_scope && body.stmts.is_empty())
+            .then(|| signature.to_token_stream().to_string())
+    }
+
+    fn tail(&self, body: &syn::Block) -> Option<String> {
+        match body.stmts.last() {
+            Some(syn::Stmt::Expr(tail, None)) if self.in_test_scope => {
+                Some(tail.to_token_stream().to_string())
+            }
+            _ => None,
+        }
+    }
 }
 
 /// Every full path in a `use` tree, under the names the paths have where they
-/// are declared rather than any `as` name.
-fn imported_paths(tree: &syn::UseTree, prefix: &[String], paths: &mut Vec<String>) {
-    let mut leaf = |name: String| {
+/// are declared, each with the name it has in this file.
+fn imported_paths(tree: &syn::UseTree, prefix: &[String], paths: &mut Vec<(String, String)>) {
+    let mut leaf = |name: String, alias: Option<String>| {
         let mut segments = prefix.to_vec();
         if name != "self" || segments.is_empty() {
             segments.push(name);
         }
-        paths.push(segments.join("::"));
+        let name = alias.or_else(|| segments.last().cloned());
+        paths.push((segments.join("::"), name.unwrap_or_default()));
     };
     match tree {
-        syn::UseTree::Name(name) => leaf(name.ident.to_string()),
-        syn::UseTree::Rename(rename) => leaf(rename.ident.to_string()),
-        syn::UseTree::Glob(_) => leaf("*".to_string()),
+        syn::UseTree::Name(name) => leaf(name.ident.to_string(), None),
+        syn::UseTree::Rename(rename) => {
+            leaf(rename.ident.to_string(), Some(rename.rename.to_string()))
+        }
+        syn::UseTree::Glob(_) => leaf("*".to_string(), None),
         syn::UseTree::Path(path) => {
             let prefix = [prefix, &[path.ident.to_string()]].concat();
             imported_paths(&path.tree, &prefix, paths);
@@ -316,6 +370,9 @@ impl<'ast> Visit<'ast> for Collector<'_> {
             name: node.sig.ident.to_string(),
             path: join(&self.scope, &node.sig.ident.to_string()),
             line: node.sig.ident.span().start().line,
+            end_line: Some(node.block.span().end().line),
+            tail: self.tail(&node.block),
+            empty_signature: self.empty_signature(&node.sig, &node.block),
             visibility: visibility_string(&node.vis),
             is_async: node.sig.asyncness.is_some(),
             doc: doc_string(&node.attrs),
@@ -326,6 +383,7 @@ impl<'ast> Visit<'ast> for Collector<'_> {
         });
 
         self.scope.push(node.sig.ident.to_string());
+        self.read_assertions(&node.block);
         syn::visit::visit_item_fn(self, node);
         self.scope.pop();
     }
@@ -336,6 +394,9 @@ impl<'ast> Visit<'ast> for Collector<'_> {
             name: node.sig.ident.to_string(),
             path: join(&self.scope, &node.sig.ident.to_string()),
             line: node.sig.ident.span().start().line,
+            end_line: Some(node.block.span().end().line),
+            tail: self.tail(&node.block),
+            empty_signature: self.empty_signature(&node.sig, &node.block),
             visibility: visibility_string(&node.vis),
             is_async: node.sig.asyncness.is_some(),
             doc: doc_string(&node.attrs),
@@ -346,6 +407,7 @@ impl<'ast> Visit<'ast> for Collector<'_> {
         });
 
         self.scope.push(node.sig.ident.to_string());
+        self.read_assertions(&node.block);
         syn::visit::visit_impl_item_fn(self, node);
         self.scope.pop();
     }
@@ -364,7 +426,9 @@ impl<'ast> Visit<'ast> for Collector<'_> {
             return_type: type_string(&node.sig.output),
             ..Item::default()
         });
+        self.scope.push(node.sig.ident.to_string());
         syn::visit::visit_trait_item_fn(self, node);
+        self.scope.pop();
     }
 
     fn visit_item_struct(&mut self, node: &'ast syn::ItemStruct) {
@@ -456,10 +520,13 @@ impl<'ast> Visit<'ast> for Collector<'_> {
         let mut paths = Vec::new();
         imported_paths(&node.tree, &[], &mut paths);
         let in_test_scope = self.in_test_scope;
-        self.facts.uses.extend(paths.into_iter().map(|path| Use {
-            path,
-            in_test_scope,
-        }));
+        self.facts
+            .uses
+            .extend(paths.into_iter().map(|(path, name)| Use {
+                path,
+                name,
+                in_test_scope,
+            }));
         syn::visit::visit_item_use(self, node);
     }
 
@@ -491,6 +558,23 @@ impl<'ast> Visit<'ast> for Collector<'_> {
         syn::visit::visit_expr_call(self, node);
     }
 
+    fn visit_expr_try(&mut self, node: &'ast syn::ExprTry) {
+        if self.in_test_scope {
+            self.facts.tries.push(Try {
+                line: node.question_token.span.start().line,
+                in_item: self.current_item(),
+            });
+        }
+        syn::visit::visit_expr_try(self, node);
+    }
+
+    fn visit_item_macro(&mut self, node: &'ast syn::ItemMacro) {
+        syn::visit::visit_item_macro(self, node);
+        if let (Some(name), Some(invocation)) = (&node.ident, self.facts.macros.last_mut()) {
+            invocation.defines = Some(name.to_string());
+        }
+    }
+
     fn visit_macro(&mut self, node: &'ast syn::Macro) {
         self.facts.macros.push(MacroCall {
             name: path_tail(&node.path),
@@ -502,7 +586,11 @@ impl<'ast> Visit<'ast> for Collector<'_> {
             in_item: self.current_item(),
             in_test_scope: self.in_test_scope,
             arguments: node.tokens.to_string(),
+            defines: None,
         });
+        if self.in_test_scope {
+            Arguments::of(node).visit(self);
+        }
         syn::visit::visit_macro(self, node);
     }
 }
@@ -652,6 +740,50 @@ mod tests {
                 "serde"
             ]
         );
+    }
+
+    #[test]
+    fn an_import_keeps_the_name_it_has_in_the_file() {
+        let facts = facts("use std::{fs::{self, File as Handle}, io::*};");
+        let names: Vec<&str> = facts.uses.iter().map(|import| &*import.name).collect();
+        assert_eq!(names, ["fs", "Handle", "*"]);
+    }
+
+    #[test]
+    fn macro_arguments_are_read_in_test_scope_only() {
+        let facts = facts(
+            "fn shipped() { println!(\"{}\", seen.unwrap()); }
+             #[test] fn gated() {
+                 assert!(matches!(a.load(), Ok(n) if n == b.load()), \"{}\", c.load());
+                 let _ = vec![d.load(); 2];
+                 quote! { e.load() };
+             }",
+        );
+        let calls: Vec<&str> = facts.calls.iter().map(|call| &*call.full).collect();
+        assert_eq!(calls, ["a.load", "b.load", "c.load", "d.load"]);
+        assert!(facts.calls.iter().all(|call| call.in_item == "gated"));
+    }
+
+    #[test]
+    fn a_function_in_test_scope_shows_its_extent_value_and_tries() {
+        let facts = facts(
+            "#[test] fn gated() -> Result<(), E> {
+                 step()?;
+                 last()
+             }
+             #[cfg(test)] fn is_send<T: Send>() {}
+             macro_rules! check { () => { panic!() } }",
+        );
+        assert_eq!(facts.items[0].end_line, Some(4));
+        assert_eq!(facts.items[0].tail.as_deref(), Some("last ()"));
+        assert_eq!(facts.tries.len(), 1);
+        assert_eq!(facts.tries[0].in_item, "gated");
+        assert_eq!(facts.items[0].empty_signature, None);
+        assert_eq!(
+            facts.items[1].empty_signature.as_deref(),
+            Some("fn is_send < T : Send > ()")
+        );
+        assert_eq!(facts.macros[0].defines.as_deref(), Some("check"));
     }
 
     #[test]

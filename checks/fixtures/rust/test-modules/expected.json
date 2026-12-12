@@ -34,7 +34,7 @@
     "prefer-fakes-at-boundaries": {
       "pass": {
         "applicable": true,
-        "followed": true
+        "followed": null
       },
       "fail": {
         "applicable": true,
@@ -57,7 +57,16 @@
     "use-purpose-specific-test-layers": {
       "pass": {
         "applicable": true,
-        "followed": true
+        "followed": false,
+        "evidence": [
+          "1 call(s) in the tests under src reach the file system"
+        ],
+        "locations": [
+          {
+            "path": "tariff/src/source.rs",
+            "line": 37
+          }
+        ]
       },
       "fail": {
         "applicable": true,

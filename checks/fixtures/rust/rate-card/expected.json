@@ -25,6 +25,15 @@
         "followed": false
       }
     },
+    "cover-edge-cases-and-failure-paths": {
+      "pass": {
+        "applicable": true,
+        "followed": null
+      },
+      "fail": {
+        "applicable": false
+      }
+    },
     "isolate-functional-core-from-effects": {
       "pass": {
         "applicable": true,
@@ -38,7 +47,7 @@
     "prefer-fakes-at-boundaries": {
       "pass": {
         "applicable": true,
-        "followed": true
+        "followed": null
       },
       "fail": {
         "applicable": false
@@ -54,10 +63,19 @@
         "followed": false
       }
     },
+    "test-observable-behavior": {
+      "pass": {
+        "applicable": true,
+        "followed": null
+      },
+      "fail": {
+        "applicable": false
+      }
+    },
     "use-purpose-specific-test-layers": {
       "pass": {
         "applicable": true,
-        "followed": true
+        "followed": null
       },
       "fail": {
         "applicable": true,

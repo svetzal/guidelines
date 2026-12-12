@@ -419,6 +419,22 @@ def result(followed, signals, evidence, locations=None):
     }
 
 
+def unproven(signals, evidence):
+    """The verdict of a check that looked for faults and found none.
+
+    Such a check can refute an intent and cannot show that it is held, so
+    `followed` is null rather than true. `evidence` says what was found and what
+    a check cannot judge. There is no fault, so there is no location.
+    """
+    return {
+        "applicable": True,
+        "followed": None,
+        "signals": signals,
+        "evidence": evidence,
+        "locations": [],
+    }
+
+
 def not_applicable(signals, evidence, locations=None):
     """The verdict for an intent this workspace never had occasion to exhibit.
 
@@ -432,9 +448,10 @@ def not_applicable(signals, evidence, locations=None):
     denominator rather than failing, so an adherence rate always means "of the
     intents this work had occasion to exhibit".
     """
-    # `followed` is a bool in the verdict contract (cmv rejects `null`), and a
-    # verifier reads `applicable` first, so `False` here is inert: it never
-    # counts as a violation and never enters an adherence denominator.
+    # A verifier reads `applicable` first, so `False` here is inert: it never
+    # counts as a violation and never enters an adherence denominator. It is not
+    # null, because null is what an applicable check says when it found nothing
+    # wrong.
     return {
         "applicable": False,
         "followed": False,
@@ -475,15 +492,21 @@ def location_from_label(label):
 # Panicking is a macro, not a call. Substitution is a trait impl, not a patch.
 # --------------------------------------------------------------------------
 
+FILE_SYSTEM = "the file system"
+NETWORK = "the network"
+PROCESSES = "other processes"
+ENVIRONMENT = "the process environment"
+
+# The paths that reach outside the process, and what each one reaches.
 RUST_IO_SYMBOLS = {
-    "std::fs",
-    "std::net",
-    "std::process",
-    "std::env",
-    "reqwest",
-    "ureq",
-    "tokio::fs",
-    "tokio::net",
+    "std::fs": FILE_SYSTEM,
+    "std::net": NETWORK,
+    "std::process": PROCESSES,
+    "std::env": ENVIRONMENT,
+    "reqwest": NETWORK,
+    "ureq": NETWORK,
+    "tokio::fs": FILE_SYSTEM,
+    "tokio::net": NETWORK,
 }
 
 # Under an I/O path, but plain data: naming an exit status reaches nothing.
@@ -524,6 +547,8 @@ class RustModule:
         self.items = facts.get("items", [])
         self.calls = facts.get("calls", [])
         self.macros = facts.get("macros", [])
+        self.tries = facts.get("tries", [])
+        self.asserted_errors = facts.get("asserted_errors", [])
 
     @property
     def is_integration_test(self):

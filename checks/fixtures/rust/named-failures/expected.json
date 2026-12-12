@@ -1,0 +1,41 @@
+{
+  "check_config": {},
+  "validators": {
+    "cover-edge-cases-and-failure-paths": {
+      "pass": {
+        "applicable": true,
+        "followed": null
+      },
+      "fail": {
+        "applicable": true,
+        "followed": false,
+        "locations": [
+          {
+            "path": "tests/failures.rs",
+            "line": 7
+          },
+          {
+            "path": "tests/failures.rs",
+            "line": 13
+          },
+          {
+            "path": "tests/failures.rs",
+            "line": 18
+          },
+          {
+            "path": "tests/failures.rs",
+            "line": 23
+          },
+          {
+            "path": "tests/failures.rs",
+            "line": 30
+          },
+          {
+            "path": "tests/failures.rs",
+            "line": 36
+          }
+        ]
+      }
+    }
+  }
+}

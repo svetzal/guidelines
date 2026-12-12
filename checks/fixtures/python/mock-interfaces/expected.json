@@ -1,0 +1,13 @@
+{
+  "check_config": {},
+  "validators": {
+    "interface-checked-mocks": {
+      "pass": { "applicable": true, "followed": true },
+      "fail": {
+        "applicable": true,
+        "followed": false,
+        "evidence": ["1 Mock construction(s) with no interface spec"]
+      }
+    }
+  }
+}
