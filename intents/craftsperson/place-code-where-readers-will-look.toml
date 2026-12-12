@@ -1,0 +1,21 @@
+id = "guidelines.intent.place-code-where-readers-will-look"
+title = "Place code where readers will look for it"
+category = "design"
+tags = ["navigability", "module-boundaries", "project-structure"]
+relations = [
+  { type = "related-to", target = "craftsperson/keep-code-units-cohesive" },
+]
+status = "proposed"
+confidence = 0.8
+capability = "Someone who knows the domain can go straight to the code for a behavior without searching the whole codebase."
+threat = "Code sits wherever its author happened to put it, so nobody can predict where a behavior is decided."
+expectation = "The codebase will outgrow what any one contributor remembers of it."
+strategy = "Name modules after the domain concepts they implement, make file paths follow from module names, and use the ecosystem's conventional layout for everything else."
+evidence = [{ type = "structure_review", description = "Given the name of a changed behavior, a reviewer who did not write it reaches the deciding code from module and file names alone.", required = true }]
+tradeoff = "Code has to move when a domain concept is renamed or split, which disturbs imports and makes file history harder to follow."
+scope = { project = "guidelines", paths = ["plugins/elixir-ecosystem/agents/elixir-craftsperson.md", "plugins/elixir-ecosystem/agents/elixir-phoenix-craftsperson.md", "plugins/typescript-ecosystem/agents/typescript-craftsperson.md", "plugins/python-ecosystem/agents/python-craftsperson.md", "plugins/dotnet-ecosystem/agents/csharp-craftsperson.md", "plugins/jvm-ecosystem/agents/java-craftsperson.md"] }
+sources = [
+  { type = "document", ref = "plugins/elixir-ecosystem/agents/elixir-phoenix-craftsperson.md#project-structure", summary = "File paths mirror module names.", confidence = 1.0 },
+  { type = "document", ref = "plugins/typescript-ecosystem/agents/typescript-craftsperson.md#engineering-principles-your-north-star", summary = "Module boundaries reflect domain concepts.", confidence = 1.0 },
+  { type = "document", ref = "plugins/python-ecosystem/agents/python-craftsperson.md#project-structure", summary = "Gives a standard layout for core, adapters, command line and documentation.", confidence = 1.0 },
+]
