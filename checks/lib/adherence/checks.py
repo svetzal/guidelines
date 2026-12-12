@@ -14,6 +14,7 @@ would have to change per scenario belongs there, not here.
 import ast
 import re
 
+from .elixir_checks import CHECKS as ELIXIR_CHECKS
 from .predicates import (
     PROCESSES,
     as_patterns,
@@ -1020,7 +1021,7 @@ def check_interface_checked_mocks(workspace, config):
     return result(not unspecced, signals, evidence, locations)
 
 
-CHECKS = {
+PYTHON_CHECKS = {
     "craftsperson/python/colocated-module-specifications": check_colocated_specs,
     "craftsperson/python/deterministic-resource-cleanup": check_resource_cleanup,
     "craftsperson/python/functional-core-imperative-shell": check_functional_core,
@@ -1690,17 +1691,18 @@ def check_rust_public_docs(workspace, config):
     )
 
 
-CHECKS.update(
-    {
-        "craftsperson/cover-edge-cases-and-failure-paths": check_rust_failures_are_named,
-        "craftsperson/rust/centralize-curated-lint-policy": check_rust_lint_policy,
-        "craftsperson/rust/compile-public-documentation": check_rust_public_docs,
-        "craftsperson/rust/isolate-functional-core-from-effects": check_rust_functional_core,
-        "craftsperson/rust/prefer-fakes-at-boundaries": check_rust_fakes,
-        "craftsperson/rust/put-gateways-at-effect-boundaries": check_rust_gateway_traits,
-        "craftsperson/rust/use-purpose-specific-test-layers": check_rust_test_layers,
-        "craftsperson/rust/use-results-for-recoverable-library-errors": check_rust_result_errors,
-        "craftsperson/rust/use-structured-tracing": check_rust_tracing,
-        "craftsperson/test-observable-behavior": check_rust_tests_assert,
-    }
-)
+RUST_CHECKS = {
+    "craftsperson/cover-edge-cases-and-failure-paths": check_rust_failures_are_named,
+    "craftsperson/rust/centralize-curated-lint-policy": check_rust_lint_policy,
+    "craftsperson/rust/compile-public-documentation": check_rust_public_docs,
+    "craftsperson/rust/isolate-functional-core-from-effects": check_rust_functional_core,
+    "craftsperson/rust/prefer-fakes-at-boundaries": check_rust_fakes,
+    "craftsperson/rust/put-gateways-at-effect-boundaries": check_rust_gateway_traits,
+    "craftsperson/rust/use-purpose-specific-test-layers": check_rust_test_layers,
+    "craftsperson/rust/use-results-for-recoverable-library-errors": check_rust_result_errors,
+    "craftsperson/rust/use-structured-tracing": check_rust_tracing,
+    "craftsperson/test-observable-behavior": check_rust_tests_assert,
+}
+
+# `{language: {intent: check}}`. A general intent can have a check for each language.
+CHECKS = {"python": PYTHON_CHECKS, "rust": RUST_CHECKS} | ELIXIR_CHECKS

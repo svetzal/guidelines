@@ -343,6 +343,13 @@ class MissingSetting(Exception):
     """
 
 
+class CannotRead(Exception):
+    """A check cannot read the code: a program it needs is not there, or no file parses.
+
+    The first line of the message is a whole sentence, as for `MissingSetting`.
+    """
+
+
 def business_rule_detector(config):
     """A predicate over source text: does it state the project's business rules?
 

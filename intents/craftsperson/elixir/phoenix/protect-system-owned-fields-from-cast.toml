@@ -11,7 +11,10 @@ capability = "Ownership and other privileged fields can only be assigned from tr
 threat = "Including system-owned fields in cast lets request parameters overwrite user_id or equivalent authority data."
 expectation = "Schemas will add ownership, tenant, audit, and status fields not controlled by end users."
 strategy = "Exclude programmatically assigned fields from cast and set them explicitly from trusted structs or scope."
-evidence = [{ type = "security_test", description = "Submitting privileged field parameters does not change the persisted trusted value, while server-side assignment succeeds.", required = true }]
+evidence = [
+  { type = "security_test", description = "Submitting privileged field parameters does not change the persisted trusted value, while server-side assignment succeeds.", required = true },
+  { type = "static-check", language = "phoenix", run = "checks/phoenix/protect-system-owned-fields-from-cast.py", description = "No `cast` permits a field that the system owns, such as `user_id`, `is_admin` or `confirmed_at`, when it gets the parameters of a request. The code sets such a field itself, with `put_change/3` or on the struct.", required = true },
+]
 tradeoff = "Internal creation paths need explicit field assignment outside the generic changeset pipeline."
 scope = { project = "guidelines", paths = ["plugins/elixir-ecosystem/agents/elixir-phoenix-craftsperson.md"] }
 sources = [{ type = "document", ref = "plugins/elixir-ecosystem/agents/elixir-phoenix-craftsperson.md#ecto-database-guidelines", summary = "Forbids programmatically set fields such as user_id from cast and requires explicit assignment for security.", confidence = 1.0 }]

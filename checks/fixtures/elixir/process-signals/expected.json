@@ -1,0 +1,56 @@
+{
+  "check_config": {},
+  "validators": {
+    "synchronize-tests-with-process-signals": {
+      "pass": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          "no test waits for a fixed time or polls the state of a process",
+          "1 loop(s) sleep between looks at something else, at test/stock_test.exs:49. A check cannot tell whether that has a signal to wait for.",
+          "A check cannot tell whether each test waits for the signal that its assertion needs."
+        ]
+      },
+      "fail": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "4 sleep(s) make a test wait for a fixed time instead of a signal",
+          "2 loop(s) ask again and again for the state of a process"
+        ],
+        "locations": [
+          {
+            "path": "test/stock_test.exs",
+            "line": 8
+          },
+          {
+            "path": "test/stock_test.exs",
+            "line": 14
+          },
+          {
+            "path": "test/stock_test.exs",
+            "line": 24
+          },
+          {
+            "path": "test/support/waiting.ex",
+            "line": 6
+          },
+          {
+            "path": "test/stock_test.exs",
+            "line": 41
+          },
+          {
+            "path": "test/support/waiting.ex",
+            "line": 15
+          }
+        ]
+      },
+      "no-processes": {
+        "applicable": false,
+        "evidence": [
+          "no test starts, messages or waits for a process"
+        ]
+      }
+    }
+  }
+}

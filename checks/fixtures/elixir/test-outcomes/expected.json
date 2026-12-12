@@ -1,0 +1,48 @@
+{
+  "check_config": {},
+  "validators": {
+    "test-observable-behavior": {
+      "pass": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          "each of the 13 test(s) can fail on an outcome",
+          "A check cannot tell whether a test asserts the behavior that matters, or only how the code is built."
+        ]
+      },
+      "fail": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "6 of 7 test(s) assert nothing"
+        ],
+        "locations": [
+          {
+            "path": "test/cart_test.exs",
+            "line": 13
+          },
+          {
+            "path": "test/cart_test.exs",
+            "line": 17
+          },
+          {
+            "path": "test/cart_test.exs",
+            "line": 22
+          },
+          {
+            "path": "test/cart_test.exs",
+            "line": 26
+          },
+          {
+            "path": "test/cart_test.exs",
+            "line": 32
+          },
+          {
+            "path": "test/cart_test.exs",
+            "line": 38
+          }
+        ]
+      }
+    }
+  }
+}

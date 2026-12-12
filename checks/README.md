@@ -20,17 +20,30 @@ checks/
                          they reach outside their own process
     rust_messages.py     what the messages in Rust source say: stated reasons,
                          diagnostic prints, and named fields
-    checks.py            one check per intent, and the CHECKS map from intent
-                         key to check
-    workspace.py         a finished workspace partitioned into production and
-                         test modules
+    checks.py            the Python and Rust checks, one per intent, and the CHECKS
+                         map from language and intent key to check
+    elixir_checks.py     the same for Elixir and Phoenix
+    elixir_facts.py      an Elixir workspace: it runs the extractor, and knows files,
+                         modules, functions, tests and what `use` brings in
+    elixir_tests.py      which Elixir tests can fail, and which failures they name
+    elixir_waits.py      how Elixir tests wait for other processes
+    elixir_origins.py    where a value in Elixir code comes from
+    elixir_sinks.py      calls that run text as code, or make atoms of it
+    elixir_tasks.py      tasks and processes that the code starts
+    elixir_web.py        the web layer, and how it reaches the database
+    elixir_casts.py      which fields a changeset takes, and from what
+    workspace.py         a finished Python or Rust workspace partitioned into
+                         production and test modules
     runner.py            the shared entry: parse the protocol arguments, run one
                          check, print one verdict
     rustfacts.py         locating (and on a miss, building) the Rust fact
                          extractor
   rust/<slug>.py         one executable entry point per Rust validator
   python/<slug>.py       one executable entry point per Python validator
+  elixir/<slug>.py       one executable entry point per Elixir validator
+  phoenix/<slug>.py      one executable entry point per Phoenix validator
   rustfacts/             the syn-based fact extractor, a standalone crate
+  elixirfacts/           the fact extractor for Elixir, one script
   fixtures/<language>/<set>/
     expected.json        per-validator expected verdicts and the config the
                          validators receive
@@ -43,9 +56,13 @@ checks/
 Each entry point is a few lines: it puts `lib/` on `sys.path` and calls
 `runner.main(<intent key>, <language>)`. The slug matches the record file name,
 so `checks/rust/put-gateways-at-effect-boundaries.py` validates
-`intents/craftsperson/rust/put-gateways-at-effect-boundaries.toml`. A general
-intent can have a validator for a language too. Its key has no language in it, so
-`checks/rust/test-observable-behavior.py` validates
+`intents/craftsperson/rust/put-gateways-at-effect-boundaries.toml`. The Phoenix
+records are in `intents/craftsperson/elixir/phoenix/`, and their entry points in
+`checks/phoenix/`.
+
+A general intent can have a validator for each of several languages. Its key has no
+language in it, so `checks/rust/test-observable-behavior.py` and
+`checks/elixir/test-observable-behavior.py` both validate
 `intents/craftsperson/test-observable-behavior.toml`. Where a language record has
 the same slug as its general intent, the entry point belongs to the language
 record.
@@ -147,17 +164,20 @@ A verifier must not count `null` as held or as a violation. A validator answers
 
 ### When there is no verdict
 
-Anything else — the fact extractor cannot be built, the workspace is
-unreadable, the config lacks a key the check needs — is a nonzero exit with the
-reason as the first line of stderr. The verifier records that intent as
-*unchecked*. A validator never prints a verdict it did not compute, and
-everything diagnostic goes to stderr; stdout is the verdict alone.
+Anything else is a nonzero exit with the reason as the first line of stderr: the fact
+extractor cannot be built or run, the workspace is unreadable, or the config lacks a key
+the check needs. The verifier records that intent as *unchecked*. A validator never
+prints a verdict it did not compute, and everything diagnostic goes to stderr; stdout
+is the verdict alone.
 
 A check that needs a setting the project has not supplied raises
 `MissingSetting` with one plain sentence that says what the check needs and
-names the setting. The runner prints that sentence as it stands.
+names the setting. A check that cannot read the code, because a program it needs is
+not installed or because no file parses, raises `CannotRead` in the same way. The
+runner prints that sentence as it stands.
 
-Config keys the current checks read: `business_rule_pattern` and
+Config keys the current Python and Rust checks read (the Elixir and Phoenix checks
+read none): `business_rule_pattern` and
 `business_rule_minimum_matches` (which literals mark a project's business rules,
 for the functional-core checks and the Python gateway-mocking check, which give
 no verdict without the pattern), `package` (the project's package name). Two
@@ -307,6 +327,120 @@ Same helper source, same digest, same binary, same facts, wherever the tree was
 copied. A change to the helper's source changes the digest and triggers one
 rebuild. `--locked` means a `Cargo.toml` edit must land with its `Cargo.lock`.
 
+## The `elixirfacts` script
+
+The Elixir and Phoenix checks take their syntax from `elixirfacts/elixirfacts.exs`.
+The `elixir` command on the `PATH` runs it, and it reads each file with Elixir's own
+parser. It writes the syntax trees as JSON, with three things worked out: full module
+names, `x |> f(y)` as `f(x, y)`, and `~w(a b)a` as a list. It carries no judgement.
+
+- Nothing in the workspace is compiled, evaluated or loaded, and Mix does not start.
+  The script runs in an empty temporary folder, without the `ERL_*`, `ELIXIR_*` and
+  `MIX_ENV` variables, so no `.tool-versions`, `mise.toml`, `.iex.exs` or config of the
+  workspace has an effect on it.
+- It is written for Elixir 1.14 or newer, and has been run with 1.19 and 1.20. Without
+  an `elixir` command, or with an older one, there is no verdict, and the first line of
+  stderr says so. `calibrate.py` then shows that line in each Elixir and Phoenix row and
+  fails.
+- A file that does not parse is named in `signals.files_that_cannot_be_parsed` and in
+  the evidence, and the check goes on without it. When none parses there is no verdict.
+- The script has no tests of its own. The fixture sets prove it, because every Elixir
+  and Phoenix row of the calibration goes through it. Format it after a change:
+
+```bash
+mix format checks/elixirfacts/elixirfacts.exs
+```
+
+### Which files the Elixir checks read
+
+Every `.ex` and `.exs` file below the workspace counts, except those in hidden folders,
+in `_build`, `deps`, `fixtures`, `node_modules`, `target`, `testdata`, `third_party` and
+`vendor`, and in a git repository inside the workspace. `test/support/fixtures` is read,
+because Phoenix puts the functions there that set up test data.
+
+Paths are judged from the nearest folder with a `mix.exs`, so an umbrella works too.
+Tests are in `test/**/*_test.exs`, and the rest of `test/` is help for them. The running
+system is each `.ex` file outside `bench`, `config`, `examples`, `priv`, `rel`,
+`scripts` and `test`, without the mix tasks.
+
+What a project's own `use ShopWeb, :controller` or `use Shop.DataCase` brings in is read
+from the `quote` blocks of that module. What the `use` of a package brings in is known
+only for the packages named in the code. HEEx and EEx templates are not read.
+
+### What each Elixir check sees
+
+Each looks for faults a reader would agree with, and answers `null` when it finds none.
+Where the code leaves a doubt, it reports nothing, or lists the place in `signals` and in
+the evidence for a reader.
+
+- `test-observable-behavior`: a test that cannot fail on an outcome. These count as
+  asserting: `assert` and `refute` with anything that can be false, a function with one
+  of these words in its name, `flunk`, `raise`, a match that the result of a call has to
+  fit (`{:ok, order} = ..`), a function whose name ends in `!`, a `case` without a clause
+  for the rest, a `receive` without `after`, a helper of `Phoenix.ConnTest` or
+  `Phoenix.LiveViewTest` that raises, and a mock expectation that is verified. A helper
+  of the project counts when it does one of these, and a helper from a package that the
+  check does not know always counts. Skipped tests are left out.
+  It does not see a test whose only such match or `!` is in what it arranges, an
+  assertion in a loop over an empty list, or an assertion about something that does not
+  matter.
+- `cover-edge-cases-and-failure-paths`: an assertion that accepts any failure. That is
+  `{:error, _}`, `refute match?({:ok, _}, ..)`, `assert_raise RuntimeError` without a
+  message, a `catch_error` whose result nobody reads, and `refute changeset.valid?` in a
+  test that reads no error of the changeset. It is not a fault when the test looks at the
+  error elsewhere, or when the error comes from the file system, a socket or a parser
+  and not from the project. An `ArgumentError` without a message is listed only.
+  It does not see `{:error, %Ecto.Changeset{}}`, which says which kind of error it is
+  and not which field, or a failure that no test covers.
+- `synchronize-tests-with-process-signals`: `Process.sleep`, `:timer.sleep` or a
+  `receive` with only an `after`, in a test or in a helper that it calls, and a loop that
+  sleeps between looks at the state of a process. A loop that sleeps between looks at
+  something else, such as a port, is listed: there may be no signal to wait for. A sleep
+  in a function that the test hands to other code is no fault, because it stands for slow
+  work. The check does not apply when no test touches a process.
+  It does not see an `assert_receive` with a time limit that is too short, or a wait that
+  a package does.
+- `prevent-untrusted-code-evaluation` and `prevent-unbounded-atom-creation`: a value
+  from outside that reaches a call that runs it as code, or makes an atom of it. From
+  outside means the parameters of a Phoenix callback or a controller action, what is read
+  from a `conn`, an HTTP response, decoded JSON, a file or standard input. The check
+  follows such a value through variables, pipes, matches, maps and the functions of the
+  project that it is given to. A value is listed, and is no fault, when the code does not
+  show where it comes from, or when a function on its way asks whether it is allowed, as
+  in `when column in @columns`.
+  Macros and module bodies run when the project is built, and mix tasks, scripts, config
+  and migrations are run by a person of the project. Those calls are listed. Tests are
+  not read for these two, because a test gives a function only what the repository holds.
+  The check does not follow what a function of the project returns, what a process
+  keeps in its state or what a database holds. It does not know `EEx.compile_string`, a
+  command of the operating system, or `:erlang.binary_to_term`.
+- `supervise-and-time-bound-tasks`: `Task.start` and a `spawn` that the same function
+  neither links nor monitors, a `Task.async` whose task is dropped, and a wait for a task
+  with the limit `:infinity`. `Task.async` with an await in the same function is no fault:
+  the two processes are linked, and the wait has a limit of its own. A process linked by
+  hand is listed. In tests, the only fault is an assertion in a process whose failure the
+  test does not see. ExUnit ends a test that takes too long, so a wait without a limit
+  there has one.
+  It does not see a limit that is far too long, what happens after a failure, or
+  `GenServer.call(.., :infinity)`, which is not a wait for a task.
+- `phoenix/keep-ecto-queries-in-contexts`: a module of the web layer that calls a
+  repository or builds a query. The web layer is each module that uses a part of Phoenix
+  or of Plug, itself or through the project, that is a `Plug`, or whose name starts with
+  a `..Web` namespace. `Repo.preload` counts. A `SELECT 1` does not, because it only asks
+  whether the database answers. Tests are left out: they put records in the database and
+  look at them, which is not access to data for a page.
+  It does not see a query in a context that belongs to one page, or a context that does
+  not check who asks.
+- `phoenix/protect-system-owned-fields-from-cast`: a `cast` that permits a field which
+  the system owns, when the parameters of a request visibly reach it with that field in
+  them. The fields are in `elixir_casts.py`: whose the record is (`user_id`,
+  `tenant_id`), what the system records (`confirmed_at`, `hashed_password`), and
+  `is_admin` and its like when they come along with ordinary fields. `role`, `roles` and
+  `permissions` mean different things in different projects, so they are listed only. So
+  is a `cast` where no request visibly reaches the field.
+  It does not know the other fields that are the system's own in one project, such as a
+  `status` or a price.
+
 ## Calibration
 
 A validator that cannot fail measures nothing. Every validator ships with at
@@ -390,6 +524,27 @@ Other sets each pin one behaviour of the checks:
   data in the text. In `quiet/`, no diagnostic messages at all.
 - `fixtures/python/mock-interfaces/`: a mock with the interface it stands for, and
   one without.
+- `fixtures/elixir/test-outcomes/`: the ways an ExUnit test can fail, in `pass/`. In
+  `fail/`, tests that run the code and cannot fail.
+- `fixtures/elixir/named-failures/`: the ways an ExUnit test can say which failure it
+  expects, in `pass/`. In `fail/`, the ways it can accept any.
+- `fixtures/elixir/process-signals/`: in `pass/`, tests that wait for a signal, next to
+  a slow stub and a loop that waits for a port. In `fail/`, sleeps and loops, in tests
+  and in their helpers. In `no-processes/`, nothing to wait for.
+- `fixtures/elixir/outside-values/`: in `quiet/`, calls that run code or make atoms from
+  what the project holds, from a value that is looked up first, or from an unknown
+  origin. In `fail/`, the ways in from outside.
+- `fixtures/elixir/held-tasks/`: in `pass/`, tasks that something holds. In `fail/`,
+  tasks that nobody hears of or waits for without end. `no-tasks/` has none, and holds a
+  file that raises when it is compiled and settings for an Elixir that does not exist.
+- `fixtures/elixir/unparsed/`: in `some/`, a file that does not parse next to one with a
+  fault. In `none/`, no file parses, so there is no verdict.
+- `fixtures/phoenix/contexts/`: in `pass/`, a web layer that calls contexts, with names
+  that only look like a repository. In `fail/`, the ways to a repository, by way of
+  aliases, imports and the project's own `use`. `no-database/` has no repository.
+- `fixtures/phoenix/cast-fields/`: in `pass/`, the owner is set by the code, dropped from
+  the parameters or replaced in them. In `fail/`, a request reaches it. `no-casts/` has
+  no changeset.
 
 A skeleton arm that a conditional validator reads as not applicable is a
 legitimate outcome for that arm: the fixture records `{"applicable": false}`. It is
@@ -398,9 +553,10 @@ other fixtures.
 
 ## Adding a validator
 
-1. Write the check in `lib/adherence/checks.py` as `check_<name>(workspace,
-   config)` returning `result(...)`, `unproven(...)` or `not_applicable(...)`, and
-   map the intent key to it in `CHECKS`. Anything that would have to change per project belongs
+1. Write the check in `lib/adherence/checks.py`, or in `elixir_checks.py` for Elixir
+   and Phoenix, as `check_<name>(workspace, config)` returning `result(...)`,
+   `unproven(...)` or `not_applicable(...)`, and map the intent key to it under its
+   language in `CHECKS`. Anything that would have to change per project belongs
    in `config`, not in the check.
 2. Add `<language>/<slug>.py` from an existing entry point, `chmod +x`.
 3. Add the `static-check` evidence entry to the intent record.

@@ -1,0 +1,39 @@
+{
+  "check_config": {},
+  "validators": {
+    "protect-system-owned-fields-from-cast": {
+      "pass": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          "none of the 5 cast(s) visibly takes a field that the system owns from a request",
+          "3 cast(s) permit such a field, at lib/shop/account.ex:12, lib/shop/message.ex:12, lib/shop/order.ex:20. Whether a request can reach it is for a reader to judge.",
+          "A check cannot tell which other fields of this project are the system's own."
+        ]
+      },
+      "fail": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "2 changeset(s) let a request set what the system owns: confirmed_at, is_admin, user_id"
+        ],
+        "locations": [
+          {
+            "path": "lib/shop/account.ex",
+            "line": 12
+          },
+          {
+            "path": "lib/shop/order.ex",
+            "line": 17
+          }
+        ]
+      },
+      "no-casts": {
+        "applicable": false,
+        "evidence": [
+          "no changeset casts anything"
+        ]
+      }
+    }
+  }
+}

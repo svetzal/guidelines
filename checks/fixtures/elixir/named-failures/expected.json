@@ -1,0 +1,65 @@
+{
+  "check_config": {},
+  "validators": {
+    "cover-edge-cases-and-failure-paths": {
+      "pass": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          "none of the 12 test(s) accepts just any failure",
+          "1 assertion(s) expect an ArgumentError and do not say what its message is, which a reader has to judge.",
+          "A check cannot tell which edge cases and failures matter here, or whether a test covers them."
+        ]
+      },
+      "fail": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "10 assertion(s) accept any failure: the test does not say which failure it expects"
+        ],
+        "locations": [
+          {
+            "path": "test/order_test.exs",
+            "line": 7
+          },
+          {
+            "path": "test/order_test.exs",
+            "line": 11
+          },
+          {
+            "path": "test/order_test.exs",
+            "line": 12
+          },
+          {
+            "path": "test/order_test.exs",
+            "line": 13
+          },
+          {
+            "path": "test/order_test.exs",
+            "line": 17
+          },
+          {
+            "path": "test/order_test.exs",
+            "line": 22
+          },
+          {
+            "path": "test/order_test.exs",
+            "line": 26
+          },
+          {
+            "path": "test/order_test.exs",
+            "line": 30
+          },
+          {
+            "path": "test/order_test.exs",
+            "line": 34
+          },
+          {
+            "path": "test/order_test.exs",
+            "line": 35
+          }
+        ]
+      }
+    }
+  }
+}

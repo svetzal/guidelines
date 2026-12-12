@@ -15,6 +15,7 @@ strategy = "Drive the system through public or domain boundaries and assert outc
 evidence = [
   { type = "test_review", description = "Tests fail when required behavior is absent and remain valid across behavior-preserving refactors.", required = true },
   { type = "static-check", language = "rust", run = "checks/rust/test-observable-behavior.py", description = "Every test asserts an outcome, so it can fail. A test that only runs the code, or only prints what it got, does not count.", required = true },
+  { type = "static-check", language = "elixir", run = "checks/elixir/test-observable-behavior.py", description = "Every ExUnit test asserts an outcome, so it can fail: an `assert`, a match that the result has to fit, a message that has to arrive. A test that only runs the code, or only prints what it got, does not count.", required = true },
 ]
 tradeoff = "Behavior-level tests can require broader fixtures and make a low-level defect harder to localize."
 scope = { project = "guidelines", paths = ["plugins/go-ecosystem/agents/go-craftsperson.md", "plugins/dotnet-ecosystem/agents/csharp-craftsperson.md", "plugins/python-ecosystem/agents/python-craftsperson.md", "plugins/swift-ecosystem/agents/swift-craftsperson.md"] }

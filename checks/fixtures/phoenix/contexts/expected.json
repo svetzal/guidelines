@@ -1,0 +1,51 @@
+{
+  "check_config": {},
+  "validators": {
+    "keep-ecto-queries-in-contexts": {
+      "pass": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          "none of the 3 module(s) of the web layer builds a query or calls the repository",
+          "A check cannot tell whether the contexts hold the rules on who may read what, or whether their tests cover them."
+        ]
+      },
+      "fail": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "4 call(s) in the web layer go to the repository directly",
+          "1 expression(s) in the web layer build a database query"
+        ],
+        "locations": [
+          {
+            "path": "lib/shop/admin/stats_plug.ex",
+            "line": 10
+          },
+          {
+            "path": "lib/shop_web/order_controller.ex",
+            "line": 10
+          },
+          {
+            "path": "lib/shop_web/order_live.ex",
+            "line": 7
+          },
+          {
+            "path": "lib/shop_web/order_live.ex",
+            "line": 11
+          },
+          {
+            "path": "lib/shop_web/order_controller.ex",
+            "line": 9
+          }
+        ]
+      },
+      "no-database": {
+        "applicable": false,
+        "evidence": [
+          "no module uses Ecto.Repo, so there is no database to ask"
+        ]
+      }
+    }
+  }
+}

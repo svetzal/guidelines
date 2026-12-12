@@ -25,7 +25,7 @@ import tempfile
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CHECKS = ROOT / "checks"
 FIXTURES = CHECKS / "fixtures"
-NOT_LANGUAGES = {"fixtures", "lib", "rustfacts"}
+NOT_LANGUAGES = {"elixirfacts", "fixtures", "lib", "rustfacts"}
 
 
 def validators():

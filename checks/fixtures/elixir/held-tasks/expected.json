@@ -1,0 +1,61 @@
+{
+  "check_config": {},
+  "validators": {
+    "supervise-and-time-bound-tasks": {
+      "pass": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          "6 place(s) start a task or a process, and none lets go of it or waits for it without a time limit",
+          "A check cannot tell what the caller does when a task fails or takes too long."
+        ]
+      },
+      "fail": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "2 call(s) start work that nothing supervises, links or monitors",
+          "2 call(s) of Task.async start a task that nothing awaits",
+          "2 wait(s) for a task have no time limit",
+          "1 process(es) in a test make an assertion whose failure the test does not see"
+        ],
+        "locations": [
+          {
+            "path": "lib/rates.ex",
+            "line": 7
+          },
+          {
+            "path": "lib/rates.ex",
+            "line": 11
+          },
+          {
+            "path": "lib/rates.ex",
+            "line": 14
+          },
+          {
+            "path": "lib/rates.ex",
+            "line": 18
+          },
+          {
+            "path": "lib/rates.ex",
+            "line": 22
+          },
+          {
+            "path": "lib/rates.ex",
+            "line": 26
+          },
+          {
+            "path": "test/rates_test.exs",
+            "line": 5
+          }
+        ]
+      },
+      "no-tasks": {
+        "applicable": false,
+        "evidence": [
+          "the running system starts no tasks or processes by hand"
+        ]
+      }
+    }
+  }
+}

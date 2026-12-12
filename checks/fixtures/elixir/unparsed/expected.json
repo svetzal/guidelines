@@ -1,0 +1,24 @@
+{
+  "check_config": {},
+  "validators": {
+    "supervise-and-time-bound-tasks": {
+      "some": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "1 call(s) start work that nothing supervises, links or monitors",
+          "1 file(s) cannot be parsed, and this says nothing about them: lib/broken.ex:2"
+        ],
+        "locations": [
+          {
+            "path": "lib/rates.ex",
+            "line": 2
+          }
+        ]
+      },
+      "none": {
+        "unchecked": "Elixir can parse none of the 2 file(s) here."
+      }
+    }
+  }
+}
