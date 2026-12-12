@@ -1,9 +1,9 @@
 id = "guidelines.intent.use-records-for-immutable-data"
 title = "Use records for immutable data carriers"
 category = "design"
-tags = ["java", "idioms", "language-design", "ecosystem-conventions"]
+tags = ["java", "immutability", "state", "local-reasoning"]
 relations = [
-  { type = "specializes", target = "craftsperson/use-language-and-ecosystem-idioms" },
+  { type = "specializes", target = "craftsperson/prefer-immutable-values" },
 ]
 status = "hypothesized"
 confidence = 0.98

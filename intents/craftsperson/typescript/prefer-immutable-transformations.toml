@@ -1,9 +1,9 @@
 id = "guidelines.intent.prefer-immutable-transformations"
 title = "Prefer immutable data transformations"
 category = "design"
-tags = ["typescript", "dependencies", "idioms", "language-design", "ecosystem-conventions"]
+tags = ["typescript", "dependencies", "immutability", "state", "local-reasoning"]
 relations = [
-  { type = "specializes", target = "craftsperson/use-language-and-ecosystem-idioms" },
+  { type = "specializes", target = "craftsperson/prefer-immutable-values" },
 ]
 status = "hypothesized"
 confidence = 0.92

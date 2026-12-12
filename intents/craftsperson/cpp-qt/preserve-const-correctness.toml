@@ -1,9 +1,9 @@
 id = "guidelines.intent.preserve-const-correctness"
 title = "Preserve const-correct interfaces"
 category = "design"
-tags = ["cpp", "qt", "idioms", "language-design", "ecosystem-conventions"]
+tags = ["cpp", "qt", "immutability", "state", "local-reasoning"]
 relations = [
-  { type = "specializes", target = "craftsperson/use-language-and-ecosystem-idioms" },
+  { type = "specializes", target = "craftsperson/prefer-immutable-values" },
 ]
 status = "hypothesized"
 confidence = 0.99

@@ -1,9 +1,9 @@
 id = "guidelines.intent.freeze-immutable-models"
 title = "Freeze models whose values are immutable"
 category = "design"
-tags = ["python", "uv", "idioms", "language-design", "ecosystem-conventions"]
+tags = ["python", "uv", "immutability", "state", "local-reasoning"]
 relations = [
-  { type = "specializes", target = "craftsperson/use-language-and-ecosystem-idioms" },
+  { type = "specializes", target = "craftsperson/prefer-immutable-values" },
 ]
 status = "hypothesized"
 confidence = 0.96

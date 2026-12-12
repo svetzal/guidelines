@@ -1,0 +1,22 @@
+id = "guidelines.intent.prefer-immutable-values"
+title = "Prefer immutable values"
+category = "design"
+tags = ["immutability", "state", "local-reasoning"]
+relations = [
+  { type = "related-to", target = "craftsperson/isolate-functional-core-from-effects" },
+  { type = "related-to", target = "craftsperson/make-invalid-states-explicit" },
+]
+status = "proposed"
+confidence = 0.9
+capability = "A reader can rely on a value staying as it was when they first saw it."
+threat = "Code changes a value that other code still holds, so behavior depends on what ran earlier."
+expectation = "More of the code will come to share the same data."
+strategy = "Make values immutable by default, express change as a new value, and confine mutation to a place that can justify it."
+evidence = [{ type = "static_review", description = "Domain values cannot be changed after construction, and every mutable one states why it has to be and who owns it.", required = true }]
+tradeoff = "Expressing change as a new value copies data, which can cost too much on a measured hot path."
+scope = { project = "guidelines", paths = ["plugins/clojure-ecosystem/agents/clojure-craftsperson.md", "plugins/cpp-qt-ecosystem/agents/cpp-qt-craftsperson.md", "plugins/jvm-ecosystem/agents/java-craftsperson.md", "plugins/jvm-ecosystem/agents/kotlin-craftsperson.md", "plugins/python-ecosystem/agents/python-craftsperson.md", "plugins/python-ecosystem/agents/uv-python-craftsperson.md", "plugins/swift-ecosystem/agents/swift-craftsperson.md", "plugins/typescript-ecosystem/agents/typescript-craftsperson.md"] }
+sources = [
+  { type = "document", ref = "plugins/clojure-ecosystem/agents/clojure-craftsperson.md#core-philosophy", summary = "Immutable unless there is a compelling reason otherwise.", confidence = 1.0 },
+  { type = "document", ref = "plugins/jvm-ecosystem/agents/kotlin-craftsperson.md#kotlin-idioms", summary = "Returns new instances instead of mutating.", confidence = 1.0 },
+  { type = "document", ref = "plugins/swift-ecosystem/agents/swift-craftsperson.md#common-patterns-and-anti-patterns", summary = "Prefers immutability over mutation and avoids global mutable state.", confidence = 1.0 },
+]

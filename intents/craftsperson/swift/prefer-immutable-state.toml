@@ -1,9 +1,9 @@
 id = "guidelines.intent.prefer-immutable-state"
 title = "Prefer immutable state"
 category = "design"
-tags = ["swift", "concurrency", "idioms", "language-design", "ecosystem-conventions"]
+tags = ["swift", "concurrency", "immutability", "state", "local-reasoning"]
 relations = [
-  { type = "specializes", target = "craftsperson/use-language-and-ecosystem-idioms" },
+  { type = "specializes", target = "craftsperson/prefer-immutable-values" },
 ]
 status = "hypothesized"
 confidence = 0.98
