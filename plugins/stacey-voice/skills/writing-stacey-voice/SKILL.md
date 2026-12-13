@@ -7,7 +7,7 @@ description: >
   or when any content needs to sound like Stacey wrote it. If you're writing prose that will be
   published under Stacey's name, this skill applies.
 metadata:
-  version: "1.5.2"
+  version: "1.6.0"
   author: Stacey Vetzal
 ---
 
@@ -33,12 +33,20 @@ Contractions and natural speech rhythms are essential.
 
 ## Structure and Flow
 
-1. **Hook:** Begin with the provided anecdote or reflection, then pivot quickly to the larger insight or question it evokes.
-2. **Exploration:** Expand the idea across 2-4 short sections. Each should open with a clear statement, develop an argument, and close with a question or realization.
+1. Start inside the experience Stacey supplied. What did she want at that moment? In her IDunno rewrite, "Choose for me!" is what a tired diner would say. A heading about what an app needs to know about a diner puts us back in a workshop.
+2. Let the reader follow what Stacey tried and what happened. Give a question room when she actually had one. Cut questions added to make a section feel like a lesson.
 3. **Rhythm:** Vary sentence length — alternate crisp, punchy lines (under 10 words) with longer, flowing reflections (20-30 words). A short line must carry a proposition of its own; see "The echo" under Ornament below.
 4. **Lists:** When enumerating principles, steps, or observations, use short bullet or numbered lists for clarity.
 5. **Emphasis:** Use one-sentence paragraphs sparingly to create punch and space for reflection.
 6. **Prose belongs in tables, not code blocks:** when example data carries sentence-length values — a record's fields, a config's rationale, a schema's descriptions — render it as a two-column table so the prose wraps and can be read. A code block forces long sentences onto single non-wrapping lines and buries the part worth reading. Keep code blocks for code.
+
+### Writing for someone who might try it
+
+Give the reader a way to begin with what they already know. When Stacey asks an agent to do something, use the plain direction she would give it. Preserve exact quotes when reporting a real exchange. Distinguish a suggested prompt from what she actually said.
+
+If expertise shaped her next move, name the bit of knowledge that helped and show what it changed. Move routine setup to a link when it interrupts the story. Spend those words on the moment she exercised judgement.
+
+Let her take a position in her own words. In the IDunno post, "What makes slop slop is a lack of attention" answers a reader's objection and gives them something to consider about their own work. Resist adding a quiz or a tidy moral after the point has landed.
 
 ## Stylistic Markers
 
