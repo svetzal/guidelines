@@ -9,6 +9,7 @@ status = "hypothesized"
 confidence = 0.95
 capability = "Ability to identify a namespace's responsibility before reading its implementation"
 threat = "Names alone become ambiguous as the system accumulates similarly named modules and historical responsibilities"
+threat_case_of = ["comprehensibility/purpose"]
 expectation = "Future maintainers will navigate unfamiliar namespaces while diagnosing or extending behavior"
 strategy = "Maintain a namespace docstring that explains the namespace's single purpose"
 evidence = [{ type = "static-check", description = "Every production ns form has a non-empty docstring whose stated purpose matches the namespace contents", required = true }]

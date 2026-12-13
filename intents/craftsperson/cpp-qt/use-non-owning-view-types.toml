@@ -9,6 +9,7 @@ status = "hypothesized"
 confidence = 0.98
 capability = "APIs process slices without copying while exposing bounds."
 threat = "Pointer-length pairs obscure bounds and ownership."
+threat_case_of = ["comprehensibility/contract"]
 expectation = "Performance paths will pass more slices."
 strategy = "Use string_view and span where caller lifetime dominates."
 evidence = [{ type = "gate", description = "Slice APIs use views and do not retain them beyond owners.", required = true }]

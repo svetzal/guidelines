@@ -9,6 +9,7 @@ status = "hypothesized"
 confidence = 0.96
 capability = "Readers can find a module's public contract and supporting implementation quickly."
 threat = "Interleaved public and private functions obscure the supported API as modules grow."
+threat_case_of = ["comprehensibility/place"]
 expectation = "Modules will acquire more entry points and helpers over time."
 strategy = "Place the public API at the top, group related functions, and keep private helpers at the bottom."
 evidence = [{ type = "structure_review", description = "A reader can identify all public entry points before encountering private helpers, with related functions adjacent.", required = true }]

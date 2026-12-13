@@ -6,6 +6,7 @@ status = "hypothesized"
 confidence = 0.98
 capability = "Future maintainers can recover the purpose and rationale of a change from version history."
 threat = "Generic or implementation-only messages make history useless for diagnosis, archaeology, and safe reversal."
+threat_case_of = ["comprehensibility/reason"]
 expectation = "The original task context and author memory will disappear while the commit remains."
 strategy = "Describe the behavior or decision changed in a concise imperative subject and preserve non-obvious rationale in the body."
 evidence = [{ type = "history_review", description = "The commit message identifies the coherent change and explains any rationale not evident from the diff.", required = true }]

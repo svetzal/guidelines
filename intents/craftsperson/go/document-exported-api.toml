@@ -8,7 +8,7 @@ relations = [
 status = "hypothesized"
 confidence = 0.99
 capability = "Consumers can understand the purpose and contract of public packages, types, and functions without reading their implementation."
-threat = "Undocumented exports force callers to infer behavior and propagate incorrect assumptions."
+threat = { claim = "comprehensibility/undocumented-exports-force-guesses" }
 expectation = "The public API surface and its consumer population will grow over time."
 strategy = "Write clear, complete Go doc comments for every exported package, type, and function."
 evidence = [{ type = "static_check", description = "Documentation linting reports no exported package, type, or function without a conforming Go doc comment.", required = true }]

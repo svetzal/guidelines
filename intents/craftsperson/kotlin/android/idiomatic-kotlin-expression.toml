@@ -8,7 +8,7 @@ relations = [
 status = "hypothesized"
 confidence = 0.93
 capability = "Ability for Kotlin developers and tools to read and evolve code using familiar language constructs."
-threat = "Java-shaped or bespoke patterns obscure intent and bypass Kotlin's safer modeling features."
+threat = { claim = "comprehensibility/foreign-patterns-obscure-intent" }
 expectation = "The codebase will be maintained by developers familiar with evolving Kotlin conventions."
 strategy = "Use appropriate Kotlin idioms such as extension functions, data classes, sealed classes, and destructuring."
 evidence = [{ type = "gate", description = "Static analysis and review find no avoidable Java-style patterns and verify that selected idioms clarify rather than obscure behavior.", required = true }]

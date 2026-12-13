@@ -9,6 +9,7 @@ status = "hypothesized"
 confidence = 0.99
 capability = "Ability for contributors to quickly understand why a module exists and how it should be used."
 threat = "Module intent and boundaries become tribal knowledge as structure grows."
+threat_case_of = ["comprehensibility/place"]
 expectation = "Feature, domain, data, and core modules will be added and maintained by different contributors."
 strategy = "Maintain a README in every module explaining its purpose."
 evidence = [{ type = "gate", description = "A repository check finds a current README in every module and boundary review confirms its description matches code.", required = true }]

@@ -9,6 +9,7 @@ status = "hypothesized"
 confidence = 0.93
 capability = "Related specifications reuse consistent setup without copying construction knowledge."
 threat = "Duplicated fixtures drift and broad global fixtures create invisible coupling between unrelated tests."
+threat_case_of = ["comprehensibility/dependence"]
 expectation = "More modules will need related factories and boundary doubles as the suite grows."
 strategy = "Place shared pytest fixtures in conftest.py at the package level appropriate to their actual consumers and use factory fixtures for varied model data."
 evidence = [{ type = "review", description = "Shared fixture definitions have multiple consumers within their directory scope, and unrelated packages do not inherit fixtures they never use.", required = true }]

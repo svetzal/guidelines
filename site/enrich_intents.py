@@ -17,6 +17,8 @@ import re
 import tomllib
 from pathlib import Path
 
+from claims import own_words
+
 ROOT = Path(__file__).resolve().parent.parent
 INTENTS = ROOT / "intents"
 CENTRAL = INTENTS / "craftsperson"
@@ -187,8 +189,12 @@ def classify(
     # jobs" versus "structure task lifetimes").
     title = f"{path.stem} {record['title']}".lower().replace("-", " ")
     context = " ".join(
-        str(record.get(field, ""))
-        for field in ("title", "capability", "threat", "strategy")
+        (
+            record.get("title", ""),
+            record.get("capability", ""),
+            own_words(record, "threat", path.relative_to(INTENTS).with_suffix("").as_posix()),
+            record.get("strategy", ""),
+        )
     ).lower().replace("-", " ")
     recorded = recorded_parent(record, path, set(categories))
     parent = recorded or choose_parent(path.stem, title, context, set(categories))

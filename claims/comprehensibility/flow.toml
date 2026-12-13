@@ -1,0 +1,3 @@
+kind = "threat"
+text = "A reader cannot tell what will run, in what order, or which case applies."
+case_of = ["comprehensibility/understanding"]

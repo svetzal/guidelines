@@ -9,6 +9,7 @@ status = "hypothesized"
 confidence = 0.97
 capability = "Foreign-function boundaries remain sound across language and runtime assumptions."
 threat = "Callers treat foreign functions as safe while pointer, threading, or memory-model preconditions remain unstated."
+threat_case_of = ["comprehensibility/contract"]
 expectation = "FFI integrations will cross trust and type-system boundaries where Rust cannot enforce external behavior."
 strategy = "Assume foreign functions are unsafe and document pointer validity, thread-safety, and memory-model requirements."
 evidence = [{ type = "review", description = "Each FFI surface documents its pointer, lifetime, ownership, thread, and memory-model contract.", required = true }]

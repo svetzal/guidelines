@@ -8,7 +8,7 @@ relations = [
 status = "hypothesized"
 confidence = 1.0
 capability = "Ability for API consumers to understand purpose, inputs, results, and exceptional behavior without reading implementations."
-threat = "Undocumented public contracts invite incorrect assumptions and make refactoring unsafe."
+threat = { claim = "comprehensibility/undocumented-exports-force-guesses" }
 expectation = "Public APIs will gain consumers and evolve beyond the memory of their original authors."
 strategy = "Write KDoc for every public API, including parameter, return, and @throws details where applicable."
 evidence = [{ type = "static_check", description = "Every public declaration has KDoc covering its behavioral contract, and every intentionally thrown exception appears in @throws documentation.", required = true }]

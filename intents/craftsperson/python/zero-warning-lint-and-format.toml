@@ -9,6 +9,7 @@ status = "hypothesized"
 confidence = 1.0
 capability = "The codebase retains a consistent, mechanically checkable quality baseline."
 threat = "Accumulated lint debt and style drift hide meaningful defects in routine warning noise."
+threat_case_of = ["comprehensibility/signal"]
 expectation = "Many changes and contributors will otherwise normalize warnings and inconsistent formatting over time."
 strategy = "Format source with Ruff, require `ruff check src` to report zero warnings, and allow suppressions only when necessary and documented."
 evidence = [{ type = "gate", description = "`ruff format --check src` and `ruff check src` both exit successfully with no warnings or undocumented noqa suppressions.", required = true }]

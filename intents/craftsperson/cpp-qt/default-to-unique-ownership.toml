@@ -9,6 +9,7 @@ status = "hypothesized"
 confidence = 0.99
 capability = "Object lifetime has one clear authority."
 threat = "Shared ownership hides responsibility and permits cycles."
+threat_case_of = ["comprehensibility/dependence"]
 expectation = "Object graphs will become more connected."
 strategy = "Use unique_ptr unless shared lifetime is demonstrated."
 evidence = [{ type = "gate", description = "Every shared_ptr has a documented multi-owner need.", required = true }]

@@ -8,7 +8,7 @@ relations = [
 status = "hypothesized"
 confidence = 0.98
 capability = "Consumers can discover public contracts."
-threat = "Undocumented APIs force inference from implementation."
+threat = { claim = "comprehensibility/undocumented-exports-force-guesses" }
 expectation = "The public surface will grow."
 strategy = "Require Doxygen comments and verify generation."
 evidence = [{ type = "gate", description = "doxygen Doxyfile succeeds and public APIs are documented.", required = true }]

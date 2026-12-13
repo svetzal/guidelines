@@ -8,7 +8,7 @@ relations = [
 status = "hypothesized"
 confidence = 0.99
 capability = "Consumers can understand what a public Java API promises and why it exists without reading its implementation."
-threat = "Undocumented public contracts force callers to infer semantics that can change accidentally."
+threat = { claim = "comprehensibility/undocumented-exports-force-guesses" }
 expectation = "Public classes, interfaces, and methods will gain consumers separated from their implementers."
 strategy = "Write Javadoc for public APIs that explains purpose, behavior, constraints, and rationale rather than restating implementation steps."
 evidence = [{ type = "documentation_gate", description = "The Javadoc task succeeds and every public API has meaningful contract-oriented documentation.", required = true }]

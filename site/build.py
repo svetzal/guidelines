@@ -16,6 +16,8 @@ import sys
 import tomllib
 from pathlib import Path
 
+from claims import words
+
 ROOT = Path(__file__).resolve().parent.parent
 INTENTS_DIR = ROOT / "intents"
 TEMPLATE = ROOT / "site" / "template.html"
@@ -53,10 +55,10 @@ def load_intent(path: Path) -> dict:
         "confidence": record.get("confidence"),
         "status": record.get("status"),
         "capability": record.get("capability", ""),
-        "threat": record.get("threat", ""),
-        "expectation": record.get("expectation", ""),
+        "threat": words(record, "threat"),
+        "expectation": words(record, "expectation"),
         "strategy": record.get("strategy", ""),
-        "tradeoff": record.get("tradeoff", ""),
+        "tradeoff": words(record, "tradeoff"),
         "evidence": [
             {
                 "type": e.get("type", ""),

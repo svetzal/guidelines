@@ -9,6 +9,7 @@ status = "hypothesized"
 confidence = 0.99
 capability = "Callers and tooling can understand accepted inputs and returned values at API boundaries."
 threat = "Implicit or imprecise public contracts allow interface mismatches to surface only at runtime."
+threat_case_of = ["comprehensibility/contract"]
 expectation = "Public APIs and their callers will evolve independently across modules and contributors."
 strategy = "Annotate all public APIs and function signatures and avoid `Any` in favor of precise types, `object`, or proper generics."
 evidence = [{ type = "static-analysis", description = "A configured type checker accepts the public interface and reports no missing public annotations or explicit `Any` introduced by project code.", required = true }]

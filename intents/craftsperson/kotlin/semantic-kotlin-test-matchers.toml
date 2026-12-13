@@ -9,6 +9,7 @@ status = "hypothesized"
 confidence = 0.92
 capability = "Ability to read assertions as behavioral expectations and diagnose mismatches from test output."
 threat = "Generic boolean assertions conceal intent and produce uninformative failure messages."
+threat_case_of = ["comprehensibility/test"]
 expectation = "Assertions will cover richer values, collections, and domain results."
 strategy = "Use expressive Kotest-style matchers that name the relationship being asserted."
 evidence = [{ type = "review", description = "Assertions use value- or collection-specific matchers and representative forced failures report useful expected and actual values.", required = true }]

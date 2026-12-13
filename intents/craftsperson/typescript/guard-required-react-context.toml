@@ -9,6 +9,7 @@ status = "hypothesized"
 confidence = 0.96
 capability = "Ability for context consumers to receive a non-null typed contract only within the required provider"
 threat = "A permissive default masks missing provider composition and lets null errors occur later"
+threat_case_of = ["comprehensibility/failure"]
 expectation = "Components will be mounted in tests and application trees with varying provider structure"
 strategy = "Create required context with a null default and expose a hook that throws immediately outside its provider"
 evidence = [{ type = "test", description = "The consumer hook returns the typed context under its provider and throws a clear provider-specific error without one", required = true }]

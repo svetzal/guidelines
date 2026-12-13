@@ -9,6 +9,7 @@ status = "hypothesized"
 confidence = 0.89
 capability = "A failing specification displays the compared values and expectation in a form familiar to Python maintainers."
 threat = "Custom or framework-specific assertion APIs hide ordinary expressions and can produce opaque diagnostics or lock-in."
+threat_case_of = ["comprehensibility/test"]
 expectation = "The suite will grow across many contributors and behavior types."
 strategy = "Prefer plain pytest assertion expressions over custom assertion wrappers or matcher DSLs."
 evidence = [

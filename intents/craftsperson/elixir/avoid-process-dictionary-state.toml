@@ -9,6 +9,7 @@ status = "hypothesized"
 confidence = 0.94
 capability = "A function's behavior can be understood from explicit inputs and owned process state."
 threat = "Implicit process-local values create invisible dependencies that leak across calls and tests."
+threat_case_of = ["comprehensibility/dependence"]
 expectation = "Concurrent code will move between processes and be exercised under varying execution contexts."
 strategy = "Pass data explicitly or keep it in declared process state rather than the process dictionary."
 evidence = [{ type = "static_check", description = "Application code contains no Process.get/put-style state except documented framework integration points.", required = true }]

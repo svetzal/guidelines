@@ -9,6 +9,7 @@ status = "hypothesized"
 confidence = 0.9
 capability = "A custom style's actual CSS behavior remains visible and debuggable at its definition."
 threat = "Tailwind @apply hides utility expansion behind build-time indirection and creates opaque coupling to utility configuration."
+threat_case_of = ["comprehensibility/dependence"]
 expectation = "Polished components will need custom CSS alongside Tailwind utilities as the design evolves."
 strategy = "Write raw CSS declarations for custom rules instead of composing Tailwind utilities with @apply."
 evidence = [{ type = "static_check", description = "Application CSS contains no @apply directives and custom rules expose their declarations directly.", required = true }]

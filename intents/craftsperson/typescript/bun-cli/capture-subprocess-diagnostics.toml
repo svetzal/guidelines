@@ -9,6 +9,7 @@ status = "hypothesized"
 confidence = 0.98
 capability = "The CLI can preserve the output needed to consume and explain an external command's outcome."
 threat = "Discarded or conflated output removes result data and the diagnostics needed to investigate failures."
+threat_case_of = ["comprehensibility/failure"]
 expectation = "External tools will communicate useful results and errors through distinct stdout and stderr streams."
 strategy = "Capture stdout and stderr separately and return them across the subprocess gateway boundary."
 evidence = [{ type = "test", description = "A subprocess fixture writes distinct markers to stdout and stderr, and the gateway returns each marker intact in the correct field.", required = true }]

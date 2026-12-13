@@ -9,6 +9,7 @@ status = "hypothesized"
 confidence = 0.99
 capability = "Callers can compose and handle expected failure without exception control flow."
 threat = "Recoverable conditions crash processes or become ambiguous sentinel values."
+threat_case_of = ["comprehensibility/contract"]
 expectation = "Sequential operations will encounter validation, lookup, and external-service failures in normal operation."
 strategy = "Return tagged ok/error tuples for failures callers are expected to handle."
 evidence = [{ type = "test", description = "Public fallible operations return documented tagged tuples and tests assert each expected error branch.", required = true }]

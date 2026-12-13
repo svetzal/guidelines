@@ -8,7 +8,7 @@ relations = [
 status = "hypothesized"
 confidence = 0.99
 capability = "Machine-detectable defects remain visible."
-threat = "Warning backlogs hide new defects."
+threat = { claim = "comprehensibility/warning-backlog-hides-defects" }
 expectation = "Analyzer rules will evolve."
 strategy = "Run clang-tidy and cppcheck; document exceptional suppressions."
 evidence = [{ type = "gate", description = "Both analyzers complete with zero warnings.", required = true }]

@@ -9,6 +9,7 @@ status = "hypothesized"
 confidence = 0.96
 capability = "Function-head eligibility checks remain readable, legal in guards, and consistent across clauses."
 threat = "Complex or duplicated guard expressions obscure dispatch and exceed the guard-safe expression subset."
+threat_case_of = ["comprehensibility/flow"]
 expectation = "Input invariants will recur across more function clauses as APIs grow."
 strategy = "Limit guards to simple type and value checks, move complex logic into bodies, and extract repeated guard-safe predicates with defguard."
 evidence = [{ type = "static_review", description = "Guards use only supported simple expressions and repeated invariant checks share a named defguard.", required = true }]

@@ -9,6 +9,7 @@ status = "hypothesized"
 confidence = 0.98
 capability = "Compact transformations remain understandable without mentally executing deeply nested expression syntax."
 threat = "Nested comprehensions compress multiple control-flow decisions into an opaque expression."
+threat_case_of = ["comprehensibility/flow"]
 expectation = "Transformations will gain filtering and nesting as data shapes become more complex."
 strategy = "Use list, dict, and set comprehensions for simple transformations, but switch to explicit loops beyond two nesting levels."
 evidence = [{ type = "static_review", description = "Comprehensions are at most two levels deep and each can be explained as one simple transformation or filter.", required = true }]

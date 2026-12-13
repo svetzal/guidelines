@@ -8,7 +8,7 @@ relations = [
 status = "hypothesized"
 confidence = 0.99
 capability = "Ability for callers to see and exhaustively handle expected success and failure outcomes."
-threat = "Exceptions or sentinel values hide recoverable cases from function signatures and allow callers to omit handling."
+threat = { claim = "comprehensibility/exceptions-hide-recoverable-outcomes" }
 expectation = "Business operations will gain additional validation and domain failure variants."
 strategy = "Represent recoverable outcomes with sealed result types carrying the relevant success or error data."
 evidence = [{ type = "static_check", description = "APIs with expected failure modes return sealed result values, and tests or exhaustive when consumers cover every variant.", required = true }]

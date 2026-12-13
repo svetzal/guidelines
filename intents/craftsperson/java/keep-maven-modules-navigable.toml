@@ -9,6 +9,7 @@ status = "hypothesized"
 confidence = 0.93
 capability = "Developers and tooling can identify module ownership and relationships from the Maven project structure."
 threat = "Ad hoc layouts and ambiguous coordinates make multi-module builds difficult to navigate and publish safely."
+threat_case_of = ["comprehensibility/place"]
 expectation = "Projects may grow into multiple artifacts maintained and consumed independently."
 strategy = "Use a clean modular Maven layout with logical groupId and artifactId names."
 evidence = [{ type = "manifest", description = "The reactor structure and artifact coordinates map consistently to documented module responsibilities.", required = true }]

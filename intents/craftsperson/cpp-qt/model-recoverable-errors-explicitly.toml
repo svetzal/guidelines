@@ -9,6 +9,7 @@ status = "hypothesized"
 confidence = 0.99
 capability = "Callers inspect routine failures in the type."
 threat = "Exceptions or sentinels hide failure modes."
+threat_case_of = ["comprehensibility/contract"]
 expectation = "Parsing and boundaries will fail normally."
 strategy = "Use a Result-style variant with typed success and error."
 evidence = [{ type = "gate", description = "Tests exercise each meaningful result alternative.", required = true }]

@@ -9,6 +9,7 @@ status = "hypothesized"
 confidence = 0.97
 capability = "Ability for component callers to discover required data, optional behavior, and callback signatures statically"
 threat = "Implicit or weak prop typing permits invalid composition and obscures component responsibilities"
+threat_case_of = ["comprehensibility/contract"]
 expectation = "Components will be reused by callers with different interaction needs"
 strategy = "Declare a named props interface and destructure a functional component against it"
 evidence = [{ type = "static-check", description = "Type-checking rejects missing required props and callbacks with incompatible argument types at component call sites", required = true }]

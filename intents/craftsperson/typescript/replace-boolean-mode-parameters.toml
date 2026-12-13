@@ -9,6 +9,7 @@ status = "hypothesized"
 confidence = 0.94
 capability = "Ability for call sites to communicate which behavior they request"
 threat = "Boolean parameters hide multiple operations behind true or false and make calls unreadable"
+threat_case_of = ["comprehensibility/purpose"]
 expectation = "Each mode may evolve with distinct rules and additional variants"
 strategy = "Split distinct behaviors or represent the choice with a named union or options contract"
 evidence = [{ type = "review", description = "Changed public calls contain no unexplained boolean mode argument; the selected behavior is named at the call site", required = true }]

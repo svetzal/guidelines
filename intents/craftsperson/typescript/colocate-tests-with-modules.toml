@@ -8,7 +8,7 @@ relations = [
 status = "hypothesized"
 confidence = 0.99
 capability = "Ability to find a module's tests immediately and notice when none exist"
-threat = "Separate test trees drift from source organization and hide untested modules"
+threat = { claim = "comprehensibility/distant-tests-drift-from-code" }
 expectation = "Modules will be added, renamed, and moved as the project evolves"
 strategy = "Place one module_spec.ts beside each tested module and configure the runner to discover that convention"
 evidence = [{ type = "static-check", description = "Every testable changed module has a sibling *_spec.ts file included by the Vitest or Jest configuration", required = true }]

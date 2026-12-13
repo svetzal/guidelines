@@ -8,7 +8,7 @@ relations = [
 status = "hypothesized"
 confidence = 0.99
 capability = "Diffs emphasize semantic changes."
-threat = "Style variation creates review noise."
+threat = { claim = "comprehensibility/style-drift-hides-changes" }
 expectation = "Many contributors will touch shared files."
 strategy = "Apply clang-format and gate on no diff."
 evidence = [{ type = "gate", description = "The format check makes no changes.", required = true }]

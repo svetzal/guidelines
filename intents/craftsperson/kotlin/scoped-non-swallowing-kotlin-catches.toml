@@ -9,6 +9,7 @@ status = "hypothesized"
 confidence = 1.0
 capability = "Ability to observe unexpected failures while recovering from explicitly understood ones."
 threat = "Broad or empty catch blocks swallow defects, cancellation, and operational signals."
+threat_case_of = ["comprehensibility/failure"]
 expectation = "More framework and infrastructure calls will introduce diverse exception types."
 strategy = "Keep catch scopes narrow, handle only known failures, and propagate or report anything not actually recovered."
 evidence = [{ type = "static_check", description = "No empty or catch-all handler silently returns; each catch either produces a documented recovery outcome or preserves the failure through propagation or reporting.", required = true }]

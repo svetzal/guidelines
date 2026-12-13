@@ -9,6 +9,7 @@ status = "hypothesized"
 confidence = 0.99
 capability = "Persistent child failures escalate instead of consuming resources in an endless restart storm."
 threat = "A deterministically failing child restarts rapidly and degrades the node while obscuring the root cause."
+threat_case_of = ["comprehensibility/failure"]
 expectation = "Some process failures will not be transient and will recur immediately after restart."
 strategy = "Configure supervisor :max_restarts and :max_seconds to cap tolerated restart intensity."
 evidence = [{ type = "fault_test", description = "A repeatedly failing child causes the supervisor to terminate or escalate after the configured restart intensity is exceeded.", required = true }]

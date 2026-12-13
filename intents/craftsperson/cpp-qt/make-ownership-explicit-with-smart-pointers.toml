@@ -9,6 +9,7 @@ status = "hypothesized"
 confidence = 0.99
 capability = "Readers and tools can identify owners."
 threat = "Raw owning pointers obscure transfer and cleanup."
+threat_case_of = ["comprehensibility/dependence"]
 expectation = "Ownership paths will evolve."
 strategy = "Use make_unique or make_shared, never raw owning new/delete."
 evidence = [{ type = "gate", description = "No raw new/delete expresses non-Qt ownership.", required = true }]

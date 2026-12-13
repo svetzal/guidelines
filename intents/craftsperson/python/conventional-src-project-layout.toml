@@ -9,6 +9,7 @@ status = "hypothesized"
 confidence = 0.93
 capability = "Developers and tooling can locate importable code, core logic, adapters, and delivery entry points predictably."
 threat = "Ad hoc layout blurs architectural responsibilities and can accidentally make repository-root modules importable."
+threat_case_of = ["comprehensibility/place"]
 expectation = "The project will grow into multiple domain, integration, and command-line modules."
 strategy = "Use a src-based package with explicit core, adapter, and delivery modules plus standard pyproject, docs, and README locations."
 evidence = [{ type = "review", description = "The package installs from `src/`, core modules do not live under adapters, and CLI and documentation entry points occupy the documented standard locations.", required = true }]

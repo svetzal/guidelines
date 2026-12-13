@@ -9,6 +9,7 @@ status = "hypothesized"
 confidence = 0.96
 capability = "Data shape and access expectations are apparent and enforced by the chosen representation."
 threat = "Generic containers hide invariants and invite invalid access patterns as data evolves."
+threat_case_of = ["comprehensibility/contract"]
 expectation = "Stable domain records, dynamic key-value data, and optional call configuration will evolve differently."
 strategy = "Use structs for known shapes, maps for dynamic data, and keyword lists for options."
 evidence = [{ type = "static_review", description = "Known domain entities are structs, dynamic records are maps, and optional call configuration uses keyword lists.", required = true }]

@@ -1,0 +1,3 @@
+kind = "threat"
+text = "A reader cannot see what a piece of code depends on, or what else can change its state."
+case_of = ["comprehensibility/understanding"]

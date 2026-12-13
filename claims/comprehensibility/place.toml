@@ -1,0 +1,3 @@
+kind = "threat"
+text = "People cannot find where something is decided or where it belongs."
+case_of = ["comprehensibility/understanding"]

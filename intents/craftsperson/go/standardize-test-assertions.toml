@@ -9,6 +9,7 @@ status = "hypothesized"
 confidence = 0.97
 capability = "Test intent and fatal versus nonfatal expectations remain immediately recognizable across packages."
 threat = "Ad hoc assertion helpers and verbose conditionals make failures inconsistent and harder to diagnose."
+threat_case_of = ["comprehensibility/test"]
 expectation = "The test suite will grow across many contributors and packages."
 strategy = "Use testify assert for nonfatal checks and require for preconditions that must stop the test."
 evidence = [{ type = "test_review", description = "Tests use testify assert and require consistently, with require reserved for conditions after which execution is unsafe or meaningless.", required = true }]

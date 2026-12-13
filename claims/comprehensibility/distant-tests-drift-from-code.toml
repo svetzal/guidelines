@@ -1,0 +1,23 @@
+kind = "threat"
+text = "A distant tests hierarchy lets code and tests drift and obscures missing module-level coverage."
+case_of = ["comprehensibility/place"]
+
+[[reworded]]
+intent = "craftsperson/python/colocated-module-specifications"
+was = "A distant tests hierarchy lets code and tests drift and obscures missing module-level coverage."
+as = "A distant tests hierarchy lets code and tests drift and obscures missing module-level coverage."
+
+[[reworded]]
+intent = "craftsperson/python/uv/co-locate-specs-with-modules"
+was = "A distant tests tree obscures code-to-test ownership and permits modules to evolve without nearby specifications."
+as = "A distant tests hierarchy lets code and tests drift and obscures missing module-level coverage."
+
+[[reworded]]
+intent = "craftsperson/typescript/colocate-tests-with-modules"
+was = "Separate test trees drift from source organization and hide untested modules"
+as = "A distant tests hierarchy lets code and tests drift and obscures missing module-level coverage."
+
+[[reworded]]
+intent = "craftsperson/typescript/bun-cli/colocate-module-tests"
+was = "Separate test trees obscure correspondence, drift from source layout, and let untested modules go unnoticed."
+as = "A distant tests hierarchy lets code and tests drift and obscures missing module-level coverage."

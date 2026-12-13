@@ -9,6 +9,7 @@ status = "hypothesized"
 confidence = 0.96
 capability = "Ability to understand and change a namespace without importing an unnecessary dependency graph"
 threat = "Broad or hidden dependencies increase coupling, load-time behavior, and change impact"
+threat_case_of = ["comprehensibility/dependence"]
 expectation = "The application and its library graph will grow over time"
 strategy = "Declare namespace dependencies visibly and require each dependency to serve the namespace's responsibility"
 evidence = [{ type = "review", description = "Every require or import in a changed namespace is used, explicitly aliased where appropriate, and belongs to that namespace's stated responsibility", required = true }]

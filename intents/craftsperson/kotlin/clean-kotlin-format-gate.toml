@@ -9,6 +9,7 @@ status = "hypothesized"
 confidence = 1.0
 capability = "Ability to read diffs and code under one mechanically enforced Kotlin style."
 threat = "Formatting drift creates review noise and recurring subjective style disputes."
+threat_case_of = ["comprehensibility/signal"]
 expectation = "More contributors and generated changes will touch the same Kotlin sources."
 strategy = "Run Ktlint for every code-change session and require a clean result before completion."
 evidence = [{ type = "gate", description = "./gradlew ktlintCheck exits successfully on the delivered revision.", required = true }]

@@ -6,6 +6,7 @@ status = "hypothesized"
 confidence = 0.99
 capability = "A future maintainer can understand intent and change behavior safely without reconstructing clever hidden reasoning."
 threat = "Concise, magical, or overly clever code obscures decisions and raises the cost of modification."
+threat_case_of = ["comprehensibility/flow", "comprehensibility/purpose"]
 expectation = "Code will be read and changed more often than it is initially written, often by contributors lacking its full history."
 strategy = "Prefer intention-revealing names, explicit control and data flow, and straightforward structures over clever brevity."
 evidence = [{ type = "review", description = "A reviewer can explain the purpose and flow of changed code from its names and structure without external narration.", required = true }]

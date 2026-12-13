@@ -1,0 +1,3 @@
+kind = "threat"
+text = "When something fails, nobody can tell why."
+case_of = ["comprehensibility/understanding"]

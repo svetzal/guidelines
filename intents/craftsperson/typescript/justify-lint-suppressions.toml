@@ -9,6 +9,7 @@ status = "hypothesized"
 confidence = 0.99
 capability = "Ability to distinguish intentional exceptions from hidden violations of static policy"
 threat = "Unexplained eslint-disable comments silently disable safeguards and spread by imitation"
+threat_case_of = ["comprehensibility/reason"]
 expectation = "Occasional legitimate exceptions will arise as lint rules meet unusual integrations"
 strategy = "Avoid suppression when possible and document the necessity beside every accepted eslint-disable"
 evidence = [{ type = "static-check", description = "Every eslint-disable directive has a scoped rule list and an adjacent explanation that identifies why compliant code is impractical", required = true }]

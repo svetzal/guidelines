@@ -9,6 +9,7 @@ status = "hypothesized"
 confidence = 0.99
 capability = "Individual functions remain locally understandable and testable as control flow grows."
 threat = "Branching and nested control flow concentrate too many decisions in one function."
+threat_case_of = ["comprehensibility/flow"]
 expectation = "Features will add conditional behavior to existing paths over time."
 strategy = "Keep McCabe complexity at or below 10 and extract cohesive, well-named private functions when the bound is exceeded."
 evidence = [{ type = "static_gate", description = "Configured complexity checks report no function above McCabe 10.", required = true }]

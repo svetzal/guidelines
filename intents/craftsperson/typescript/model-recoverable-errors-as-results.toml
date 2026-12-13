@@ -8,7 +8,7 @@ relations = [
 status = "hypothesized"
 confidence = 0.94
 capability = "Ability for callers to handle expected failure as part of a function's typed contract"
-threat = "Exceptions hide recoverable outcomes from signatures and encourage accidental non-handling"
+threat = { claim = "comprehensibility/exceptions-hide-recoverable-outcomes" }
 expectation = "Parsing and validation operations will routinely fail in ways callers can resolve"
 strategy = "Return a discriminated Result union for recoverable errors"
 evidence = [{ type = "static-check", description = "Callers must narrow the Result discriminator before accessing either the success value or typed error", required = true }]

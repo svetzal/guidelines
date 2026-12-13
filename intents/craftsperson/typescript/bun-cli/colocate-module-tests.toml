@@ -8,7 +8,7 @@ relations = [
 status = "hypothesized"
 confidence = 0.98
 capability = "Maintainers can discover a module's tests immediately and notice when a module has no specification."
-threat = "Separate test trees obscure correspondence, drift from source layout, and let untested modules go unnoticed."
+threat = { claim = "comprehensibility/distant-tests-drift-from-code" }
 expectation = "The source tree will gain modules and be reorganized during refactoring."
 strategy = "Place one `*_spec.ts` beside each tested module and configure the Bun test scripts around that convention."
 evidence = [{ type = "layout_check", description = "A repository check maps each testable source module to a neighboring `*_spec.ts`, rejects tests in separate `tests/` or `__tests__/` trees, and confirms the configured test glob discovers them.", required = true }]

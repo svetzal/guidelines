@@ -8,7 +8,7 @@ relations = [
 status = "hypothesized"
 confidence = 0.92
 capability = "Callers must account for expected failure as part of a function's normal contract."
-threat = "Thrown exceptions hide recoverable outcomes from signatures and allow callers to omit handling."
+threat = { claim = "comprehensibility/exceptions-hide-recoverable-outcomes" }
 expectation = "Parsing and validation operations will encounter routine user-correctable failures."
 strategy = "Return a discriminated `Result` value for recoverable failures and reserve thrown errors for non-recoverable control flow."
 evidence = [{ type = "static_check", description = "Recoverable APIs expose a success/error union, and tests compile only after callers handle both variants and assert each outcome.", required = true }]

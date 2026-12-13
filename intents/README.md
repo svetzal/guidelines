@@ -60,6 +60,42 @@ Categories organize the catalogue and provide large-scale landmarks in the
 graph. Tags connect intents laterally. Neither replaces an explicit
 relationship when one intent is a recognizable specialization of another.
 
+## Shared reasons and broader threats
+
+A record's `threat`, `expectation` and `tradeoff` are normally its own words. Two
+things can be said about them besides, and both use a file under `claims/`.
+
+A claim that stands on its own has a file. Its key is its path under `claims/`
+without `.toml`, such as `comprehensibility/purpose`:
+
+```toml
+kind = "threat"   # threat, expectation or tradeoff
+text = "A reader cannot tell what the code is for or what it means in the domain."
+case_of = ["comprehensibility/understanding"]   # only on a threat
+```
+
+A threat that is one way a broader threat comes about names the broader one:
+
+```toml
+threat = "Boilerplate loops obscure intent and invite bounds mistakes."
+threat_case_of = ["comprehensibility/purpose"]
+```
+
+Intents that have the same reason share its words. Each names the claim in place of
+text of its own:
+
+```toml
+threat = { claim = "comprehensibility/warning-backlog-hides-defects" }
+```
+
+Sharing a claim says that the intent's old words and the claim mean the same. The
+claim's file keeps the old words in a `[[reworded]]` entry, so a codebase that was
+checked against them stays checked. Editing the text of a shared claim changes what
+every intent that uses it asks.
+
+Link reasons with Alloy's desktop app (`alloy-desktop`), which writes these entries
+itself. After an edit by hand, run `assay validate --working-files`.
+
 ## Static-check evidence
 
 An `evidence` entry of type `static-check` names an executable validator that

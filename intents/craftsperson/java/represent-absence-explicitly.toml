@@ -9,6 +9,7 @@ status = "hypothesized"
 confidence = 0.98
 capability = "Callers can distinguish an absent result from a programming error without risking a null dereference."
 threat = "Null-returning APIs hide absence in an unchecked value and propagate latent NullPointerExceptions."
+threat_case_of = ["comprehensibility/contract"]
 expectation = "APIs will gain more callers and composition paths where undocumented nullability is easily missed."
 strategy = "Return Optional where absence is a legitimate outcome and use null-safe transformations."
 evidence = [{ type = "static_check", description = "Public and domain APIs with legitimate no-result outcomes return Optional, and tests cover present and absent paths.", required = true }]

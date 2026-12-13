@@ -9,6 +9,7 @@ status = "hypothesized"
 confidence = 0.99
 capability = "Ability to understand and verify how user actions become rendered UI state."
 threat = "Bidirectional or implicit state mutation creates feedback loops and state changes with unclear ownership."
+threat_case_of = ["comprehensibility/dependence"]
 expectation = "Features will add more screens, events, asynchronous inputs, and contributors over time."
 strategy = "Route UI events to ViewModels for processing and expose resulting state back to the UI through one-way data flow."
 evidence = [{ type = "gate", description = "Architecture tests or focused review show that composables emit events, ViewModels own transitions, and UI state is exposed read-only.", required = true }]

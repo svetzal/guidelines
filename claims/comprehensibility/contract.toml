@@ -1,0 +1,3 @@
+kind = "threat"
+text = "A caller cannot tell what a piece of code accepts, returns or promises, or how it can fail."
+case_of = ["comprehensibility/understanding"]

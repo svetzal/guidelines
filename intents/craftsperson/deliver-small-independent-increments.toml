@@ -10,6 +10,7 @@ status = "hypothesized"
 confidence = 0.99
 capability = "Each change can be understood, validated, integrated, and reversed without carrying unrelated risk."
 threat = "Large multi-purpose changes entangle failures, hide intent, and make review or rollback ambiguous."
+threat_case_of = ["comprehensibility/reason"]
 expectation = "Projects will evolve through repeated uncertain requests rather than one perfectly known final design."
 strategy = "Deliver one coherent reason to change at a time, keep the smallest working increment green, and separate unrelated cleanup."
 evidence = [{ type = "change_review", description = "Each change set has one clear purpose, passes its gates independently, and contains no unrelated edits.", required = true }]

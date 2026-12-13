@@ -9,6 +9,7 @@ status = "hypothesized"
 confidence = 0.98
 capability = "Intentional exception suppression is narrow and visible to readers."
 threat = "A try-except-pass block can swallow unrelated failures and conceal which condition is considered harmless."
+threat_case_of = ["comprehensibility/failure"]
 expectation = "Cleanup and idempotent operations will sometimes encounter specific failures that require no response."
 strategy = "Use contextlib.suppress with the exact expected exception type instead of a bare or empty try-except block."
 evidence = [{ type = "static_review", description = "Intentional no-op handling uses contextlib.suppress with named exception types, and no except block silently passes unrelated errors.", required = true }]

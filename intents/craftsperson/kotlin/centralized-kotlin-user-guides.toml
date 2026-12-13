@@ -9,6 +9,7 @@ status = "hypothesized"
 confidence = 0.91
 capability = "Ability for users to find task-oriented documentation independently of source API pages."
 threat = "Guides scattered among code, generated output, and ad hoc notes become difficult to discover and update."
+threat_case_of = ["comprehensibility/place"]
 expectation = "The application will accumulate more user-visible workflows beyond symbol-level API contracts."
 strategy = "Maintain end-user documentation under docs and integrate it with the Dokka documentation workflow."
 evidence = [{ type = "review", description = "User-facing guides live under docs, are linked from the generated documentation entry point, and cover current supported workflows.", required = true }]

@@ -9,6 +9,7 @@ status = "hypothesized"
 confidence = 0.99
 capability = "Callers rely on nonmutation being explicit."
 threat = "Missing or removed const permits hidden mutation."
+threat_case_of = ["comprehensibility/dependence"]
 expectation = "Objects will be shared across more paths."
 strategy = "Mark nonmutating state, inputs, and members const."
 evidence = [{ type = "gate", description = "Const objects support all nonmutating operations without casts.", required = true }]

@@ -9,6 +9,7 @@ status = "hypothesized"
 confidence = 0.99
 capability = "Callers can distinguish expected domain failures and handle them according to the contract."
 threat = "Generic exceptions erase failure meaning and force callers to catch unrelated faults together."
+threat_case_of = ["comprehensibility/failure"]
 expectation = "Domain operations will gain multiple recoverable failure modes as requirements grow."
 strategy = "Raise specific custom exception classes for domain errors and document them in public docstrings."
 evidence = [{ type = "api_review", description = "Expected domain failures have dedicated exception types, documented raise conditions, and caller tests for relevant handling.", required = true }]

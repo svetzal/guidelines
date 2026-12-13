@@ -9,6 +9,7 @@ status = "hypothesized"
 confidence = 0.98
 capability = "The codebase retains mechanically enforceable consistency and catches configured quality defects before integration."
 threat = "Accumulated warnings, formatting drift, and blanket suppressions normalize violations and obscure new problems."
+threat_case_of = ["comprehensibility/signal"]
 expectation = "Many contributors and automated changes will otherwise apply inconsistent local conventions."
 strategy = "Run the configured ESLint or Biome checks with zero warnings, apply the formatter, and document any indispensable scoped suppression."
 evidence = [{ type = "gate", description = "The configured linter exits with zero warnings, the formatter check reports no changes, and every disable directive has a local explanatory comment.", required = true }]

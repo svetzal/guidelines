@@ -9,6 +9,7 @@ status = "hypothesized"
 confidence = 0.96
 capability = "A failure can be diagnosed at its handling boundary without reproducing it or losing its original cause."
 threat = "Errors are swallowed, flattened, or reworded without operation, input, or causal context."
+threat_case_of = ["comprehensibility/failure"]
 expectation = "Failures will cross abstraction boundaries and be investigated far from where they originated."
 strategy = "Add boundary-relevant context while retaining stable error identity and the original cause."
 evidence = [{ type = "failure_test", description = "Representative failures expose both actionable boundary context and their underlying cause or identity.", required = true }]

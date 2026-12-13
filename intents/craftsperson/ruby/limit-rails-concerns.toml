@@ -9,6 +9,7 @@ status = "hypothesized"
 confidence = 0.99
 capability = "Ability to find model and controller behavior without following diffuse mixin chains"
 threat = "Convenience concerns hide responsibilities and couple unrelated classes through shared modules"
+threat_case_of = ["comprehensibility/dependence"]
 expectation = "Repeated-looking Rails code will create pressure to extract mixins"
 strategy = "Use concerns sparingly, only for truly shared behavior, and prefer explicit composition"
 evidence = [{ type = "review", description = "Each concern serves multiple consumers with the same reason to change and does not hide required collaborator state", required = true }]

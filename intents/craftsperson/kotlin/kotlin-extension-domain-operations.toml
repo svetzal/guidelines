@@ -9,6 +9,7 @@ status = "hypothesized"
 confidence = 0.94
 capability = "Ability to expose cohesive domain operations without expanding or wrapping the owned type."
 threat = "Utility objects and scattered helpers make domain behavior difficult to discover and compose."
+threat_case_of = ["comprehensibility/place"]
 expectation = "Domain behavior will accumulate around both owned types and types that cannot be modified."
 strategy = "Use focused extension functions for domain operations and clean API design."
 evidence = [{ type = "review", description = "Operations that conceptually enrich a type are discoverable as narrowly scoped extensions rather than unrelated utility methods.", required = true }]

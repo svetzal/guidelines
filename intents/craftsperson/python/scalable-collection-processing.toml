@@ -9,6 +9,7 @@ status = "hypothesized"
 confidence = 0.96
 capability = "Collection transformations remain both understandable and memory-efficient at their expected scale."
 threat = "Over-nested comprehensions obscure logic while eager materialization exhausts memory on large inputs."
+threat_case_of = ["comprehensibility/flow"]
 expectation = "Data volumes and transformation complexity will grow independently."
 strategy = "Use simple comprehensions for clear transformations, generators for large streams, specialized dict and set comprehensions where appropriate, and loops beyond two nesting levels."
 evidence = [{ type = "review", description = "No comprehension exceeds two nesting levels, and a scale test or inspection confirms large pipelines are consumed lazily rather than fully materialized.", required = true }]

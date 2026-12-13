@@ -1,0 +1,38 @@
+kind = "threat"
+text = "Warnings accumulate until they hide new defects and normalize bypassing automated feedback."
+case_of = ["comprehensibility/signal"]
+
+[[reworded]]
+intent = "craftsperson/resolve-static-analysis-findings"
+was = "Warnings accumulate until they hide new defects and normalize bypassing automated feedback."
+as = "Warnings accumulate until they hide new defects and normalize bypassing automated feedback."
+
+[[reworded]]
+intent = "craftsperson/cpp-qt/enforce-zero-static-analysis-warnings"
+was = "Warning backlogs hide new defects."
+as = "Warnings accumulate until they hide new defects and normalize bypassing automated feedback."
+
+[[reworded]]
+intent = "craftsperson/python/uv/enforce-zero-ruff-warnings"
+was = "A warning backlog hides new defects and makes the lint signal easy to ignore."
+as = "Warnings accumulate until they hide new defects and normalize bypassing automated feedback."
+
+[[reworded]]
+intent = "craftsperson/typescript/require-zero-lint-warnings"
+was = "Tolerated warnings become background noise that hides new defects and normalizes exceptions"
+as = "Warnings accumulate until they hide new defects and normalize bypassing automated feedback."
+
+[[reworded]]
+intent = "craftsperson/csharp/enforce-warning-free-builds"
+was = "Accumulated warnings normalize ignored diagnostics and conceal newly introduced risks in background noise."
+as = "Warnings accumulate until they hide new defects and normalize bypassing automated feedback."
+
+[[reworded]]
+intent = "craftsperson/kotlin/zero-detekt-warning-gate"
+was = "Ignored Detekt warnings normalize debt and conceal newly introduced problems in an ever-growing baseline."
+as = "Warnings accumulate until they hide new defects and normalize bypassing automated feedback."
+
+[[reworded]]
+intent = "craftsperson/rust/enforce-zero-curated-warnings"
+was = "Accepted warnings normalize degradation until important diagnostics are lost in a large baseline."
+as = "Warnings accumulate until they hide new defects and normalize bypassing automated feedback."

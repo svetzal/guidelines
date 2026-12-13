@@ -9,6 +9,7 @@ status = "hypothesized"
 confidence = 0.97
 capability = "Sequential operations stop at the first failure while preserving an explicit success path."
 threat = "Nested case expressions obscure error propagation and allow later steps to run after failed prerequisites."
+threat_case_of = ["comprehensibility/flow"]
 expectation = "Business operations will combine increasing numbers of validation, lookup, and external calls."
 strategy = "Use with to match each successful step and return unmatched error values to the caller."
 evidence = [{ type = "test", description = "Tests force failure at each step, observe the original error result, and prove subsequent steps are not invoked.", required = true }]

@@ -9,6 +9,7 @@ status = "hypothesized"
 confidence = 0.9
 capability = "A family of input-output examples can expand without duplicating test procedure."
 threat = "Copy-pasted tests for equivalent cases drift and hide the common behavioral rule."
+threat_case_of = ["comprehensibility/test"]
 expectation = "Boundary values and representative examples will grow as requirements are clarified."
 strategy = "Use pytest parametrization when cases share the same setup, action, and assertion."
 evidence = [

@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
     paths:
+      - "claims/**"
       - "intents/**"
       - "site/**"
       - ".github/workflows/pages.yml"

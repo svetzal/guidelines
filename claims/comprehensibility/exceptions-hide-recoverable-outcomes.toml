@@ -1,0 +1,18 @@
+kind = "threat"
+text = "Exceptions hide recoverable outcomes from signatures and encourage accidental non-handling"
+case_of = ["comprehensibility/contract"]
+
+[[reworded]]
+intent = "craftsperson/typescript/model-recoverable-errors-as-results"
+was = "Exceptions hide recoverable outcomes from signatures and encourage accidental non-handling"
+as = "Exceptions hide recoverable outcomes from signatures and encourage accidental non-handling"
+
+[[reworded]]
+intent = "craftsperson/typescript/bun-cli/model-recoverable-failures-explicitly"
+was = "Thrown exceptions hide recoverable outcomes from signatures and allow callers to omit handling."
+as = "Exceptions hide recoverable outcomes from signatures and encourage accidental non-handling"
+
+[[reworded]]
+intent = "craftsperson/kotlin/typed-kotlin-recoverable-results"
+was = "Exceptions or sentinel values hide recoverable cases from function signatures and allow callers to omit handling."
+as = "Exceptions hide recoverable outcomes from signatures and encourage accidental non-handling"

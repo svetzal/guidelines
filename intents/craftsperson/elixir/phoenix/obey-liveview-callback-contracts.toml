@@ -9,6 +9,7 @@ status = "hypothesized"
 confidence = 0.99
 capability = "LiveView lifecycle and event callbacks return values the runtime can interpret reliably."
 threat = "A structurally plausible but invalid tuple causes cryptic runtime crashes after an event or navigation."
+threat_case_of = ["comprehensibility/failure"]
 expectation = "LiveViews will add callbacks with different reply and navigation semantics."
 strategy = "Return only the documented tuple shapes for mount, handle_event, handle_info, and handle_params."
 evidence = [{ type = "callback_test", description = "Tests invoke every callback branch and the LiveView process remains alive with the expected reply or socket update.", required = true }]

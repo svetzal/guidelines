@@ -9,6 +9,7 @@ status = "hypothesized"
 confidence = 0.95
 capability = "Applications can present unified failures without losing the causal information generated in lower layers."
 threat = "Early conversion into a generic application error destroys context needed for diagnosis or recovery."
+threat_case_of = ["comprehensibility/failure"]
 expectation = "Binary applications need convenient top-level error handling while internal layers remain semantically precise."
 strategy = "Preserve context through core layers and aggregate errors only at an application or process boundary."
 evidence = [{ type = "test", description = "Boundary-level errors retain source chains or structured context from the originating failure.", required = true }]

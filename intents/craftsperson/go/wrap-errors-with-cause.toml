@@ -9,6 +9,7 @@ status = "hypothesized"
 confidence = 0.99
 capability = "Failures remain diagnosable at higher layers while callers can still inspect their underlying causes."
 threat = "Bare propagation lacks operational context, while string replacement destroys the causal error chain."
+threat_case_of = ["comprehensibility/failure"]
 expectation = "Errors will cross multiple package and abstraction boundaries before being logged or handled."
 strategy = "Wrap errors with contextual fmt.Errorf messages using the %w verb."
 evidence = [{ type = "test", description = "Boundary tests verify contextual messages and errors.Is or errors.As still reaches the original cause.", required = true }]

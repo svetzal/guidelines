@@ -1,0 +1,23 @@
+kind = "threat"
+text = "Opaque names, oversized arrangements, and incidental assertions hide what a test protects."
+case_of = ["comprehensibility/test"]
+
+[[reworded]]
+intent = "craftsperson/make-tests-readable-specifications"
+was = "Opaque names, oversized arrangements, and incidental assertions hide what a test protects."
+as = "Opaque names, oversized arrangements, and incidental assertions hide what a test protects."
+
+[[reworded]]
+intent = "craftsperson/python/readable-bdd-specifications"
+was = "Generic test names and noisy phase comments obscure the behavior a failure is meant to specify."
+as = "Opaque names, oversized arrangements, and incidental assertions hide what a test protects."
+
+[[reworded]]
+intent = "craftsperson/python/uv/organize-tests-as-readable-specs"
+was = "Generic test names and dense setup-action-assertion code obscure the contract a failure represents."
+as = "Opaque names, oversized arrangements, and incidental assertions hide what a test protects."
+
+[[reworded]]
+intent = "craftsperson/clojure/readable-test-specifications"
+was = "Opaque names and overcomplicated fixtures conceal what a failure means"
+as = "Opaque names, oversized arrangements, and incidental assertions hide what a test protects."

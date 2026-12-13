@@ -9,6 +9,7 @@ status = "hypothesized"
 confidence = 0.95
 capability = "Collection traversal expresses the data operation without manual indexing or tuple-access hazards."
 threat = "Boilerplate loops obscure intent and invite bounds, increment, or element-selection mistakes."
+threat_case_of = ["comprehensibility/purpose"]
 expectation = "More algorithms will operate over ranges and associative containers."
 strategy = "Prefer range-based loops and structured bindings when manual iterator control is unnecessary."
 evidence = [{ type = "review", description = "Straightforward traversal uses range loops and tuple-like elements use structured bindings unless manual control is justified.", required = true }]

@@ -9,6 +9,7 @@ status = "hypothesized"
 confidence = 0.99
 capability = "Ability for callers to understand a public function's contract without reading its implementation"
 threat = "Undocumented parameters, return values, effects, and relationships become tribal knowledge and drift from behavior"
+threat_case_of = ["comprehensibility/contract"]
 expectation = "Public functions will be used by maintainers who lack the original implementation context"
 strategy = "Maintain comprehensive docstrings describing inputs, return values, purity or side effects, examples, and relevant related functions"
 evidence = [{ type = "static-check", description = "Every public function has a non-empty docstring containing its input and result contract", required = true }, { type = "documentation", description = "Representative public functions include executable or manually verified usage examples and identify side effects when present", required = true }]

@@ -9,6 +9,7 @@ status = "hypothesized"
 confidence = 1.0
 capability = "API consumers can use public Swift contracts correctly without reading their implementation."
 threat = "Undocumented rationale, failure modes, and complex usage force consumers to guess and misuse APIs."
+threat_case_of = ["comprehensibility/contract"]
 expectation = "Public APIs will gain consumers who lack the authors' context and cannot rely on informal explanations."
 strategy = "Give every public API DocC that explains why it exists, documents returned or thrown errors, and includes examples for complex usage."
 evidence = [{ type = "documentation_gate", description = "Public-declaration inspection finds DocC on every symbol, with rationale and error semantics present and a compiling example for each complex API.", required = true }]

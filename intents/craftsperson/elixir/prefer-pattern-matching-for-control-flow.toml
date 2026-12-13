@@ -9,6 +9,7 @@ status = "hypothesized"
 confidence = 0.97
 capability = "Function variants and data-shape assumptions remain explicit at the point of dispatch."
 threat = "Nested conditionals obscure which shapes are accepted and which branch handles each case."
+threat_case_of = ["comprehensibility/flow"]
 expectation = "Domain inputs will gain variants and failure shapes over time."
 strategy = "Match in function heads and use head-pattern base cases for recursion before reaching for conditional bodies."
 evidence = [{ type = "review_observation", description = "Variant dispatch and recursive base cases are visible in function heads unless a conditional has a documented clarity advantage.", required = true }]

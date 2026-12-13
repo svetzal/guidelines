@@ -9,6 +9,7 @@ status = "hypothesized"
 confidence = 0.97
 capability = "Operators can correlate nested service operations and query their context."
 threat = "Flat formatted log messages lose span relationships and encode data in strings that are difficult to search."
+threat_case_of = ["comprehensibility/failure"]
 expectation = "Production systems will need diagnosis across asynchronous and multi-step operations."
 strategy = "Send diagnostic messages, which someone reads later to find out what happened, through the tracing ecosystem rather than raw log or prints, and put their data in named fields. What a command-line program prints for the person who runs it is not a diagnostic message: answers go to standard output and notices to standard error."
 evidence = [

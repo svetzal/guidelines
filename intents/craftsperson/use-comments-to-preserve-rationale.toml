@@ -6,6 +6,7 @@ status = "hypothesized"
 confidence = 0.97
 capability = "A future maintainer can recover why a surprising constraint or choice exists."
 threat = "Comments narrate visible mechanics while non-obvious intent, rejected alternatives, and safety constraints disappear."
+threat_case_of = ["comprehensibility/reason"]
 expectation = "Code structure can explain what executes but cannot always encode the external history or tradeoff that selected it."
 strategy = "Make code explain what it does and reserve comments for why a surprising choice, constraint, workaround, or tradeoff must remain."
 evidence = [{ type = "review", description = "Comments add durable rationale not evident from the code and do not merely translate syntax into prose.", required = true }]

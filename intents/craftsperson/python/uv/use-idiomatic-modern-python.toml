@@ -8,7 +8,7 @@ relations = [
 status = "hypothesized"
 confidence = 0.91
 capability = "Python code remains concise, recognizable, and natural for maintainers who know the language ecosystem."
-threat = "Transplanted patterns and unnecessary ceremony obscure intent and bypass language features that already solve the problem."
+threat = { claim = "comprehensibility/foreign-patterns-obscure-intent" }
 expectation = "The codebase will evolve with Python-literate contributors and modern supported interpreters."
 strategy = "Use duck typing, comprehensions, generators, context managers, decorators, unpacking, protocols, async syntax, and pattern matching where each improves the design, while applying functional techniques pragmatically."
 evidence = [{ type = "review", description = "Changed code uses language-native constructs where they make behavior clearer and avoids ceremonial substitutes without an explicit reason.", required = true }]

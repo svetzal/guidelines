@@ -9,6 +9,7 @@ status = "hypothesized"
 confidence = 0.98
 capability = "Consumers can use a public interface correctly without reading its implementation."
 threat = "Inputs, outputs, failure modes, invariants, and compatibility expectations remain implicit or drift from behavior."
+threat_case_of = ["comprehensibility/contract"]
 expectation = "Public interfaces will be used and changed by people who do not share the implementer's local context."
 strategy = "Document the purpose, accepted inputs, returned outcomes, failures, invariants, and non-obvious rationale at the public boundary."
 evidence = [{ type = "api_review", description = "Each changed public contract documents the information a consumer needs and agrees with executable behavior.", required = true }]

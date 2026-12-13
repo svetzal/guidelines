@@ -9,6 +9,7 @@ status = "hypothesized"
 confidence = 1.0
 capability = "Ability to benefit from Ruby's dynamic facilities without making behavior opaque"
 threat = "Metaprogramming hides method definitions and control flow from readers, tools, and debuggers"
+threat_case_of = ["comprehensibility/flow"]
 expectation = "Ruby's runtime flexibility will continue to make concise metaprogramming tempting"
 strategy = "Use metaprogramming sparingly and only when it significantly improves the public interface"
 evidence = [{ type = "review", description = "Each metaprogrammed construct documents the interface improvement, has behavior coverage, and is simpler for callers than an explicit alternative", required = true }]

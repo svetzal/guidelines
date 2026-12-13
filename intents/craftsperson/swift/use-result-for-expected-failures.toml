@@ -9,6 +9,7 @@ status = "hypothesized"
 confidence = 1.0
 capability = "Callers can see and handle expected domain failure as part of a function's ordinary contract."
 threat = "Throwing expected validation or business outcomes makes routine branches look exceptional and hides their domain type."
+threat_case_of = ["comprehensibility/contract"]
 expectation = "Domain operations will gain multiple expected rejection cases that callers must handle explicitly."
 strategy = "Return Result values with typed domain errors for expected failures."
 evidence = [{ type = "api_review", description = "Functions with expected rejection outcomes expose Result<Success, DomainError>, and tests cover each documented failure case.", required = true }]

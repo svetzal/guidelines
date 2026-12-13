@@ -1,0 +1,23 @@
+kind = "threat"
+text = "Undocumented exports force callers to infer behavior and propagate incorrect assumptions."
+case_of = ["comprehensibility/contract"]
+
+[[reworded]]
+intent = "craftsperson/go/document-exported-api"
+was = "Undocumented exports force callers to infer behavior and propagate incorrect assumptions."
+as = "Undocumented exports force callers to infer behavior and propagate incorrect assumptions."
+
+[[reworded]]
+intent = "craftsperson/cpp-qt/document-public-apis-with-doxygen"
+was = "Undocumented APIs force inference from implementation."
+as = "Undocumented exports force callers to infer behavior and propagate incorrect assumptions."
+
+[[reworded]]
+intent = "craftsperson/java/document-public-api-contracts"
+was = "Undocumented public contracts force callers to infer semantics that can change accidentally."
+as = "Undocumented exports force callers to infer behavior and propagate incorrect assumptions."
+
+[[reworded]]
+intent = "craftsperson/kotlin/documented-kotlin-public-contracts"
+was = "Undocumented public contracts invite incorrect assumptions and make refactoring unsafe."
+as = "Undocumented exports force callers to infer behavior and propagate incorrect assumptions."

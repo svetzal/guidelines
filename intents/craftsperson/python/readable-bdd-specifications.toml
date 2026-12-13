@@ -8,7 +8,7 @@ relations = [
 status = "hypothesized"
 confidence = 0.98
 capability = "Readers can understand component behavior from test names and layout without decoding implementation-oriented labels."
-threat = "Generic test names and noisy phase comments obscure the behavior a failure is meant to specify."
+threat = { claim = "comprehensibility/noisy-tests-hide-what-they-protect" }
 expectation = "The test corpus will become a primary source for understanding established requirements."
 strategy = "Use Describe classes, `should_*` methods, nested behavior groupings, and blank-line Arrange-Act-Assert separation without phase comments."
 evidence = [

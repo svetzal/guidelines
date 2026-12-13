@@ -9,6 +9,7 @@ status = "hypothesized"
 confidence = 0.96
 capability = "Python code remains concise, recognizable, and natural to experienced Python maintainers."
 threat = "Transliterated or lowest-common-denominator code obscures standard Python semantics and accumulates ceremony."
+threat_case_of = ["comprehensibility/purpose"]
 expectation = "The codebase will evolve under contributors who depend on common Python idioms to understand and extend it quickly."
 strategy = "Use appropriate duck typing, comprehensions, generators, context managers, decorators, unpacking, and functional techniques without dogmatism."
 evidence = [{ type = "review", description = "Review finds no hand-built control flow or abstractions where a clearer standard Python idiom directly expresses the same behavior.", required = true }]

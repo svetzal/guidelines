@@ -9,6 +9,7 @@ status = "hypothesized"
 confidence = 0.92
 capability = "Ability to distinguish transport-level failure responses from valid application payloads"
 threat = "Decoding every HTTP response as success data obscures status failures and produces misleading validation errors"
+threat_case_of = ["comprehensibility/failure"]
 expectation = "Remote services will return non-success statuses with bodies that do not match success schemas"
 strategy = "Check response status before parsing the success payload and raise a status-aware API error"
 evidence = [{ type = "test", description = "An HTTP adapter test proves a non-success response becomes an API error carrying its status and is not passed to the success schema", required = true }]

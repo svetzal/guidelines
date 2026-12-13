@@ -8,7 +8,7 @@ relations = [
 status = "hypothesized"
 confidence = 1.0
 capability = "Maintainers can immediately find a module's tests and see when a module lacks specification coverage."
-threat = "A distant tests hierarchy lets code and tests drift and obscures missing module-level coverage."
+threat = { claim = "comprehensibility/distant-tests-drift-from-code" }
 expectation = "The package hierarchy will grow and be reorganized over time."
 strategy = "Place one `module_spec.py` beside each `module.py` and configure pytest to discover `*_spec.py` files."
 evidence = [

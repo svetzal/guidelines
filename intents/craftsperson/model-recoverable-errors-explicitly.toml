@@ -6,6 +6,7 @@ status = "hypothesized"
 confidence = 0.98
 capability = "Callers can distinguish, handle, and test expected failure outcomes without parsing incidental diagnostics."
 threat = "Recoverable failures escape as unchecked exceptions, panics, ambiguous sentinel values, or unstructured strings."
+threat_case_of = ["comprehensibility/contract"]
 expectation = "Invalid input, unavailable dependencies, and ordinary domain rejection will occur during normal operation."
 strategy = "Represent expected failures as explicit domain outcomes with stable identity and preserve unexpected failures for exceptional handling. Catch a failure only where you can recover from it, translate it or report it."
 evidence = [{ type = "contract_test", description = "Public operations expose stable distinguishable failure outcomes and tests cover caller handling.", required = true }]

@@ -9,6 +9,7 @@ status = "hypothesized"
 confidence = 0.93
 capability = "Shell scripts and callers can determine the CLI outcome from its process status."
 threat = "Generic or accidental exit codes make distinct failures indistinguishable and can mislead automation."
+threat_case_of = ["comprehensibility/failure"]
 expectation = "The CLI will be composed into scripts and automated workflows that cannot interpret human-readable messages reliably."
 strategy = "Associate failure categories with deliberate exit codes and propagate them through the top-level CLI boundary."
 evidence = [{ type = "integration_test", description = "Black-box executable tests trigger each documented failure category and assert its process exit code, including propagation of relevant subprocess status.", required = true }]

@@ -1,0 +1,18 @@
+kind = "threat"
+text = "Style drift creates noisy diffs and hides substantive changes."
+case_of = ["comprehensibility/signal"]
+
+[[reworded]]
+intent = "craftsperson/elixir/require-clean-formatting"
+was = "Style drift creates noisy diffs and hides substantive changes."
+as = "Style drift creates noisy diffs and hides substantive changes."
+
+[[reworded]]
+intent = "craftsperson/go/format-and-simplify-go"
+was = "Hand-formatted code and avoidable syntax variations create noisy diffs and obscure substantive changes."
+as = "Style drift creates noisy diffs and hides substantive changes."
+
+[[reworded]]
+intent = "craftsperson/cpp-qt/require-clean-formatting"
+was = "Style variation creates review noise."
+as = "Style drift creates noisy diffs and hides substantive changes."

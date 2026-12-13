@@ -9,6 +9,7 @@ status = "hypothesized"
 confidence = 0.96
 capability = "Ability to trace when Rails model side effects occur"
 threat = "Accumulated callbacks trigger implicit behavior across save lifecycles and create ordering dependencies"
+threat_case_of = ["comprehensibility/dependence", "comprehensibility/flow"]
 expectation = "Models will gain more persistence-related behavior as the application grows"
 strategy = "Limit callbacks to cases where lifecycle coupling is explicit and justified"
 evidence = [{ type = "review", description = "Each added callback documents why lifecycle invocation is required and has tests covering ordering, conditions, and side effects", required = true }]

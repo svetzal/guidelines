@@ -9,6 +9,7 @@ status = "hypothesized"
 confidence = 0.84
 capability = "Program behavior remains traceable through ordinary functions unless compile-time generation is deliberately required."
 threat = "Convenient metaprogramming hides control flow, expands compile-time coupling, and makes tooling or debugging harder."
+threat_case_of = ["comprehensibility/flow"]
 expectation = "Repeated syntax and DSL opportunities will create pressure to introduce macros before their costs are justified."
 strategy = "Use functions and data by default and introduce a macro only for an explicitly approved requirement."
 evidence = [{ type = "diff_review", description = "Every new defmacro is linked to an explicit requirement and explains why a function or data representation cannot satisfy it.", required = true }]

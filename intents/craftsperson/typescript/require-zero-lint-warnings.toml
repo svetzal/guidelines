@@ -8,7 +8,7 @@ relations = [
 status = "hypothesized"
 confidence = 0.99
 capability = "Ability to keep statically detectable quality problems from accumulating"
-threat = "Tolerated warnings become background noise that hides new defects and normalizes exceptions"
+threat = { claim = "comprehensibility/warning-backlog-hides-defects" }
 expectation = "The codebase and lint rules will evolve while many contributors add changes"
 strategy = "Run the configured linter and require a zero-warning result"
 evidence = [{ type = "gate", description = "npm run lint exits successfully and reports zero warnings", required = true }]

@@ -9,6 +9,7 @@ status = "hypothesized"
 confidence = 0.97
 capability = "Ability to present domain-appropriate async errors while retaining diagnostic provenance"
 threat = "Broad catch blocks flatten distinct failures or discard the original exception"
+threat_case_of = ["comprehensibility/failure"]
 expectation = "Network and parsing operations will fail for multiple reasons that require diagnosis"
 strategy = "Preserve already-classified errors and wrap unexpected failures with a domain error whose cause references the original"
 evidence = [{ type = "test", description = "Async failure tests distinguish expected domain errors and verify an unexpected error is reachable through the translated error's cause", required = true }]

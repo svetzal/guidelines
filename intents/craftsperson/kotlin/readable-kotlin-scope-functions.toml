@@ -9,6 +9,7 @@ status = "hypothesized"
 confidence = 0.91
 capability = "Ability to read object setup and nullable control flow without mentally decoding incidental syntax."
 threat = "Interchangeable or nested scope functions obscure receiver identity, return values, and control flow."
+threat_case_of = ["comprehensibility/flow"]
 expectation = "Kotlin code will attract compact idioms as contributors refactor for concision."
 strategy = "Select let, run, apply, also, and with according to their receiver and result semantics, especially in null-handling flows."
 evidence = [{ type = "review", description = "Scope-function uses have an evident receiver and intended return value, with no nesting that obscures control flow.", required = true }]

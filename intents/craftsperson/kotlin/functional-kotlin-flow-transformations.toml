@@ -9,6 +9,7 @@ status = "hypothesized"
 confidence = 0.93
 capability = "Ability to compose asynchronous transformations while retaining Flow cancellation and backpressure semantics."
 threat = "Manual collection and mutable accumulation obscure pipeline behavior and can break cancellation or demand propagation."
+threat_case_of = ["comprehensibility/flow"]
 expectation = "Stream-processing pipelines will add filtering, mapping, and concurrent flattening stages."
 strategy = "Compose Flow pipelines with functional operators such as map, filter, and flatMapMerge."
 evidence = [{ type = "review", description = "Transformation-only stages use Flow operators, and tests verify ordering, concurrency limits, and cancellation where flattening is involved.", required = true }]

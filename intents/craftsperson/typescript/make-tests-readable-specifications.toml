@@ -9,6 +9,7 @@ status = "hypothesized"
 confidence = 0.96
 capability = "Ability for maintainers to infer promised behavior from the test suite"
 threat = "Vague names and custom assertion machinery obscure what a failure means"
+threat_case_of = ["comprehensibility/test"]
 expectation = "Tests will serve as long-lived documentation and debugging evidence"
 strategy = "Use descriptive test names and the test runner's built-in assertions where they express the behavior"
 evidence = [{ type = "review", description = "Each changed test name states the behavior and its failure message identifies the violated expectation without decoding a custom assertion layer", required = true }]

@@ -9,6 +9,7 @@ status = "hypothesized"
 confidence = 0.99
 capability = "Callers distinguish no-value from errors and sentinels."
 threat = "Nulls and magic values make absence implicit."
+threat_case_of = ["comprehensibility/contract"]
 expectation = "Lookups will legitimately find nothing."
 strategy = "Return optional for expected absence."
 evidence = [{ type = "gate", description = "Tests cover engaged and empty results.", required = true }]

@@ -9,6 +9,7 @@ status = "hypothesized"
 confidence = 1.0
 capability = "Callers can distinguish, handle, and understand expected failure modes."
 threat = "Generic or swallowed exceptions erase meaning and can accidentally intercept process-control signals."
+threat_case_of = ["comprehensibility/failure"]
 expectation = "New failure modes and recovery policies will be added as domain behavior expands."
 strategy = "Raise specific exceptions, define custom classes for domain errors, document raised exceptions, and catch only expected exception types."
 evidence = [

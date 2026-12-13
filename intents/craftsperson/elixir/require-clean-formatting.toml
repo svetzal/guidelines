@@ -8,7 +8,7 @@ relations = [
 status = "hypothesized"
 confidence = 0.99
 capability = "Source formatting stays deterministic and does not consume review attention."
-threat = "Style drift creates noisy diffs and hides substantive changes."
+threat = { claim = "comprehensibility/style-drift-hides-changes" }
 expectation = "Many contributors and automated tools will edit the same Elixir code."
 strategy = "Gate completion on mix format --check-formatted under the pinned toolchain."
 evidence = [{ type = "gate", description = "mix format --check-formatted exits successfully in CI for the complete source tree.", required = true }]

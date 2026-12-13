@@ -8,7 +8,7 @@ relations = [
 status = "hypothesized"
 confidence = 0.99
 capability = "Ability to see, supply, and substitute every required collaborator."
-threat = "Field injection, service lookup, or internal construction hides dependencies and complicates testing."
+threat = { claim = "comprehensibility/service-lookup-conceals-requirements" }
 expectation = "Components will gain collaborators and be instantiated in multiple scopes and tests."
 strategy = "Use Hilt constructor injection for dependencies wherever construction permits it."
 evidence = [{ type = "gate", description = "Hilt-managed classes declare injected constructors and contain no avoidable injected mutable fields or service locators.", required = true }]

@@ -9,6 +9,7 @@ status = "hypothesized"
 confidence = 0.99
 capability = "Concurrent Swift code preserves understandable lifetimes, cancellation, and isolation."
 threat = "Completion-handler nesting and unsynchronized shared state obscure control flow and introduce races."
+threat_case_of = ["comprehensibility/flow"]
 expectation = "Applications will perform more overlapping asynchronous work across independently evolving features."
 strategy = "Prefer async/await and TaskGroup for asynchronous flow and actors for shared-state isolation."
 evidence = [{ type = "static_review", description = "New asynchronous APIs use async functions or structured tasks, and mutable state crossing task boundaries is actor-isolated or otherwise proven Sendable-safe.", required = true }]

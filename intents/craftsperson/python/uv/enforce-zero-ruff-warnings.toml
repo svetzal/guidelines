@@ -8,7 +8,7 @@ relations = [
 status = "hypothesized"
 confidence = 0.99
 capability = "Static quality findings remain actionable instead of accumulating as accepted background noise."
-threat = "A warning backlog hides new defects and makes the lint signal easy to ignore."
+threat = { claim = "comprehensibility/warning-backlog-hides-defects" }
 expectation = "The codebase and Ruff rules will evolve, continually producing new opportunities for drift."
 strategy = "Run Ruff checks on source code and require zero warnings before completion."
 evidence = [{ type = "lint_gate", description = "uv run ruff check src exits successfully with no diagnostics.", required = true }]

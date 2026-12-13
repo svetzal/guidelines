@@ -8,7 +8,7 @@ relations = [
 status = "hypothesized"
 confidence = 0.98
 capability = "New compiler and Clippy diagnostics remain visible and actionable instead of accumulating as background noise."
-threat = "Accepted warnings normalize degradation until important diagnostics are lost in a large baseline."
+threat = { claim = "comprehensibility/warning-backlog-hides-defects" }
 expectation = "Compiler and curated lint diagnostics will evolve as the codebase and toolchain change."
 strategy = "Run Clippy for all targets and features with warnings denied after selecting an appropriate lint set."
 evidence = [{ type = "ci_gate", description = "cargo clippy --all-targets --all-features -- -D warnings succeeds.", required = true }]

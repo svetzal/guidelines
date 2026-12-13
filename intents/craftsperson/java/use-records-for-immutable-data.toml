@@ -9,6 +9,7 @@ status = "hypothesized"
 confidence = 0.98
 capability = "Data-only domain values remain immutable, concise, and explicit about their contents."
 threat = "Mutable JavaBean conventions add hidden state transitions and boilerplate that obscure value semantics."
+threat_case_of = ["comprehensibility/dependence"]
 expectation = "More data carriers will be added and maintained by readers who must quickly distinguish values from stateful objects."
 strategy = "Prefer Java records when a type exists to carry immutable data and does not require object identity or mutable lifecycle."
 evidence = [{ type = "static_check", description = "Data-carrier types that do not require mutability are records, and exceptions document the lifecycle or compatibility need.", required = true }]

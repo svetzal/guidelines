@@ -1,0 +1,13 @@
+kind = "threat"
+text = "Service locators, hidden globals, and field injection conceal requirements and bind behavior to runtime containers."
+case_of = ["comprehensibility/dependence"]
+
+[[reworded]]
+intent = "craftsperson/kotlin/constructor-injected-kotlin-boundaries"
+was = "Service locators, hidden globals, and field injection conceal requirements and bind behavior to runtime containers."
+as = "Service locators, hidden globals, and field injection conceal requirements and bind behavior to runtime containers."
+
+[[reworded]]
+intent = "craftsperson/kotlin/android/constructor-injected-dependencies"
+was = "Field injection, service lookup, or internal construction hides dependencies and complicates testing."
+as = "Service locators, hidden globals, and field injection conceal requirements and bind behavior to runtime containers."

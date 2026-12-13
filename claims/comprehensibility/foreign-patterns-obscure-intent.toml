@@ -1,0 +1,18 @@
+kind = "threat"
+text = "Generic or transplanted patterns obscure intent and work against the language's semantics, tooling, and community expectations."
+case_of = ["comprehensibility/purpose"]
+
+[[reworded]]
+intent = "craftsperson/use-language-and-ecosystem-idioms"
+was = "Generic or transplanted patterns obscure intent and work against the language's semantics, tooling, and community expectations."
+as = "Generic or transplanted patterns obscure intent and work against the language's semantics, tooling, and community expectations."
+
+[[reworded]]
+intent = "craftsperson/python/uv/use-idiomatic-modern-python"
+was = "Transplanted patterns and unnecessary ceremony obscure intent and bypass language features that already solve the problem."
+as = "Generic or transplanted patterns obscure intent and work against the language's semantics, tooling, and community expectations."
+
+[[reworded]]
+intent = "craftsperson/kotlin/android/idiomatic-kotlin-expression"
+was = "Java-shaped or bespoke patterns obscure intent and bypass Kotlin's safer modeling features."
+as = "Generic or transplanted patterns obscure intent and work against the language's semantics, tooling, and community expectations."

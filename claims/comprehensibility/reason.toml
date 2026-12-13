@@ -1,0 +1,3 @@
+kind = "threat"
+text = "Nobody can tell why a change or a decision was made."
+case_of = ["comprehensibility/understanding"]

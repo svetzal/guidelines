@@ -9,6 +9,7 @@ status = "hypothesized"
 confidence = 0.98
 capability = "Ability to compose, test, pass, and inspect abstractions as ordinary runtime values"
 threat = "Unnecessary macros introduce compile-time semantics, hidden evaluation rules, and tooling complexity"
+threat_case_of = ["comprehensibility/flow"]
 expectation = "Convenience abstractions will be proposed as repeated patterns emerge"
 strategy = "Implement abstractions as functions unless the requirement cannot be expressed with function evaluation semantics"
 evidence = [{ type = "review", description = "Every introduced macro documents the evaluation or syntax capability that an ordinary function cannot provide", required = true }]

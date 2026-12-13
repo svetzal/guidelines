@@ -9,6 +9,7 @@ status = "hypothesized"
 confidence = 0.98
 capability = "Concurrent components exchange values through understandable synchronization boundaries."
 threat = "Ad hoc shared mutable memory creates hidden coupling and data races."
+threat_case_of = ["comprehensibility/dependence"]
 expectation = "Independent goroutines will need to coordinate results, work, and lifecycle signals."
 strategy = "Prefer channel communication over shared memory and define clear sending and receiving roles."
 evidence = [{ type = "review", description = "Concurrent paths use channels or explicitly justified synchronization, with identifiable owners for each communication path.", required = true }]
