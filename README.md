@@ -33,20 +33,6 @@ the documentation.
 
 The [design plugin](plugins/design/) contains visual design theory and CLI UX.
 
-The [epilogue-tracker plugin](plugins/epilogue-tracker/) contains [Product
-Experience
-Design](plugins/epilogue-tracker/skills/product-experience-design/SKILL.md).
-Product Experience Design connects Bedrock and Roost’s actual Epilogue Tracker
-models to domain meaning and reusable component compositions, while preserving
-each product’s visual identity. This repository owns its canonical source.
-
-Install it for the configured coding agents from each product repository:
-
-```sh
-cmx source update guidelines
-cmx skill install guidelines:product-experience-design --local
-```
-
 ## Why This Exists
 
 AI coding agents are powerful but unconstrained — they'll happily skip tests,

@@ -94,12 +94,6 @@
       "category": "functional"
     },
     {
-      "name": "epilogue-tracker",
-      "description": "Product work grounded in Epilogue Tracker models \u2014 product experience design for Bedrock and Roost",
-      "source": "./plugins/epilogue-tracker",
-      "category": "functional"
-    },
-    {
       "name": "stacey-voice",
       "description": "Stacey Vetzal's writing and presentation voice guides",
       "source": "./plugins/stacey-voice",
