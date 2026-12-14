@@ -5,8 +5,9 @@ The source records predate the graph schema. This deterministic editorial pass
 adds a category, topical tags, and a `specializes` relationship while preserving
 all substantive record content and code examples.
 
-A record that already names a generalized intent keeps it: the parent is an
-editorial decision owned by the record. The rules below only suggest a parent
+A record that already names a broader intent keeps it: the parent is an
+editorial decision owned by the record. The parent may be another ecosystem
+record, such as the Elixir one that a Phoenix record narrows. The rules below only suggest a parent
 for a record that has none, and the category and shared tags follow the parent.
 """
 
@@ -140,14 +141,20 @@ def collection_tag(path: Path) -> list[str]:
     return parts
 
 
-def central_metadata() -> tuple[dict[str, str], dict[str, list[str]]]:
+def key(path: Path) -> str:
+    """The record's key below the collection, such as ``elixir/use-tasks``."""
+    return path.relative_to(CENTRAL).with_suffix("").as_posix()
+
+
+def parent_metadata() -> tuple[dict[str, str], dict[str, list[str]]]:
+    """The category and tags of every record, general or not, by key."""
     categories: dict[str, str] = {}
     tags: dict[str, list[str]] = {}
-    for path in CENTRAL.glob("*.toml"):
+    for path in CENTRAL.rglob("*.toml"):
         with path.open("rb") as handle:
             record = tomllib.load(handle)
-        categories[path.stem] = record["category"]
-        tags[path.stem] = record.get("tags", [])
+        categories[key(path)] = record["category"]
+        tags[key(path)] = record.get("tags", [])
     return categories, tags
 
 
@@ -164,7 +171,10 @@ def choose_parent(slug: str, title: str, context: str, parents: set[str]) -> str
 
 
 def recorded_parent(record: dict, path: Path, parents: set[str]) -> str | None:
-    """The generalized intent the record names, or None when it names none."""
+    """The broader intent the record names, or None when it names none.
+
+    It is a generalized intent, or one of an ecosystem that this one builds on.
+    """
     targets = [
         relation["target"]
         for relation in record.get("relations", [])
@@ -174,7 +184,7 @@ def recorded_parent(record: dict, path: Path, parents: set[str]) -> str | None:
         return None
     parent = targets[0].removeprefix("craftsperson/")
     if len(targets) > 1 or parent not in parents:
-        raise ValueError(f"{path} must specialize exactly one generalized intent, found {targets}")
+        raise ValueError(f"{path} must specialize exactly one broader intent, found {targets}")
     return parent
 
 
@@ -196,8 +206,9 @@ def classify(
             record.get("strategy", ""),
         )
     ).lower().replace("-", " ")
-    recorded = recorded_parent(record, path, set(categories))
-    parent = recorded or choose_parent(path.stem, title, context, set(categories))
+    recorded = recorded_parent(record, path, set(categories) - {key(path)})
+    general = {parent for parent in categories if "/" not in parent}
+    parent = recorded or choose_parent(path.stem, title, context, general)
     tags = collection_tag(path)
     for pattern, tag in TOOL_PATTERNS:
         if re.search(pattern, title) and tag not in tags:
@@ -246,7 +257,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="report whether enrichment would change files")
     args = parser.parse_args()
-    categories, parent_tags = central_metadata()
+    categories, parent_tags = parent_metadata()
     changed = 0
     for path in sorted(CENTRAL.rglob("*.toml")):
         if path.parent == CENTRAL:

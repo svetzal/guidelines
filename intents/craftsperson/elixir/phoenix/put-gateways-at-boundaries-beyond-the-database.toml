@@ -1,0 +1,20 @@
+id = "guidelines.intent.put-gateways-at-boundaries-beyond-the-database"
+title = "Put Phoenix gateways at boundaries beyond the app's own database"
+category = "architecture"
+tags = ["elixir", "phoenix", "testing", "persistence", "gateways", "external-systems"]
+relations = [
+  { type = "specializes", target = "craftsperson/elixir/put-gateways-at-external-boundaries" },
+]
+status = "hypothesized"
+confidence = 0.97
+capability = "Outside systems can be replaced in tests and changed later, while contexts keep the full use of Ecto."
+threat = "A gateway around the application's own repository repeats the Ecto API, hides its queries and transactions, and lets tests pass against a mock that does not enforce constraints."
+expectation = "Outside services will fail and change on their own schedule, but the application's own database will change together with its code and be available to every test."
+strategy = "Let contexts call the application's own Ecto repository directly, and test them against the real test database. Do not wrap the repository in a behaviour or mock it. Wrap every other external interaction, such as an HTTP API, a mail provider, a file store or a database that another system owns, in a thin behaviour-backed gateway. Mock only those behaviours, with Mox."
+evidence = [
+  { type = "architecture_review", description = "Contexts call the application's own repository directly. Every other external system is reached through a gateway behaviour that the application owns.", required = true },
+  { type = "test_review", description = "Mox mocks stand in for gateway behaviours only. No test replaces the application's own repository.", required = true },
+]
+tradeoff = "Contexts depend on Ecto and on the database, so moving to another persistence library means changing them."
+scope = { project = "guidelines", paths = ["plugins/elixir-ecosystem/agents/elixir-phoenix-craftsperson.md"] }
+sources = [{ type = "document", ref = "plugins/elixir-ecosystem/agents/elixir-phoenix-craftsperson.md#code-structure--patterns", summary = "Puts external interactions behind gateway behaviours and makes the application's own database the exception.", confidence = 1.0 }]

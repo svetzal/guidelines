@@ -1,0 +1,20 @@
+id = "guidelines.intent.put-rails-gateways-at-boundaries-beyond-the-database"
+title = "Put Rails gateways at boundaries beyond the app's own database"
+category = "architecture"
+tags = ["ruby", "testing", "persistence", "gateways", "external-systems", "dependency-inversion"]
+relations = [
+  { type = "specializes", target = "craftsperson/put-gateways-at-external-boundaries" },
+]
+status = "hypothesized"
+confidence = 0.97
+capability = "Outside systems can be replaced in tests and changed later, while the application keeps the full use of Active Record."
+threat = "A gateway around the application's own database repeats the Active Record API, hides its queries and transactions, and lets tests pass against a stub that does not enforce constraints."
+expectation = "Outside services will fail and change on their own schedule, but the application's own database will change together with its code and be available to every test."
+strategy = "In a Rails application, use Active Record directly for the application's own database, and test against the real test database. Do not wrap Active Record in a gateway or stub it. Route every other external interaction, such as an HTTP API, a payment provider, a file store or a database that another system owns, through a thin gateway class. Pass the gateway in instead of constructing it where it is used, and replace only gateways in tests."
+evidence = [
+  { type = "architecture_review", description = "Application code uses Active Record directly for its own database. Every other external system is reached through a gateway class that the application owns.", required = true },
+  { type = "test_review", description = "Test doubles stand in for gateway classes only. No test replaces Active Record.", required = true },
+]
+tradeoff = "Domain code depends on Active Record and on the database, so moving to another persistence library means changing it."
+scope = { project = "guidelines", paths = ["plugins/ruby-ecosystem/agents/ruby-craftsperson.md"] }
+sources = [{ type = "document", ref = "plugins/ruby-ecosystem/agents/ruby-craftsperson.md#additional-principles", summary = "Puts external interactions behind gateway classes and makes a Rails application's own database the exception.", confidence = 1.0 }]
