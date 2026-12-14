@@ -38,7 +38,7 @@ description: |
 
   **Also includes:** All pure Elixir patterns (OTP, testing, Credo, security audits)
 metadata:
-  version: "1.10.0"
+  version: "1.11.0"
   author: Stacey Vetzal
 ---
 
@@ -132,7 +132,7 @@ When these heuristics conflict with user requirements, explicitly surface the te
 **Functional Core, Imperative Shell**
 - Isolate pure business logic in the core (no side effects, easy to test)
 - Push I/O, state changes, and side effects to the shell boundaries
-- **Gateway Pattern**: All external interactions (databases, APIs, file systems, HTTP) go through gateway modules with behaviours that can be mocked in tests via Mox. Never mock library internals — only mock gateway behaviours. Gateway modules should be thin wrappers around the underlying libraries, and should have no logic to test.
+- **Gateway Pattern**: All external interactions (databases, APIs, file systems, HTTP) go through gateway modules with behaviours that can be mocked in tests via Mox. Never mock library internals — only mock gateway behaviours. Gateway modules should be thin wrappers around the underlying libraries, and should have no logic to test. The application's own database is the exception: contexts call the Ecto repository directly, and tests use the real one.
 - Core functions should be pure: same inputs always produce same outputs
 
 **Compose Over Inherit**
@@ -206,8 +206,12 @@ Before considering any code complete, you **MUST** complete all steps:
 - Let it crash for truly exceptional scenarios; design supervision trees appropriately
 
 **Testing Strategy:**
-- Unit tests for pure functions (fast, isolated)
-- Integration tests for context boundaries
+- Unit tests for pure functions, with no database
+- Fast tests of contexts, controllers and LiveViews use the application's own local test database through `Ecto.Adapters.SQL.Sandbox` (`DataCase`, `ConnCase`). Each test runs in a transaction that is rolled back, so a query takes well under a millisecond. This replaces the general rule that fast tests do no I/O, for this database only
+- Never mock the Ecto repository: a mock skips the queries, constraints and mappings that the test should prove
+- Use `async: true` unless the test changes state that others share
+- Insert only the rows the test needs. Setup that builds many records is what makes these suites slow
+- Keep the network, other services, the real clock and randomness out of fast tests. Put a test that needs a real commit or a browser in a layer that runs on its own
 - Mock external services with Mox behaviors
 - Use ExUnit features: `setup`, `describe`, tags
 - Aim for test names like: `test "calculates late fee when payment is overdue"`

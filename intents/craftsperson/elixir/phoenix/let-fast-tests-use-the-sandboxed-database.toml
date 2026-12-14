@@ -1,0 +1,20 @@
+id = "guidelines.intent.let-fast-tests-use-the-sandboxed-database"
+title = "Let fast Phoenix tests use the sandboxed database"
+category = "testing"
+tags = ["elixir", "phoenix", "concurrency", "testing", "persistence", "test-strategy"]
+relations = [
+  { type = "specializes", target = "craftsperson/use-purpose-specific-test-layers" },
+]
+status = "hypothesized"
+confidence = 0.97
+capability = "Fast tests prove that contexts, changesets, constraints and queries work together, and the whole suite still runs on every change."
+threat = "A ban on all I/O in fast tests puts mocks in place of the repository, so the tests pass while the queries, constraints and mappings they skip are broken."
+expectation = "Most behavior of a Phoenix application will read or write its own database, and a local query in the sandbox will keep taking well under a millisecond."
+strategy = "Let the fast tests of contexts, controllers and LiveViews use the application's own local test database. Run each test in an Ecto SQL sandbox transaction that is rolled back, with `async: true` unless the test changes state that others share. Do not mock the repository. Keep decisions that need no data in pure functions, and test those without a database. Keep every other effect out of the fast tests: the network, other services, the real clock and randomness. Put a test that needs a real commit or a browser in a layer that runs on its own."
+evidence = [
+  { type = "test_strategy_review", description = "Tests of code that uses the repository run against the sandboxed test database, not against a mock of the repository. Tests of pure decisions use no database. No fast test reaches the network, another service, the real clock or randomness.", required = true },
+  { type = "review", description = "Repeated runs of the fast tests, in any order, give the same result and leave no rows behind.", required = true },
+]
+tradeoff = "The fast tests need a running, migrated database, and each inserted row adds time, so setup that builds many records makes the suite slow."
+scope = { project = "guidelines", paths = ["plugins/elixir-ecosystem/agents/elixir-phoenix-craftsperson.md"] }
+sources = [{ type = "document", ref = "plugins/elixir-ecosystem/agents/elixir-phoenix-craftsperson.md#code-structure--patterns", summary = "Lets fast tests use the application's own database through the Ecto SQL sandbox and forbids a mock of the repository.", confidence = 1.0 }]

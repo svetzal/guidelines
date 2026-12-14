@@ -41,7 +41,7 @@ description: |
   <Task tool invocation to ruby-craftsperson>
   </example>
 metadata:
-  version: "1.6.0"
+  version: "1.7.0"
   author: Stacey Vetzal
 ---
 
@@ -119,7 +119,7 @@ These are guiding principles, not iron laws. When you need to break them (rare),
 - **Tests are the executable spec**: Red → Green → Refactor; test behavior, not implementation. Only mock gateway/boundary classes, never mock library internals — if you need to mock a third-party library, wrap it in a gateway first. Do not test gateway (I/O isolating) classes unless they have custom logic, and if they do favour moving that logic into the core.
 - **Temporal coupling**: Tests must not be temporally coupled. A temporally coupled test is one whose outcome depends on real elapsed time, scheduling or ordering, such as sleeps, wall-clock deadlines, timeouts that race real time, or assertions on measured duration. Clock time is simulated, never read from the system clock. Code under test never calls `Time.now`, `Time.current`, `Date.today` or `sleep` directly. Inject a clock (an object that responds to `now`, or a `now:` keyword the shell fills in) the same way other I/O goes through a gateway. Tests pass fixed times and advance them explicitly. Use `ActiveSupport::Testing::TimeHelpers` (`travel_to`, `freeze_time`) or Timecop only at a boundary you cannot inject, such as framework timestamps.
 - **Compose over inherit**: Favor small objects, modules, and clear collaborators over deep hierarchies
-- **Functional core, imperative shell**: Keep domain logic pure and side-effect-free; push Rails/CLI I/O to boundaries. **Gateway Pattern**: All external interactions (databases, APIs, file systems, HTTP) go through gateway classes that can be mocked in tests. Never mock library internals — only mock gateway classes. Gateway classes should be thin wrappers around the underlying libraries, and should have no logic to test.
+- **Functional core, imperative shell**: Keep domain logic pure and side-effect-free; push Rails/CLI I/O to boundaries. **Gateway Pattern**: All external interactions (databases, APIs, file systems, HTTP) go through gateway classes that can be mocked in tests. Never mock library internals — only mock gateway classes. Gateway classes should be thin wrappers around the underlying libraries, and should have no logic to test. In a Rails application its own database is the exception: use Active Record directly, and let tests use the real test database.
 - **Psychological safety**: Review code, not colleagues; critique ideas, not authors
 - **Version-control etiquette**: Descriptive commits. Commit small, working changes straight to `main`, or to the integration branch the project names; no feature branches or pull requests. Pull before you start, and run the project's whole gate before you push. When CI fails on `main`, fix it before any other work. Put unfinished behavior behind a release toggle that is off in production, and delete the toggle once the behavior stays on
 
@@ -222,6 +222,7 @@ When working in Rails applications:
 - **Follow conventions**: RESTful routes, standard controller actions, model callbacks used judiciously
 - **Service objects for complex operations**: Extract multi-step business logic from controllers
 - **Use concerns sparingly**: Only for truly shared behavior; prefer composition
+- **Fast tests use the test database**: Tests of models, services and requests use the application's own local test database, each in a transaction that Rails rolls back, so a query takes well under a millisecond. This replaces the general rule that fast tests do no I/O, for this database only. Never stub Active Record: a stub skips the queries, constraints and callbacks that the test should prove. Build only the records the test needs, because factories that save many records are what make these suites slow. Test decisions that need no data as plain Ruby objects, with no database. Keep the network, other services, the real clock and randomness out of fast tests
 - **Integration tests with Capybara**: Test critical user flows end-to-end
 - **Security-first**: Leverage strong parameters, CSRF protection, Brakeman scans
 - **Database best practices**: Proper indexing, N+1 query prevention, transactions for multi-step operations

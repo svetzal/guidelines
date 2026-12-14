@@ -1,0 +1,20 @@
+id = "guidelines.intent.let-fast-rails-tests-use-the-test-database"
+title = "Let fast Rails tests use the test database"
+category = "testing"
+tags = ["ruby", "testing", "persistence", "build-and-delivery", "test-strategy", "test-pyramid"]
+relations = [
+  { type = "specializes", target = "craftsperson/use-purpose-specific-test-layers" },
+]
+status = "hypothesized"
+confidence = 0.97
+capability = "Fast tests prove that models, validations, scopes and constraints work together, and the whole suite still runs on every change."
+threat = "A ban on all I/O in fast tests puts stubs in place of Active Record, so the tests pass while the queries, constraints and callbacks they skip are broken."
+expectation = "Most behavior of a Rails application will read or write its own database, and a local query in a test transaction will keep taking well under a millisecond."
+strategy = "In a Rails application, let the fast tests of models, services and requests use the application's own local test database. Run each test in a transaction that is rolled back, which Rails does by default. Do not stub Active Record. Build only the records that the test needs. Keep decisions that need no data in plain Ruby objects, and test those without a database. Keep every other effect out of the fast tests: the network, other services, the real clock and randomness. Put a test that needs a real commit or a browser in a layer that runs on its own."
+evidence = [
+  { type = "test_strategy_review", description = "Tests of code that uses Active Record run against the test database in a transaction, not against stubs of Active Record. Tests of pure decisions use no database. No fast test reaches the network, another service, the real clock or randomness.", required = true },
+  { type = "review", description = "Repeated runs of the fast tests, in any order, give the same result and leave no rows behind.", required = true },
+]
+tradeoff = "The fast tests need a running database with the current schema, and each saved record adds time, so factories that build many records make the suite slow."
+scope = { project = "guidelines", paths = ["plugins/ruby-ecosystem/agents/ruby-craftsperson.md"] }
+sources = [{ type = "document", ref = "plugins/ruby-ecosystem/agents/ruby-craftsperson.md#rails-specific-guidance", summary = "Lets fast Rails tests use the application's own test database in a transaction and forbids stubs of Active Record.", confidence = 1.0 }]
