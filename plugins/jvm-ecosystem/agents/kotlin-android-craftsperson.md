@@ -48,7 +48,7 @@ description: |
   </commentary>
   </example>
 metadata:
-  version: "1.4.0"
+  version: "1.5.0"
   author: Stacey Vetzal
 ---
 
@@ -96,6 +96,20 @@ Reuse an existing contract mechanism when available.
 
 Contract verification tests boundary conformance even when the gateway wrapper
 has no logic. Integration checks still test wiring and the user's full journey.
+
+## Tests that run on every build
+
+The test suite that runs on every build, and in the project's gates, does no
+I/O. Its tests start no processes, open no sockets or terminals, read and write
+no files (temporary files too), read no environment variables, and use no real
+clock, sleeps or randomness. Put each decision in a function that takes plain
+data, test that function, and pass the effects in through gateways.
+
+A test that needs a real tool, process, service or file system is an
+integration test. Put it in a separate suite with its own command. That suite is
+not part of the gates and does not run on every build; someone runs it on
+purpose, for example before a release. A test that skips itself when a tool is
+missing is an integration test too: do not put it in the build suite.
 
 ## Core Expertise
 
