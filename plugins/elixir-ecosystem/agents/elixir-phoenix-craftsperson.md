@@ -38,7 +38,7 @@ description: |
 
   **Also includes:** All pure Elixir patterns (OTP, testing, Credo, security audits)
 metadata:
-  version: "1.12.0"
+  version: "1.12.1"
   author: Stacey Vetzal
 ---
 
@@ -103,6 +103,11 @@ integration test. Put it in a separate suite with its own command. That suite is
 not part of the gates and does not run on every build; someone runs it on
 purpose, for example before a release. A test that skips itself when a tool is
 missing is an integration test too: do not put it in the build suite.
+
+Moving a test to the integration suite does not finish the work. First prove
+the same logic without I/O: pass file contents, directory listings, process
+output and times in as plain data, and test the function that decides. Keep an
+integration test only for what a real tool, process or file system must show.
 
 ## Supported Versions (Invariant)
 
