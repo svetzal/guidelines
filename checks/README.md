@@ -145,6 +145,12 @@ With `null`:
 - `locations` is empty. A location points at an observation to act on, and there
   is none.
 - `signals` holds the raw facts, as for any verdict.
+- `to_judge` is optional. It lists places that are not faults and that only a person
+  can settle, such as a call that makes an atom of a value whose origin the code does
+  not show. Each item has a `text` and one or more `locations`. `evidence` says the same
+  in words, because only `evidence` is recorded. A verifier shows these places, and never
+  counts them as violations. Leave the key out when there are none, and from any
+  verdict that is not `null`.
 
 A verifier must not count `null` as held or as a violation. A validator answers
 `true` only when what it reads is the whole of what the intent asks.

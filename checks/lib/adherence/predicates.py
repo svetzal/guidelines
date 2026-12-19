@@ -426,20 +426,27 @@ def result(followed, signals, evidence, locations=None):
     }
 
 
-def unproven(signals, evidence):
+def unproven(signals, evidence, to_judge=()):
     """The verdict of a check that looked for faults and found none.
 
     Such a check can refute an intent and cannot show that it is held, so
     `followed` is null rather than true. `evidence` says what was found and what
     a check cannot judge. There is no fault, so there is no location.
+
+    `to_judge` names places that are not faults, and that only a person can settle.
+    Each has a `text` and the `locations` it is about. The key is left out when there
+    are none.
     """
-    return {
+    verdict = {
         "applicable": True,
         "followed": None,
         "signals": signals,
         "evidence": evidence,
         "locations": [],
     }
+    if to_judge:
+        verdict["to_judge"] = list(to_judge)
+    return verdict
 
 
 def not_applicable(signals, evidence, locations=None):
@@ -478,7 +485,9 @@ def location(path, line=None):
 
 def location_from_label(label):
     """The location behind a `path:line` label such as `RustModule.label` builds."""
-    path, _, line = label.rpartition(":")
+    path, colon, line = label.rpartition(":")
+    if not colon:
+        return location(label)
     return location(path, int(line) if line.isdigit() else None)
 
 

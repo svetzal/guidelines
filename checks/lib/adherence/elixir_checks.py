@@ -14,11 +14,38 @@ def note_unread_files(verdict, workspace):
     unread = workspace.parse_errors()
     if unread:
         verdict["signals"]["files_that_cannot_be_parsed"] = unread
-        verdict["evidence"].append(
-            f"{len(unread)} file(s) cannot be parsed, and this says nothing about them: "
-            f"{places(unread)}"
-        )
+        what = "file(s) cannot be parsed, and this says nothing about them"
+        verdict["evidence"].append(f"{len(unread)} {what}: {places(unread)}")
+        if verdict["applicable"] and verdict["followed"] is None:
+            verdict.setdefault("to_judge", []).append(question(unread, what))
     return verdict
+
+
+def question(found, what):
+    """Places that are not faults, and that a person has to look at to tell."""
+    return {
+        "text": f"{len(found)} {what}",
+        "locations": [location_from_label(one["where"]) for one in found],
+    }
+
+
+def no_fault(signals, looked_at, limit, questions=()):
+    """The verdict of a check that found no fault.
+
+    `looked_at` says what was found and `limit` what a check cannot judge. Each of
+    `questions` is a list of places, what they do, and what a reader has to decide
+    about them. One without places is left out.
+    """
+    asked = [(found, what, ask) for found, what, ask in questions if found]
+    return unproven(
+        signals,
+        [
+            looked_at,
+            *(f"{len(found)} {what}, at {places(found)}. {ask}" for found, what, ask in asked),
+            limit,
+        ],
+        [question(found, f"{what}. {ask}") for found, what, ask in asked],
+    )
 
 
 def refuted(signals, evidence, findings):
@@ -77,17 +104,19 @@ def check_failures_are_named(workspace, config):
             ],
             vague,
         )
-    evidence = [f"none of the {tests} test(s) accepts just any failure"]
-    if refusals:
-        evidence.append(
-            f"{len(refusals)} assertion(s) expect an ArgumentError and do not say what its "
-            "message is, which a reader has to judge."
-        )
-    evidence.append(
+    return no_fault(
+        signals,
+        f"none of the {tests} test(s) accepts just any failure",
         "A check cannot tell which edge cases and failures matter here, or whether a test "
-        "covers them."
+        "covers them.",
+        [
+            (
+                refusals,
+                "assertion(s) expect an ArgumentError and do not say what its message is",
+                "Whether another mistake could raise one too is for a reader to judge.",
+            )
+        ],
     )
-    return unproven(signals, evidence)
 
 
 def check_tests_wait_for_signals(workspace, config):
@@ -113,17 +142,18 @@ def check_tests_wait_for_signals(workspace, config):
         )
     if evidence:
         return refuted(signals, evidence, waits.fixed + waits.process_polls)
-    evidence.append("no test waits for a fixed time or polls the state of a process")
-    if waits.other_polls:
-        evidence.append(
-            f"{len(waits.other_polls)} loop(s) sleep between looks at something else, at "
-            f"{places(waits.other_polls)}. A check cannot tell whether that has a signal to "
-            "wait for."
-        )
-    evidence.append(
-        "A check cannot tell whether each test waits for the signal that its assertion needs."
+    return no_fault(
+        signals,
+        "no test waits for a fixed time or polls the state of a process",
+        "A check cannot tell whether each test waits for the signal that its assertion needs.",
+        [
+            (
+                waits.other_polls,
+                "loop(s) in tests sleep between looks at something else",
+                "Whether that has a signal to wait for is for a reader to judge.",
+            )
+        ],
     )
-    return unproven(signals, evidence)
 
 
 def places(findings):
@@ -140,14 +170,18 @@ def check_no_outside_code_is_run(workspace, config):
         return refuted(
             sink_signals(sinks, "evaluations"), evidence + ways_in(sinks.outside), sinks.outside
         )
-    evidence = [sinks_found(sinks, "run text or files as code")]
-    if sinks.unknown:
-        evidence.append(
-            f"{len(sinks.unknown)} call(s) run something whose origin the code does not show, at "
-            f"{places(sinks.unknown)}. Whether somebody else can write it is for a reader to judge."
-        )
-    evidence.append("A check cannot see what a package does with the text it is given.")
-    return unproven(sink_signals(sinks, "evaluations"), evidence)
+    return no_fault(
+        sink_signals(sinks, "evaluations"),
+        sinks_found(sinks, "run text or files as code"),
+        "A check cannot see what a package does with the text it is given.",
+        [
+            (
+                sinks.unknown,
+                "call(s) run something as code whose origin the code does not show",
+                "Whether somebody else can write it is for a reader to judge.",
+            )
+        ],
+    )
 
 
 def check_no_outside_atoms(workspace, config):
@@ -157,15 +191,18 @@ def check_no_outside_atoms(workspace, config):
         return refuted(
             sink_signals(sinks, "atom_makers"), evidence + ways_in(sinks.outside), sinks.outside
         )
-    evidence = [sinks_found(sinks, "make atoms")]
-    if sinks.unknown:
-        evidence.append(
-            f"{len(sinks.unknown)} call(s) make an atom of a value whose origin the code does not "
-            f"show, at {places(sinks.unknown)}. Whether the number of different values has a limit "
-            "is for a reader to judge."
-        )
-    evidence.append("A check cannot see what a package does with the text it is given.")
-    return unproven(sink_signals(sinks, "atom_makers"), evidence)
+    return no_fault(
+        sink_signals(sinks, "atom_makers"),
+        sinks_found(sinks, "make atoms"),
+        "A check cannot see what a package does with the text it is given.",
+        [
+            (
+                sinks.unknown,
+                "call(s) make an atom of a value whose origin the code does not show",
+                "Whether the number of different values has a limit is for a reader to judge.",
+            )
+        ],
+    )
 
 
 def ways_in(findings):
@@ -215,18 +252,20 @@ def check_tasks_are_held(workspace, config):
         return refuted(signals, evidence, [one for found in faults.values() for one in found])
     if not tasks.started and not tasks.waits:
         return not_applicable(signals, ["the running system starts no tasks or processes by hand"])
-    evidence.append(
+    return no_fault(
+        signals,
         f"{tasks.started} place(s) start a task or a process, and none lets go of it or waits for "
-        "it without a time limit"
+        "it without a time limit",
+        "A check cannot tell what the caller does when a task fails or takes too long.",
+        [
+            (
+                tasks.linked_by_hand,
+                "place(s) link work to the process that starts it, instead of giving it a "
+                "supervisor",
+                "Whether its failure should end that process too is for a reader to judge.",
+            )
+        ],
     )
-    if tasks.linked_by_hand:
-        evidence.append(
-            f"{len(tasks.linked_by_hand)} place(s) link the work to the process that starts it, "
-            f"instead of giving it a supervisor: {places(tasks.linked_by_hand)}. Whether its "
-            "failure should end that process too is for a reader to judge."
-        )
-    evidence.append("A check cannot tell what the caller does when a task fails or takes too long.")
-    return unproven(signals, evidence)
 
 
 def check_queries_stay_in_contexts(workspace, config):
@@ -277,22 +316,24 @@ def check_system_fields_are_not_cast(workspace, config):
             ],
             casts.from_requests,
         )
-    evidence = [
+    return no_fault(
+        signals,
         f"none of the {casts.total} cast(s) visibly takes a field that the system owns from a "
-        "request"
-    ]
-    if casts.unknown:
-        evidence.append(
-            f"{len(casts.unknown)} cast(s) permit such a field, at {places(casts.unknown)}. "
-            "Whether a request can reach it is for a reader to judge."
-        )
-    if casts.unread_lists:
-        evidence.append(
-            f"The fields that {len(casts.unread_lists)} cast(s) permit cannot be read, at "
-            f"{places(casts.unread_lists)}."
-        )
-    evidence.append("A check cannot tell which other fields of this project are the system's own.")
-    return unproven(signals, evidence)
+        "request",
+        "A check cannot tell which other fields of this project are the system's own.",
+        [
+            (
+                casts.unknown,
+                "cast(s) permit a field that the system owns",
+                "Whether a request can reach it is for a reader to judge.",
+            ),
+            (
+                casts.unread_lists,
+                "cast(s) permit fields that the check cannot read",
+                "Whether the system owns one of them is for a reader to judge.",
+            ),
+        ],
+    )
 
 
 CHECKS = {

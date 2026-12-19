@@ -7,8 +7,19 @@
         "followed": null,
         "evidence": [
           "no test waits for a fixed time or polls the state of a process",
-          "1 loop(s) sleep between looks at something else, at test/stock_test.exs:49. A check cannot tell whether that has a signal to wait for.",
+          "1 loop(s) in tests sleep between looks at something else, at test/stock_test.exs:49. Whether that has a signal to wait for is for a reader to judge.",
           "A check cannot tell whether each test waits for the signal that its assertion needs."
+        ],
+        "to_judge": [
+          {
+            "locations": [
+              {
+                "line": 49,
+                "path": "test/stock_test.exs"
+              }
+            ],
+            "text": "1 loop(s) in tests sleep between looks at something else. Whether that has a signal to wait for is for a reader to judge."
+          }
         ]
       },
       "fail": {

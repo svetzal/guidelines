@@ -7,8 +7,27 @@
         "followed": null,
         "evidence": [
           "none of the 5 cast(s) visibly takes a field that the system owns from a request",
-          "3 cast(s) permit such a field, at lib/shop/account.ex:12, lib/shop/message.ex:12, lib/shop/order.ex:20. Whether a request can reach it is for a reader to judge.",
+          "3 cast(s) permit a field that the system owns, at lib/shop/account.ex:12, lib/shop/message.ex:12, lib/shop/order.ex:20. Whether a request can reach it is for a reader to judge.",
           "A check cannot tell which other fields of this project are the system's own."
+        ],
+        "to_judge": [
+          {
+            "locations": [
+              {
+                "line": 12,
+                "path": "lib/shop/account.ex"
+              },
+              {
+                "line": 12,
+                "path": "lib/shop/message.ex"
+              },
+              {
+                "line": 20,
+                "path": "lib/shop/order.ex"
+              }
+            ],
+            "text": "3 cast(s) permit a field that the system owns. Whether a request can reach it is for a reader to judge."
+          }
         ]
       },
       "fail": {

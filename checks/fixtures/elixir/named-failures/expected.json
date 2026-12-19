@@ -7,8 +7,19 @@
         "followed": null,
         "evidence": [
           "none of the 12 test(s) accepts just any failure",
-          "1 assertion(s) expect an ArgumentError and do not say what its message is, which a reader has to judge.",
+          "1 assertion(s) expect an ArgumentError and do not say what its message is, at test/order_test.exs:42. Whether another mistake could raise one too is for a reader to judge.",
           "A check cannot tell which edge cases and failures matter here, or whether a test covers them."
+        ],
+        "to_judge": [
+          {
+            "locations": [
+              {
+                "line": 42,
+                "path": "test/order_test.exs"
+              }
+            ],
+            "text": "1 assertion(s) expect an ArgumentError and do not say what its message is. Whether another mistake could raise one too is for a reader to judge."
+          }
         ]
       },
       "fail": {

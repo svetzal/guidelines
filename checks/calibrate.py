@@ -80,7 +80,10 @@ GOOD = {"pass", "unproven"}
 def malformed(verdict):
     """What breaks the rules of an unproven verdict, or None."""
     if state(verdict) != "unproven":
-        return None
+        return "to_judge without null" if "to_judge" in verdict else None
+    for question in verdict.get("to_judge", []):
+        if not question["text"].strip() or not question["locations"]:
+            return "to_judge without text or places"
     if not any(line.strip() for line in verdict.get("evidence", [])):
         return "null without evidence"
     if verdict.get("locations") != []:
