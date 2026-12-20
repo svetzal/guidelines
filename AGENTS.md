@@ -77,12 +77,28 @@ that only works in a single ecosystem.
 
 ### Directory and File Conventions
 
-- Agent files live in `agents/` as individual `.md` files
+- Every agent and skill belongs to a plugin under `plugins/<plugin>/`, and
+  every plugin is registered in `.claude-plugin/marketplace.json`
+- Agent files live in `plugins/<plugin>/agents/` as individual `.md` files
 - The agent `name` frontmatter field must match its filename (without `.md`)
   e.g., `name: typescript-craftsperson` lives in `typescript-craftsperson.md`
-- Skills live in `skills/` as directories containing a `SKILL.md`
+- Skills live in `plugins/<plugin>/skills/` as directories containing a `SKILL.md`
 - The skill `name` frontmatter field must match its parent directory name
-- See [agents/README.md](agents/README.md) and [skills/README.md](skills/README.md) for format details
+- See [docs/authoring-agents.md](docs/authoring-agents.md) and
+  [docs/authoring-skills.md](docs/authoring-skills.md) for format details
+
+### Repository Layout
+
+| Path | Contents |
+|------|----------|
+| `.claude-plugin/` | Marketplace manifest |
+| `plugins/` | Published plugins (agents and skills) |
+| `intents/` | Intent records (the intent atlas) |
+| `ecosystems.toml` | Ecosystem sensors for the intent atlas |
+| `checks/` | Static-check validators for intent records |
+| `site/` | Intent atlas site generator |
+| `facets/` | Authoring-time building blocks for craftsperson agents |
+| `docs/` | Authoring guides and application-level conventions |
 
 ## Validators
 

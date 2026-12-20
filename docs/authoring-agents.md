@@ -6,28 +6,28 @@ Opinionated AI agents for writing production-grade software across different tec
 
 **Don't have strong opinions yet?** Pick the agent for your language and let it guide you toward well-tested, maintainable code with industry-standard tooling.
 
-**Have your own standards?** See [MAKERS.md](MAKERS.md) to create a custom agent that reinforces *your* project's conventions.
+**Have your own standards?** See [making-your-own-agent.md](making-your-own-agent.md) to create a custom agent that reinforces *your* project's conventions.
 
 ## Available Agents
 
 | Agent | Use For |
 |-------|---------|
-| [python-craftsperson](python-craftsperson.md) | Python libraries, CLI tools, services (pytest, Pydantic2, ruff) |
-| [uv-python-craftsperson](uv-python-craftsperson.md) | Python projects managed with uv |
-| [typescript-craftsperson](typescript-craftsperson.md) | Node.js, TypeScript libraries (Jest/Vitest, Zod, ESLint) |
-| [typescript-bun-cli-craftsperson](typescript-bun-cli-craftsperson.md) | Bun-based TypeScript CLI tools (Bun runtime, subprocess management) |
-| [java-craftsperson](java-craftsperson.md) | Java applications (Maven/Gradle, JUnit 5, Checkstyle) |
-| [kotlin-craftsperson](kotlin-craftsperson.md) | Kotlin server-side (Ktor, Spring Boot, Kotest) |
-| [kotlin-android-craftsperson](kotlin-android-craftsperson.md) | Android apps (Jetpack Compose, Hilt, Coroutines) |
-| [go-craftsperson](go-craftsperson.md) | Go services (go test, golangci-lint, gosec) |
-| [rust-craftsperson](rust-craftsperson.md) | Rust applications (cargo, clippy, tarpaulin) |
-| [csharp-craftsperson](csharp-craftsperson.md) | .NET applications (xUnit, Roslyn, StyleCop) |
-| [swift-craftsperson](swift-craftsperson.md) | Swift/iOS/macOS (Swift Testing, SwiftLint, DocC) |
-| [ruby-craftsperson](ruby-craftsperson.md) | Ruby/Rails applications (RSpec, RuboCop, Brakeman) |
-| [elixir-craftsperson](elixir-craftsperson.md) | Pure Elixir (OTP, libraries, CLI—no Phoenix UI) |
-| [elixir-phoenix-craftsperson](elixir-phoenix-craftsperson.md) | Phoenix web apps (LiveView, HEEx, Tailwind) |
-| [clojure-craftsperson](clojure-craftsperson.md) | Clojure applications (deps.edn, Kaocha, clj-kondo) |
-| [cpp-qt-craftsperson](cpp-qt-craftsperson.md) | C++/Qt applications (CMake, clang-tidy, sanitizers) |
+| [python-craftsperson](../plugins/python-ecosystem/agents/python-craftsperson.md) | Python libraries, CLI tools, services (pytest, Pydantic2, ruff) |
+| [uv-python-craftsperson](../plugins/python-ecosystem/agents/uv-python-craftsperson.md) | Python projects managed with uv |
+| [typescript-craftsperson](../plugins/typescript-ecosystem/agents/typescript-craftsperson.md) | Node.js, TypeScript libraries (Jest/Vitest, Zod, ESLint) |
+| [typescript-bun-cli-craftsperson](../plugins/typescript-ecosystem/agents/typescript-bun-cli-craftsperson.md) | Bun-based TypeScript CLI tools (Bun runtime, subprocess management) |
+| [java-craftsperson](../plugins/jvm-ecosystem/agents/java-craftsperson.md) | Java applications (Maven/Gradle, JUnit 5, Checkstyle) |
+| [kotlin-craftsperson](../plugins/jvm-ecosystem/agents/kotlin-craftsperson.md) | Kotlin server-side (Ktor, Spring Boot, Kotest) |
+| [kotlin-android-craftsperson](../plugins/jvm-ecosystem/agents/kotlin-android-craftsperson.md) | Android apps (Jetpack Compose, Hilt, Coroutines) |
+| [go-craftsperson](../plugins/go-ecosystem/agents/go-craftsperson.md) | Go services (go test, golangci-lint, gosec) |
+| [rust-craftsperson](../plugins/rust-ecosystem/agents/rust-craftsperson.md) | Rust applications (cargo, clippy, tarpaulin) |
+| [csharp-craftsperson](../plugins/dotnet-ecosystem/agents/csharp-craftsperson.md) | .NET applications (xUnit, Roslyn, StyleCop) |
+| [swift-craftsperson](../plugins/swift-ecosystem/agents/swift-craftsperson.md) | Swift/iOS/macOS (Swift Testing, SwiftLint, DocC) |
+| [ruby-craftsperson](../plugins/ruby-ecosystem/agents/ruby-craftsperson.md) | Ruby/Rails applications (RSpec, RuboCop, Brakeman) |
+| [elixir-craftsperson](../plugins/elixir-ecosystem/agents/elixir-craftsperson.md) | Pure Elixir (OTP, libraries, CLI—no Phoenix UI) |
+| [elixir-phoenix-craftsperson](../plugins/elixir-ecosystem/agents/elixir-phoenix-craftsperson.md) | Phoenix web apps (LiveView, HEEx, Tailwind) |
+| [clojure-craftsperson](../plugins/clojure-ecosystem/agents/clojure-craftsperson.md) | Clojure applications (deps.edn, Kaocha, clj-kondo) |
+| [cpp-qt-craftsperson](../plugins/cpp-qt-ecosystem/agents/cpp-qt-craftsperson.md) | C++/Qt applications (CMake, clang-tidy, sanitizers) |
 
 ## What These Agents Do
 
@@ -72,7 +72,7 @@ We have gaps in framework-specific coverage:
 | FastAPI | No `python-fastapi-craftsperson` |
 | Rails | `ruby-craftsperson` covers Rails, but could be split |
 
-**Workaround**: Use the base language agent and add project-specific context, or [create your own](MAKERS.md).
+**Workaround**: Use the base language agent and add project-specific context, or [create your own](making-your-own-agent.md).
 
 ## What All Agents Share
 
@@ -125,7 +125,7 @@ All agents promote psychological safety:
 - You use tools we don't mandate (different linters, test frameworks)
 - You need framework-specific guidance we don't provide
 
-See [MAKERS.md](MAKERS.md) for a step-by-step guide to creating custom agents.
+See [making-your-own-agent.md](making-your-own-agent.md) for a step-by-step guide to creating custom agents.
 
 ---
 

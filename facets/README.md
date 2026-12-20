@@ -20,7 +20,7 @@ This separation means a single `python-craftsperson` agent works with *either* u
 
 ## Why Facets?
 
-The 16 craftsperson agents in `agents/` contain massive duplication:
+The 16 craftsperson agents in the `plugins/*-ecosystem/agents/` directories contain massive duplication:
 - ~200 lines of engineering principles are **identical text** across all 16
 - Language idioms are unique per language but shared across toolchain variants
 
@@ -45,9 +45,12 @@ guidelines/
       (future: exunit-mox.md, cargo-test.md, ...)
     recipes/              # Composition declarations
       python-craftsperson.json
-  skills/                 # Runtime-loaded toolchain and framework guidance
-    uv/SKILL.md           # uv project management + quality gates
-    (future: bun/, npm/, cargo/, mix/, phoenix-liveview/, react/, ...)
+  plugins/
+    python-ecosystem/
+      agents/             # Assembled agents (python-craftsperson.md, ...)
+      skills/             # Runtime-loaded toolchain and framework guidance
+        uv/SKILL.md       # uv project management + quality gates
+    (future: bun, npm, cargo, mix, phoenix-liveview, react, ... skills in their ecosystem plugins)
 ```
 
 ## Facet Frontmatter
@@ -103,7 +106,7 @@ The `runtime_skills` field documents which skills complement this agent. Skills 
 
 ## Migration Status
 
-**Phase 1 (current):** Universal principles and Python facets extracted. Toolchain guidance for uv packaged as a skill (a separate pip skill was retired; pip is the agent's fallback). The monolithic agents in `agents/` remain canonical.
+**Phase 1 (current):** Universal principles and Python facets extracted. Toolchain guidance for uv packaged as a skill (a separate pip skill was retired; pip is the agent's fallback). The monolithic agents in `plugins/*-ecosystem/agents/` remain canonical.
 
 **Phase 2 (next):** Extract language facets for remaining languages. Create toolchain skills for remaining ecosystems (bun, npm, cargo, mix).
 
@@ -115,13 +118,14 @@ The `runtime_skills` field documents which skills complement this agent. Skills 
 
 ## Relationship to Marketplace Plugins
 
-The guidelines repo is a Claude marketplace plugin (`svetzal-guidelines`). Facets, agents, and skills all ship together:
+The guidelines repo is a Claude marketplace (`svetzal-guidelines`). Facets live beside the plugins they feed:
 
 ```
 .claude-plugin/
   marketplace.json        # Plugin registry
-agents/                   # Assembled agents (consumer-facing)
-skills/                   # Runtime skills (consumer-facing)
+plugins/<plugin>/
+  agents/                 # Assembled agents (consumer-facing)
+  skills/                 # Runtime skills (consumer-facing)
 facets/                   # Authoring structure (maintainer-facing)
 ```
 

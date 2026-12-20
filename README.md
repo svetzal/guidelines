@@ -6,20 +6,30 @@ consistent.
 
 ## What's Here
 
-- **`agents/`** — Opinionated "craftsperson" agents for 16 language/framework
-  stacks. Each agent enforces quality gates, vertical slices, and
-  language-idiomatic patterns. See [agents/README.md](agents/README.md).
-- **`skills/`** — Reusable skills following the [Agent Skills
-  specification](https://agentskills.io/specification). See
-  [skills/README.md](skills/README.md).
-- **`conventions/`** — Application-level design conventions (CLI UX, and more to
-  come) gathered as plain documentation before graduating into skills. See
-  [conventions/README.md](conventions/README.md).
-- **`checks/`** — Codified validators for intent records: the executables behind
-  `static-check` evidence entries, which a verifier runs against a project's
-  source to decide whether it holds the intent, plus the calibration fixtures
-  that prove each one can pass and fail. See
-  [checks/README.md](checks/README.md).
+- **[`plugins/`](plugins/)** — The plugins published by the `svetzal-guidelines`
+  marketplace ([`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json)).
+  Each plugin holds its own `agents/` and/or `skills/`:
+  - **Ecosystem plugins** — opinionated "craftsperson" agents for each
+    language/framework stack (`python-ecosystem`, `rust-ecosystem`,
+    `jvm-ecosystem`, …). Each agent enforces quality gates, vertical slices,
+    and language-idiomatic patterns.
+  - **Functional plugins** — task skills such as `design`, `technical-writing`,
+    `image-generators`, and `product-atlas`.
+  - **Personal plugins** — `stacey-voice`.
+- **[`intents/`](intents/README.md)** and **`ecosystems.toml`** — The intent
+  atlas: falsifiable engineering intent records and the ecosystem sensors that
+  detect a project's stack.
+- **[`checks/`](checks/README.md)** — Codified validators for intent records: the
+  executables behind `static-check` evidence entries, plus the calibration
+  fixtures that prove each one can pass and fail.
+- **[`site/`](site/README.md)** — Generator for the intent atlas site published
+  to GitHub Pages.
+- **[`facets/`](facets/README.md)** — Authoring-time building blocks composed
+  into craftsperson agents.
+- **[`docs/`](docs/)** — Authoring guides for
+  [agents](docs/authoring-agents.md) and [skills](docs/authoring-skills.md),
+  [making your own agent](docs/making-your-own-agent.md), and application-level
+  [conventions](docs/conventions/README.md).
 - **`AGENTS.md`** — Baseline standards (versioning, frontmatter, file
   conventions) shared by all agents and skills in this repo.
 
@@ -52,12 +62,18 @@ principles to follow:
 
 ## Getting Started
 
-Copy or symlink the agents and skills you need into your project's agentic tool
-configuration. Each agent is a standalone `.md` file; each skill is a
-self-contained directory with a `SKILL.md`.
+Add the marketplace in Claude Code, then install the plugins you need:
+
+```text
+/plugin marketplace add svetzal/guidelines
+/plugin install python-ecosystem@svetzal-guidelines
+```
+
+For other coding agents, install individual agents and skills with
+[cmx](https://github.com/svetzal/context-mixer2) from the `guidelines` source.
 
 For details on creating your own agents, see
-[agents/MAKERS.md](agents/MAKERS.md).
+[docs/making-your-own-agent.md](docs/making-your-own-agent.md).
 
 ## Author
 

@@ -236,9 +236,9 @@ code.
 
 ### A diagnostic message
 
-`use-structured-tracing` asks where diagnostic messages go. `conventions/cli-ux.md`
-section 6 tells them apart from the output of a command and from notices to the
-person who runs it. In a package that builds a program, and in the workspace
+`use-structured-tracing` asks where diagnostic messages go. Section 6 of the
+[`cli-ux` skill](../plugins/design/skills/cli-ux/SKILL.md) tells them apart
+from the output of a command and from notices to the person who runs it. In a package that builds a program, and in the workspace
 libraries that such a package depends on, a print is a finding only when it is
 `dbg!` or its text has a log tag: `[debug]` (or another level in brackets),
 `DEBUG:`, `debug:`, `trace:`, `INFO:`, `WARN:`. A line that starts with `warning:`,
