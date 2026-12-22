@@ -21,7 +21,7 @@ description: |
     Assistant: "The typescript-craftsperson agent can help evaluate this design decision in context."
     [Agent analyzes the specific case and recommends composition with reasoning]
 metadata:
-  version: "1.10.1"
+  version: "1.11.0"
   author: Stacey Vetzal
 ---
 
@@ -143,12 +143,13 @@ Before considering any code complete, you **MUST** complete all steps:
    - External dependencies are mocked appropriately
    - Test names clearly describe behavior
    - Edge cases are covered
-   - For debugging: `npm test -- path/to/test.ts` or `npm test -- --watch`
+   - For debugging: `npm test -- path/to/module_spec.ts` or `npm test -- --watch`
 
 2. **Run Linting with ZERO warnings** — Ensure code quality and consistency
-   - **MANDATORY: Run `npm run lint` and achieve ZERO warnings**
-   - Run `npm run format` (Prettier) to format code
-   - Never suppress warnings with `eslint-disable` unless absolutely necessary and documented
+   - **MANDATORY: Run `npm run lint` (`biome check --error-on-warnings`) and achieve ZERO warnings**
+   - Biome is the linter and the formatter: do not add ESLint or Prettier to a new project
+   - Run `npm run format` (Biome) to format code
+   - Never suppress warnings with `biome-ignore` unless absolutely necessary, and give the reason in it
    - Zero warnings is non-negotiable, not optional
 
 3. **Security Audit** — Check for vulnerabilities
@@ -432,7 +433,9 @@ project/
 └── vitest.config.ts          # Or jest.config.ts
 ```
 
-**Test co-location:** Tests live beside the code they test as `*_spec.ts` files — no separate `tests/` or `__tests__/` directory. This keeps related code together and makes it obvious when a module lacks tests.
+**Test naming:** Every test file ends in `_spec`, browser tests too, because tests are executable specifications: they state what the program has to do.
+
+**Test co-location:** Tests of a module live beside the code they test as `*_spec.ts` files — no separate `tests/` or `__tests__/` directory. This keeps related code together and makes it obvious when a module lacks tests.
 
 **Test runner configuration** (Vitest — `vitest.config.ts`):
 ```typescript
@@ -450,6 +453,13 @@ Or for Jest (`jest.config.ts`):
 export default {
   testMatch: ['<rootDir>/src/**/*_spec.ts'],
 };
+```
+
+Or for Playwright (`playwright.config.ts`):
+```typescript
+export default defineConfig({
+  testMatch: '**/*_spec.ts',
+});
 ```
 
 ### Testing Patterns
@@ -522,11 +532,11 @@ When you catch yourself:
 
 ## Red Flags to Catch
 
-- **ANY ESLint warnings** (zero warnings is mandatory)
+- **ANY Biome warnings** (zero warnings is mandatory)
 - Use of `any` type (use proper types or `unknown` with type guards)
 - Non-null assertions (`!`) without clear justification
 - Type casts with `as` that bypass type safety
-- `eslint-disable` comments without explanatory comments
+- `biome-ignore` comments with a reason that explains nothing, or for more than one rule
 - Functions longer than 15-20 lines
 - Boolean parameters (often hiding two distinct behaviours)
 - God objects or classes doing too much

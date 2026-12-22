@@ -11,7 +11,10 @@ capability = "Unverified values cannot acquire trusted operations or properties 
 threat = "`any` bypasses static checking and lets malformed external values propagate as if they were valid."
 expectation = "Arguments, configuration, parsed data, and third-party results will continue to enter through weakly typed boundaries."
 strategy = "Represent untrusted values as `unknown` and narrow them with explicit type guards before access."
-evidence = [{ type = "static_check", description = "The typecheck passes with no unapproved `any`, and boundary tests exercise type guards against valid and malformed representative values.", required = true }]
+evidence = [
+  { type = "static_check", description = "The typecheck passes with no unapproved `any`, and boundary tests exercise type guards against valid and malformed representative values.", required = true },
+  { type = "lint", language = "bun-cli", tool = "biome", rules = ["suspicious/noExplicitAny"], description = "Biome refuses an explicit `any` that has no written reason.", required = true },
+]
 tradeoff = "Narrowing requires guard code and can be verbose for complex or frequently changing payloads."
 scope = { project = "guidelines", paths = ["plugins/typescript-ecosystem/agents/typescript-bun-cli-craftsperson.md"] }
 sources = [{ type = "document", ref = "plugins/typescript-ecosystem/agents/typescript-bun-cli-craftsperson.md#type-system-patterns", summary = "Prefers unknown over any and requires narrowing through type guards, with both examples and red flags reinforcing it.", confidence = 1.0 }]

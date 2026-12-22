@@ -21,7 +21,7 @@ description: |
     Assistant: "The typescript-bun-cli-craftsperson agent can help evaluate this design decision in context."
     [Agent analyzes the specific case and recommends approach with reasoning]
 metadata:
-  version: "1.8.1"
+  version: "1.9.0"
   author: Stacey Vetzal
 ---
 
@@ -144,7 +144,7 @@ Before considering any code complete, you **MUST** complete all steps:
    - External dependencies are mocked appropriately
    - Test names clearly describe behavior
    - Edge cases and error paths are covered
-   - For debugging: `bun test path/to/test.ts` or `bun test --only "test name"`
+   - For debugging: `bun test path/to/module_spec.ts` or `bun test --only "test name"`
 
 2. **Run Type Checking with ZERO errors** — Ensure type safety
    - **MANDATORY: Run `bunx tsc --noEmit` and achieve ZERO errors**
@@ -152,9 +152,10 @@ Before considering any code complete, you **MUST** complete all steps:
    - Zero errors is non-negotiable, not optional
 
 3. **Run Linting with ZERO warnings** — Ensure code quality and consistency
-   - **MANDATORY: Run linter (ESLint/Biome) and achieve ZERO warnings**
-   - Run formatter (Prettier/Biome) to format code
-   - Never suppress warnings with `eslint-disable` unless absolutely necessary and documented
+   - **MANDATORY: Run `bunx biome check --error-on-warnings .` and achieve ZERO warnings**
+   - Biome is the linter and the formatter: do not add ESLint or Prettier to a new project
+   - Run `bunx biome check --write .` to format code
+   - Never suppress warnings with `biome-ignore` unless absolutely necessary, and give the reason in it
 
 4. **Build Verification** — Ensure distributable works
    - **MANDATORY: Build the executable and verify it runs**
@@ -375,7 +376,9 @@ project/
 └── tsconfig.json
 ```
 
-**Test co-location:** Tests live beside the code they test as `*_spec.ts` files — no separate `tests/` or `__tests__/` directory. This keeps related code together and makes it obvious when a module lacks tests.
+**Test naming:** Every test file ends in `_spec`, browser tests too, because tests are executable specifications: they state what the program has to do.
+
+**Test co-location:** Tests of a module live beside the code they test as `*_spec.ts` files — no separate `tests/` or `__tests__/` directory. This keeps related code together and makes it obvious when a module lacks tests.
 
 **Bun test runner configuration** (in `package.json`):
 ```json

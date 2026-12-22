@@ -272,7 +272,7 @@ Coverage: 87.4% (project floor: 85%)
 
 Uncovered lines in this change, inspected one by one:
   src/refunds.ts 41-58 — partial-refund path. Real risk:
-    added refund.spec.ts for split and over-refund cases.
+    added refund_spec.ts for split and over-refund cases.
   src/cli/banner.ts — static help text. Judged low risk,
     left uncovered with that note in the commit.
 '''

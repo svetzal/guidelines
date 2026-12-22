@@ -10,7 +10,7 @@ confidence = 0.99
 capability = "Ability to keep statically detectable quality problems from accumulating"
 threat = { claim = "comprehensibility/warning-backlog-hides-defects" }
 expectation = "The codebase and lint rules will evolve while many contributors add changes"
-strategy = "Run the configured linter and require a zero-warning result"
+strategy = "Lint with Biome and let a warning stop the change, with `--error-on-warnings`"
 evidence = [{ type = "gate", description = "npm run lint exits successfully and reports zero warnings", required = true }]
 tradeoff = "A zero-warning policy can block delivery on low-risk style findings or newly introduced rules"
 scope = { project = "guidelines", paths = ["plugins/typescript-ecosystem/agents/typescript-craftsperson.md"] }

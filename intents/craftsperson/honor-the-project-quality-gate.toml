@@ -282,8 +282,8 @@ bad = '''
 $ npm run verify
 eslint: 3 errors   vitest: 2 failed
 
-$ npx vitest run tests/my-feature.spec.ts   # just mine
- ✓ tests/my-feature.spec.ts (1 passed)
+$ npx vitest run tests/my-feature_spec.ts   # just mine
+ ✓ tests/my-feature_spec.ts (1 passed)
 
 "Done — tests pass."
 

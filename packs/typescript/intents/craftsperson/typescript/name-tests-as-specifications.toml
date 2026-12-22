@@ -1,0 +1,21 @@
+id = "guidelines.intent.name-tests-as-specifications"
+title = "Name tests as specifications"
+category = "testing"
+tags = ["typescript", "testing", "readability", "executable-specification", "behavior"]
+relations = [
+  { type = "specializes", target = "craftsperson/make-tests-readable-specifications" },
+]
+status = "hypothesized"
+confidence = 0.98
+capability = "A reader takes the tests as the specification of the program, and one pattern finds every one of them."
+threat = "A file called a test reads as a check made after the fact, so people and agents write it to exercise code instead of to state what the program has to do."
+expectation = "People and agents will keep adding test files, and will copy the name and the purpose of those that are there."
+strategy = "End the name of every test file in `_spec`, such as `pricing_spec.ts`, because tests are executable specifications. Name browser tests that way too. Configure each runner to find that name, because Jest, Vitest and Playwright do not look for it by default."
+evidence = [
+  { type = "review", description = "Each spec file states the behavior of one module, or of one thing that a person does with the program.", required = true },
+]
+tradeoff = "The name differs from the default of most runners, so each needs a setting, and a runner without it can pass over the specs."
+scope = { project = "guidelines", paths = ["plugins/typescript-ecosystem/agents/typescript-craftsperson.md", "plugins/typescript-ecosystem/agents/typescript-bun-cli-craftsperson.md"] }
+sources = [
+  { type = "document", ref = "plugins/typescript-ecosystem/agents/typescript-craftsperson.md#project-structure", summary = "Test files are named `*_spec`, because tests are executable specifications.", confidence = 1.0 },
+]

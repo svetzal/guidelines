@@ -296,7 +296,7 @@ nobody runs tests before pushing.
 good = '''
 Test layout — each layer names the risk it covers:
 
-  tests/unit/pricing.spec.ts   decision logic, ms-fast
+  tests/unit/pricing_spec.ts   decision logic, ms-fast
   tests/contract/rates-api.ts  provider payload shape
   tests/integration/repo.ts    real Postgres: SQL + txns
   tests/e2e/checkout.e2e.ts    one happy-path smoke

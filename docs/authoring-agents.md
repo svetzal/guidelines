@@ -14,7 +14,7 @@ Opinionated AI agents for writing production-grade software across different tec
 |-------|---------|
 | [python-craftsperson](../plugins/python-ecosystem/agents/python-craftsperson.md) | Python libraries, CLI tools, services (pytest, Pydantic2, ruff) |
 | [uv-python-craftsperson](../plugins/python-ecosystem/agents/uv-python-craftsperson.md) | Python projects managed with uv |
-| [typescript-craftsperson](../plugins/typescript-ecosystem/agents/typescript-craftsperson.md) | Node.js, TypeScript libraries (Jest/Vitest, Zod, ESLint) |
+| [typescript-craftsperson](../plugins/typescript-ecosystem/agents/typescript-craftsperson.md) | Node.js, TypeScript libraries (Jest/Vitest, Zod, Biome) |
 | [typescript-bun-cli-craftsperson](../plugins/typescript-ecosystem/agents/typescript-bun-cli-craftsperson.md) | Bun-based TypeScript CLI tools (Bun runtime, subprocess management) |
 | [java-craftsperson](../plugins/jvm-ecosystem/agents/java-craftsperson.md) | Java applications (Maven/Gradle, JUnit 5, Checkstyle) |
 | [kotlin-craftsperson](../plugins/jvm-ecosystem/agents/kotlin-craftsperson.md) | Kotlin server-side (Ktor, Spring Boot, Kotest) |
@@ -234,7 +234,7 @@ Every agent defines **mandatory quality gates** that must pass before any work i
 | Tests | `pytest` | `npm test` | `mvn test` | `go test` | `cargo test` | `dotnet test` | `swift test` | `rspec` | `mix test` | `ctest` |
 | Coverage | `pytest --cov` | `--coverage` | JaCoCo | `-cover` | tarpaulin | coverlet | - | SimpleCov | `--cover` | lcov |
 | Linting | `ruff check` | `npm run lint` | Checkstyle | golangci-lint | clippy | Roslyn/StyleCop | SwiftLint | RuboCop | Credo | clang-tidy |
-| Formatting | `ruff format` | Prettier | - | gofmt | rustfmt | `dotnet format` | SwiftFormat | - | `mix format` | clang-format |
+| Formatting | `ruff format` | Biome | - | gofmt | rustfmt | `dotnet format` | SwiftFormat | - | `mix format` | clang-format |
 | Security | `pip-audit` | `npm audit` | OWASP | gosec/govulncheck | cargo-deny | `--vulnerable` | OWASP | bundler-audit | mix_audit/Sobelow | sanitizers |
 | Static Analysis | - | - | SpotBugs | staticcheck | - | - | - | Brakeman | - | cppcheck |
 
