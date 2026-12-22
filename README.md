@@ -19,9 +19,9 @@ consistent.
 - **[`intents/`](intents/README.md)** and **`ecosystems.toml`** — The intent
   atlas: falsifiable engineering intent records and the ecosystem sensors that
   detect a project's stack.
-- **`packs/`** — Language packs, for [Rust](packs/rust/README.md),
-  [Elixir](packs/elixir/README.md) and [Python](packs/python/README.md) so far. Each has the
-  intents of its language, the validators that check them and general intents, and the
+- **`packs/`** — Language packs. Each has the intents of its language. Those for
+  [Rust](packs/rust/README.md), [Elixir](packs/elixir/README.md) and
+  [Python](packs/python/README.md) also have the validators that check them, and the
   fixtures for those.
 - **[`checks/`](checks/README.md)** — Codified validators for intent records: the
   protocol for the executables behind `static-check` evidence entries, and the

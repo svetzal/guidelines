@@ -34,8 +34,9 @@ packs/<ecosystem>/
 
 The [Rust pack](../packs/rust/README.md), the [Elixir pack](../packs/elixir/README.md),
 which has Phoenix too, and the [Python pack](../packs/python/README.md), which has uv too,
-are complete. A pack that checks no general intent has no `pack.toml`, such as the one for
-Python. The languages without a pack have no checks. This folder has what the packs share:
+have checks. A pack that checks no general intent has no `pack.toml`, such as the one for
+Python. The packs of the other languages have only `intents/` so far. This folder has what
+the packs share:
 
 ```
 checks/

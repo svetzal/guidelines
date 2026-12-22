@@ -93,8 +93,8 @@ that only works in a single ecosystem.
 |------|----------|
 | `.claude-plugin/` | Marketplace manifest |
 | `plugins/` | Published plugins (agents and skills) |
-| `intents/` | Intent records (the intent atlas): the general ones, and those of languages without a pack |
-| `packs/` | Language packs (Rust, Elixir with Phoenix, and Python with uv): the intents, checks and fixtures of each |
+| `intents/` | Intent records (the intent atlas): the general ones |
+| `packs/` | Language packs: the intents of every language, with the checks and fixtures of those that have checks (Rust, Elixir with Phoenix, and Python with uv) |
 | `ecosystems.toml` | Ecosystem sensors for the intent atlas |
 | `checks/` | Protocol and calibration of the validators |
 | `site/` | Intent atlas site generator |

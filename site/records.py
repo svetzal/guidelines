@@ -1,7 +1,7 @@
 """Where the intent records are, by key.
 
-General intents and the languages without a pack are under intents/. A language with a
-pack has its own under packs/<ecosystem>/intents/. The key of a record is its path under
+General intents are under intents/. A language has its own in its pack, under
+packs/<ecosystem>/intents/. The key of a record is its path under
 that folder, without .toml, so it is the same wherever the record is.
 """
 
