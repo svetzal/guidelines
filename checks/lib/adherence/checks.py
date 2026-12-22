@@ -64,7 +64,6 @@ from .rust_messages import (
 )
 from .rust_tests import (
     CLOCK,
-    PANIC_MACROS,
     SLEEP,
     Names,
     asserting_functions,
@@ -1283,8 +1282,6 @@ PYTHON_CHECKS = {
 # collaborator is implementing a trait, not patching a name.
 # --------------------------------------------------------------------------
 
-FALLIBLE_SHORTCUTS = {"unwrap", "expect"}
-
 LOG_MACROS = {"trace", "debug", "info", "warn", "error"}
 
 SPAN_MACROS = {"span", "trace_span", "debug_span", "info_span", "warn_span", "error_span"}
@@ -1295,28 +1292,27 @@ DOCUMENTED_KINDS = {"fn", "struct", "enum", "trait", "mod", "type", "const"}
 
 
 def check_rust_result_errors(workspace, config):
-    """Looks for code that stops the process and does not say why it never will.
+    """Looks for an `expect` or an `unreachable!` that does not say why it never stops the process.
 
-    `.expect("..")` and `unreachable!("..")` are allowed when the message states a
-    reason. The check reads the form of the message. It reports every reason it
-    accepted, because only a reader can tell whether a reason is true.
+    Both are allowed when the message states a reason. The check reads the form of
+    the message. It reports every reason it accepted, because only a reader can tell
+    whether a reason is true. `unwrap`, `panic!`, `todo!` and `unimplemented!` are for
+    Clippy to refuse: the record names the rules.
     """
     production = [module for module in workspace.modules if module.is_source]
 
     # `self.expect(..)` is the type's own method, such as a parser's.
-    shortcuts = [
+    expects = [
         call
-        for call in rust_calls(production, FALLIBLE_SHORTCUTS, in_test=False)
+        for call in rust_calls(production, {"expect"}, in_test=False)
         if not call["call"].startswith("self.")
     ]
-    panics = rust_macros(production, PANIC_MACROS, in_test=False)
-    stated = [call for call in shortcuts if states_a_reason(call.get("message", ""))] + [
-        panic
-        for panic in panics
-        if panic["macro"] == "unreachable" and states_a_reason(panic["arguments"])
+    unreachables = rust_macros(production, {"unreachable"}, in_test=False)
+    stated = [call for call in expects if states_a_reason(call.get("message", ""))] + [
+        macro for macro in unreachables if states_a_reason(macro["arguments"])
     ]
-    shortcuts = [call for call in shortcuts if call not in stated]
-    panics = [panic for panic in panics if panic not in stated]
+    expects = [call for call in expects if call not in stated]
+    unreachables = [macro for macro in unreachables if macro not in stated]
     fallible_api = [
         f"{module.relative}::{item['name']}"
         for module in production
@@ -1326,21 +1322,20 @@ def check_rust_result_errors(workspace, config):
 
     signals = {
         "public_fallible_functions": fallible_api,
-        "unwrap_or_expect_in_production": shortcuts,
-        "panicking_macros_in_production": panics,
+        "expects_without_a_reason": expects,
+        "unreachables_without_a_reason": unreachables,
         "stated_invariants": stated,
     }
     evidence = []
     if not fallible_api:
         evidence.append("no public function returns a Result")
-    if shortcuts:
+    if expects:
         evidence.append(
-            f"{len(shortcuts)} unwrap/expect outside test code with no stated reason why it "
-            "cannot fail"
+            f"{len(expects)} expect outside test code with no stated reason why it cannot fail"
         )
-    if panics:
+    if unreachables:
         evidence.append(
-            f"{len(panics)} panicking macro(s) outside test code with no stated reason why the "
+            f"{len(unreachables)} unreachable outside test code with no stated reason why the "
             "code cannot get there"
         )
     relied_on = f"{len(stated)} place(s) rest on a stated reason why the code cannot fail"
@@ -1349,13 +1344,13 @@ def check_rust_result_errors(workspace, config):
             False,
             signals,
             evidence + ([relied_on] if stated else []),
-            [location_from_label(item["where"]) for item in shortcuts + panics],
+            [location_from_label(item["where"]) for item in expects + unreachables],
         )
     return unproven(
         signals,
         [
-            f"{len(fallible_api)} public function(s) return a Result, and no unwrap, expect or "
-            "panicking macro outside test code lacks a stated reason",
+            f"{len(fallible_api)} public function(s) return a Result, and no expect or "
+            "unreachable outside test code lacks a stated reason",
             relied_on,
             "A check cannot tell whether a stated reason is true, or whether a failure the "
             "caller should hear about is dropped or replaced by a default.",

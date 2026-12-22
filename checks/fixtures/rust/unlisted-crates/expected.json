@@ -29,14 +29,14 @@
         "applicable": true,
         "followed": null,
         "signals": {
-          "panicking_macros_in_production": [],
+          "unreachables_without_a_reason": [],
           "public_fallible_functions": [
             "depot/src/lib.rs::weight",
             "web/native/bridge/macros/src/lib.rs::framed",
             "web/native/bridge/src/lib.rs::kind"
           ],
           "stated_invariants": [],
-          "unwrap_or_expect_in_production": []
+          "expects_without_a_reason": []
         }
       },
       "fail": {

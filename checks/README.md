@@ -83,6 +83,23 @@ because it goes into the guidance — so write it as the observable expectation 
 check enforces, not as "runs a script". `required` decides whether a failing
 verdict fails the verification run.
 
+### Naming the rules of a linter instead
+
+When a standard linter already looks for what an intent asks, name its rules. Do not
+write a validator for it:
+
+```toml
+{ type = "lint", language = "rust", tool = "clippy", rules = ["panic", "unwrap_used"], description = "Clippy refuses unwrap and panic outside test code.", required = true },
+```
+
+`assay` then reads the settings of the project to see whether they switch the rules
+on. It does not run the linter. It can read the settings of `clippy`. A record can have
+both kinds of entry, and a validator then looks only for what no rule covers. When a
+rule makes a part of a validator redundant, take that part out in the same commit.
+
+Clippy sees only the code of the build it is run on. Code behind a feature that is off
+there is not looked at.
+
 ## Invocation protocol
 
 The verifier runs each validator as a subprocess, from the repository root:
@@ -216,8 +233,9 @@ scenario skeleton. Both do nothing when absent.
 `use-results-for-recoverable-library-errors` allows `.expect("..")` and
 `unreachable!("..")` outside test code when the message states why the code cannot
 fail: "ListRowJson is serializable", "non-empty, checked above". Every other
-`expect`, `unwrap`, `unreachable!`, `panic!`, `todo!` and `unimplemented!` is a
-finding. A message states no reason when:
+`expect` and `unreachable!` is a finding. `unwrap`, `panic!`, `todo!` and
+`unimplemented!` are for Clippy to refuse, and the record names those rules. A
+message states no reason when:
 
 - it is empty, or is one word
 - it starts by naming a failure: "failed to", "could not", "unable to", "cannot",
@@ -231,7 +249,7 @@ finding. A message states no reason when:
 The check reads the form of the message only. So `signals.stated_invariants` lists
 each place it accepted, and the evidence says how many there are. Whether the
 reasons are true is for a reader to judge, and so the check never answers `true`.
-It also does not see an `unwrap` inside the arguments of a macro in production
+It also does not see an `expect` inside the arguments of a macro in production
 code.
 
 ### A diagnostic message
@@ -551,7 +569,7 @@ Other sets each pin one behaviour of the checks:
   checks that need `business_rule_pattern` say so when a project states none, and the
   Python check that needs `blocking_symbols` does too.
 - `fixtures/rust/test-modules/`: test modules in files of their own. In `pass/`
-  every unwrap is in code that only tests load, and one test writes a real file. In `fail/` the files look like
+  every `unwrap` and `expect` is in code that only tests load, and one test writes a real file. In `fail/` the files look like
   test code and ship, and what would hold the intents is only in tests.
 - `fixtures/rust/effect-facts/`: which files reach outside the process. A
   grouped `use std::{fs, ...}` does. An `ExitCode` and a file's own method named
@@ -564,7 +582,8 @@ Other sets each pin one behaviour of the checks:
   the outside world and reach none of it. In `fail/`, tests that do.
 - `fixtures/rust/stated-reasons/`: in `pass/`, every `expect` and `unreachable!`
   says why the code cannot fail. In `fail/`, the messages name the failure, are
-  empty, or are held somewhere else.
+  empty, or are held somewhere else. What Clippy refuses is there too, and is not
+  among the findings.
 - `fixtures/rust/diagnostic-output/`: in `pass/`, a program that speaks to the
   person who runs it, next to a library that traces. In `fail/`, diagnostic
   messages that are printed or logged. In `interpolated/`, trace events with their

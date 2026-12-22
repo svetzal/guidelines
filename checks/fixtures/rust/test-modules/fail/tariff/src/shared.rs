@@ -2,5 +2,5 @@
 
 #[allow(dead_code)]
 pub(crate) fn rate() -> u32 {
-    "100".parse().unwrap()
+    "100".parse().expect("invalid rate")
 }

@@ -10,15 +10,11 @@
         "applicable": true,
         "followed": false,
         "evidence": [
-          "10 unwrap/expect outside test code with no stated reason why it cannot fail",
-          "6 panicking macro(s) outside test code with no stated reason why the code cannot get there",
+          "9 expect outside test code with no stated reason why it cannot fail",
+          "3 unreachable outside test code with no stated reason why the code cannot get there",
           "1 place(s) rest on a stated reason why the code cannot fail"
         ],
         "locations": [
-          {
-            "path": "src/lib.rs",
-            "line": 13
-          },
           {
             "path": "src/lib.rs",
             "line": 14
@@ -66,18 +62,6 @@
           {
             "path": "src/lib.rs",
             "line": 32
-          },
-          {
-            "path": "src/lib.rs",
-            "line": 33
-          },
-          {
-            "path": "src/lib.rs",
-            "line": 34
-          },
-          {
-            "path": "src/lib.rs",
-            "line": 35
           }
         ]
       }

@@ -2,5 +2,5 @@
 
 /// The base rate when none is configured, in cents.
 pub fn base_rate() -> u32 {
-    "100".parse().unwrap()
+    "100".parse().expect("invalid rate")
 }

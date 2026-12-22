@@ -2,7 +2,7 @@
 
 /// The first byte of a message.
 pub fn kind(message: &[u8]) -> Result<u8, &'static str> {
-    Ok(*message.first().unwrap())
+    Ok(*message.first().expect("missing first byte"))
 }
 
 #[cfg(test)]

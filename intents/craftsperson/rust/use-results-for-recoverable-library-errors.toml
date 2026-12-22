@@ -13,7 +13,8 @@ expectation = "Libraries will be embedded in applications with differing recover
 strategy = "Return Result<T, E> for recoverable failures and do not stop the process for them outside tests. Where the code cannot fail, write expect or unreachable with a message that states why, such as \"non-empty, checked above\"."
 evidence = [
   { type = "static_analysis", description = "Outside test code, nothing stops the process for a failure the caller could handle, and every stated reason why code cannot fail is true.", required = true },
-  { type = "static-check", language = "rust", run = "checks/rust/use-results-for-recoverable-library-errors.py", description = "Public functions that can fail return Result. Outside test code there is no unwrap, panic, todo or unimplemented, and the message of every expect and unreachable is written in place and says why the code cannot fail, not only what went wrong.", required = true },
+  { type = "static-check", language = "rust", run = "checks/rust/use-results-for-recoverable-library-errors.py", description = "Public functions that can fail return Result. Outside test code, the message of every expect and unreachable is written in place and says why the code cannot fail, not only what went wrong.", required = true },
+  { type = "lint", language = "rust", tool = "clippy", rules = ["panic", "todo", "unimplemented", "unwrap_used"], description = "Clippy refuses unwrap, panic, todo and unimplemented outside test code.", required = true },
 ]
 tradeoff = "Fallible APIs require propagation and handling code at call sites."
 scope = { project = "guidelines", paths = ["plugins/rust-ecosystem/agents/rust-craftsperson.md"] }

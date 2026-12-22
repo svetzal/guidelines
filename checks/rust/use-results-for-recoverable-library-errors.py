@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Validator for craftsperson/rust/use-results-for-recoverable-library-errors.
 
-Public fallible functions return Result, and code outside test scope contains
-no unwrap, expect, or panicking macro.
+Public fallible functions return Result, and outside test scope the message of
+every expect and unreachable says why the code cannot fail. Clippy looks for
+unwrap, panic, todo and unimplemented: the record names its rules.
 
 A thin entry point: the check itself lives in ../lib/adherence/checks.py and
 the invocation protocol in ../README.md.
