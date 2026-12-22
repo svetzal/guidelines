@@ -12,7 +12,6 @@ import pathlib
 import sys
 
 INTENT = "craftsperson/python/native-pytest-assertions"
-LANGUAGE = "python"
 
 
 def main():
@@ -22,7 +21,7 @@ def main():
     sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "lib"))
     from adherence import runner
 
-    return runner.main(INTENT, LANGUAGE)
+    return runner.main(INTENT)
 
 
 if __name__ == "__main__":

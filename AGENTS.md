@@ -105,16 +105,17 @@ that only works in a single ecosystem.
 Intent records under `intents/` may carry `static-check` evidence entries that
 name an executable validator. The validators live in `checks/` beside the
 records they serve. The entry point is an executable file in `checks/<language>/`
-with the slug of the record as its name. The checks for Python and Rust are in
-`checks/lib/adherence/`, and those for Elixir and Phoenix in `checks/elixir/lib/`.
-`checks/README.md` documents the layout and the helper-binary convention, and
-specifies the invocation protocol and the verdict contract. Alloy's `assay`
+with the slug of the record as its name. The checks for Python are in
+`checks/lib/adherence/`, those for Rust in the crate `checks/rust/adherence/`, and those
+for Elixir and Phoenix in `checks/elixir/lib/`. `checks/README.md` documents the layout
+and how the Rust crate is built, and specifies the invocation protocol and the verdict
+contract. Alloy's `assay`
 (https://github.com/svetzal/alloy) runs them, so a change to the protocol needs
 a change there too.
 
-The checks for a language need only the toolchain of that language: an Elixir check
-needs the `elixir` command and nothing else. Write new checks that way. The Rust
-checks do not follow this rule yet, because they need Python.
+The checks for a language need only the toolchain of that language and the POSIX tools
+of the system. An Elixir check needs the `elixir` command, a Rust check needs `cargo`,
+and neither needs Python. Write new checks that way.
 
 Every validator ships with a fixture of good code, which it passes or finds
 nothing wrong with, and one it refutes, under `checks/fixtures/<language>/`, and the calibration

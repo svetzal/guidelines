@@ -8,9 +8,12 @@ reads an agent transcript, touches the network, or reads the clock, so a verdict
 is reproducible wherever the code and this tree are copied.
 
 The checks for one language are a pack. A pack needs only the toolchain of its own
-language: the Elixir and Phoenix checks need the `elixir` command, and no Python, Hex
-package or Mix project. The Python checks need Python. The Rust checks do not follow this
-rule yet: they need Python too.
+language, and the POSIX tools of the system:
+
+- The Elixir and Phoenix checks need the `elixir` command, and no Hex package or Mix
+  project.
+- The Python checks need Python 3.11 or newer, and no package.
+- The Rust checks need `cargo`, with Rust 1.85 or newer.
 
 ## Layout
 
@@ -18,23 +21,32 @@ rule yet: they need Python too.
 checks/
   README.md              this file
   calibrate.py           the calibration gate (see below)
-  lib/adherence/         one plain Python package for the Python and Rust checks,
-                         standard library only (3.11+)
+  lib/adherence/         one plain Python package for the Python checks, standard
+                         library only (3.11+)
     predicates.py        the traversals checks share: symbol use, containment,
                          construct shape, declared tool config
-    rust_tests.py        what Rust test code does: which tests can fail, and what
-                         they reach outside their own process
-    rust_messages.py     what the messages in Rust source say: stated reasons,
-                         diagnostic prints, and named fields
-    checks.py            the checks, one per intent, and the CHECKS map from
-                         language and intent key to check
-    workspace.py         a finished Python or Rust workspace partitioned into
-                         production and test modules
+    checks.py            the checks, one per intent, and the CHECKS map from intent
+                         key to check
+    workspace.py         a finished workspace partitioned into production and test
+                         modules
     runner.py            the shared entry: parse the protocol arguments, run one
                          check, print one verdict
-    rustfacts.py         locating (and on a miss, building) the Rust fact
-                         extractor
-  rust/<slug>.py         one executable entry point per Rust validator
+  rust/<slug>.sh         one executable entry point per Rust validator
+  rust/adherence/        the program behind them, a standalone crate
+    run.sh               finds the program or builds it, and runs one check
+    src/main.rs          reads the arguments, prints a verdict or a reason
+    src/protocol.rs      one run: the arguments, the settings, the check, the document
+    src/tree.rs          reads folders and files; the only code that touches the disk
+    src/crates.rs        which folders are crates, and which files are read
+    src/manifest.rs      what the `Cargo.toml` files say
+    src/facts/           what a source file holds, read with `syn`
+    src/workspace.rs, src/module.rs      the crates of a project, and one file
+    src/functions.rs, src/assertions.rs  what test code does, and which tests can fail
+    src/imports.rs, src/reach.rs         full paths of names, and what they reach
+                                         outside the process
+    src/reasons.rs, src/prints.rs        what messages say: stated reasons, diagnostic
+                                         prints, and named fields
+    src/checks/          the checks, one file for each intent
   python/<slug>.py       one executable entry point per Python validator
   elixir/<slug>.exs      one executable entry point per Elixir validator
   phoenix/<slug>.exs     one executable entry point per Phoenix validator
@@ -66,7 +78,6 @@ checks/
     web.ex               the check on how the web layer reaches the database
     field_list.ex        the names in a written list of fields
     casts.ex             the check on which fields a changeset takes
-  rustfacts/             the syn-based fact extractor, a standalone crate
   fixtures/<language>/<set>/
     expected.json        per-validator expected verdicts and the config the
                          validators receive
@@ -77,17 +88,18 @@ checks/
 ```
 
 Each entry point is a few lines. One in Python puts `lib/` on `sys.path` and calls
-`runner.main(<intent key>, <language>)`. One in Elixir loads `elixir/lib/start.ex` and
+`runner.main(<intent key>)`. One in Rust is a POSIX `sh` script that names the intent and
+reads in `rust/adherence/run.sh`. One in Elixir loads `elixir/lib/start.ex` and
 calls `Adherence.Start.run` with the intent key, the module of the check, and the files in
 `elixir/lib/` that the check needs besides the ones that all need. An entry point is an
 executable file directly in the folder of its language. The slug matches the record file name,
-so `checks/rust/put-gateways-at-effect-boundaries.py` validates
+so `checks/rust/put-gateways-at-effect-boundaries.sh` validates
 `intents/craftsperson/rust/put-gateways-at-effect-boundaries.toml`. The Phoenix
 records are in `intents/craftsperson/elixir/phoenix/`, and their entry points in
 `checks/phoenix/`.
 
 A general intent can have a validator for each of several languages. Its key has no
-language in it, so `checks/rust/test-observable-behavior.py` and
+language in it, so `checks/rust/test-observable-behavior.sh` and
 `checks/elixir/test-observable-behavior.exs` both validate
 `intents/craftsperson/test-observable-behavior.toml`. Where a language record has
 the same slug as its general intent, the entry point belongs to the language
@@ -98,7 +110,7 @@ record.
 ```toml
 evidence = [
   { type = "architecture_review", description = "...", required = true },
-  { type = "static-check", language = "rust", run = "checks/rust/put-gateways-at-effect-boundaries.py", description = "A project-owned gateway trait is declared, implemented by a concrete adapter, and depended upon by at least one module that performs no I/O.", required = true },
+  { type = "static-check", language = "rust", run = "checks/rust/put-gateways-at-effect-boundaries.sh", description = "A project-owned gateway trait is declared, implemented by a concrete adapter, and depended upon by at least one module that performs no I/O.", required = true },
 ]
 ```
 
@@ -236,15 +248,16 @@ answer:
 
 ### When there is no verdict
 
-Anything else is a nonzero exit with the reason as the first line of stderr: the fact
-extractor cannot be built or run, the workspace is unreadable, or the config lacks a key
-the check needs. The verifier records that intent as *unchecked*. A validator never
+Anything else is a nonzero exit with the reason as the first line of stderr: the program
+behind the check cannot be built or run, the workspace is unreadable, or the config lacks
+a key the check needs. The verifier records that intent as *unchecked*. A validator never
 prints a verdict it did not compute, and everything diagnostic goes to stderr; stdout
 is the verdict alone.
 
 When a check needs a setting that the project has not supplied, the reason is one plain
-sentence that says what the check needs and names the setting. A Python or Rust check
-raises `MissingSetting` with that sentence. When a check cannot read the code, because its
+sentence that says what the check needs and names the setting. A Python check raises
+`MissingSetting` with that sentence, and a Rust check returns `Refusal::MissingSetting`.
+When a check cannot read the code, because its
 toolchain is too old or because no file parses, one plain sentence says that too.
 
 Config keys the current Python and Rust checks read (the Elixir and Phoenix checks
@@ -255,10 +268,14 @@ no verdict without the pattern), `package` (the project's package name),
 `blocking_symbols` (the calls that block, for the check on async I/O, which gives
 no verdict on async code without them), `bounded_operations` (the awaited calls that
 need a timeout) and `resource_symbols` (what has to be closed, besides the files,
-sockets and HTTP clients that the check knows). Two more are harness affordances:
-`rustfacts_binary` (see below) and `baseline_root`, a workspace whose public items
-are subtracted so only new work is scored — the benchmark passes the untouched
-scenario skeleton. Both do nothing when absent.
+sockets and HTTP clients that the check knows). One more is a harness affordance:
+`baseline_root`, a workspace whose public items the Rust check on documentation leaves
+out, so only new work is scored. The benchmark passes the untouched scenario skeleton. It
+does nothing when absent.
+
+A Python check reads `business_rule_pattern` as Python's `re` does. A Rust check reads it
+with the syntax of the `regex` crate, and look-around and back-references work too. Write
+a `[` inside a character class as `\[`, and both read it the same way.
 
 ## Two rules that read messages
 
@@ -323,16 +340,19 @@ the workspace. The rules are:
 workspace. A crate that the workspace does not list cannot inherit them, so it has a
 `[lints]` table of its own, or inherits from a workspace of its own.
 
-## The `rustfacts` helper binary
+## How the Rust checks read code
 
-Python's `ast` does not read Rust, so the Rust checks take their facts — item
-shapes, call sites, macro invocations, and the test scope each sits in — from
-`rustfacts/`, a small `syn` binary that emits them as JSON. It carries no
-judgement; every verdict is in `checks.py`.
+The Rust checks are one program, the crate in `rust/adherence/`. It reads each file with
+`syn` and takes the facts from it: item shapes, call sites, macro invocations, and the
+test scope each sits in. Each check is a function from those facts to a verdict. The code
+that is read is never built or run.
+
+A file that does not parse gives no facts. Its text still counts for the checks that
+search the text.
 
 ### What counts as test code
 
-`src/modules.rs` follows the `mod name;` declarations from each crate root the
+`src/facts/modules.rs` follows the `mod name;` declarations from each crate root the
 way the compiler does: `name.rs` or `name/mod.rs`, `#[path]`, and declarations
 inside inline modules. Test scope passes from a declaration to the file it loads
 and to everything that file declares. The rules are:
@@ -350,18 +370,18 @@ and to everything that file declares. The rules are:
 - A file that both a test and a production declaration load is production. So is
   a file that no declaration reaches, for example one declared inside a macro.
 
-Each file in the fact document carries `in_test_scope`, and `test_spans` gives
-the lines of the test-gated items in a production file. Checks that search the
-text read `production_source`, which leaves those lines out.
+Each file has `in_test_scope`, and `test_spans` gives the lines of the test-gated items in
+a production file. Checks that search the text read `production_source`, which leaves
+those lines out.
 
 ### What is read from test code only
 
 Most of what a test does sits in the arguments of a macro, such as
 `assert!(parse("").is_err())`, and `syn` leaves those arguments as tokens. In test
-scope the extractor parses them as far as they are ordinary Rust, so the calls in
-them are in `calls` like any other. It also emits:
+scope `src/facts/` parses them as far as they are ordinary Rust, so the calls in
+them are in `calls` like any other. It also gives:
 
-- `tries`: each `?`.
+- `tries`: the item around each `?`.
 - `asserted_errors`: each assertion that says only that a result is an error,
   with the expression it is about, the function that gave the result, and whether
   the test uses that expression anywhere else.
@@ -386,39 +406,45 @@ they report nothing.
   there, such as the one from `try_recv`.
 - `use-purpose-specific-test-layers`: a call from a test under `src` that reaches
   outside its own process. The call counts when its full path, read through the
-  imports, is one of the paths in `RUST_IO_SYMBOLS`, a tool such as `tempfile`, the
+  imports, is one of the paths in `src/reach.rs`: an I/O module, a tool such as `tempfile`, the
   clock, a sleep or a source of randomness. A method call does not count, because
   nothing says whether `files.write(..)` is a disk or a fake. A test with
   `#[ignore]` is not in the fast layer. In `signals`, `implementation_does_too`
   says whether the production code of the same file reaches the same thing, as it
   does when a gateway has its own tests.
 
-The extractor has its own tests. Run them after a change to it:
+### Building the program
 
-```bash
-cargo fmt --check --manifest-path checks/rustfacts/Cargo.toml
-cargo clippy --locked --all-targets --manifest-path checks/rustfacts/Cargo.toml -- -D warnings
-cargo test --locked --manifest-path checks/rustfacts/Cargo.toml
+A validator does not build inside this tree. The verifier can run it from a scratch copy
+of a pinned revision, where a `target/` folder is wasted work. `rust/adherence/run.sh`
+keeps the program in a cache:
+
+```text
+${XDG_CACHE_HOME:-~/.cache}/guidelines-checks/rust-adherence/<digest>/release/rust-adherence
 ```
 
-Validators must not build inside this tree. The verifier may run them from a
-scratch copy of a pinned revision, where a `target/` directory is wasted work
-and pollutes stale detection. `lib/adherence/rustfacts.py` finds the binary in
-this order:
+- `<digest>` is a SHA-256 over `Cargo.toml`, `Cargo.lock` and every file under `src/`, with
+  their paths. The same source gives the same program, wherever the tree was copied. A
+  change to the source gives another digest, and one more build.
+- When the program is not there, the script runs `cargo build --release --locked` with a
+  `--target-dir` of its own, and moves the finished program into place. So several checks
+  can start at once on an empty cache. With cargo 1.91 or newer they compile only once
+  together. An older one compiles once for each.
+- The first build can download the crates in `Cargo.lock`. No later run uses the network.
+- A build that works writes nothing. When there is no cargo or the build fails, the first
+  line of stderr says so, and what cargo said follows it.
+- `--locked` means that a change to `Cargo.toml` has to come with its `Cargo.lock`.
 
-1. `RUSTFACTS_BINARY` in the environment;
-2. `rustfacts_binary` in the `--config` document (the benchmark passes this);
-3. a content-addressed cache,
-   `${XDG_CACHE_HOME:-~/.cache}/guidelines-checks/rustfacts/<digest>/release/rustfacts`,
-   where `<digest>` is a SHA-256 over `Cargo.toml`, `Cargo.lock`, and every
-   file under `src/`, sorted by path. On a miss it runs
-   `cargo build --release --locked --manifest-path checks/rustfacts/Cargo.toml --target-dir <that directory>`
-   and puts cargo's output on stderr if the build fails. A build that works
-   writes nothing, so the first line of stderr stays the check's own reason.
+The crate has its own tests. They touch no disk. Run them after a change to it, with a
+target folder outside this tree:
 
-Same helper source, same digest, same binary, same facts, wherever the tree was
-copied. A change to the helper's source changes the digest and triggers one
-rebuild. `--locked` means a `Cargo.toml` edit must land with its `Cargo.lock`.
+```bash
+export CARGO_TARGET_DIR="$(mktemp -d)"
+cargo fmt --check --manifest-path checks/rust/adherence/Cargo.toml
+cargo clippy --locked --all-targets --manifest-path checks/rust/adherence/Cargo.toml -- -D warnings
+cargo test --locked --manifest-path checks/rust/adherence/Cargo.toml
+RUSTDOCFLAGS="-D warnings" cargo doc --locked --no-deps --manifest-path checks/rust/adherence/Cargo.toml
+```
 
 ## How the Elixir checks read code
 
@@ -669,12 +695,15 @@ other fixtures.
 1. Write the check with only the toolchain of the language it judges.
    - Elixir and Phoenix: a module in `elixir/lib/` with `check(workspace, config)`, which
      returns what one of the functions of `Adherence.Verdict` gives.
-   - Python and Rust: `check_<name>(workspace, config)` in `lib/adherence/checks.py`,
-     which returns `result(...)`, `unproven(...)` or `not_applicable(...)`. Map the intent
-     key to it under its language in `CHECKS`.
+   - Python: `check_<name>(workspace, config)` in `lib/adherence/checks.py`, which returns
+     `result(...)`, `unproven(...)` or `not_applicable(...)`. Map the intent key to it in
+     `CHECKS`.
+   - Rust: a module in `rust/adherence/src/checks/` with a function `check` that takes the
+     workspace and returns a `Verdict`. Map the intent key to it in `judge` in `mod.rs`
+     there. Its own tests are beside it.
 
    Anything that would have to change per project belongs in `config`, not in the check.
-2. Add the entry point `<language>/<slug>.exs` or `<language>/<slug>.py` from an existing
+2. Add the entry point `<language>/<slug>.exs`, `<slug>.py` or `<slug>.sh` from an existing
    one, `chmod +x`.
 3. Add the `static-check` evidence entry to the intent record.
 4. Add or extend a fixture set so the validator has a good arm and a refuted one,

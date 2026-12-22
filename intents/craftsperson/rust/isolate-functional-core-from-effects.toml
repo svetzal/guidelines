@@ -13,7 +13,7 @@ expectation = "Infrastructure integrations and delivery mechanisms will change i
 strategy = "Keep business logic pure and push mutation and side effects to a thin imperative shell."
 evidence = [
   { type = "test", description = "Core business tests run without real I/O, runtime services, or external infrastructure.", required = true },
-  { type = "static-check", language = "rust", run = "checks/rust/isolate-functional-core-from-effects.py", description = "Modules that hold the business rules perform no filesystem, network, process, or environment access, and the effectful read lives in a module of its own.", required = true },
+  { type = "static-check", language = "rust", run = "checks/rust/isolate-functional-core-from-effects.sh", description = "Modules that hold the business rules perform no filesystem, network, process, or environment access, and the effectful read lives in a module of its own.", required = true },
 ]
 tradeoff = "Separating core and shell introduces mapping and orchestration code that can be excessive for simple CRUD."
 scope = { project = "guidelines", paths = ["plugins/rust-ecosystem/agents/rust-craftsperson.md"] }

@@ -1,0 +1,290 @@
+//! What the `Cargo.toml` files of a workspace say.
+
+use std::collections::{BTreeMap, BTreeSet};
+use std::sync::LazyLock;
+
+use toml::{Table, Value};
+
+use crate::folder;
+use crate::refusal::Refusal;
+
+static NO_TABLE: LazyLock<Table> = LazyLock::new(Table::new);
+
+/// The `Cargo.toml` of each folder that has one. A folder without one, or with one
+/// that is not TOML, has an empty manifest.
+#[derive(Default)]
+pub struct Manifests(BTreeMap<String, Table>);
+
+impl Manifests {
+    /// Add the manifest of a folder, from its text. With a byte order mark in front it
+    /// is not TOML, though Cargo would take it.
+    pub fn add(&mut self, folder: &str, text: &str) {
+        let table = if text.starts_with('\u{feff}') {
+            Table::new()
+        } else {
+            text.parse().unwrap_or_default()
+        };
+        self.0.insert(folder.to_string(), table);
+    }
+
+    /// The manifest of a folder.
+    pub fn of<'m>(&'m self, folder: &'m str) -> Manifest<'m> {
+        Manifest {
+            folder,
+            table: self.0.get(folder).unwrap_or(&NO_TABLE),
+        }
+    }
+
+    /// Does this crate, which the workspace does not list, state its lints?
+    ///
+    /// It cannot inherit the lints of a workspace it is not in. It can have its own
+    /// `[lints]`, or be in a workspace of its own, whose lints it inherits.
+    pub fn has_own_lint_policy(&self, package: &str) -> Result<bool, Refusal> {
+        let manifest = self.of(package);
+        if !manifest.inherits_lints()? {
+            return Ok(!manifest.lints()?.is_empty());
+        }
+        for holder in folder::with_parents(package) {
+            if !self.of(holder).workspace_lints()?.is_empty() {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+}
+
+/// One `Cargo.toml`.
+#[derive(Clone, Copy)]
+pub struct Manifest<'m> {
+    folder: &'m str,
+    table: &'m Table,
+}
+
+impl<'m> Manifest<'m> {
+    /// Does it describe a crate?
+    pub fn has_package(&self) -> bool {
+        self.table.contains_key("package")
+    }
+
+    /// The name of its package.
+    pub fn package_name(&self) -> Result<Option<&'m str>, Refusal> {
+        let package = self.section("package", "package must be a table")?;
+        Ok(package.get("name").and_then(Value::as_str))
+    }
+
+    /// Does it have a `[[bin]]`?
+    pub fn declares_a_program(&self) -> bool {
+        self.table
+            .get("bin")
+            .is_some_and(|programs| programs.as_array().is_none_or(|list| !list.is_empty()))
+    }
+
+    /// The names of the packages it depends on, whatever it calls them.
+    pub fn depends_on(&self) -> Result<Vec<&'m str>, Refusal> {
+        let renamed = |detail: &'m Value| {
+            detail
+                .get("package")
+                .and_then(Value::as_str)
+                .filter(|name| !name.is_empty())
+        };
+        Ok(self
+            .dependencies()?
+            .iter()
+            .map(|(name, detail)| renamed(detail).unwrap_or(name))
+            .collect())
+    }
+
+    /// Does it have a dependency that it calls by this name?
+    pub fn names_dependency(&self, name: &str) -> Result<bool, Refusal> {
+        Ok(self.dependencies()?.contains_key(name))
+    }
+
+    /// Its `[lints]`.
+    pub fn lints(&self) -> Result<&'m Table, Refusal> {
+        self.section("lints", "lints must be a table")
+    }
+
+    /// Does it take its lints from its workspace?
+    pub fn inherits_lints(&self) -> Result<bool, Refusal> {
+        Ok(self.lints()?.get("workspace") == Some(&Value::Boolean(true)))
+    }
+
+    /// Its `[workspace.lints]`.
+    pub fn workspace_lints(&self) -> Result<&'m Table, Refusal> {
+        self.table_in(
+            self.workspace()?,
+            "lints",
+            "workspace.lints must be a table",
+        )
+    }
+
+    /// The patterns in `members` of its `[workspace]`.
+    pub fn members(&self) -> Result<Vec<&'m str>, Refusal> {
+        self.names_in_workspace("members", "workspace.members must be a list of folders")
+    }
+
+    /// The folders in `exclude` of its `[workspace]`.
+    pub fn excluded(&self) -> Result<Vec<&'m str>, Refusal> {
+        self.names_in_workspace("exclude", "workspace.exclude must be a list of folders")
+    }
+
+    fn workspace(&self) -> Result<&'m Table, Refusal> {
+        self.section("workspace", "workspace must be a table")
+    }
+
+    fn dependencies(&self) -> Result<&'m Table, Refusal> {
+        self.section("dependencies", "dependencies must be a table")
+    }
+
+    fn section(&self, key: &str, fault: &'static str) -> Result<&'m Table, Refusal> {
+        self.table_in(self.table, key, fault)
+    }
+
+    fn table_in(
+        &self,
+        holder: &'m Table,
+        key: &str,
+        fault: &'static str,
+    ) -> Result<&'m Table, Refusal> {
+        match holder.get(key) {
+            None => Ok(&NO_TABLE),
+            Some(Value::Table(table)) => Ok(table),
+            Some(_) => Err(self.fault(fault)),
+        }
+    }
+
+    fn names_in_workspace(&self, key: &str, fault: &'static str) -> Result<Vec<&'m str>, Refusal> {
+        let Some(list) = self.workspace()?.get(key) else {
+            return Ok(Vec::new());
+        };
+        list.as_array()
+            .and_then(|names| names.iter().map(Value::as_str).collect())
+            .ok_or_else(|| self.fault(fault))
+    }
+
+    fn fault(&self, fault: &'static str) -> Refusal {
+        Refusal::Manifest {
+            folder: self.folder.to_string(),
+            fault,
+        }
+    }
+}
+
+/// Which packages are part of a program, given each package and whether its own
+/// files or its manifest build one.
+///
+/// A library of the workspace that a program depends on, directly or through another
+/// one, is part of the program too.
+pub fn packages_of_programs(
+    manifests: &Manifests,
+    packages: &[(&str, bool)],
+) -> Result<BTreeSet<String>, Refusal> {
+    let mut by_name = BTreeMap::new();
+    for (package, _) in packages {
+        if let Some(name) = manifests.of(package).package_name()? {
+            by_name.insert(name, *package);
+        }
+    }
+    let mut waiting: Vec<&str> = packages
+        .iter()
+        .filter(|(package, builds)| *builds || manifests.of(package).declares_a_program())
+        .map(|(package, _)| *package)
+        .collect();
+    let mut found = BTreeSet::new();
+    while let Some(package) = waiting.pop() {
+        if found.insert(package.to_string()) {
+            let needed = manifests.of(package).depends_on()?;
+            waiting.extend(needed.iter().filter_map(|name| by_name.get(name).copied()));
+        }
+    }
+    Ok(found)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{packages_of_programs, Manifests};
+    use crate::refusal::Refusal;
+
+    fn manifests(texts: &[(&str, &str)]) -> Manifests {
+        let mut manifests = Manifests::default();
+        for (folder, text) in texts {
+            manifests.add(folder, text);
+        }
+        manifests
+    }
+
+    #[test]
+    fn a_library_that_a_program_uses_is_part_of_it() {
+        let manifests = manifests(&[
+            (
+                "app",
+                "[package]\nname = \"app\"\n[dependencies]\nshort = { package = \"core-lib\" }",
+            ),
+            (
+                "core",
+                "[package]\nname = \"core-lib\"\n[dependencies]\ndeep = \"1\"\nserde = \"1\"",
+            ),
+            (
+                "deep",
+                "[package]\nname = \"deep\"\n[dependencies]\ncore-lib = \"1\"",
+            ),
+            ("other", "[package]\nname = \"other\""),
+            ("tool", "[package]\nname = \"tool\"\n[[bin]]\nname = \"t\""),
+        ]);
+        let packages = [
+            ("app", true),
+            ("core", false),
+            ("deep", false),
+            ("other", false),
+            ("tool", false),
+        ];
+        let found = packages_of_programs(&manifests, &packages).unwrap();
+        assert_eq!(Vec::from_iter(found), ["app", "core", "deep", "tool"]);
+    }
+
+    #[test]
+    fn a_crate_outside_the_workspace_states_lints_of_its_own() {
+        let manifests = manifests(&[
+            (".", "[lints.clippy]\nall = \"deny\""),
+            ("own", "[lints.rust]\nunused = \"deny\""),
+            ("none", ""),
+            ("inherits/nothing", "[lints]\nworkspace = true"),
+            ("group", "[workspace.lints.rust]\nunused = \"deny\""),
+            ("group/one", "[lints]\nworkspace = true"),
+        ]);
+        let states = |folder| manifests.has_own_lint_policy(folder).unwrap();
+        assert!(states("own"));
+        assert!(!states("none"));
+        assert!(!states("inherits/nothing"));
+        assert!(states("group/one"));
+    }
+
+    #[test]
+    fn text_that_is_not_toml_is_an_empty_manifest() {
+        let manifests = manifests(&[
+            ("broken", "[package"),
+            ("marked", "\u{feff}[package]"),
+            ("fine", "[package]"),
+        ]);
+        assert!(!manifests.of("broken").has_package());
+        assert!(!manifests.of("marked").has_package());
+        assert!(manifests.of("fine").has_package());
+        assert!(!manifests.of("absent").has_package());
+    }
+
+    #[test]
+    fn a_key_of_the_wrong_kind_is_refused() {
+        let manifests = manifests(&[("odd", "workspace = 1\nlints = []")]);
+        let fault = |fault| {
+            Err(Refusal::Manifest {
+                folder: "odd".to_string(),
+                fault,
+            })
+        };
+        assert_eq!(manifests.of("odd").lints(), fault("lints must be a table"));
+        assert_eq!(
+            manifests.of("odd").workspace_lints(),
+            fault("workspace must be a table")
+        );
+    }
+}

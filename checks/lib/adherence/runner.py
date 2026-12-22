@@ -1,12 +1,12 @@
-"""The shared entry point behind the Python and Rust validators.
+"""The shared entry point behind the Python validators.
 
 A validator is invoked by the verifier as
 
-    <knowledge-base-root>/checks/<language>/<slug>.py --workspace <root> --config <json-file>
+    <knowledge-base-root>/checks/python/<slug>.py --workspace <root> --config <json-file>
 
 and answers with exactly one JSON document on stdout, exit 0: `applicable`,
-`followed`, `signals`, `evidence`, `locations`. Everything else — a missing
-extractor, an unreadable workspace, a config the check cannot use — is a
+`followed`, `signals`, `evidence`, `locations`. Everything else (an
+unreadable workspace, a config the check cannot use) is a
 nonzero exit with the reason as the first line of stderr, which the verifier
 records as *unchecked*. A setting the project has to supply is reported as one
 plain sentence that names it. A verdict is never printed unless it was computed.
@@ -17,17 +17,16 @@ import json
 import pathlib
 import sys
 
-from . import rustfacts
 from .checks import CHECKS
 from .predicates import MissingSetting
 from .workspace import Workspace
 
 
-def main(intent, language):
+def main(intent):
     """Parse the protocol arguments, run `intent`'s check, print the verdict."""
     parser = argparse.ArgumentParser(
-        prog=f"checks/{language}/{intent.rsplit('/', 1)[-1]}.py",
-        description=f"Deterministic {language} validator for {intent}.",
+        prog=f"checks/python/{intent.rsplit('/', 1)[-1]}.py",
+        description=f"Deterministic python validator for {intent}.",
     )
     parser.add_argument("--workspace", required=True, type=pathlib.Path, help="project root")
     parser.add_argument(
@@ -38,7 +37,7 @@ def main(intent, language):
     arguments = parser.parse_args()
 
     try:
-        verdict = run(intent, language, arguments.workspace, arguments.config)
+        verdict = run(intent, arguments.workspace, arguments.config)
     except MissingSetting as error:
         sys.stderr.write(f"{error}\n")
         return 1
@@ -51,17 +50,15 @@ def main(intent, language):
     return 0
 
 
-def run(intent, language, root, config_path):
+def run(intent, root, config_path):
     """The verdict for one intent over one workspace."""
-    check = CHECKS.get(language, {}).get(intent)
+    check = CHECKS.get(intent)
     if check is None:
-        raise LookupError(f"no {language} check implements {intent}")
+        raise LookupError(f"no python check implements {intent}")
     if not root.is_dir():
         raise NotADirectoryError(f"workspace {root} is not a directory")
     config = load_config(config_path)
-    binary = rustfacts.locate(config) if language == "rust" else None
-    workspace = Workspace(root, language=language, rustfacts=binary)
-    return check(workspace, config)
+    return check(Workspace(root), config)
 
 
 def load_config(path):

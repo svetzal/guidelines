@@ -1,0 +1,164 @@
+//! The facts of Rust source: item shapes, call sites, macro invocations, and the
+//! test scope each one sits in.
+//!
+//! These are facts and not judgements: nothing here says whether an `expect` is
+//! acceptable. The checks say that.
+
+mod asserted;
+mod collector;
+mod modules;
+mod scope;
+
+pub use asserted::AssertedError;
+pub use collector::file_facts;
+pub use modules::{resolve, Files, Modules};
+
+/// Everything one source file contributes.
+#[derive(Default)]
+pub struct FileFacts {
+    /// Only test, benchmark or example code loads this file. Every record in it
+    /// is then in test scope too.
+    pub in_test_scope: bool,
+    /// First and last line of each test-gated item, attributes included, in a
+    /// file that is not in test scope itself.
+    pub test_spans: Vec<[usize; 2]>,
+    /// The `//!` text at the top of the file.
+    pub crate_doc: String,
+    /// The `#![..]` attributes at the top of the file, without the documentation.
+    pub crate_attrs: Vec<String>,
+    /// What the file imports.
+    pub uses: Vec<Use>,
+    /// What the file defines.
+    pub items: Vec<Item>,
+    /// The functions and methods the file calls.
+    pub calls: Vec<Call>,
+    /// The macros the file invokes or defines.
+    pub macros: Vec<MacroCall>,
+    /// The item around each `?` in test scope.
+    pub tries: Vec<String>,
+    /// Each assertion in test scope that claims only that a result is an error.
+    pub asserted_errors: Vec<AssertedError>,
+}
+
+/// One item definition.
+pub struct Item {
+    /// What it is, with what only an item of that kind has.
+    pub kind: Kind,
+    /// Its name. An `impl` block is named by its header: `impl Clock for Fixed`.
+    pub name: String,
+    /// Its name after the names of the items around it, joined by `::`.
+    pub path: String,
+    /// The line of its name, or of the word `impl`.
+    pub line: usize,
+    /// Who can name it.
+    pub visibility: Visibility,
+    /// Its documentation, one line for each `///`.
+    pub doc: String,
+    /// Its other attributes, as token text.
+    pub attrs: Vec<String>,
+    /// Is it compiled only for tests?
+    pub in_test_scope: bool,
+}
+
+/// What an item is.
+pub enum Kind {
+    /// `mod name;` or `mod name { .. }`.
+    Module {
+        /// For `mod name;`, the file it loads.
+        file: Option<String>,
+    },
+    /// A free function or one in an `impl` block.
+    Function {
+        /// The type it returns, as token text.
+        returns: Option<String>,
+        /// What its body shows.
+        body: Body,
+    },
+    /// A function that a trait declares.
+    TraitFunction {
+        /// The type it returns, as token text.
+        returns: Option<String>,
+    },
+    /// A struct.
+    Struct,
+    /// An enum.
+    Enum,
+    /// A trait.
+    Trait,
+    /// An `impl` block.
+    Impl {
+        /// The trait it implements, as token text.
+        of: Option<String>,
+        /// The type it is for, as token text.
+        target: String,
+    },
+}
+
+/// What the body of a function shows.
+pub struct Body {
+    /// Its last line.
+    pub end_line: usize,
+    /// In test scope, the expression that gives its value.
+    pub tail: Option<String>,
+    /// In test scope and with nothing in the body, the signature. Only the
+    /// compiler gets anything from a call to such a function.
+    pub empty_signature: Option<String>,
+}
+
+/// Who can name an item.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Visibility {
+    /// `pub`.
+    Public,
+    /// `pub(crate)`, `pub(super)` or `pub(in path)`.
+    Restricted,
+    /// No visibility of its own.
+    Inherited,
+}
+
+/// One call site.
+///
+/// In test scope the calls in a macro's arguments are here too, because most of
+/// what a test does sits inside `assert!`. Elsewhere they are not.
+pub struct Call {
+    /// The method or the final path segment.
+    pub name: String,
+    /// The receiver and the method, or the whole path, without spaces.
+    pub full: String,
+    /// Is it `receiver.method(..)`, and not `path(..)`?
+    pub is_method: bool,
+    /// The line of its name.
+    pub line: usize,
+    /// The path of the item around it.
+    pub in_item: String,
+    /// Is it compiled only for tests?
+    pub in_test_scope: bool,
+    /// For `.expect(..)`, what is between the brackets, as token text.
+    pub message: Option<String>,
+}
+
+/// One macro invocation, which in Rust is where `panic!` and `println!` live.
+pub struct MacroCall {
+    /// The final path segment.
+    pub name: String,
+    /// The line of its name.
+    pub line: usize,
+    /// The path of the item around it.
+    pub in_item: String,
+    /// Is it compiled only for tests?
+    pub in_test_scope: bool,
+    /// What is between the brackets, as token text.
+    pub arguments: String,
+    /// For `macro_rules!`, the macro it defines.
+    pub defines: Option<String>,
+}
+
+/// One path a `use` declaration imports. `use std::{env, fs};` gives two.
+pub struct Use {
+    /// The full path.
+    pub path: String,
+    /// The name the path has in this file.
+    pub name: String,
+    /// Is it compiled only for tests?
+    pub in_test_scope: bool,
+}

@@ -1,0 +1,40 @@
+[package]
+name = "rust-adherence"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+description = "Judges from source alone whether a Rust project holds an intent. The validators under checks/rust/ run it."
+
+# A standalone workspace root on purpose. This is validator tooling that ships
+# inside a knowledge base of TOML records and Markdown, not a member of any
+# product workspace; the empty table keeps cargo from searching upward for one.
+# Validators never build it in place: run.sh builds it into a cache.
+[workspace]
+
+[dependencies]
+fancy-regex = "0.22"
+glob = "0.3"
+proc-macro2 = { version = "1", features = ["span-locations"] }
+quote = "1"
+regex = "1"
+serde = { version = "1", default-features = false }
+serde_json = "1"
+syn = { version = "2", features = ["full", "visit", "parsing", "printing", "extra-traits"] }
+toml = { version = "1", default-features = false, features = ["parse", "serde"] }
+
+[lints.rust]
+missing_docs = "deny"
+unsafe_code = "forbid"
+
+[lints.clippy]
+panic = "deny"
+todo = "deny"
+unimplemented = "deny"
+unwrap_used = "deny"
+
+# Dependencies build without debug info; our own crates keep it. Backtraces
+# and debuggers still work in our code, but dependency frames lose line
+# numbers. This cuts target/debug by about 40% on macOS.
+[profile.dev.package."*"]
+debug = false

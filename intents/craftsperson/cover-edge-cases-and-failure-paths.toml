@@ -10,7 +10,7 @@ expectation = "Production inputs and dependencies will exercise conditions absen
 strategy = "Identify meaningful boundaries and failure modes and specify their observable outcomes with focused tests. Where behavior depends on state, cover the transitions between states too."
 evidence = [
   { type = "test_review", description = "Tests cover representative valid boundaries, invalid inputs, empty cases, and expected dependency failures for changed behavior.", required = true },
-  { type = "static-check", language = "rust", run = "checks/rust/cover-edge-cases-and-failure-paths.py", description = "A test of a failure says which failure it expects: it compares the error, matches its variant or reads its message, and `#[should_panic]` names the expected text. `assert!(result.is_err())` alone accepts any failure.", required = true },
+  { type = "static-check", language = "rust", run = "checks/rust/cover-edge-cases-and-failure-paths.sh", description = "A test of a failure says which failure it expects: it compares the error, matches its variant or reads its message, and `#[should_panic]` names the expected text. `assert!(result.is_err())` alone accepts any failure.", required = true },
   { type = "static-check", language = "elixir", run = "checks/elixir/cover-edge-cases-and-failure-paths.exs", description = "A test of a failure says which failure it expects: `assert {:error, :not_found} = ..`, or `assert_raise` with the project's own exception or with the message. `assert {:error, _} = ..` accepts any failure.", required = true },
 ]
 tradeoff = "Additional cases increase suite size and can overfit hypothetical failures if selected without risk judgment."

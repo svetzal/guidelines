@@ -13,7 +13,7 @@ expectation = "Public types and documentation references will evolve alongside i
 strategy = "Run cargo doc --no-deps as an independent documentation build gate."
 evidence = [
   { type = "documentation_gate", description = "cargo doc --no-deps completes successfully without project-owned rustdoc failures.", required = true },
-  { type = "static-check", language = "rust", run = "checks/rust/compile-public-documentation.py", description = "Every pub item in the library carries a doc comment, or is a module documented by its own //! header, so rustdoc has nothing undocumented to report.", required = true },
+  { type = "static-check", language = "rust", run = "checks/rust/compile-public-documentation.sh", description = "Every pub item in the library carries a doc comment, or is a module documented by its own //! header, so rustdoc has nothing undocumented to report.", required = true },
 ]
 tradeoff = "Building documentation adds CI time and may surface warnings that require work unrelated to runtime behavior."
 scope = { project = "guidelines", paths = ["plugins/rust-ecosystem/agents/rust-craftsperson.md"] }

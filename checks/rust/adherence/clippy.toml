@@ -1,0 +1,3 @@
+# A test stops with a panic when something is not as it needs it.
+allow-panic-in-tests = true
+allow-unwrap-in-tests = true

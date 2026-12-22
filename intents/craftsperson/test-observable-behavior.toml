@@ -14,7 +14,7 @@ expectation = "Implementation details will change more often than required behav
 strategy = "Drive the system through public or domain boundaries and assert outcomes visible to its consumers."
 evidence = [
   { type = "test_review", description = "Tests fail when required behavior is absent and remain valid across behavior-preserving refactors.", required = true },
-  { type = "static-check", language = "rust", run = "checks/rust/test-observable-behavior.py", description = "Every test asserts an outcome, so it can fail. A test that only runs the code, or only prints what it got, does not count.", required = true },
+  { type = "static-check", language = "rust", run = "checks/rust/test-observable-behavior.sh", description = "Every test asserts an outcome, so it can fail. A test that only runs the code, or only prints what it got, does not count.", required = true },
   { type = "static-check", language = "elixir", run = "checks/elixir/test-observable-behavior.exs", description = "Every ExUnit test asserts an outcome, so it can fail: an `assert`, a match that the result has to fit, a message that has to arrive. A test that only runs the code, or only prints what it got, does not count.", required = true },
 ]
 tradeoff = "Behavior-level tests can require broader fixtures and make a low-level defect harder to localize."
