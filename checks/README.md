@@ -105,7 +105,30 @@ language in it, so `checks/rust/test-observable-behavior.sh` and
 the same slug as its general intent, the entry point belongs to the language
 record.
 
-## Declaring a validator on a record
+## Declaring a validator
+
+An intent of one language names its validators in its own record. A general intent names
+none: it says what is asked, and the pack of a language says how that language checks it.
+So a new language never needs a change to a general intent.
+
+### Of a general intent, in a pack
+
+`packs/<ecosystem>/pack.toml` lists the general intents that a pack checks:
+
+```toml
+[[checks]]
+intent = "craftsperson/test-observable-behavior"
+type = "static-check"
+run = "checks/rust/test-observable-behavior.sh"
+description = "Every test asserts an outcome, so it can fail."
+required = true
+```
+
+The folder has the name of an ecosystem in `ecosystems.toml`, and that is the language of
+each entry, so an entry has no `language`. The other fields are those of an evidence entry,
+below. `assay validate` reports a general intent that names a language itself.
+
+### Of an intent of one language, in its record
 
 ```toml
 evidence = [
@@ -712,7 +735,8 @@ other fixtures.
    Anything that would have to change per project belongs in `config`, not in the check.
 2. Add the entry point `<language>/<slug>.exs`, `<slug>.py` or `<slug>.sh` from an existing
    one, `chmod +x`.
-3. Add the `static-check` evidence entry to the intent record.
+3. Add the `static-check` evidence entry to the intent record, or the `[[checks]]` entry to
+   the pack of the language when the intent is general.
 4. Add or extend a fixture set so the validator has a good arm and a refuted one,
    and record both in `expected.json`.
 5. `python3 checks/calibrate.py` until green.

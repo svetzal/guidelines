@@ -20,6 +20,7 @@ from claims import words
 
 ROOT = Path(__file__).resolve().parent.parent
 INTENTS_DIR = ROOT / "intents"
+PACKS_DIR = ROOT / "packs"
 TEMPLATE = ROOT / "site" / "template.html"
 
 ECOSYSTEM_RE = re.compile(r"plugins/([a-z-]+)-ecosystem/")
@@ -59,14 +60,7 @@ def load_intent(path: Path) -> dict:
         "expectation": words(record, "expectation"),
         "strategy": record.get("strategy", ""),
         "tradeoff": words(record, "tradeoff"),
-        "evidence": [
-            {
-                "type": e.get("type", ""),
-                "description": e.get("description", ""),
-                "required": bool(e.get("required")),
-            }
-            for e in record.get("evidence", [])
-        ],
+        "evidence": [evidence_entry(entry) for entry in record.get("evidence", [])],
         "ecosystems": ecosystems,
         "examples": {
             lang: {"good": ex.get("good", ""), "bad": ex.get("bad", "")}
@@ -75,11 +69,30 @@ def load_intent(path: Path) -> dict:
     }
 
 
+def evidence_entry(entry: dict) -> dict:
+    return {
+        "type": entry.get("type", ""),
+        "description": entry.get("description", ""),
+        "required": bool(entry.get("required")),
+    }
+
+
+def add_pack_checks(intents: list[dict]) -> None:
+    """Show what each language pack checks of a general intent as evidence of it."""
+    by_key = {intent["key"]: intent for intent in intents}
+    for path in sorted(PACKS_DIR.glob("*/pack.toml")):
+        for check in tomllib.loads(path.read_text())["checks"]:
+            if check["intent"] not in by_key:
+                sys.exit(f"{path} checks an unknown intent: {check['intent']}")
+            by_key[check["intent"]]["evidence"].append(evidence_entry(check))
+
+
 def build(out_dir: Path) -> Path:
     paths = sorted(INTENTS_DIR.rglob("*.toml"))
     intents = [load_intent(path) for path in paths]
     if not intents:
         sys.exit(f"no intent records found in {INTENTS_DIR}")
+    add_pack_checks(intents)
     keys = {intent["key"] for intent in intents}
     dangling = [
         f"{intent['key']} -> {relation['target']}"

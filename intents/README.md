@@ -107,6 +107,10 @@ guidance, so it states the observable expectation the check enforces. The
 validators, their protocol, and the calibration fixtures that prove each one
 accepts good code and refutes bad code are documented in [checks/README.md](../checks/README.md).
 
+A general intent has no entry that names a language. The pack of each language says how it
+checks the general intents, in `packs/<ecosystem>/pack.toml`. So a new language never needs
+a change to a general intent. [checks/README.md](../checks/README.md) has the form.
+
 ## Enrichment
 
 Run the deterministic enrichment tool after adding or renaming ecosystem

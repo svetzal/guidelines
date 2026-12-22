@@ -1,0 +1,16 @@
+# The general intents that the Elixir pack checks. An intent of its own
+# language has its checks in its own record.
+
+[[checks]]
+intent = "craftsperson/test-observable-behavior"
+type = "static-check"
+run = "checks/elixir/test-observable-behavior.exs"
+description = "Every ExUnit test asserts an outcome, so it can fail: an `assert`, a match that the result has to fit, a message that has to arrive. A test that only runs the code, or only prints what it got, does not count."
+required = true
+
+[[checks]]
+intent = "craftsperson/cover-edge-cases-and-failure-paths"
+type = "static-check"
+run = "checks/elixir/cover-edge-cases-and-failure-paths.exs"
+description = "A test of a failure says which failure it expects: `assert {:error, :not_found} = ..`, or `assert_raise` with the project's own exception or with the message. `assert {:error, _} = ..` accepts any failure."
+required = true

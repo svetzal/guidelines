@@ -94,6 +94,7 @@ that only works in a single ecosystem.
 | `.claude-plugin/` | Marketplace manifest |
 | `plugins/` | Published plugins (agents and skills) |
 | `intents/` | Intent records (the intent atlas) |
+| `packs/` | What each language pack checks of the general intents |
 | `ecosystems.toml` | Ecosystem sensors for the intent atlas |
 | `checks/` | Static-check validators for intent records |
 | `site/` | Intent atlas site generator |
@@ -102,8 +103,10 @@ that only works in a single ecosystem.
 
 ## Validators
 
-Intent records under `intents/` may carry `static-check` evidence entries that
-name an executable validator. The validators live in `checks/` beside the
+Intent records of one language under `intents/` may carry `static-check` evidence
+entries that name an executable validator. For a general intent, the pack of the
+language names it, in `packs/<ecosystem>/pack.toml`: never add a language to a
+general record. The validators live in `checks/` beside the
 records they serve. The entry point is an executable file in `checks/<language>/`
 with the slug of the record as its name. The checks for Python are in
 `checks/lib/adherence/`, those for Rust in the crate `checks/rust/adherence/`, and those
