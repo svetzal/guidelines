@@ -1,0 +1,34 @@
+{
+  "check_config": {},
+  "validators": {
+    "name-tests-as-specifications": {
+      "found": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          "the name of each of the 7 test files ends in _spec",
+          "A check cannot tell whether a spec states what the program has to do, or only runs its code."
+        ]
+      },
+      "missed": {
+        "applicable": true,
+        "followed": false,
+        "locations": [
+          { "path": "packages/browser/playwright.config.ts" },
+          { "path": "packages/jest/package.json" },
+          { "path": "packages/vitest/vitest.config.ts" }
+        ]
+      },
+      "hidden": {
+        "applicable": true,
+        "followed": null,
+        "to_judge": [
+          {
+            "text": "The settings of the test runner have a part that this check cannot read. Look whether the runner finds these specs.",
+            "locations": [{ "path": "src/pricing_spec.ts" }]
+          }
+        ]
+      }
+    }
+  }
+}

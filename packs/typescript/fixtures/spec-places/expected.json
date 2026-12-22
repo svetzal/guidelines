@@ -1,0 +1,36 @@
+{
+  "check_config": {},
+  "validators": {
+    "colocate-tests-with-modules": {
+      "pass": {
+        "applicable": true,
+        "followed": null,
+        "to_judge": [
+          {
+            "text": "A module in another folder has the same name, and this check cannot show that the spec is of that one module. If it is, move the spec beside it.",
+            "locations": [
+              { "path": "src/price-contract_spec.ts" },
+              { "path": "test/index_spec.ts" },
+              { "path": "test/rates_spec.ts" }
+            ]
+          },
+          {
+            "text": "No module has the same name. That is no fault in a spec of several modules or of a contract. Decide whether a reader finds it where it is.",
+            "locations": [{ "path": "test/conformance_spec.ts" }]
+          }
+        ]
+      },
+      "fail": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "2 specs in another folder than the module: src/__tests__/tax.test.ts (of src/tax.ts), test/pricing_spec.ts (of src/pricing.ts)",
+          "2 modules without a spec beside: src/pricing.ts, src/tax.ts. That is no fault in itself: a file with only types, one that only exports others, and a thin gateway need none."
+        ],
+        "locations": [{ "path": "src/__tests__/tax.test.ts" }, { "path": "test/pricing_spec.ts" }]
+      },
+      "browser": { "applicable": false },
+      "none": { "applicable": false }
+    }
+  }
+}

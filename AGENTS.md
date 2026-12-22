@@ -94,7 +94,7 @@ that only works in a single ecosystem.
 | `.claude-plugin/` | Marketplace manifest |
 | `plugins/` | Published plugins (agents and skills) |
 | `intents/` | Intent records (the intent atlas): the general ones |
-| `packs/` | Language packs: the intents of every language, with the checks and fixtures of those that have checks (Rust, Elixir with Phoenix, and Python with uv) |
+| `packs/` | Language packs: the intents of every language, with the checks and fixtures of those that have checks (Rust, Elixir with Phoenix, Python with uv, and TypeScript with Bun) |
 | `ecosystems.toml` | Ecosystem sensors for the intent atlas |
 | `checks/` | Protocol and calibration of the validators |
 | `site/` | Intent atlas site generator |
@@ -111,7 +111,8 @@ general record. A pack holds everything of its language: `packs/<ecosystem>/inte
 with the slug of the record as its name. The checks for Rust are in the crate
 `packs/rust/checks/adherence/`, and those for Elixir and Phoenix in
 `packs/elixir/checks/lib/`. Those for Python and uv are in
-`packs/python/checks/lib/adherence/`. `checks/README.md` specifies
+`packs/python/checks/lib/adherence/`, and those for TypeScript and Bun in
+`packs/typescript/checks/lib/`. `checks/README.md` specifies
 the layout, the invocation protocol and the verdict contract, and the README of each pack
 says how its checks read code. Alloy's `assay`
 (https://github.com/svetzal/alloy) runs them, so a change to the protocol needs
@@ -119,7 +120,8 @@ a change there too.
 
 The checks for a language need only the toolchain of that language and the POSIX tools
 of the system. An Elixir check needs the `elixir` command, a Rust check needs `cargo`,
-and neither needs Python. Write new checks that way.
+a TypeScript check needs `node` or `bun`, and none of them needs Python. Write new checks
+that way.
 
 Every validator ships with a fixture of good code, which it passes or finds
 nothing wrong with, and one it refutes, in the `fixtures/` of its pack, and the calibration

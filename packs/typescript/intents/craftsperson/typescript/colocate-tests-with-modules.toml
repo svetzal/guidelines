@@ -11,7 +11,10 @@ capability = "Ability to find a module's tests immediately and notice when none 
 threat = { claim = "comprehensibility/distant-tests-drift-from-code" }
 expectation = "Modules will be added, renamed, and moved as the project evolves"
 strategy = "Place one module_spec.ts beside each tested module and configure the runner to discover that convention"
-evidence = [{ type = "static-check", description = "Every testable changed module has a sibling *_spec.ts file included by the Vitest or Jest configuration", required = true }]
+evidence = [
+  { type = "static-check", description = "Every testable changed module has a sibling *_spec.ts file included by the Vitest or Jest configuration", required = true },
+  { type = "static-check", language = "typescript", run = "packs/typescript/checks/colocate-tests-with-modules.sh", description = "The spec of a module is in the same folder as the module, such as `pricing_spec.ts` beside `pricing.ts`, and not in a folder of tests.", required = true },
+]
 tradeoff = "Co-location adds test files to production source directories and may not suit all build or packaging conventions"
 scope = { project = "guidelines", paths = ["plugins/typescript-ecosystem/agents/typescript-craftsperson.md"] }
 sources = [{ type = "document", ref = "plugins/typescript-ecosystem/agents/typescript-craftsperson.md#project-structure", summary = "The standard layout mandates co-located *_spec.ts files and explicitly rejects separate tests directories.", confidence = 1.0 }]

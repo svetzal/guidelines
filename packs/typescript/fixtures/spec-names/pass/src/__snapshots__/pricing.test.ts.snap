@@ -1,0 +1,2 @@
+// Written by the runner. `pricing.test.ts` below is no test file.
+exports[`withTax 1`] = `113`;

@@ -1,0 +1,22 @@
+{
+  "check_config": {},
+  "validators": {
+    "name-tests-as-specifications": {
+      "pass": { "applicable": true, "followed": null },
+      "fail": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "4 test files with a name that does not end in _spec: src/__tests__/pricing.js (should be src/__tests__/pricing_spec.js), src/pricing.integration.spec.tsx (should be src/pricing.integration_spec.tsx), src/pricing.test.ts (should be src/pricing_spec.ts), src/pricing_test.mjs (should be src/pricing_spec.mjs)"
+        ],
+        "locations": [
+          { "path": "src/__tests__/pricing.js" },
+          { "path": "src/pricing.integration.spec.tsx" },
+          { "path": "src/pricing.test.ts" },
+          { "path": "src/pricing_test.mjs" }
+        ]
+      },
+      "none": { "applicable": false }
+    }
+  }
+}

@@ -14,6 +14,7 @@ language, and the POSIX tools of the system:
   project.
 - The Python checks need Python 3.11 or newer, and no package.
 - The Rust checks need `cargo`, with Rust 1.85 or newer.
+- The TypeScript checks need Node.js 22.18, 23.6 or newer, or Bun, and no package.
 
 ## Layout
 
@@ -33,10 +34,10 @@ packs/<ecosystem>/
 ```
 
 The [Rust pack](../packs/rust/README.md), the [Elixir pack](../packs/elixir/README.md),
-which has Phoenix too, and the [Python pack](../packs/python/README.md), which has uv too,
-have checks. A pack that checks no general intent has no `pack.toml`, such as the one for
-Python. The packs of the other languages have only `intents/` so far. This folder has what
-the packs share:
+which has Phoenix too, the [Python pack](../packs/python/README.md), which has uv too, and
+the [TypeScript pack](../packs/typescript/README.md), which has Bun too, have checks. A pack
+that checks no general intent has no `pack.toml`, such as the one for Python. The packs of
+the other languages have only `intents/` so far. This folder has what the packs share:
 
 ```
 checks/
@@ -56,6 +57,9 @@ language in it, so `packs/rust/checks/test-observable-behavior.sh` and
 `craftsperson/test-observable-behavior`. Where a language record has
 the same slug as its general intent, the entry point belongs to the language
 record.
+
+Two records of one pack that ask the same can name the same `run`. The entry point then
+has the slug of one of them, as `packs/typescript/checks/colocate-tests-with-modules.sh` does.
 
 ## Declaring a validator
 
@@ -235,8 +239,8 @@ sentence that says what the check needs and names the setting. A Python check ra
 When a check cannot read the code, because its
 toolchain is too old or because no file parses, one plain sentence says that too.
 
-Config keys the current Python and Rust checks read (the Elixir and Phoenix checks
-read none): `business_rule_pattern` and
+Config keys the current Python and Rust checks read (the Elixir, Phoenix
+and TypeScript checks read none): `business_rule_pattern` and
 `business_rule_minimum_matches` (which literals mark a project's business rules,
 for the functional-core checks and the Python gateway-mocking check, which give
 no verdict without the pattern), `package` (the project's package name),
@@ -315,6 +319,11 @@ other fixtures.
    - Rust: a module in `packs/rust/checks/adherence/src/checks/` with a function `check` that takes the
      workspace and returns a `Verdict`. Map the intent key to it in `judge` in `mod.rs`
      there. Its own tests are beside it.
+   - TypeScript: a module in `packs/typescript/checks/lib/` with a function that takes the
+     `Tree` of the project and returns `refuted(...)`, `unproven(...)` or
+     `notApplicable(...)`. Map the slug to it in `CHECKS` in `protocol.ts`. Write only
+     TypeScript that has no more than types to take out, import only `node:` modules, and
+     put its `*_spec.ts` beside it.
 
    Anything that would have to change per project belongs in `config`, not in the check.
 2. Add the entry point `<slug>.exs`, `<slug>.py` or `<slug>.sh` from an existing one, in the

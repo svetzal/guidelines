@@ -20,9 +20,9 @@ consistent.
   atlas: falsifiable engineering intent records and the ecosystem sensors that
   detect a project's stack.
 - **`packs/`** — Language packs. Each has the intents of its language. Those for
-  [Rust](packs/rust/README.md), [Elixir](packs/elixir/README.md) and
-  [Python](packs/python/README.md) also have the validators that check them, and the
-  fixtures for those.
+  [Rust](packs/rust/README.md), [Elixir](packs/elixir/README.md),
+  [Python](packs/python/README.md) and [TypeScript](packs/typescript/README.md) also have
+  the validators that check them, and the fixtures for those.
 - **[`checks/`](checks/README.md)** — Codified validators for intent records: the
   protocol for the executables behind `static-check` evidence entries, and the
   calibration gate that proves each one can pass and fail.

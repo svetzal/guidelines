@@ -13,6 +13,7 @@ expectation = "People and agents will keep adding test files, and will copy the 
 strategy = "End the name of every test file in `_spec`, such as `pricing_spec.ts`, because tests are executable specifications. Name browser tests that way too. Configure each runner to find that name, because Jest, Vitest and Playwright do not look for it by default."
 evidence = [
   { type = "review", description = "Each spec file states the behavior of one module, or of one thing that a person does with the program.", required = true },
+  { type = "static-check", language = "typescript", run = "packs/typescript/checks/name-tests-as-specifications.sh", description = "The name of every test file ends in `_spec`, and the settings of Jest, Vitest or Playwright have a pattern that finds it.", required = true },
 ]
 tradeoff = "The name differs from the default of most runners, so each needs a setting, and a runner without it can pass over the specs."
 scope = { project = "guidelines", paths = ["plugins/typescript-ecosystem/agents/typescript-craftsperson.md", "plugins/typescript-ecosystem/agents/typescript-bun-cli-craftsperson.md"] }
