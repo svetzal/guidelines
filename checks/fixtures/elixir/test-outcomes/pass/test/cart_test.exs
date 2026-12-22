@@ -55,6 +55,10 @@ defmodule Shop.CartTest do
     end
   end
 
+  test "every line has a price" do
+    [1, 2] |> Cart.lines() |> Enum.map(& &1.price) |> Enum.each(&assert/1)
+  end
+
   @tag :skip
   test "gives a discount" do
     Cart.total([1])

@@ -6,7 +6,7 @@
         "applicable": true,
         "followed": null,
         "evidence": [
-          "each of the 13 test(s) can fail on an outcome",
+          "each of the 14 test(s) can fail on an outcome",
           "A check cannot tell whether a test asserts the behavior that matters, or only how the code is built."
         ]
       },

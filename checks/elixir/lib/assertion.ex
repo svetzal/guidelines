@@ -14,8 +14,10 @@ defmodule Adherence.Assertion do
       String.contains?(name, ["_assert", "_refute"])
   end
 
-  # The one child of the capture `&assert/1` is its arity, so it counts as a literal.
-  defp always_true?(%Node{value: "assert", children: [claim | _]}), do: truthy_literal?(claim)
+  # The one child of the capture `&assert/1` is its arity, and no claim.
+  defp always_true?(%Node{kind: :call, value: "assert", children: [claim | _]}),
+    do: truthy_literal?(claim)
+
   defp always_true?(%Node{}), do: false
 
   defp truthy_literal?(%Node{kind: :atom, value: value}), do: value not in ["false", "nil"]

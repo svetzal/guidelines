@@ -436,13 +436,12 @@ defmodule Adherence.Origins do
   end
 
   # The project's functions that a call in this module can mean, with so many arguments.
-  # `.run`, a call on a value, counts as one of `run`.
+  # `value.run` can mean none that this can name: it is a field, or a function of a module
+  # that only the running system knows.
+  defp functions_called(%Node{value: "." <> _}, _count, _state), do: []
+
   defp functions_called(node, count, %{module: module} = state) do
-    name =
-      case SourceModule.full_name(module, node) do
-        "." <> name when name != "." -> name
-        name -> name
-      end
+    name = SourceModule.full_name(module, node)
 
     for {_module, function} = called <-
           Workspace.functions_called(state.workspace, module, name),
@@ -474,12 +473,9 @@ defmodule Adherence.Origins do
     end
   end
 
-  # A bare `..` or `...`, as in `Enum.slice(list, ..)` and the Ecto binding `[p, ..., c]`.
-  # Nothing here says what it is, and so there is no verdict.
-  defp field(%Node{children: []} = node, _given, state) do
-    where = SourceModule.where(state.module, node)
-    raise ArgumentError, "this check cannot follow `#{node.value}` at #{where}"
-  end
+  # A bare `..` or `...`, as in `Enum.slice(list, ..)` and the Ecto binding `[p, ..., c]`,
+  # looks like a call on a value and is a literal.
+  defp field(%Node{children: []}, _given, _state), do: :fixed
 
   # What a value has in a field, or what a function that is a value returns.
   defp field(%Node{children: [_receiver | more]} = node, given, state) do

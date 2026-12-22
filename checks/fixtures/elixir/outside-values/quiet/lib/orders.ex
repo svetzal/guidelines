@@ -25,4 +25,11 @@ defmodule Shop.Orders do
   end
 
   def decode(body), do: Jason.decode(body, keys: :atoms!)
+
+  # The field `metric` of an answer is not a call of `metric/1` above.
+  def last_metric(url), do: Req.get!(url).metric
+
+  def copy(names), do: Enum.slice(names, ..)
+
+  def paid(orders), do: where(orders, [order, ..., customer], customer.paid)
 end
