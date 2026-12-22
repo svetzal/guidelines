@@ -24,9 +24,13 @@ impl Place {
         Self::new(path, 0)
     }
 
-    /// The place as `path:line`, as the signals have it.
+    /// The place as `path:line`, as the signals have it, or the path alone.
     pub fn label(&self) -> String {
-        format!("{}:{}", self.path, self.line)
+        if self.line == 0 {
+            self.path.clone()
+        } else {
+            format!("{}:{}", self.path, self.line)
+        }
     }
 
     fn to_json(&self) -> Value {
@@ -59,7 +63,12 @@ pub struct Verdict {
     signals: Value,
     evidence: Vec<String>,
     locations: Vec<Place>,
+    /// What only a person can settle, and the places it is about.
+    to_judge: Option<(String, Vec<Place>)>,
 }
+
+/// So many places are written out in the evidence. The signals have them all.
+const SHOWN: usize = 5;
 
 impl Verdict {
     /// The project holds the intent, or it does not.
@@ -74,6 +83,7 @@ impl Verdict {
             signals,
             evidence,
             locations,
+            to_judge: None,
         }
     }
 
@@ -90,6 +100,7 @@ impl Verdict {
             signals,
             evidence,
             locations: Vec::new(),
+            to_judge: None,
         }
     }
 
@@ -100,7 +111,44 @@ impl Verdict {
             signals,
             evidence: vec![reason.to_string()],
             locations,
+            to_judge: None,
         }
+    }
+
+    /// The same answer, with the files that the check could not read.
+    ///
+    /// Nobody knows what is in them, so a project with one is not shown to hold the
+    /// intent. A fault that was found stays a fault.
+    pub fn with_unread_files(mut self, unread: &[(Place, &str)]) -> Self {
+        if unread.is_empty() {
+            return self;
+        }
+        let what = format!(
+            "{} file(s) cannot be parsed, and this says nothing about them",
+            unread.len()
+        );
+        let shown: Vec<String> = unread
+            .iter()
+            .take(SHOWN)
+            .map(|(place, _)| place.label())
+            .collect();
+        let more = match unread.len().saturating_sub(SHOWN) {
+            0 => String::new(),
+            more => format!(" and {more} more"),
+        };
+        self.evidence
+            .push(format!("{what}: {}{more}", shown.join(", ")));
+        self.signals["files_that_cannot_be_parsed"] = unread
+            .iter()
+            .map(|(place, fault)| json!({"where": place.label(), "error": fault}))
+            .collect();
+        if matches!(self.answer, Answer::Held | Answer::Unproven) {
+            self.answer = Answer::Unproven;
+            self.locations.clear();
+            let places = unread.iter().map(|(place, _)| place.clone()).collect();
+            self.to_judge = Some((what, places));
+        }
+        self
     }
 
     /// The document that the protocol asks for.
@@ -111,14 +159,18 @@ impl Verdict {
             Answer::Refuted | Answer::NotApplicable => Value::Bool(false),
             Answer::Unproven => Value::Null,
         };
-        let locations: Vec<Value> = self.locations.iter().map(Place::to_json).collect();
-        json!({
+        let places = |places: &[Place]| places.iter().map(Place::to_json).collect::<Value>();
+        let mut document = json!({
             "applicable": self.answer != Answer::NotApplicable,
             "followed": followed,
             "signals": self.signals,
             "evidence": self.evidence,
-            "locations": locations,
-        })
+            "locations": places(&self.locations),
+        });
+        if let Some((text, about)) = &self.to_judge {
+            document["to_judge"] = json!([{"text": text, "locations": places(about)}]);
+        }
+        document
     }
 }
 
@@ -153,6 +205,31 @@ mod tests {
         assert_eq!(
             fields(Verdict::not_applicable(json!({}), "no tests", Vec::new())),
             (json!(false), json!(false))
+        );
+    }
+
+    #[test]
+    fn an_unread_file_takes_away_that_the_intent_is_held_and_no_fault() {
+        let unread = [(Place::new("src/a.rs", 2), "expected `(`")];
+        let after = |held| {
+            let places = vec![Place::new("src/lib.rs", 1)];
+            Verdict::decided(held, json!({}), Vec::new(), places)
+                .with_unread_files(&unread)
+                .into_json()
+        };
+        let held = after(true);
+        assert_eq!(held["followed"], json!(null));
+        assert_eq!(held["locations"], json!([]));
+        assert_eq!(
+            held["to_judge"][0]["locations"],
+            json!([{"path": "src/a.rs", "line": 2}])
+        );
+        let refuted = after(false);
+        assert_eq!(refuted["followed"], json!(false));
+        assert_eq!(refuted.get("to_judge"), None);
+        assert_eq!(
+            refuted["signals"]["files_that_cannot_be_parsed"],
+            json!([{"where": "src/a.rs:2", "error": "expected `(`"}])
         );
     }
 

@@ -7,9 +7,10 @@ use crate::crates::{below, crate_folders, manifest_text, members, Listing};
 use crate::facts::{file_facts, resolve, FileFacts, Files, Modules, Visibility};
 use crate::folder::{self, HERE};
 use crate::manifest::Manifests;
-use crate::module::Module;
+use crate::module::{Module, Unread};
 use crate::refusal::Refusal;
 use crate::tree::SourceTree;
+use crate::verdict::Place;
 
 /// The crates of a finished project, with the facts of each file.
 ///
@@ -53,6 +54,7 @@ impl Workspace {
                 let (package, path_in_package) = place(&crates, &path)?;
                 Some(Module {
                     facts: sources.facts(&path),
+                    unread: sources.unread.remove(&path),
                     source: sources.text(&path),
                     path,
                     package,
@@ -72,6 +74,24 @@ impl Workspace {
     /// The files that ship.
     pub fn production(&self) -> impl Iterator<Item = &Module> + Clone {
         self.modules.iter().filter(|module| module.is_production())
+    }
+
+    /// The files that cannot be parsed, with the reason for each.
+    ///
+    /// When that is all of them there is nothing to judge.
+    pub fn unread(&self) -> Result<Vec<(Place, &str)>, Refusal> {
+        let unread: Vec<_> = self
+            .modules
+            .iter()
+            .filter_map(|module| {
+                let Unread { line, fault } = module.unread.as_ref()?;
+                Some((module.at(*line), fault.as_str()))
+            })
+            .collect();
+        if !unread.is_empty() && unread.len() == self.modules.len() {
+            return Err(Refusal::NothingParses(unread.len()));
+        }
+        Ok(unread)
     }
 }
 
@@ -108,6 +128,7 @@ fn place(crates: &[String], path: &str) -> Option<(String, String)> {
 struct Sources {
     texts: BTreeMap<String, String>,
     parsed: Files,
+    unread: BTreeMap<String, Unread>,
     modules: Modules,
 }
 
@@ -115,16 +136,20 @@ impl Sources {
     fn read(tree: &dyn SourceTree, root: &Path, listing: &Listing) -> Result<Self, Refusal> {
         let mut texts = BTreeMap::new();
         let mut parsed = Files::new();
+        let mut unread = BTreeMap::new();
         for path in &listing.sources {
             let place = below(root, path);
             let bytes = tree.read(&place).map_err(|fault| {
                 Refusal::Unreadable(place.display().to_string(), fault.to_string())
             })?;
             let bytes = bytes.unwrap_or_default();
-            // Text that is not UTF-8 is read as an empty file.
-            let code = std::str::from_utf8(&bytes).unwrap_or_default();
-            if let Ok(file) = syn::parse_file(code) {
-                parsed.insert(path.clone(), file);
+            match parse(&bytes) {
+                Ok(file) => {
+                    parsed.insert(path.clone(), file);
+                }
+                Err(fault) => {
+                    unread.insert(path.clone(), fault);
+                }
             }
             texts.insert(path.clone(), with_plain_line_ends(&bytes));
         }
@@ -138,6 +163,7 @@ impl Sources {
         Ok(Self {
             texts,
             parsed,
+            unread,
             modules,
         })
     }
@@ -154,6 +180,17 @@ impl Sources {
     fn text(&mut self, path: &str) -> String {
         self.texts.remove(path).unwrap_or_default()
     }
+}
+
+fn parse(text: &[u8]) -> Result<syn::File, Unread> {
+    let code = std::str::from_utf8(text).map_err(|_| Unread {
+        line: 0,
+        fault: "it is not UTF-8".to_string(),
+    })?;
+    syn::parse_file(code).map_err(|fault| Unread {
+        line: fault.span().start().line,
+        fault: fault.to_string(),
+    })
 }
 
 fn with_plain_line_ends(text: &[u8]) -> String {
@@ -196,6 +233,21 @@ mod tests {
         let workspace = krate(&[("src/lib.rs", "fn broken( {\r\n}")]);
         assert_eq!(workspace.modules[0].source, "fn broken( {\n}");
         assert!(workspace.modules[0].facts.items.is_empty());
+    }
+
+    #[test]
+    fn a_file_that_does_not_parse_is_named_with_its_line() {
+        let workspace = krate(&[("src/lib.rs", ""), ("src/a.rs", "fn a() {}\nfn broken( {")]);
+        let unread = workspace.unread().unwrap();
+        let places: Vec<String> = unread.iter().map(|(place, _)| place.label()).collect();
+        assert_eq!(places, ["src/a.rs:2"]);
+    }
+
+    #[test]
+    fn a_workspace_without_a_file_that_parses_is_refused() {
+        let workspace = krate(&[("src/lib.rs", "fn broken( {")]);
+        assert_eq!(workspace.unread(), Err(Refusal::NothingParses(1)));
+        assert_eq!(krate(&[]).unread(), Ok(Vec::new()), "no files is no fault");
     }
 
     #[test]

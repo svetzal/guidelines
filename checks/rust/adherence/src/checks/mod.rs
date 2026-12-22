@@ -35,38 +35,49 @@ pub fn judge(
     root: &Path,
     config: &Config,
 ) -> Result<Verdict, Refusal> {
-    let workspace = || Workspace::read(tree, root);
+    let workspace = Workspace::read(tree, root)?;
+    if intent == LINT_POLICY {
+        // It reads no Rust, so a file that does not parse takes nothing from its answer.
+        return lint_policy::check(&workspace);
+    }
+    let unread = workspace.unread()?;
+    let verdict = verdict(intent, &workspace, tree, root, config)?;
+    Ok(verdict.with_unread_files(&unread))
+}
+
+const LINT_POLICY: &str = "craftsperson/rust/centralize-curated-lint-policy";
+
+fn verdict(
+    intent: &str,
+    workspace: &Workspace,
+    tree: &dyn SourceTree,
+    root: &Path,
+    config: &Config,
+) -> Result<Verdict, Refusal> {
     match intent {
-        "craftsperson/cover-edge-cases-and-failure-paths" => {
-            Ok(failures_named::check(&workspace()?))
-        }
-        "craftsperson/test-observable-behavior" => Ok(tests_assert::check(&workspace()?)),
-        "craftsperson/rust/centralize-curated-lint-policy" => lint_policy::check(&workspace()?),
+        "craftsperson/cover-edge-cases-and-failure-paths" => Ok(failures_named::check(workspace)),
+        "craftsperson/test-observable-behavior" => Ok(tests_assert::check(workspace)),
         "craftsperson/rust/compile-public-documentation" => {
-            let workspace = workspace()?;
             let gates = public_docs::gate_files(tree, root)?;
             let inherited = match config.baseline_root()? {
                 // A baseline that cannot be read takes nothing away.
                 Some(root) => public_items(tree, &root).unwrap_or_default(),
                 None => BTreeSet::new(),
             };
-            Ok(public_docs::check(&workspace, &gates, &inherited))
+            Ok(public_docs::check(workspace, &gates, &inherited))
         }
         "craftsperson/rust/isolate-functional-core-from-effects" => {
-            let workspace = workspace()?;
-            functional_core::check(&workspace, &config.business_rules()?)
+            functional_core::check(workspace, &config.business_rules()?)
         }
-        "craftsperson/rust/prefer-fakes-at-boundaries" => Ok(test_fakes::check(&workspace()?)),
+        "craftsperson/rust/prefer-fakes-at-boundaries" => Ok(test_fakes::check(workspace)),
         "craftsperson/rust/put-gateways-at-effect-boundaries" => {
-            Ok(gateway_traits::check(&workspace()?))
+            Ok(gateway_traits::check(workspace))
         }
-        "craftsperson/rust/use-purpose-specific-test-layers" => {
-            Ok(test_layers::check(&workspace()?))
-        }
+        "craftsperson/rust/use-purpose-specific-test-layers" => Ok(test_layers::check(workspace)),
         "craftsperson/rust/use-results-for-recoverable-library-errors" => {
-            Ok(result_errors::check(&workspace()?))
+            Ok(result_errors::check(workspace))
         }
-        "craftsperson/rust/use-structured-tracing" => tracing::check(&workspace()?),
+        "craftsperson/rust/use-structured-tracing" => tracing::check(workspace),
         _ => Err(Refusal::UnknownIntent(intent.to_string())),
     }
 }

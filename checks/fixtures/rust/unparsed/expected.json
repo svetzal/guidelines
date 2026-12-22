@@ -1,0 +1,41 @@
+{
+  "check_config": {},
+  "validators": {
+    "use-results-for-recoverable-library-errors": {
+      "some": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "1 expect outside test code with no stated reason why it cannot fail",
+          "1 file(s) cannot be parsed, and this says nothing about them: src/broken.rs:2"
+        ],
+        "locations": [
+          {
+            "path": "src/lib.rs",
+            "line": 7
+          }
+        ]
+      },
+      "none": {
+        "unchecked": "None of the 1 Rust file(s) here can be parsed."
+      }
+    },
+    "put-gateways-at-effect-boundaries": {
+      "gateway": {
+        "applicable": true,
+        "followed": null,
+        "to_judge": [
+          {
+            "text": "1 file(s) cannot be parsed, and this says nothing about them",
+            "locations": [
+              {
+                "path": "src/broken.rs",
+                "line": 2
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

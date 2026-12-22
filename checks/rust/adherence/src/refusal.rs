@@ -21,6 +21,8 @@ pub enum Refusal {
     BadSetting(&'static str, String),
     /// A file of the project that is there and cannot be read, and why.
     Unreadable(String, String),
+    /// None of this many files of the project can be parsed.
+    NothingParses(usize),
     /// A part of a `Cargo.toml` is not what Cargo needs it to be.
     Manifest {
         /// The folder of the `Cargo.toml`, relative to the workspace.
@@ -46,6 +48,9 @@ impl fmt::Display for Refusal {
             Self::MissingSetting(sentence) => out.write_str(sentence),
             Self::BadSetting(name, fault) => write!(out, "The setting {name} {fault}."),
             Self::Unreadable(path, fault) => write!(out, "{path} cannot be read: {fault}."),
+            Self::NothingParses(files) => {
+                write!(out, "None of the {files} Rust file(s) here can be parsed.")
+            }
             Self::Manifest { folder, fault } => {
                 write!(out, "The Cargo.toml in {folder} has a fault: {fault}.")
             }

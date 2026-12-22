@@ -347,8 +347,12 @@ The Rust checks are one program, the crate in `rust/adherence/`. It reads each f
 test scope each sits in. Each check is a function from those facts to a verdict. The code
 that is read is never built or run.
 
-A file that does not parse gives no facts. Its text still counts for the checks that
-search the text.
+A file that does not parse gives no facts. It is named in
+`signals.files_that_cannot_be_parsed` and in the evidence, and the check goes on without
+it. Its text still counts for the checks that search the text. Such a project is never
+shown to hold an intent, so `followed` is null where it would be true. When no file parses
+there is no verdict. `centralize-curated-lint-policy` reads no Rust source, so this does
+not touch it.
 
 ### What counts as test code
 
@@ -653,6 +657,9 @@ Other sets each pin one behaviour of the checks:
   says why the code cannot fail. In `fail/`, the messages name the failure, are
   empty, or are held somewhere else. What Clippy refuses is there too, and is not
   among the findings.
+- `fixtures/rust/unparsed/`: in `some/`, a file that does not parse next to one with a
+  fault. In `gateway/`, a crate that would hold the intent if every file could be read. In
+  `none/`, no file parses, so there is no verdict.
 - `fixtures/rust/diagnostic-output/`: in `pass/`, a program that speaks to the
   person who runs it, next to a library that traces. In `fail/`, diagnostic
   messages that are printed or logged. In `interpolated/`, trace events with their

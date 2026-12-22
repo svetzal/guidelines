@@ -14,8 +14,19 @@ pub struct Module {
     pub path_in_package: String,
     /// Its text.
     pub source: String,
-    /// What it holds.
+    /// What it holds. Nothing when it cannot be parsed.
     pub facts: FileFacts,
+    /// Why it cannot be parsed, when that is so.
+    pub unread: Option<Unread>,
+}
+
+/// Why a file cannot be parsed.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Unread {
+    /// The line that the parser stopped at. Zero when it did not start.
+    pub line: usize,
+    /// What the parser said.
+    pub fault: String,
 }
 
 impl Module {
