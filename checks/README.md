@@ -93,9 +93,16 @@ write a validator for it:
 ```
 
 `assay` then reads the settings of the project to see whether they switch the rules
-on. It does not run the linter. It can read the settings of `clippy`. A record can have
-both kinds of entry, and a validator then looks only for what no rule covers. When a
-rule makes a part of a validator redundant, take that part out in the same commit.
+on. It does not run the linter. It can read the settings of `clippy` and `credo`. A
+record can have both kinds of entry, and a validator then looks only for what no rule
+covers. When a rule makes a part of a validator redundant, take that part out in the
+same commit.
+
+Name a rule only when it asks what the intent asks. Try it first on the fixtures and on
+real code. A rule that also refuses code the intent allows is no substitute for a
+validator. Credo's `UnsafeToAtom` refuses every `String.to_atom/1`, also on names that
+the project wrote, and misses `&String.to_atom/1`. So `prevent-unbounded-atom-creation`
+does not name it.
 
 Clippy sees only the code of the build it is run on. Code behind a feature that is off
 there is not looked at.
