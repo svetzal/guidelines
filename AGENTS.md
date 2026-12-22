@@ -93,26 +93,27 @@ that only works in a single ecosystem.
 |------|----------|
 | `.claude-plugin/` | Marketplace manifest |
 | `plugins/` | Published plugins (agents and skills) |
-| `intents/` | Intent records (the intent atlas) |
-| `packs/` | What each language pack checks of the general intents |
+| `intents/` | Intent records (the intent atlas): the general ones, and those of languages without a pack |
+| `packs/` | Language packs (Rust, and Elixir with Phoenix): the intents, checks and fixtures of each |
 | `ecosystems.toml` | Ecosystem sensors for the intent atlas |
-| `checks/` | Static-check validators for intent records |
+| `checks/` | Protocol and calibration of the validators, and the Python ones |
 | `site/` | Intent atlas site generator |
 | `facets/` | Authoring-time building blocks for craftsperson agents |
 | `docs/` | Authoring guides and application-level conventions |
 
 ## Validators
 
-Intent records of one language under `intents/` may carry `static-check` evidence
+Intent records of one language may carry `static-check` evidence
 entries that name an executable validator. For a general intent, the pack of the
 language names it, in `packs/<ecosystem>/pack.toml`: never add a language to a
-general record. The validators live in `checks/` beside the
-records they serve. The entry point is an executable file in `checks/<language>/`
-with the slug of the record as its name. The checks for Python are in
-`checks/lib/adherence/`, those for Rust in the crate `checks/rust/adherence/`, and those
-for Elixir and Phoenix in `checks/elixir/lib/`. `checks/README.md` documents the layout
-and how the Rust crate is built, and specifies the invocation protocol and the verdict
-contract. Alloy's `assay`
+general record. A pack holds everything of its language: `packs/<ecosystem>/intents/`,
+`checks/` and `fixtures/`. An entry point is an executable file in `checks/` of the pack,
+with the slug of the record as its name. The checks for Rust are in the crate
+`packs/rust/checks/adherence/`, and those for Elixir and Phoenix in
+`packs/elixir/checks/lib/`. Python has no pack yet: its entry points are in
+`checks/python/`, and its checks in `checks/lib/adherence/`. `checks/README.md` specifies
+the layout, the invocation protocol and the verdict contract, and the README of each pack
+says how its checks read code. Alloy's `assay`
 (https://github.com/svetzal/alloy) runs them, so a change to the protocol needs
 a change there too.
 
@@ -121,7 +122,7 @@ of the system. An Elixir check needs the `elixir` command, a Rust check needs `c
 and neither needs Python. Write new checks that way.
 
 Every validator ships with a fixture of good code, which it passes or finds
-nothing wrong with, and one it refutes, under `checks/fixtures/<language>/`, and the calibration
+nothing wrong with, and one it refutes, in the `fixtures/` of its pack, and the calibration
 gate runs all of them the way the verifier would, twice, requiring identical
 output:
 

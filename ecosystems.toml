@@ -2,9 +2,8 @@
 #
 # Each table declares one ecosystem the atlas supports and how the tooling
 # recognizes it in a folder. Names are the atlas's own vocabulary:
-# every one must be a directory the realization hierarchy under intents/ uses
-# (`python` for intents/craftsperson/python/, `uv` for the nested
-# intents/craftsperson/python/uv/), and a nested ecosystem must `implies` its
+# every one must be a directory in the path of the key of a record (`python` for
+# craftsperson/python/, `uv` for the nested craftsperson/python/uv/), and a nested ecosystem must `implies` its
 # parent. The tooling (assay, smelt) only evaluates this file — it validates it
 # against the records at scan time and never edits it.
 #

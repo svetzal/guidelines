@@ -4,13 +4,13 @@
 [[checks]]
 intent = "craftsperson/test-observable-behavior"
 type = "static-check"
-run = "checks/rust/test-observable-behavior.sh"
+run = "packs/rust/checks/test-observable-behavior.sh"
 description = "Every test asserts an outcome, so it can fail. A test that only runs the code, or only prints what it got, does not count."
 required = true
 
 [[checks]]
 intent = "craftsperson/cover-edge-cases-and-failure-paths"
 type = "static-check"
-run = "checks/rust/cover-edge-cases-and-failure-paths.sh"
+run = "packs/rust/checks/cover-edge-cases-and-failure-paths.sh"
 description = "A test of a failure says which failure it expects: it compares the error, matches its variant or reads its message, and `#[should_panic]` names the expected text. `assert!(result.is_err())` alone accepts any failure."
 required = true

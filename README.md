@@ -19,9 +19,12 @@ consistent.
 - **[`intents/`](intents/README.md)** and **`ecosystems.toml`** — The intent
   atlas: falsifiable engineering intent records and the ecosystem sensors that
   detect a project's stack.
+- **`packs/`** — A pack for each language, starting with [Rust](packs/rust/README.md) and
+  [Elixir](packs/elixir/README.md): its own intents, the validators that check them and
+  general intents, and the fixtures for those.
 - **[`checks/`](checks/README.md)** — Codified validators for intent records: the
-  executables behind `static-check` evidence entries, plus the calibration
-  fixtures that prove each one can pass and fail.
+  protocol for the executables behind `static-check` evidence entries, and the
+  calibration gate that proves each one can pass and fail.
 - **[`site/`](site/README.md)** — Generator for the intent atlas site published
   to GitHub Pages.
 - **[`facets/`](facets/README.md)** — Authoring-time building blocks composed

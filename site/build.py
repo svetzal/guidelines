@@ -17,16 +17,15 @@ import tomllib
 from pathlib import Path
 
 from claims import words
+from records import PACKS_DIR, record_files
 
 ROOT = Path(__file__).resolve().parent.parent
-INTENTS_DIR = ROOT / "intents"
-PACKS_DIR = ROOT / "packs"
 TEMPLATE = ROOT / "site" / "template.html"
 
 ECOSYSTEM_RE = re.compile(r"plugins/([a-z-]+)-ecosystem/")
 
 
-def load_intent(path: Path) -> dict:
+def load_intent(key: str, path: Path) -> dict:
     with path.open("rb") as f:
         record = tomllib.load(f)
     ecosystems = sorted(
@@ -36,10 +35,10 @@ def load_intent(path: Path) -> dict:
             if (m := ECOSYSTEM_RE.match(p))
         }
     )
-    collection = path.parent.relative_to(INTENTS_DIR).as_posix()
+    collection, slug = key.rsplit("/", 1)
     return {
-        "key": f"{collection}/{path.stem}",
-        "slug": path.stem,
+        "key": key,
+        "slug": slug,
         "id": record["id"],
         "collection": collection,
         "kind": "general" if collection == "craftsperson" else "specialization",
@@ -88,10 +87,9 @@ def add_pack_checks(intents: list[dict]) -> None:
 
 
 def build(out_dir: Path) -> Path:
-    paths = sorted(INTENTS_DIR.rglob("*.toml"))
-    intents = [load_intent(path) for path in paths]
+    intents = [load_intent(key, path) for key, path in record_files().items()]
     if not intents:
-        sys.exit(f"no intent records found in {INTENTS_DIR}")
+        sys.exit(f"no intent records found in {ROOT}")
     add_pack_checks(intents)
     keys = {intent["key"] for intent in intents}
     dangling = [

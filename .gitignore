@@ -1,6 +1,7 @@
 _site/
-checks/rust/adherence/target/
+packs/rust/checks/adherence/target/
 checks/fixtures/**/target/
+packs/*/fixtures/**/target/
 __pycache__/
 
 # Claude Code local settings can hold approved commands verbatim, secrets included

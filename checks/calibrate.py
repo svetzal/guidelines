@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Calibration gate for the validators under checks/.
+"""Calibration gate for the validators of every pack, and those under checks/.
 
 A validator that cannot fail measures nothing. Every validator ships with
 workspace fixtures it is expected to pass and to not pass, and this gate runs
@@ -25,29 +25,47 @@ import tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CHECKS = ROOT / "checks"
-FIXTURES = CHECKS / "fixtures"
+PACKS = ROOT / "packs"
 NOT_LANGUAGES = {"fixtures", "lib"}
 
 
-def validators():
-    """`{language: {slug: entry point}}` for every executable under checks/<language>/."""
-    found = {}
-    for directory in sorted(CHECKS.iterdir()):
-        if not directory.is_dir() or directory.name in NOT_LANGUAGES:
+def entry_points(directory):
+    """`{slug: path}` for every executable file directly in the folder."""
+    if not directory.is_dir():
+        return {}
+    return {
+        path.stem: path
+        for path in sorted(directory.iterdir())
+        if path.is_file() and os.access(path, os.X_OK)
+    }
+
+
+def homes():
+    """`{language: (folder of entry points, folder of fixture sets)}`: those of the
+    packs, and those of the languages under checks/ that have no pack yet."""
+    found = {
+        pack.name: (pack / "checks", pack / "fixtures")
+        for pack in PACKS.iterdir()
+        if (pack / "checks").is_dir()
+    }
+    for directory in CHECKS.iterdir():
+        if directory.name in NOT_LANGUAGES or not entry_points(directory):
             continue
-        entries = {
-            path.stem: path
-            for path in sorted(directory.iterdir())
-            if path.is_file() and os.access(path, os.X_OK)
-        }
-        if entries:
-            found[directory.name] = entries
-    return found
+        if directory.name in found:
+            sys.exit(f"{directory} has checks, and so does the pack of {directory.name}")
+        found[directory.name] = (directory, CHECKS / "fixtures" / directory.name)
+    return dict(sorted(found.items()))
+
+
+def validators():
+    """`{language: {slug: entry point}}` for every executable among the entry points."""
+    found = {language: entry_points(folder) for language, (folder, _) in homes().items()}
+    return {language: entries for language, entries in found.items() if entries}
 
 
 def fixture_sets(language):
-    """Every `checks/fixtures/<language>/<name>/` holding an expected.json."""
-    base = FIXTURES / language
+    """Every fixture set of the language: a folder holding an expected.json."""
+    base = homes()[language][1]
     if not base.is_dir():
         return []
     sets = []

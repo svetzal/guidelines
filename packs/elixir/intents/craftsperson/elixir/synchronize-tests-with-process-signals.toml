@@ -1,0 +1,20 @@
+id = "guidelines.intent.synchronize-tests-with-process-signals"
+title = "Synchronize process tests with observable signals"
+category = "testing"
+tags = ["elixir", "concurrency", "testing", "behavior", "public-boundaries", "refactor-safety"]
+relations = [
+  { type = "specializes", target = "craftsperson/test-observable-behavior" },
+]
+status = "hypothesized"
+confidence = 0.99
+capability = "Concurrent tests deterministically observe when processing or termination has occurred."
+threat = "Sleep durations and liveness polling race the scheduler and create flaky, slow tests."
+expectation = "Scheduler timing and CI load will vary across runs and machines."
+strategy = "Use monitors and DOWN assertions for termination and :sys.get_state/1 as a message-processing synchronization barrier."
+evidence = [
+  { type = "test_review", description = "Process tests contain no synchronization sleeps or alive polling and pass repeatedly under randomized ordering and load.", required = true },
+  { type = "static-check", language = "elixir", run = "packs/elixir/checks/synchronize-tests-with-process-signals.exs", description = "No test sleeps for a fixed time to let a process catch up, and none asks `Process.alive?/1` again and again. It waits for a message, a `:DOWN` from a monitor, or the answer to a call such as `:sys.get_state/1`.", required = true },
+]
+tradeoff = "Signal-based synchronization exposes OTP mechanics and requires more explicit test choreography."
+scope = { project = "guidelines", paths = ["plugins/elixir-ecosystem/agents/elixir-craftsperson.md"] }
+sources = [{ type = "document", ref = "plugins/elixir-ecosystem/agents/elixir-craftsperson.md#testing-strategy", summary = "Rejects Process.sleep and Process.alive? in favor of monitors and :sys.get_state synchronization.", confidence = 1.0 }]

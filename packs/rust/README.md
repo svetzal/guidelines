@@ -1,0 +1,245 @@
+# The Rust pack
+
+What the catalogue has for Rust: the intents of the language, the validators that decide
+from source whether a crate holds them, and the fixtures that prove the validators. It
+needs `cargo`, with Rust 1.85 or newer, and nothing of another language.
+
+[checks/README.md](../../checks/README.md) has the protocol that every validator follows,
+and says how to add one and how to calibrate.
+
+## Layout
+
+```
+packs/rust/
+  pack.toml              the general intents that this pack checks
+  intents/               the intents that are Rust's own
+  checks/<slug>.sh       one executable entry point per validator
+  checks/adherence/      the program behind them, a standalone crate
+    run.sh               finds the program or builds it, and runs one check
+    src/main.rs          reads the arguments, prints a verdict or a reason
+    src/protocol.rs      one run: the arguments, the settings, the check, the document
+    src/tree.rs          reads folders and files; the only code that touches the disk
+    src/crates.rs        which folders are crates, and which files are read
+    src/manifest.rs      what the `Cargo.toml` files say
+    src/facts/           what a source file holds, read with `syn`
+    src/workspace.rs, src/module.rs      the crates of a project, and one file
+    src/functions.rs, src/assertions.rs  what test code does, and which tests can fail
+    src/imports.rs, src/reach.rs         full paths of names, and what they reach
+                                         outside the process
+    src/reasons.rs, src/prints.rs        what messages say: stated reasons, diagnostic
+                                         prints, and named fields
+    src/checks/          the checks, one file for each intent
+  fixtures/<set>/        what the validators are proven on
+```
+
+## Which crates the Rust checks read
+
+A Rust check reads every crate in the folder it is given and below it: each folder
+with a `Cargo.toml` that has a `[package]`. The crate does not have to be a member of
+the workspace. The rules are:
+
+- Hidden folders are left out, and so are `node_modules`, `vendor`, `third_party`,
+  `deps`, `target`, `_build`, `fixtures` and `testdata`. A crate there is read only
+  when the workspace lists it as a member.
+- A file belongs to the innermost crate it is in, so nothing is counted twice.
+- A crate under the `tests/` or `benches/` of another crate is test code of that
+  crate. One under its `examples/` is not read, unless the workspace lists it.
+- The checks do not read `.gitignore`. A crate that it leaves out is read too.
+
+`centralize-curated-lint-policy` asks two things. A member inherits the lints of the
+workspace. A crate that the workspace does not list cannot inherit them, so it has a
+`[lints]` table of its own, or inherits from a workspace of its own.
+
+## How the Rust checks read code
+
+The Rust checks are one program, the crate in `checks/adherence/`. It reads each file with
+`syn` and takes the facts from it: item shapes, call sites, macro invocations, and the
+test scope each sits in. Each check is a function from those facts to a verdict. The code
+that is read is never built or run.
+
+A file that does not parse gives no facts. It is named in
+`signals.files_that_cannot_be_parsed` and in the evidence, and the check goes on without
+it. Its text still counts for the checks that search the text. Such a project is never
+shown to hold an intent, so `followed` is null where it would be true. When no file parses
+there is no verdict. `centralize-curated-lint-policy` reads no Rust source, so this does
+not touch it.
+
+### What counts as test code
+
+`src/facts/modules.rs` follows the `mod name;` declarations from each crate root the
+way the compiler does: `name.rs` or `name/mod.rs`, `#[path]`, and declarations
+inside inline modules. Test scope passes from a declaration to the file it loads
+and to everything that file declares. The rules are:
+
+- `#[cfg(...)]` is test scope when its predicate needs a test build: `test`, and
+  `all(test, ...)`. `not(test)` is production. `any(test, ...)` is test scope
+  only when each alternative is. A feature with `test`, `tests` or `testing` as
+  a word in its name, such as `test-support`, counts as one.
+  `any(test, feature = "std")` is production, because a shipped build can have
+  `std` on.
+- The attribute counts on any item, on an `impl` member, on a trait member, and
+  as `#![cfg(test)]` at the top of a file. A `#[test]` function counts too.
+- Files under a crate's `tests/`, `benches/` and `examples/`, and what only they
+  declare, are not production.
+- A file that both a test and a production declaration load is production. So is
+  a file that no declaration reaches, for example one declared inside a macro.
+
+Each file has `in_test_scope`, and `test_spans` gives the lines of the test-gated items in
+a production file. Checks that search the text read `production_source`, which leaves
+those lines out.
+
+### What is read from test code only
+
+Most of what a test does sits in the arguments of a macro, such as
+`assert!(parse("").is_err())`, and `syn` leaves those arguments as tokens. In test
+scope `src/facts/` parses them as far as they are ordinary Rust, so the calls in
+them are in `calls` like any other. It also gives:
+
+- `tries`: the item around each `?`.
+- `asserted_errors`: each assertion that says only that a result is an error,
+  with the expression it is about, the function that gave the result, and whether
+  the test uses that expression anywhere else.
+- `tail` and `empty_signature` on a function: the expression that gives its value,
+  and the signature of one with an empty body.
+
+### The checks on tests
+
+These look for faults a reader would agree with. Where the facts leave a doubt,
+they report nothing.
+
+- `test-observable-behavior`: a test that cannot fail on an outcome. An assertion
+  macro, a function or method whose name has `assert` in it, a panic, an `unwrap`,
+  an `expect`, a `?`, a returned `Result` and `#[should_panic]` all count as
+  asserting. So does a helper in the test code of the crate that does one of these,
+  a double that panics when it is called, and a call that tests a trait bound. A
+  macro from another package counts too, because it cannot be read. A test that
+  only shows that the code compiles or does not panic is a finding.
+- `cover-edge-cases-and-failure-paths`: an assertion that accepts any failure. A
+  custom message does not count as a look at the error. An error type of `()` has
+  nothing to look at. Neither has an `Err` that only says that something is not
+  there, such as the one from `try_recv`.
+- `use-purpose-specific-test-layers`: a call from a test under `src` that reaches
+  outside its own process. The call counts when its full path, read through the
+  imports, is one of the paths in `src/reach.rs`: an I/O module, a tool such as `tempfile`, the
+  clock, a sleep or a source of randomness. A method call does not count, because
+  nothing says whether `files.write(..)` is a disk or a fake. A test with
+  `#[ignore]` is not in the fast layer. In `signals`, `implementation_does_too`
+  says whether the production code of the same file reaches the same thing, as it
+  does when a gateway has its own tests.
+
+### Building the program
+
+A validator does not build inside this tree. The verifier can run it from a scratch copy
+of a pinned revision, where a `target/` folder is wasted work. `checks/adherence/run.sh`
+keeps the program in a cache:
+
+```text
+${XDG_CACHE_HOME:-~/.cache}/guidelines-checks/rust-adherence/<digest>/release/rust-adherence
+```
+
+- `<digest>` is a SHA-256 over `Cargo.toml`, `Cargo.lock` and every file under `src/`, with
+  their paths. The same source gives the same program, wherever the tree was copied. A
+  change to the source gives another digest, and one more build.
+- When the program is not there, the script runs `cargo build --release --locked` with a
+  `--target-dir` of its own, and moves the finished program into place. So several checks
+  can start at once on an empty cache. With cargo 1.91 or newer they compile only once
+  together. An older one compiles once for each.
+- The first build can download the crates in `Cargo.lock`. No later run uses the network.
+- A build that works writes nothing. When there is no cargo or the build fails, the first
+  line of stderr says so, and what cargo said follows it.
+- `--locked` means that a change to `Cargo.toml` has to come with its `Cargo.lock`.
+
+The crate has its own tests. They touch no disk. Run them after a change to it, with a
+target folder outside this tree:
+
+```bash
+export CARGO_TARGET_DIR="$(mktemp -d)"
+cargo fmt --check --manifest-path packs/rust/checks/adherence/Cargo.toml
+cargo clippy --locked --all-targets --manifest-path packs/rust/checks/adherence/Cargo.toml -- -D warnings
+cargo test --locked --manifest-path packs/rust/checks/adherence/Cargo.toml
+RUSTDOCFLAGS="-D warnings" cargo doc --locked --no-deps --manifest-path packs/rust/checks/adherence/Cargo.toml
+```
+
+## Two rules that read messages
+
+### A reason why the code cannot fail
+
+`use-results-for-recoverable-library-errors` allows `.expect("..")` and
+`unreachable!("..")` outside test code when the message states why the code cannot
+fail: "ListRowJson is serializable", "non-empty, checked above". Every other
+`expect` and `unreachable!` is a finding. `unwrap`, `panic!`, `todo!` and
+`unimplemented!` are for Clippy to refuse, and the record names those rules. A
+message states no reason when:
+
+- it is empty, or is one word
+- it starts by naming a failure: "failed to", "could not", "unable to", "cannot",
+  "invalid", "missing", "unexpected" and the like ("cannot fail" and "cannot be"
+  state a reason)
+- it ends by naming one, as in "weight not found" or "lock poisoned"
+- it is not written in place. A reader should not have to look up a constant to
+  learn why a line is safe. The text of a `format!` counts, without its
+  placeholders.
+
+The check reads the form of the message only. So `signals.stated_invariants` lists
+each place it accepted, and the evidence says how many there are. Whether the
+reasons are true is for a reader to judge, and so the check never answers `true`.
+It also does not see an `expect` inside the arguments of a macro in production
+code.
+
+### A diagnostic message
+
+`use-structured-tracing` asks where diagnostic messages go. Section 6 of the
+[`cli-ux` skill](../../plugins/design/skills/cli-ux/SKILL.md) tells them apart
+from the output of a command and from notices to the person who runs it. In a package that builds a program, and in the workspace
+libraries that such a package depends on, a print is a finding only when it is
+`dbg!` or its text has a log tag: `[debug]` (or another level in brackets),
+`DEBUG:`, `debug:`, `trace:`, `INFO:`, `WARN:`. A line that starts with `warning:`,
+`error:` or `info:` is a notice.
+
+In any other library every print is a finding, except a `cargo:` line for a build
+script. Such a library cannot know who reads the output of its caller. In a sample
+of 400 published crates, 19 libraries print in production code, and in most of them
+the prints are diagnostic messages.
+
+Messages sent through the `log` crate are findings, and so are trace events when all
+of them put their data in the text and none has a named field. When nothing is
+found the answer is `null`: a check cannot tell which operations are worth tracing.
+
+## Fixtures
+
+`rate-card/` is the reference solution (`pass/`) and the untouched skeleton (`fail/`) of a
+context-mixer benchmark exercise. The others each pin one behaviour of the checks.
+
+- `rate-card/` — 10 Rust validators; `pass/` 4 of 10 followed, and
+  the other 6 look only for faults and find none. `fail/` 0 of 6 followed, the
+  check on tracing finds nothing to judge, and the 3 checks that need tests to
+  read are not applicable.
+- `workspace-lints/`: a lint policy shared by a Cargo workspace.
+- `unlisted-crates/`: crates that the workspace does not list. In
+  `pass/` they hold the intents, one of them is inside another, and the copied and
+  the hidden code beside them is not read. In `fail/` every fault is in such a crate.
+- `no-rule-pattern/`: the check that needs `business_rule_pattern` says so when
+  a project states none.
+- `test-modules/`: test modules in files of their own. In `pass/`
+  every `unwrap` and `expect` is in code that only tests load, and one test writes a real file. In `fail/` the files look like
+  test code and ship, and what would hold the intents is only in tests.
+- `effect-facts/`: which files reach outside the process. A
+  grouped `use std::{fs, ...}` does. An `ExitCode` and a file's own method named
+  `open` do not.
+- `test-outcomes/`: the ways a test can fail, in `pass/`. In `fail/`,
+  tests that run the code and cannot fail.
+- `named-failures/`: the ways a test can say which failure it expects,
+  in `pass/`. In `fail/`, the ways it can accept any.
+- `fast-layer/`: in `pass/`, tests whose names and types sound like
+  the outside world and reach none of it. In `fail/`, tests that do.
+- `stated-reasons/`: in `pass/`, every `expect` and `unreachable!`
+  says why the code cannot fail. In `fail/`, the messages name the failure, are
+  empty, or are held somewhere else. What Clippy refuses is there too, and is not
+  among the findings.
+- `unparsed/`: in `some/`, a file that does not parse next to one with a
+  fault. In `gateway/`, a crate that would hold the intent if every file could be read. In
+  `none/`, no file parses, so there is no verdict.
+- `diagnostic-output/`: in `pass/`, a program that speaks to the
+  person who runs it, next to a library that traces. In `fail/`, diagnostic
+  messages that are printed or logged. In `interpolated/`, trace events with their
+  data in the text. In `quiet/`, no diagnostic messages at all.

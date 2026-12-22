@@ -19,10 +19,9 @@ import tomllib
 from pathlib import Path
 
 from claims import own_words
+from records import record_files
 
-ROOT = Path(__file__).resolve().parent.parent
-INTENTS = ROOT / "intents"
-CENTRAL = INTENTS / "craftsperson"
+COLLECTION = "craftsperson/"
 
 # Suggestions for a record that names no parent yet. Ordered from narrowest to
 # broadest. The first matching rule supplies the generalized intent. Exact slug
@@ -133,28 +132,31 @@ TOPIC_PATTERNS: list[tuple[str, str]] = [
 ]
 
 
-def collection_tag(path: Path) -> list[str]:
-    relative = path.parent.relative_to(CENTRAL)
+def collection_tag(key: str) -> list[str]:
     parts: list[str] = []
-    for component in relative.parts:
+    for component in key.split("/")[:-1]:
         parts.extend(part for part in component.split("-") if part)
     return parts
 
 
-def key(path: Path) -> str:
-    """The record's key below the collection, such as ``elixir/use-tasks``."""
-    return path.relative_to(CENTRAL).with_suffix("").as_posix()
+def craftsperson_files() -> dict[str, Path]:
+    """The file of every record, by its key below the collection, such as ``elixir/use-tasks``."""
+    return {
+        key.removeprefix(COLLECTION): path
+        for key, path in record_files().items()
+        if key.startswith(COLLECTION)
+    }
 
 
-def parent_metadata() -> tuple[dict[str, str], dict[str, list[str]]]:
+def parent_metadata(files: dict[str, Path]) -> tuple[dict[str, str], dict[str, list[str]]]:
     """The category and tags of every record, general or not, by key."""
     categories: dict[str, str] = {}
     tags: dict[str, list[str]] = {}
-    for path in CENTRAL.rglob("*.toml"):
+    for key, path in files.items():
         with path.open("rb") as handle:
             record = tomllib.load(handle)
-        categories[key(path)] = record["category"]
-        tags[key(path)] = record.get("tags", [])
+        categories[key] = record["category"]
+        tags[key] = record.get("tags", [])
     return categories, tags
 
 
@@ -189,7 +191,7 @@ def recorded_parent(record: dict, path: Path, parents: set[str]) -> str | None:
 
 
 def classify(
-    path: Path, categories: dict[str, str], parent_tags: dict[str, list[str]]
+    key: str, path: Path, categories: dict[str, str], parent_tags: dict[str, list[str]]
 ) -> tuple[str, list[str], str, bool]:
     """The category, tags and parent of a record, and whether the parent is only suggested."""
     with path.open("rb") as handle:
@@ -202,14 +204,14 @@ def classify(
         (
             record.get("title", ""),
             record.get("capability", ""),
-            own_words(record, "threat", path.relative_to(INTENTS).with_suffix("").as_posix()),
+            own_words(record, "threat", COLLECTION + key),
             record.get("strategy", ""),
         )
     ).lower().replace("-", " ")
-    recorded = recorded_parent(record, path, set(categories) - {key(path)})
+    recorded = recorded_parent(record, path, set(categories) - {key})
     general = {parent for parent in categories if "/" not in parent}
     parent = recorded or choose_parent(path.stem, title, context, general)
-    tags = collection_tag(path)
+    tags = collection_tag(key)
     for pattern, tag in TOOL_PATTERNS:
         if re.search(pattern, title) and tag not in tags:
             tags.append(tag)
@@ -257,14 +259,15 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="report whether enrichment would change files")
     args = parser.parse_args()
-    categories, parent_tags = parent_metadata()
+    files = craftsperson_files()
+    categories, parent_tags = parent_metadata(files)
     changed = 0
-    for path in sorted(CENTRAL.rglob("*.toml")):
-        if path.parent == CENTRAL:
+    for key, path in files.items():
+        if "/" not in key:
             continue
-        category, tags, parent, suggested = classify(path, categories, parent_tags)
+        category, tags, parent, suggested = classify(key, path, categories, parent_tags)
         if suggested:
-            print(f"review the suggested parent: {path.relative_to(CENTRAL)} -> {parent}")
+            print(f"review the suggested parent: {key} -> {parent}")
         changed += enrich(path, render_block(category, tags, parent), args.check)
     mode = "would update" if args.check else "updated"
     print(f"{mode} {changed} intent records")

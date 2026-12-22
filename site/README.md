@@ -2,7 +2,7 @@
 
 A static visualization of the intent records in this repository, published to
 GitHub Pages by `.github/workflows/pages.yml` on every push to `main` that
-touches `claims/**`, `intents/**` or `site/**`.
+touches `claims/**`, `intents/**`, `packs/**` or `site/**`.
 
 - `build.py` — stdlib-only generator (Python 3.11+). Reads every generalized
   and ecosystem-specific craftsperson intent, validates relationship targets,
@@ -17,10 +17,12 @@ touches `claims/**`, `intents/**` or `site/**`.
   across visits) drives the whole page: every general record's example pair
   renders in that language with syntax highlighting, and specialization
   records are scoped to the matching nested realization collections under
-  `intents/craftsperson/`. Following a relation into another ecosystem's record
+  `craftsperson/`. Following a relation into another ecosystem's record
   switches the target language.
 - `claims.py` — finds the words of a threat, an expectation or a cost that an
   intent shares, which are in a file under `claims/`. The two scripts above use it.
+- `records.py` — finds the intent records by key, in `intents/` and in the
+  `intents/` of each pack.
 - `merge_examples.py` — merges per-language example fragments
   (`<lang>.json` keyed by intent slug, values `{good, bad}`) into the
   `[examples.<lang>]` tables of the intent records. Idempotent: everything

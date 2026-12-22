@@ -2,7 +2,10 @@
 
 Intent records describe falsifiable engineering guidance. The
 `craftsperson/` collection contains generalized intents at its root and
-language or ecosystem specializations in nested directories. The directory
+language or ecosystem specializations in nested directories. A language with a
+pack has its specializations there, in `packs/<ecosystem>/intents/`, under the same
+paths: `craftsperson/rust/` is in `packs/rust/intents/`, and Phoenix is in the Elixir
+pack. The directory
 hierarchy denotes the realization hierarchy: for example,
 `craftsperson/cpp-qt/` specializes the general craftsperson catalogue for
 C++/Qt, while `craftsperson/python/uv/` specializes Python guidance for uv-based
@@ -25,8 +28,9 @@ fields:
 - `tags` are lightweight topical facets, including named tools and techniques.
 - `relations` are typed, directed edges to other intent records.
 
-Relationship targets use the repository-relative record key
-`<collection>/<slug>` without the `.toml` suffix. Collections may be nested,
+Relationship targets use the record key `<collection>/<slug>`: the path under the
+`intents/` folder that holds the record, without the `.toml` suffix. It is the same
+wherever that folder is. Collections may be nested,
 such as `craftsperson/python/uv`. This avoids ambiguity because the semantic
 `id` field may intentionally recur in more than one collection.
 
@@ -101,7 +105,7 @@ itself. After an edit by hand, run `assay validate --working-files`.
 An `evidence` entry of type `static-check` names an executable validator that
 decides, from a project's source alone, whether the code holds the intent. It
 carries `language` (the source language it reads) and `run` (a path relative to
-the repository root, under `checks/`) alongside the `description` and `required`
+the repository root, in the `checks/` of the pack) alongside the `description` and `required`
 every evidence entry has. The description is what an agent sees in compiled
 guidance, so it states the observable expectation the check enforces. The
 validators, their protocol, and the calibration fixtures that prove each one
