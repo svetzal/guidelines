@@ -1,6 +1,5 @@
 _site/
 packs/rust/checks/adherence/target/
-checks/fixtures/**/target/
 packs/*/fixtures/**/target/
 __pycache__/
 

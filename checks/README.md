@@ -32,26 +32,15 @@ packs/<ecosystem>/
   README.md              how the checks of the language read code
 ```
 
-The [Rust pack](../packs/rust/README.md) and the [Elixir pack](../packs/elixir/README.md),
-which has Phoenix too, are complete. The Python checks are not in a pack yet, and are
-here:
+The [Rust pack](../packs/rust/README.md), the [Elixir pack](../packs/elixir/README.md),
+which has Phoenix too, and the [Python pack](../packs/python/README.md), which has uv too,
+are complete. A pack that checks no general intent has no `pack.toml`, such as the one for
+Python. The languages without a pack have no checks. This folder has what the packs share:
 
 ```
 checks/
   README.md              this file
   calibrate.py           the calibration gate for all of them (see below)
-  lib/adherence/         one plain Python package for the Python checks, standard
-                         library only (3.11+)
-    predicates.py        the traversals checks share: symbol use, containment,
-                         construct shape, declared tool config
-    checks.py            the checks, one per intent, and the CHECKS map from intent
-                         key to check
-    workspace.py         a finished workspace partitioned into production and test
-                         modules
-    runner.py            the shared entry: parse the protocol arguments, run one
-                         check, print one verdict
-  python/<slug>.py       one executable entry point per Python validator
-  fixtures/python/<set>/ as in a pack
 ```
 
 An entry point is an executable file directly in the `checks/` folder of its pack, and a
@@ -304,30 +293,10 @@ verdict as `unproven`. The gate also fails a `null` verdict that has no evidence
 has a location, and a validator that has no fixtures or whose fixtures do not
 expect both a good arm and a refuted one. A validator change is not done until calibration is green.
 
-Three fixture sets, `packs/rust/fixtures/rate-card/` and the two below, are the reference solution (`pass/`) and the
-untouched skeleton (`fail/`) of a context-mixer benchmark exercise, one set per
-exercise:
-
-- `fixtures/python/fx-settlement/` — 8 Python validators (structure, naming,
-  typing); `pass/` 8 of 8 followed, `fail/` none applicable.
-- `fixtures/python/probe-fanout/` — 8 Python validators (concurrency and
-  resource lifetime); `pass/` 7 of 8 followed, and `interface-checked-mocks` finds
-  only `AsyncMock`s, which it cannot judge. `fail/` none applicable.
-
-The two Python skeletons hold one lookup function and no tests, so they do nothing
-wrong and raise no question. The Python validators are refuted in other sets.
-
-Other sets each pin one behaviour of the checks. The README of a pack lists its own. Those
-of Python are:
-
-- `fixtures/python/no-rule-pattern/`: the checks that need `business_rule_pattern` or
-  `blocking_symbols` say so when a project states none.
-- `fixtures/python/mock-interfaces/`: a mock with the interface it stands for, and
-  one without.
-- `fixtures/python/absent-conditions/`: in `absent/`, small scripts that raise none
-  of the questions the Python checks ask. In `open/`, code that raises them and has
-  no fault a check can find. In `fail/`, a fault for each check but the one on mocks,
-  which `mock-interfaces/` refutes.
+The README of each pack lists its fixture sets. Three of them are the reference solution
+(`pass/`) and the untouched skeleton (`fail/`) of a context-mixer benchmark exercise:
+`rate-card/` in the Rust pack, and `fx-settlement/` and `probe-fanout/` in the Python one.
+The others each pin one behaviour of the checks.
 
 A skeleton arm that a conditional validator reads as not applicable is a
 legitimate outcome for that arm: the fixture records `{"applicable": false}`. It is
@@ -339,9 +308,9 @@ other fixtures.
 1. Write the check with only the toolchain of the language it judges.
    - Elixir and Phoenix: a module in `packs/elixir/checks/lib/` with `check(workspace, config)`, which
      returns what one of the functions of `Adherence.Verdict` gives.
-   - Python: `check_<name>(workspace, config)` in `lib/adherence/checks.py`, which returns
-     `result(...)`, `unproven(...)` or `not_applicable(...)`. Map the intent key to it in
-     `CHECKS`.
+   - Python: `check_<name>(workspace, config)` in
+     `packs/python/checks/lib/adherence/checks.py`, which returns `result(...)`,
+     `unproven(...)` or `not_applicable(...)`. Map the intent key to it in `CHECKS`.
    - Rust: a module in `packs/rust/checks/adherence/src/checks/` with a function `check` that takes the
      workspace and returns a `Verdict`. Map the intent key to it in `judge` in `mod.rs`
      there. Its own tests are beside it.

@@ -4,8 +4,8 @@ Intent records describe falsifiable engineering guidance. The
 `craftsperson/` collection contains generalized intents at its root and
 language or ecosystem specializations in nested directories. A language with a
 pack has its specializations there, in `packs/<ecosystem>/intents/`, under the same
-paths: `craftsperson/rust/` is in `packs/rust/intents/`, and Phoenix is in the Elixir
-pack. The directory
+paths: `craftsperson/rust/` is in `packs/rust/intents/`, Phoenix is in the Elixir
+pack, and uv in the Python one. The directory
 hierarchy denotes the realization hierarchy: for example,
 `craftsperson/cpp-qt/` specializes the general craftsperson catalogue for
 C++/Qt, while `craftsperson/python/uv/` specializes Python guidance for uv-based

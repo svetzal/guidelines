@@ -94,9 +94,9 @@ that only works in a single ecosystem.
 | `.claude-plugin/` | Marketplace manifest |
 | `plugins/` | Published plugins (agents and skills) |
 | `intents/` | Intent records (the intent atlas): the general ones, and those of languages without a pack |
-| `packs/` | Language packs (Rust, and Elixir with Phoenix): the intents, checks and fixtures of each |
+| `packs/` | Language packs (Rust, Elixir with Phoenix, and Python with uv): the intents, checks and fixtures of each |
 | `ecosystems.toml` | Ecosystem sensors for the intent atlas |
-| `checks/` | Protocol and calibration of the validators, and the Python ones |
+| `checks/` | Protocol and calibration of the validators |
 | `site/` | Intent atlas site generator |
 | `facets/` | Authoring-time building blocks for craftsperson agents |
 | `docs/` | Authoring guides and application-level conventions |
@@ -110,8 +110,8 @@ general record. A pack holds everything of its language: `packs/<ecosystem>/inte
 `checks/` and `fixtures/`. An entry point is an executable file in `checks/` of the pack,
 with the slug of the record as its name. The checks for Rust are in the crate
 `packs/rust/checks/adherence/`, and those for Elixir and Phoenix in
-`packs/elixir/checks/lib/`. Python has no pack yet: its entry points are in
-`checks/python/`, and its checks in `checks/lib/adherence/`. `checks/README.md` specifies
+`packs/elixir/checks/lib/`. Those for Python and uv are in
+`packs/python/checks/lib/adherence/`. `checks/README.md` specifies
 the layout, the invocation protocol and the verdict contract, and the README of each pack
 says how its checks read code. Alloy's `assay`
 (https://github.com/svetzal/alloy) runs them, so a change to the protocol needs
