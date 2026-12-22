@@ -1,4 +1,4 @@
-"""The shared validator entry point behind every `checks/<language>/<slug>.py`.
+"""The shared entry point behind the Python and Rust validators.
 
 A validator is invoked by the verifier as
 
@@ -9,8 +9,7 @@ and answers with exactly one JSON document on stdout, exit 0: `applicable`,
 extractor, an unreadable workspace, a config the check cannot use — is a
 nonzero exit with the reason as the first line of stderr, which the verifier
 records as *unchecked*. A setting the project has to supply is reported as one
-plain sentence that names it, and so is a reason why the code cannot be read. A
-verdict is never printed unless it was computed.
+plain sentence that names it. A verdict is never printed unless it was computed.
 """
 
 import argparse
@@ -20,9 +19,7 @@ import sys
 
 from . import rustfacts
 from .checks import CHECKS
-from .elixir_checks import note_unread_files
-from .elixir_facts import ElixirWorkspace
-from .predicates import CannotRead, MissingSetting
+from .predicates import MissingSetting
 from .workspace import Workspace
 
 
@@ -42,7 +39,7 @@ def main(intent, language):
 
     try:
         verdict = run(intent, language, arguments.workspace, arguments.config)
-    except (CannotRead, MissingSetting) as error:
+    except MissingSetting as error:
         sys.stderr.write(f"{error}\n")
         return 1
     except Exception as error:  # the process boundary: any failure is "no verdict"
@@ -62,9 +59,6 @@ def run(intent, language, root, config_path):
     if not root.is_dir():
         raise NotADirectoryError(f"workspace {root} is not a directory")
     config = load_config(config_path)
-    if language in {"elixir", "phoenix"}:
-        workspace = ElixirWorkspace(root)
-        return note_unread_files(check(workspace, config), workspace)
     binary = rustfacts.locate(config) if language == "rust" else None
     workspace = Workspace(root, language=language, rustfacts=binary)
     return check(workspace, config)

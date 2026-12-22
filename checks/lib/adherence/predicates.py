@@ -343,13 +343,6 @@ class MissingSetting(Exception):
     """
 
 
-class CannotRead(Exception):
-    """A check cannot read the code: a program it needs is not there, or no file parses.
-
-    The first line of the message is a whole sentence, as for `MissingSetting`.
-    """
-
-
 def business_rule_detector(config):
     """A predicate over source text: does it state the project's business rules?
 
@@ -426,27 +419,20 @@ def result(followed, signals, evidence, locations=None):
     }
 
 
-def unproven(signals, evidence, to_judge=()):
+def unproven(signals, evidence):
     """The verdict of a check that looked for faults and found none.
 
     Such a check can refute an intent and cannot show that it is held, so
     `followed` is null rather than true. `evidence` says what was found and what
     a check cannot judge. There is no fault, so there is no location.
-
-    `to_judge` names places that are not faults, and that only a person can settle.
-    Each has a `text` and the `locations` it is about. The key is left out when there
-    are none.
     """
-    verdict = {
+    return {
         "applicable": True,
         "followed": None,
         "signals": signals,
         "evidence": evidence,
         "locations": [],
     }
-    if to_judge:
-        verdict["to_judge"] = list(to_judge)
-    return verdict
 
 
 def not_applicable(signals, evidence, locations=None):

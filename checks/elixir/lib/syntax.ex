@@ -1,68 +1,17 @@
-# Elixir source as JSON facts, read by Elixir's own parser.
-#
-#     elixir elixirfacts.exs LIST
-#
-# LIST is a file that names one source file per line, with absolute paths. The
-# answer is one JSON document on stdout:
-#
-#     {"elixir": "1.20.5", "library_names": [..], "files": [{"tree": NODE}, {"error": ..}]}
-#
-# with one entry per named file, in the same order. Nothing of the source is
-# compiled, evaluated or loaded, and nothing here judges it.
-#
-# A NODE is [kind, line, value, children]. It is the syntax tree with three things
-# worked out that a reader of the code does without noticing:
-#
-#   * a module has its full name, through `alias` and the modules around it
-#   * `x |> f(y)` is the call `f(x, y)`
-#   * `~w(a b)a` is the list `[:a, :b]`
-#
-# lib/adherence/elixir_facts.py describes the kinds, and reads them.
+defmodule Adherence.Syntax do
+  @moduledoc """
+  The syntax tree of a source file as `Adherence.Node`s.
 
-defmodule ElixirFacts.Json do
-  @moduledoc "JSON in plain ASCII, so that no encoding of stdout can change it."
+  Elixir's own parser reads the file. Nothing of the source is compiled, evaluated or
+  loaded, and nothing here judges it. Three things are worked out that a reader of the
+  code does without noticing:
 
-  def encode(nil), do: "null"
-  def encode(number) when is_integer(number), do: Integer.to_string(number)
-  def encode(text) when is_binary(text), do: [?", escape(text), ?"]
-  def encode(list) when is_list(list), do: [?[, separated(list, &encode/1), ?]]
+    * a module has its full name, through `alias` and the modules around it
+    * `x |> f(y)` is the call `f(x, y)`
+    * `~w(a b)a` is the list `[:a, :b]`
+  """
 
-  def encode(map) when is_map(map) do
-    pairs = Enum.sort(map)
-    [?{, separated(pairs, fn {key, value} -> [encode(key), ?:, encode(value)] end), ?}]
-  end
-
-  defp separated(items, encoder), do: items |> Enum.map(encoder) |> Enum.intersperse(?,)
-
-  defp escape(text), do: if(plain?(text), do: text, else: runes(text))
-
-  defp plain?(<<char, rest::binary>>) when char in 0x20..0x7E and char not in [?", ?\\],
-    do: plain?(rest)
-
-  defp plain?(rest), do: rest == ""
-
-  # Text that is not UTF-8, such as "\xFF", is read one byte at a time.
-  defp runes(text) do
-    points = if String.valid?(text), do: String.to_charlist(text), else: :binary.bin_to_list(text)
-    Enum.map(points, &rune/1)
-  end
-
-  defp rune(char) when char in 0x20..0x7E and char not in [?", ?\\], do: char
-  defp rune(char) when char < 0x10000, do: unit(char)
-
-  defp rune(char) do
-    <<high::16, low::16>> = :unicode.characters_to_binary([char], :unicode, :utf16)
-    [unit(high), unit(low)]
-  end
-
-  defp unit(value) do
-    digits = value |> Integer.to_string(16) |> String.pad_leading(4, "0")
-    ["\\u", digits]
-  end
-end
-
-defmodule ElixirFacts.Tree do
-  @moduledoc "The quoted form of a source file as plain nodes with full module names."
+  alias Adherence.Node
 
   # What these attributes hold is documentation or types, and never runs.
   @not_code [:doc, :moduledoc, :typedoc, :spec, :type, :typep, :opaque, :callback] ++
@@ -71,23 +20,48 @@ defmodule ElixirFacts.Tree do
   # Their text is a template or prose that no check reads, and it can be long.
   @template_sigils [:sigil_H, :sigil_L, :sigil_E]
 
-  def read(path) do
+  # The parser makes an atom of every name, and Elixir ends when it has too many. So
+  # reading stops with this many left for the rest of the program.
+  @atoms_left 50_000
+
+  @doc """
+  Reads a file and numbers its nodes from `first_id`.
+
+  The answer is `{:ok, node}`, `{:error, {message, line}}` when the file cannot be read
+  or parsed, or `:too_many_names`.
+  """
+  def read(path, first_id) do
     with {:ok, source} <- File.read(path),
          {:ok, quoted} <- parse(source, path) do
-      %{"tree" => node_of(quoted, %{module: nil, aliases: %{}, line: 1})}
-    else
-      {:error, {meta, message, token}} ->
-        %{"error" => describe(message, token), "line" => line_in(meta)}
+      {node, _next_id} =
+        quoted |> node_of(%{module: nil, aliases: %{}, line: 1}) |> number(first_id)
 
-      {:error, reason} ->
-        %{"error" => "cannot be read: #{inspect(reason)}", "line" => nil}
+      {:ok, node}
+    else
+      {:error, {meta, message, token}} -> {:error, {describe(message, token), line_in(meta)}}
+      {:error, reason} -> {:error, {"cannot be read: #{inspect(reason)}", nil}}
     end
+  catch
+    :too_many_names -> :too_many_names
   end
 
   defp parse(source, path) do
-    Code.string_to_quoted(source, file: path, emit_warnings: false, warnings: false)
+    room = :erlang.system_info(:atom_limit) - @atoms_left
+
+    Code.string_to_quoted(source,
+      file: path,
+      emit_warnings: false,
+      warnings: false,
+      static_atoms_encoder: fn name, _meta -> atom(name, room) end
+    )
   rescue
     error -> {:error, {[], Exception.message(error), ""}}
+  end
+
+  defp atom(name, room) do
+    if :erlang.system_info(:atom_count) < room,
+      do: {:ok, String.to_atom(name)},
+      else: throw(:too_many_names)
   end
 
   defp describe({before, rest}, token), do: describe("#{before}#{token}#{rest}", "")
@@ -99,51 +73,72 @@ defmodule ElixirFacts.Tree do
   defp line_in(meta) when is_list(meta), do: meta[:line]
   defp line_in(line) when is_integer(line), do: line
 
-  # ---- Nodes ---------------------------------------------------------------
+  # Numbers a node, then what is in it. The answer has the next free number too.
+  defp number({kind, line, value, children}, id) do
+    {children, next_id} = Enum.map_reduce(children, id + 1, &number/2)
 
-  defp node(kind, env, value, children \\ []), do: [kind, env.line, value, children]
+    node = %Node{
+      id: id,
+      last: next_id - 1,
+      kind: kind,
+      line: line,
+      value: value,
+      children: children
+    }
+
+    {node, next_id}
+  end
+
+  # Text that is not UTF-8, such as "\xFF", is read one byte at a time.
+  defp readable(text) do
+    if String.valid?(text), do: text, else: :unicode.characters_to_binary(text, :latin1)
+  end
+
+  # ---- Nodes, as `{kind, line, value, children}` -----------------------------
+
+  defp node(kind, env, value, children \\ []), do: {kind, env.line, value, children}
 
   defp nodes(list, env), do: Enum.map(list, &node_of(&1, env))
 
-  defp node_of(atom, env) when is_atom(atom), do: node("atom", env, Atom.to_string(atom))
-  defp node_of(text, env) when is_binary(text), do: node("string", env, text)
-  defp node_of(number, env) when is_integer(number), do: node("number", env, "#{number}")
-  defp node_of(number, env) when is_float(number), do: node("number", env, "#{number}")
-  defp node_of({left, right}, env), do: node("tuple", env, nil, nodes([left, right], env))
+  defp node_of(atom, env) when is_atom(atom), do: node(:atom, env, Atom.to_string(atom))
+  defp node_of(text, env) when is_binary(text), do: node(:string, env, readable(text))
+  defp node_of(number, env) when is_integer(number), do: node(:number, env, "#{number}")
+  defp node_of(number, env) when is_float(number), do: node(:number, env, "#{number}")
+  defp node_of({left, right}, env), do: node(:tuple, env, nil, nodes([left, right], env))
 
   defp node_of(list, env) when is_list(list) do
     # 'text' is a list of characters.
     if list != [] and Enum.all?(list, &is_integer/1) and List.ascii_printable?(list),
-      do: node("string", env, List.to_string(list)),
-      else: node("list", env, nil, nodes(list, env))
+      do: node(:string, env, List.to_string(list)),
+      else: node(:list, env, nil, nodes(list, env))
   end
 
   defp node_of({form, meta, arguments}, env) do
     form_of(form, arguments, %{env | line: meta[:line] || env.line})
   end
 
-  defp node_of(other, env), do: node("other", env, inspect(other))
+  defp node_of(other, env), do: node(:other, env, inspect(other))
 
   # ---- Forms ---------------------------------------------------------------
 
   defp form_of(:__block__, expressions, env) do
     {children, _env} = Enum.map_reduce(expressions, env, &{node_of(&1, &2), after_it(&1, &2)})
-    node("block", env, nil, children)
+    node(:block, env, nil, children)
   end
 
   defp form_of(:__aliases__, segments, env) do
     case full_name({:__aliases__, [], segments}, env) do
-      nil -> node("other", env, "module")
-      name -> node("module", env, name)
+      nil -> node(:other, env, "module")
+      name -> node(:module, env, name)
     end
   end
 
   defp form_of(:__MODULE__, context, env) when is_atom(context),
-    do: node("module", env, env.module || "__MODULE__")
+    do: node(:module, env, env.module || "__MODULE__")
 
   defp form_of(:alias, [target | options], env) do
     targets = for {full, short} <- aliases(target, options, env), do: alias_node(full, short, env)
-    if length(targets) == 1, do: hd(targets), else: node("block", env, nil, targets)
+    if length(targets) == 1, do: hd(targets), else: node(:block, env, nil, targets)
   end
 
   # `import A.{B, C}`
@@ -151,63 +146,62 @@ defmodule ElixirFacts.Tree do
        when directive in [:import, :require, :use] do
     calls =
       for {full, _short} <- aliases(target, [], env) do
-        node("call", env, "#{directive}", [node("module", env, full) | nodes(options, env)])
+        node(:call, env, "#{directive}", [node(:module, env, full) | nodes(options, env)])
       end
 
-    node("block", env, nil, calls)
+    node(:block, env, nil, calls)
   end
 
   defp form_of(form, [name | rest], env) when form in [:defmodule, :defprotocol] do
     full = module_name(name, env)
-    node("defmodule", env, full, nodes(rest, %{env | module: full}))
+    node(:defmodule, env, full, nodes(rest, %{env | module: full}))
   end
 
   defp form_of(:defimpl, [protocol | rest], env) do
     full = "#{full_name(protocol, env)}.#{implemented_for(rest, env)}"
-    node("defmodule", env, full, nodes(rest, %{env | module: full}))
+    node(:defmodule, env, full, nodes(rest, %{env | module: full}))
   end
 
   defp form_of(:@, [{name, _, [value]}], env) do
     if name in @not_code,
-      do: node("other", env, "@#{name}"),
-      else: node("define", env, "#{name}", [node_of(value, env)])
+      do: node(:other, env, "@#{name}"),
+      else: node(:define, env, "#{name}", [node_of(value, env)])
   end
 
-  defp form_of(:@, [{name, _, _}], env), do: node("attribute", env, "#{name}")
+  defp form_of(:@, [{name, _, _}], env), do: node(:attribute, env, "#{name}")
 
-  defp form_of(:{}, items, env), do: node("tuple", env, nil, nodes(items, env))
-  defp form_of(:%{}, items, env), do: node("map", env, nil, nodes(items, env))
+  defp form_of(:{}, items, env), do: node(:tuple, env, nil, nodes(items, env))
+  defp form_of(:%{}, items, env), do: node(:map, env, nil, nodes(items, env))
 
   defp form_of(:%, [name, {:%{}, _, items}], env) do
-    value = with [_, _, value, _] <- node_of(name, env), do: value
-    node("struct", env, value, nodes(items, env))
+    value = name |> node_of(env) |> elem(2)
+    node(:struct, env, value, nodes(items, env))
   end
 
-  defp form_of(:fn, clauses, env), do: node("fn", env, nil, nodes(clauses, env))
+  defp form_of(:fn, clauses, env), do: node(:fn, env, nil, nodes(clauses, env))
 
   defp form_of(:->, [patterns, body], env),
-    do:
-      node("clause", env, nil, [node("list", env, nil, nodes(patterns, env)), node_of(body, env)])
+    do: node(:clause, env, nil, [node(:list, env, nil, nodes(patterns, env)), node_of(body, env)])
 
   defp form_of(:&, [{:/, _, [{name, _, context}, arity]}], env)
        when is_atom(name) and is_atom(context) and is_integer(arity),
-       do: node("capture", env, "#{name}", [node_of(arity, env)])
+       do: node(:capture, env, "#{name}", [node_of(arity, env)])
 
   defp form_of(:&, [{:/, _, [{{:., _, [_, _]} = called, _, []}, arity]}], env)
        when is_integer(arity) do
-    [_, _, name, _receiver] = form_of(called, [], env)
-    node("capture", env, name, [node_of(arity, env)])
+    {_call, _line, name, _receiver} = form_of(called, [], env)
+    node(:capture, env, name, [node_of(arity, env)])
   end
 
-  defp form_of(:&, [index], env) when is_integer(index), do: node("var", env, "&#{index}")
-  defp form_of(:&, [body], env), do: node("fn", env, "&", [node_of(body, env)])
+  defp form_of(:&, [index], env) when is_integer(index), do: node(:var, env, "&#{index}")
+  defp form_of(:&, [body], env), do: node(:fn, env, "&", [node_of(body, env)])
 
   defp form_of(:|>, [left, right], env), do: piped(left, right, env)
 
-  defp form_of(:<<>>, parts, env), do: node("text", env, nil, Enum.map(parts, &part_of(&1, env)))
+  defp form_of(:<<>>, parts, env), do: node(:text, env, nil, Enum.map(parts, &part_of(&1, env)))
 
   defp form_of({:., _, [called]}, arguments, env),
-    do: node("call", env, ".()", nodes([called | arguments], env))
+    do: node(:call, env, ".()", nodes([called | arguments], env))
 
   defp form_of({:., _, [receiver, name]}, arguments, env) do
     case {module_called(receiver, env), name} do
@@ -215,29 +209,29 @@ defmodule ElixirFacts.Tree do
         on_value(receiver, name, arguments, env)
 
       {module, name} when is_atom(name) ->
-        node("call", env, "#{module}.#{name}", nodes(arguments, env))
+        node(:call, env, "#{module}.#{name}", nodes(arguments, env))
 
       _unquoted ->
-        node("call", env, "unquote", nodes([receiver | arguments], env))
+        node(:call, env, "unquote", nodes([receiver | arguments], env))
     end
   end
 
   defp form_of(name, context, env) when is_atom(name) and is_atom(context),
-    do: node("var", env, "#{name}")
+    do: node(:var, env, "#{name}")
 
   defp form_of(name, arguments, env) when is_atom(name) do
     if sigil?(name), do: sigil(name, arguments, env), else: local_call(name, arguments, env)
   end
 
   defp form_of(called, arguments, env),
-    do: node("call", env, "unquote", nodes([called | arguments], env))
+    do: node(:call, env, "unquote", nodes([called | arguments], env))
 
   defp local_call(name, arguments, env),
-    do: node("call", env, "#{name}", nodes(arguments, env))
+    do: node(:call, env, "#{name}", nodes(arguments, env))
 
   # `socket.assigns` and `module.run(x)`: the first child is what the dot is on.
   defp on_value(receiver, name, arguments, env),
-    do: node("call", env, ".#{name}", nodes([receiver | arguments], env))
+    do: node(:call, env, ".#{name}", nodes([receiver | arguments], env))
 
   defp piped(left, {:|>, meta, [middle, right]}, env),
     do: piped({:|>, meta, [left, middle]}, right, env)
@@ -248,7 +242,7 @@ defmodule ElixirFacts.Tree do
   defp piped(left, {form, meta, arguments}, env) when is_list(arguments),
     do: node_of({form, Keyword.delete(meta, :no_parens), [left | arguments]}, env)
 
-  defp piped(left, right, env), do: node("call", env, "|>", nodes([left, right], env))
+  defp piped(left, right, env), do: node(:call, env, "|>", nodes([left, right], env))
 
   # ---- Text ----------------------------------------------------------------
 
@@ -262,17 +256,17 @@ defmodule ElixirFacts.Tree do
 
   defp sigil(name, [{:<<>>, _, [text]}, modifiers], env)
        when name in [:sigil_w, :sigil_W] and is_binary(text) do
-    kind = if modifiers == ~c"a", do: "atom", else: "string"
-    node("list", env, nil, Enum.map(String.split(text), &node(kind, env, &1)))
+    kind = if modifiers == ~c"a", do: :atom, else: :string
+    node(:list, env, nil, Enum.map(String.split(text), &node(kind, env, &1)))
   end
 
   defp sigil(name, _arguments, env) when name in @template_sigils,
-    do: node("sigil", env, "#{name}")
+    do: node(:sigil, env, "#{name}")
 
   defp sigil(name, [text | _modifiers], env),
-    do: node("sigil", env, "#{name}", [node_of(text, env)])
+    do: node(:sigil, env, "#{name}", [node_of(text, env)])
 
-  defp sigil(name, _arguments, env), do: node("sigil", env, "#{name}")
+  defp sigil(name, _arguments, env), do: node(:sigil, env, "#{name}")
 
   # ---- Names ---------------------------------------------------------------
 
@@ -343,7 +337,7 @@ defmodule ElixirFacts.Tree do
   defp last_segment(segments) when is_list(segments), do: "#{List.last(segments)}"
   defp last_segment(name), do: name |> String.split(".") |> List.last()
 
-  defp alias_node(full, short, env), do: node("alias", env, full, [node("string", env, short)])
+  defp alias_node(full, short, env), do: node(:alias, env, full, [node(:string, env, short)])
 
   # What an expression changes for the ones after it in the same block.
   defp after_it({:alias, _, [target | options]}, env),
@@ -367,41 +361,3 @@ defmodule ElixirFacts.Tree do
     %{env | aliases: Map.merge(env.aliases, named)}
   end
 end
-
-defmodule ElixirFacts do
-  @moduledoc "Reads the named files side by side and prints their trees."
-
-  # Modules that come with Elixir, and whose functions code calls by bare names.
-  @library [Kernel, Kernel.SpecialForms, ExUnit.Case, ExUnit.Callbacks] ++
-             [ExUnit.CaptureIO, ExUnit.CaptureLog]
-
-  def main([list]) do
-    paths = list |> File.read!() |> String.split("\n", trim: true)
-
-    files =
-      paths
-      |> Task.async_stream(&(&1 |> ElixirFacts.Tree.read() |> json()), timeout: 120_000)
-      |> Enum.map(fn {:ok, encoded} -> encoded end)
-
-    head = json(%{"elixir" => System.version(), "library_names" => library_names()})
-    document = [binary_part(head, 0, byte_size(head) - 1), ",\"files\":[", commas(files), "]}\n"]
-    IO.binwrite(document)
-  end
-
-  defp json(value), do: value |> ElixirFacts.Json.encode() |> IO.iodata_to_binary()
-
-  defp commas(files), do: Enum.intersperse(files, ",")
-
-  defp library_names do
-    names =
-      for module <- @library,
-          Code.ensure_loaded?(module),
-          kind <- [:functions, :macros],
-          {name, _arity} <- module.__info__(kind),
-          do: Atom.to_string(name)
-
-    names |> Enum.uniq() |> Enum.sort()
-  end
-end
-
-ElixirFacts.main(System.argv())

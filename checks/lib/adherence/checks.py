@@ -19,7 +19,6 @@ import ast
 import copy
 import re
 
-from .elixir_checks import CHECKS as ELIXIR_CHECKS
 from .predicates import (
     PROCESSES,
     MissingSetting,
@@ -1976,4 +1975,4 @@ RUST_CHECKS = {
 }
 
 # `{language: {intent: check}}`. A general intent can have a check for each language.
-CHECKS = {"python": PYTHON_CHECKS, "rust": RUST_CHECKS} | ELIXIR_CHECKS
+CHECKS = {"python": PYTHON_CHECKS, "rust": RUST_CHECKS}

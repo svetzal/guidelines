@@ -7,31 +7,27 @@ holds the intent. The verifier that runs them is `assay`, part of
 reads an agent transcript, touches the network, or reads the clock, so a verdict
 is reproducible wherever the code and this tree are copied.
 
+The checks for one language are a pack. A pack needs only the toolchain of its own
+language: the Elixir and Phoenix checks need the `elixir` command, and no Python, Hex
+package or Mix project. The Python checks need Python. The Rust checks do not follow this
+rule yet: they need Python too.
+
 ## Layout
 
 ```
 checks/
   README.md              this file
   calibrate.py           the calibration gate (see below)
-  lib/adherence/         one plain Python package, standard library only (3.11+)
+  lib/adherence/         one plain Python package for the Python and Rust checks,
+                         standard library only (3.11+)
     predicates.py        the traversals checks share: symbol use, containment,
                          construct shape, declared tool config
     rust_tests.py        what Rust test code does: which tests can fail, and what
                          they reach outside their own process
     rust_messages.py     what the messages in Rust source say: stated reasons,
                          diagnostic prints, and named fields
-    checks.py            the Python and Rust checks, one per intent, and the CHECKS
-                         map from language and intent key to check
-    elixir_checks.py     the same for Elixir and Phoenix
-    elixir_facts.py      an Elixir workspace: it runs the extractor, and knows files,
-                         modules, functions, tests and what `use` brings in
-    elixir_tests.py      which Elixir tests can fail, and which failures they name
-    elixir_waits.py      how Elixir tests wait for other processes
-    elixir_origins.py    where a value in Elixir code comes from
-    elixir_sinks.py      calls that run text as code, or make atoms of it
-    elixir_tasks.py      tasks and processes that the code starts
-    elixir_web.py        the web layer, and how it reaches the database
-    elixir_casts.py      which fields a changeset takes, and from what
+    checks.py            the checks, one per intent, and the CHECKS map from
+                         language and intent key to check
     workspace.py         a finished Python or Rust workspace partitioned into
                          production and test modules
     runner.py            the shared entry: parse the protocol arguments, run one
@@ -40,10 +36,37 @@ checks/
                          extractor
   rust/<slug>.py         one executable entry point per Rust validator
   python/<slug>.py       one executable entry point per Python validator
-  elixir/<slug>.py       one executable entry point per Elixir validator
-  phoenix/<slug>.py      one executable entry point per Phoenix validator
+  elixir/<slug>.exs      one executable entry point per Elixir validator
+  phoenix/<slug>.exs     one executable entry point per Phoenix validator
+  elixir/lib/            the modules behind both, for Elixir 1.14 or newer
+    start.ex             asks for an Elixir that is new enough, and loads the
+                         modules that one check needs
+    runner.ex            parse the protocol arguments, run one check, print one
+                         verdict
+    json.ex              reads and writes JSON
+    verdict.ex           the shapes of the answers that a check can give
+    source_files.ex      which files are the project's own
+    syntax.ex            the syntax tree of a file, by Elixir's own parser
+    node.ex, place.ex    a node of the tree, and a node with the ones around it
+    names.ex             the parts of names such as `Shop.Repo.get`
+    source_module.ex     a module: its code, functions, attributes and imports
+    workspace.ex         every module of a project, and what `use` brings in
+    tests.ex             the tests that the suite runs
+    assertion.ex         which calls are assertions
+    outcomes.ex          the check on which tests can fail
+    failures.ex          the check on which failures the tests name
+    waits.ex             the check on how tests wait for other processes
+    tasks.ex             the check on tasks and processes that the code starts
+    origin.ex            fixed, unknown or from outside: what a value can be
+    sources.ex           where values from outside come in
+    origins.ex           follows values through the code
+    sinks.ex             calls that must not be given a value from outside
+    evaluations.ex       the check on calls that run text as code
+    atom_makers.ex       the check on calls that make atoms
+    web.ex               the check on how the web layer reaches the database
+    field_list.ex        the names in a written list of fields
+    casts.ex             the check on which fields a changeset takes
   rustfacts/             the syn-based fact extractor, a standalone crate
-  elixirfacts/           the fact extractor for Elixir, one script
   fixtures/<language>/<set>/
     expected.json        per-validator expected verdicts and the config the
                          validators receive
@@ -53,8 +76,11 @@ checks/
   fixtures/python/probe-fanout/      (pass/) and an untouched skeleton (fail/)
 ```
 
-Each entry point is a few lines: it puts `lib/` on `sys.path` and calls
-`runner.main(<intent key>, <language>)`. The slug matches the record file name,
+Each entry point is a few lines. One in Python puts `lib/` on `sys.path` and calls
+`runner.main(<intent key>, <language>)`. One in Elixir loads `elixir/lib/start.ex` and
+calls `Adherence.Start.run` with the intent key, the module of the check, and the files in
+`elixir/lib/` that the check needs besides the ones that all need. An entry point is an
+executable file directly in the folder of its language. The slug matches the record file name,
 so `checks/rust/put-gateways-at-effect-boundaries.py` validates
 `intents/craftsperson/rust/put-gateways-at-effect-boundaries.toml`. The Phoenix
 records are in `intents/craftsperson/elixir/phoenix/`, and their entry points in
@@ -62,7 +88,7 @@ records are in `intents/craftsperson/elixir/phoenix/`, and their entry points in
 
 A general intent can have a validator for each of several languages. Its key has no
 language in it, so `checks/rust/test-observable-behavior.py` and
-`checks/elixir/test-observable-behavior.py` both validate
+`checks/elixir/test-observable-behavior.exs` both validate
 `intents/craftsperson/test-observable-behavior.toml`. Where a language record has
 the same slug as its general intent, the entry point belongs to the language
 record.
@@ -112,8 +138,10 @@ there is not looked at.
 The verifier runs each validator as a subprocess, from the repository root:
 
 ```text
-<repository-root>/checks/<language>/<slug>.py --workspace <project-folder> --config <json-file>
+<repository-root>/checks/<language>/<slug> --workspace <project-folder> --config <json-file>
 ```
+
+`<slug>` stands for the whole file name, as `run` in the record has it.
 
 `--workspace` is the folder of one project: the outermost folder of the codebase
 in which `ecosystems.toml` recognizes the validator's language. That is often the
@@ -214,11 +242,10 @@ the check needs. The verifier records that intent as *unchecked*. A validator ne
 prints a verdict it did not compute, and everything diagnostic goes to stderr; stdout
 is the verdict alone.
 
-A check that needs a setting the project has not supplied raises
-`MissingSetting` with one plain sentence that says what the check needs and
-names the setting. A check that cannot read the code, because a program it needs is
-not installed or because no file parses, raises `CannotRead` in the same way. The
-runner prints that sentence as it stands.
+When a check needs a setting that the project has not supplied, the reason is one plain
+sentence that says what the check needs and names the setting. A Python or Rust check
+raises `MissingSetting` with that sentence. When a check cannot read the code, because its
+toolchain is too old or because no file parses, one plain sentence says that too.
 
 Config keys the current Python and Rust checks read (the Elixir and Phoenix checks
 read none): `business_rule_pattern` and
@@ -393,28 +420,37 @@ Same helper source, same digest, same binary, same facts, wherever the tree was
 copied. A change to the helper's source changes the digest and triggers one
 rebuild. `--locked` means a `Cargo.toml` edit must land with its `Cargo.lock`.
 
-## The `elixirfacts` script
+## How the Elixir checks read code
 
-The Elixir and Phoenix checks take their syntax from `elixirfacts/elixirfacts.exs`.
-The `elixir` command on the `PATH` runs it, and it reads each file with Elixir's own
-parser. It writes the syntax trees as JSON, with three things worked out: full module
-names, `x |> f(y)` as `f(x, y)`, and `~w(a b)a` as a list. It carries no judgement.
+The Elixir and Phoenix checks are Elixir scripts. They read each file with Elixir's own
+parser, and work on the syntax tree with three things worked out: full module names,
+`x |> f(y)` as `f(x, y)`, and `~w(a b)a` as a list.
 
 - Nothing in the workspace is compiled, evaluated or loaded, and Mix does not start.
-  The script runs in an empty temporary folder, without the `ERL_*`, `ELIXIR_*` and
-  `MIX_ENV` variables, so no `.tool-versions`, `mise.toml`, `.iex.exs` or config of the
-  workspace has an effect on it.
-- It is written for Elixir 1.14 or newer, and has been run with 1.19 and 1.20. Without
-  an `elixir` command, or with an older one, there is no verdict, and the first line of
-  stderr says so. `calibrate.py` then shows that line in each Elixir and Phoenix row and
-  fails.
+- The parser makes an atom of each name in the code. A check stops before the table of
+  atoms is full, and gives no verdict.
+- The first line of an entry point clears `ERL_FLAGS`, `ERL_AFLAGS`, `ERL_ZFLAGS` and
+  `ERL_LIBS`, and sets `ELIXIR_ERL_OPTIONS`. So the options that a person has for their own
+  sessions have no effect. `+fnu` makes file names UTF-8 on a machine without a locale.
+  Without it, Elixir there prints a warning before the reason on stderr.
+- A version manager can choose an Elixir by the current folder. The verifier runs a
+  validator from the root of this repository, so the workspace does not choose the one that
+  reads it.
+- Each run compiles the modules that its check needs, in memory. It writes nothing to disk.
+- They are written for Elixir 1.14 or newer, and have been run with 1.14, 1.17, 1.19 and
+  1.20. With an older one there is no verdict, and the first line of stderr says so. Without
+  an `elixir` command, that line comes from `env`. `calibrate.py` then shows it in each
+  Elixir and Phoenix row and fails.
+- The text of a syntax error comes from the parser, and so does its line. Another version
+  of Elixir can say it in another way.
 - A file that does not parse is named in `signals.files_that_cannot_be_parsed` and in
   the evidence, and the check goes on without it. When none parses there is no verdict.
-- The script has no tests of its own. The fixture sets prove it, because every Elixir
-  and Phoenix row of the calibration goes through it. Format it after a change:
+- The modules have no tests of their own. The fixture sets prove them. After a change,
+  format them and look for warnings, which a run does not show:
 
 ```bash
-mix format checks/elixirfacts/elixirfacts.exs
+mix format checks/elixir/*.exs checks/elixir/lib/*.ex checks/phoenix/*.exs
+elixirc --warnings-as-errors -o "$(mktemp -d)" checks/elixir/lib/*.ex
 ```
 
 ### Which files the Elixir checks read
@@ -499,7 +535,7 @@ the evidence for a reader.
   not check who asks.
 - `phoenix/protect-system-owned-fields-from-cast`: a `cast` that permits a field which
   the system owns, when the parameters of a request visibly reach it with that field in
-  them. The fields are in `elixir_casts.py`: whose the record is (`user_id`,
+  them. The fields are in `elixir/lib/casts.ex`: whose the record is (`user_id`,
   `tenant_id`), what the system records (`confirmed_at`, `hashed_password`), and
   `is_admin` and its like when they come along with ordinary fields. `role`, `roles` and
   `permissions` mean different things in different projects, so they are listed only. So
@@ -630,12 +666,16 @@ other fixtures.
 
 ## Adding a validator
 
-1. Write the check in `lib/adherence/checks.py`, or in `elixir_checks.py` for Elixir
-   and Phoenix, as `check_<name>(workspace, config)` returning `result(...)`,
-   `unproven(...)` or `not_applicable(...)`, and map the intent key to it under its
-   language in `CHECKS`. Anything that would have to change per project belongs
-   in `config`, not in the check.
-2. Add `<language>/<slug>.py` from an existing entry point, `chmod +x`.
+1. Write the check with only the toolchain of the language it judges.
+   - Elixir and Phoenix: a module in `elixir/lib/` with `check(workspace, config)`, which
+     returns what one of the functions of `Adherence.Verdict` gives.
+   - Python and Rust: `check_<name>(workspace, config)` in `lib/adherence/checks.py`,
+     which returns `result(...)`, `unproven(...)` or `not_applicable(...)`. Map the intent
+     key to it under its language in `CHECKS`.
+
+   Anything that would have to change per project belongs in `config`, not in the check.
+2. Add the entry point `<language>/<slug>.exs` or `<language>/<slug>.py` from an existing
+   one, `chmod +x`.
 3. Add the `static-check` evidence entry to the intent record.
 4. Add or extend a fixture set so the validator has a good arm and a refuted one,
    and record both in `expected.json`.

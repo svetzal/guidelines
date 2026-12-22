@@ -13,7 +13,7 @@ expectation = "Features will accept templates, formulas, snippets, or other text
 strategy = "Never pass untrusted input to Code.eval_string, EEx.eval_string, or equivalent evaluation APIs."
 evidence = [
   { type = "security_test", description = "Tainted-input analysis and adversarial tests show user-controlled text reaches only data parsers, never evaluation sinks.", required = true },
-  { type = "static-check", language = "elixir", run = "checks/elixir/prevent-untrusted-code-evaluation.py", description = "Text from a request, a message, a file or another system never reaches `Code.eval_string/3`, `EEx.eval_string/3` or another function that runs it as code. Parse it as data.", required = true },
+  { type = "static-check", language = "elixir", run = "checks/elixir/prevent-untrusted-code-evaluation.exs", description = "Text from a request, a message, a file or another system never reaches `Code.eval_string/3`, `EEx.eval_string/3` or another function that runs it as code. Parse it as data.", required = true },
 ]
 tradeoff = "User-programmable features require a constrained parser or sandbox rather than convenient native evaluation."
 scope = { project = "guidelines", paths = ["plugins/elixir-ecosystem/agents/elixir-craftsperson.md"] }

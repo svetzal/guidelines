@@ -11,7 +11,7 @@ strategy = "Identify meaningful boundaries and failure modes and specify their o
 evidence = [
   { type = "test_review", description = "Tests cover representative valid boundaries, invalid inputs, empty cases, and expected dependency failures for changed behavior.", required = true },
   { type = "static-check", language = "rust", run = "checks/rust/cover-edge-cases-and-failure-paths.py", description = "A test of a failure says which failure it expects: it compares the error, matches its variant or reads its message, and `#[should_panic]` names the expected text. `assert!(result.is_err())` alone accepts any failure.", required = true },
-  { type = "static-check", language = "elixir", run = "checks/elixir/cover-edge-cases-and-failure-paths.py", description = "A test of a failure says which failure it expects: `assert {:error, :not_found} = ..`, or `assert_raise` with the project's own exception or with the message. `assert {:error, _} = ..` accepts any failure.", required = true },
+  { type = "static-check", language = "elixir", run = "checks/elixir/cover-edge-cases-and-failure-paths.exs", description = "A test of a failure says which failure it expects: `assert {:error, :not_found} = ..`, or `assert_raise` with the project's own exception or with the message. `assert {:error, _} = ..` accepts any failure.", required = true },
 ]
 tradeoff = "Additional cases increase suite size and can overfit hypothetical failures if selected without risk judgment."
 scope = { project = "guidelines", paths = ["plugins/clojure-ecosystem/agents/clojure-craftsperson.md", "plugins/go-ecosystem/agents/go-craftsperson.md", "plugins/swift-ecosystem/agents/swift-craftsperson.md", "plugins/typescript-ecosystem/agents/typescript-craftsperson.md"] }

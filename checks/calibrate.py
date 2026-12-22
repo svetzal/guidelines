@@ -17,6 +17,7 @@ only.
 """
 
 import json
+import os
 import pathlib
 import subprocess
 import sys
@@ -25,7 +26,7 @@ import tempfile
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CHECKS = ROOT / "checks"
 FIXTURES = CHECKS / "fixtures"
-NOT_LANGUAGES = {"elixirfacts", "fixtures", "lib", "rustfacts"}
+NOT_LANGUAGES = {"fixtures", "lib", "rustfacts"}
 
 
 def validators():
@@ -34,7 +35,11 @@ def validators():
     for directory in sorted(CHECKS.iterdir()):
         if not directory.is_dir() or directory.name in NOT_LANGUAGES:
             continue
-        entries = {path.stem: path for path in sorted(directory.glob("*.py"))}
+        entries = {
+            path.stem: path
+            for path in sorted(directory.iterdir())
+            if path.is_file() and os.access(path, os.X_OK)
+        }
         if entries:
             found[directory.name] = entries
     return found

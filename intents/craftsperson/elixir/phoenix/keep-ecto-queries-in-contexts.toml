@@ -13,7 +13,7 @@ expectation = "The same business data will serve multiple LiveViews, controllers
 strategy = "Place all Ecto queries in the appropriate application context and call contexts from LiveViews."
 evidence = [
   { type = "architecture_check", description = "LiveView modules contain no Ecto.Query construction or direct Repo access and context tests cover query policy.", required = true },
-  { type = "static-check", language = "phoenix", run = "checks/phoenix/keep-ecto-queries-in-contexts.py", description = "No controller, LiveView, plug or other module of the web layer builds an Ecto query or calls the repository. It calls a function of a context.", required = true },
+  { type = "static-check", language = "phoenix", run = "checks/phoenix/keep-ecto-queries-in-contexts.exs", description = "No controller, LiveView, plug or other module of the web layer builds an Ecto query or calls the repository. It calls a function of a context.", required = true },
 ]
 tradeoff = "Simple page-specific queries require a context API and an additional navigation hop."
 scope = { project = "guidelines", paths = ["plugins/elixir-ecosystem/agents/elixir-phoenix-craftsperson.md"] }
