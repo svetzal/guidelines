@@ -10,7 +10,7 @@ description: >
 license: MIT
 compatibility: Requires macOS on Apple Silicon, uv, and 10.9 GB of disk for the models
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
   author: Stacey Vetzal
 ---
 
@@ -19,7 +19,7 @@ metadata:
 One script, `scripts/song.py`, loads the models, renders the takes and exits. No service stays running. It needs a Mac with Apple Silicon and `uv`. Tested on an M4 Max with 128 GB of memory; smaller Macs are untested. It does not use the ACE Music desktop app.
 
 ```bash
-SONG=~/.claude/skills/make-music/scripts/song.py
+SONG=~/.claude/skills/make-music/scripts/song.py   # or the folder this skill is installed in
 $SONG new "Winter Lights"                  # creates the folder, song.toml and lyrics.txt
 $SONG check "Winter Lights"                # validates inputs, renders nothing
 $SONG render "Winter Lights" --takes 3     # three takes with random seeds

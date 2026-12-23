@@ -10,7 +10,7 @@ description: >
 license: MIT
 compatibility: Requires macOS on Apple Silicon, uv, and 26.4 GB of disk for the models
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
   author: Stacey Vetzal
 ---
 
@@ -19,7 +19,7 @@ metadata:
 One script, `scripts/speech.py`, loads the models, speaks, checks the words and exits. No service stays running. It needs a Mac with Apple Silicon and `uv`. Tested on an M4 Max with 128 GB of memory; smaller Macs are untested. It uses two models: Fish Audio Drama 3 speaks, and Cohere Transcribe 2.0 listens to each passage to see that every word was said. It never sends anything anywhere.
 
 ```bash
-SPEECH=~/.claude/skills/make-speech/scripts/speech.py
+SPEECH=~/.claude/skills/make-speech/scripts/speech.py   # or the folder this skill is installed in
 $SPEECH say --text "[warm older woman, unhurried] Come in, the kettle is on." --takes 3 --name kettle
 $SPEECH keep granny ~/Music/"Drama 3"/kettle-02-seed7.json       # save the voice of the take you like
 $SPEECH say --text-file chapter.txt --voice granny

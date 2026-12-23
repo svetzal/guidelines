@@ -11,7 +11,7 @@ description: >
 license: MIT
 compatibility: Requires macOS on Apple Silicon, uv, and 9.9 GB of disk for the model
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
   author: Stacey Vetzal
 ---
 
@@ -20,7 +20,7 @@ metadata:
 One script, `scripts/picture.py`, loads the model, makes the images and exits. No service stays running. It needs a Mac with Apple Silicon and `uv`. Tested on an M4 Max with 128 GB of memory; smaller Macs are untested. It never sends an image anywhere.
 
 ```bash
-PIC=~/.claude/skills/make-image/scripts/picture.py
+PIC=~/.claude/skills/make-image/scripts/picture.py   # or the folder this skill is installed in
 $PIC make --prompt-file canoe.txt --size wide --name canoe
 $PIC make --prompt-file poster.txt --size portrait --count 4 --name poster
 $PIC edit photo.jpg --prompt-file night.txt --name porch-night
