@@ -17,6 +17,8 @@ The first render downloads the models, 10.9 GB. After that, nothing here uses th
   song.py render "Winter Lights"     make one take per seed
   song.py retake "Winter Lights" 2 --at 45
                                      keep the first 45 s of take 2, write the rest again
+  song.py cover "Winter Lights" song.mp3
+                                     write the recording's melody and chords to a score to follow
   song.py list "Winter Lights"       show the takes
 """
 
@@ -41,6 +43,7 @@ from typing import NamedTuple
 
 LIBRARY = Path.home() / "Music" / "ACE Music"
 MODELS = Path.home() / ".local" / "share" / "acemusic" / "models"
+TRANSCRIBER = MODELS.with_name("sheetsage2")
 FORMATS = ("flac", "wav", "mp3", "m4a")
 # The model reads 4096 characters, including the "# Caption" and "# Lyric" headings put around
 # the text. It drops whatever is past that without saying so.
@@ -62,7 +65,7 @@ FIELDS = {
     "key": str,
     "beats_per_bar": int,
     "language": str,
-    "score": bool,
+    "score": (bool, str),
     "seeds": list,
 }
 TEMPLATE = """\
@@ -76,6 +79,7 @@ description = ""
 # beats_per_bar = 4
 # language = "en"
 # score = true            # write the melody and chords first; saved as .abc
+# score = "score.abc"     # or follow the melody and chords in this file
 # seeds = [42, 43]        # one take per seed; random when left out
 """
 
@@ -108,6 +112,54 @@ ACE = Model(
         "dit/weights.safetensors",
         "decoder/config.json",
         "decoder/weights.safetensors",
+    ),
+)
+
+# SheetSage2 turns a recording into a score. It checks its encoder's version itself.
+SHEETSAGE = (
+    Model(
+        folder="SheetSage2",
+        repository="m-a-p/SheetSage2",
+        revision="fc5537d158e6045d5f45b3410c831fce638ca4c1",
+        gigabytes=0.23,
+        files=(
+            "__init__.py",
+            "audio_sheetsage2.py",
+            "chord_spelling_sheetsage2.py",
+            "config.json",
+            "configuration_mert2.py",
+            "configuration_sheetsage2.py",
+            "durations_sheetsage2.py",
+            "exports_sheetsage2.py",
+            "generation_sheetsage2.py",
+            "io_sheetsage2.py",
+            "labels_sheetsage2.py",
+            "midi_sheetsage2.py",
+            "model.safetensors",
+            "modeling_mert2.py",
+            "modeling_sheetsage2.py",
+            "notation_sheetsage2.py",
+            "pipeline_sheetsage2.py",
+            "processing_sheetsage2.py",
+            "processor_config.json",
+            "rendering_sheetsage2.py",
+            "schema_sheetsage2.py",
+            "tensors_sheetsage2.py",
+            "tokenization_sheetsage2.py",
+        ),
+    ),
+    Model(
+        folder="MERT-v2-FullSong",
+        repository="m-a-p/MERT-v2-FullSong",
+        revision="ef3b0e441d17b9f6ecd3b031d8d6d2d8f25fc683",
+        gigabytes=2.53,
+        files=(
+            "config.json",
+            "configuration_mert2.py",
+            "model.safetensors",
+            "modeling_mert2.py",
+            "preprocessor_config.json",
+        ),
     ),
 )
 
@@ -146,13 +198,26 @@ def is_number(value) -> bool:
     return isinstance(value, (int, float)) and not isinstance(value, bool)
 
 
-def generation_options(song: dict, lyrics: str) -> dict:
+def checked_score(text: str, name: str) -> str:
+    """The score, once it is sure the model would read all of it."""
+    lines = [line.split("%")[0].strip() for line in text.splitlines()]
+    key = next((index for index, line in enumerate(lines) if line.startswith("K:")), None)
+    if key is None:
+        raise SongError(f'{name} has no key. An ABC score needs a line such as "K:Gm" before its notes.')
+    music = [line for line in lines[key + 1 :] if line and not re.match(r"[A-Za-z]:", line)]
+    # The model drops whatever follows the last bar line without saying so.
+    if not music or not re.search(r"(\||\|\]|:\|)$", music[-1]):
+        raise SongError(f"{name} must have notes after its K: line and end with a bar line (|).")
+    return text.strip()
+
+
+def generation_options(song: dict, lyrics: str, score: str = "") -> dict:
     """Check song.toml and turn it into the model's options, without a seed."""
     unknown = sorted(set(song) - set(FIELDS))
     if unknown:
         raise SongError(f"song.toml has unknown settings: {', '.join(unknown)}. Known: {', '.join(FIELDS)}.")
     for name, value in song.items():
-        wrong_bool = isinstance(value, bool) and FIELDS[name] is not bool
+        wrong_bool = isinstance(value, bool) and name != "score"
         if wrong_bool or not isinstance(value, FIELDS[name]):
             raise SongError(f"song.toml: {name} has the wrong type of value ({value!r}).")
     description = song.get("description", "").strip()
@@ -170,7 +235,9 @@ def generation_options(song: dict, lyrics: str) -> dict:
             raise SongError(f"song.toml: {name} must be from {low} to {high}, not {song[name]}.")
     if "language" in song and not re.fullmatch(r"[a-z]{2,3}", song["language"]):
         raise SongError('song.toml: language must be a code such as "en" or "fr".')
-    options = {"caption": description, "lyrics": lyrics, "abc": song.get("score", False)}
+    options = {"caption": description, "lyrics": lyrics, "abc": bool(song.get("score", False))}
+    if score:
+        options["score"] = score
     if "key" in song:
         options["keyscale"] = plan_key(song["key"])
     if "beats_per_bar" in song:
@@ -208,6 +275,8 @@ def input_notes(options: dict) -> list[str]:
         notes.append("No sung lyrics: this will be an instrumental.")
     elif options.get("duration") and options["duration"] / len(sung) < 2:
         notes.append(f"{len(sung)} sung lines in {options['duration']:g} s is tight; lines may be rushed or dropped.")
+    if options.get("score") and not options.get("duration"):
+        notes.append("There is a score but no duration, so the song may end before the score does.")
     return notes
 
 
@@ -272,7 +341,18 @@ def read_song(folder: Path) -> tuple[dict, dict]:
     except tomllib.TOMLDecodeError as error:
         raise SongError(f"song.toml cannot be read: {error}") from error
     words = folder / "lyrics.txt"
-    return song, generation_options(song, read_text(words) if words.is_file() else "")
+    return song, generation_options(song, read_text(words) if words.is_file() else "", read_score(folder, song))
+
+
+def read_score(folder: Path, song: dict) -> str:
+    """The score song.toml names, or nothing when the model writes its own or none."""
+    name = song.get("score")
+    if not isinstance(name, str):
+        return ""
+    path = folder / name
+    if not path.is_file():
+        raise SongError(f"song.toml: there is no score {path}.")
+    return checked_score(read_text(path), path.name)
 
 
 def missing_files(folder: Path, model: Model) -> list[str]:
@@ -318,7 +398,7 @@ def missing_gigabytes(folder: Path, needed: tuple[Model, ...]) -> float:
     """How much a run would download first: 0 when every model file is there."""
     if not any(missing_files(folder, model) for model in needed):
         return 0
-    if folder != MODELS:
+    if folder not in (MODELS, TRANSCRIBER):
         check_custom_folder(folder, needed)
     check_folder(folder)
     nearest = next(path for path in (folder.absolute(), *folder.absolute().parents) if path.exists())
@@ -635,6 +715,33 @@ def retake(args):
     return {"folder": str(folder), "takes": takes}
 
 
+def cover(args):
+    folder = song_folder(args.library, args.title)
+    if not args.recording.is_file():
+        raise SongError(f"There is no recording {args.recording}.")
+    path = folder / f"{folder_name(args.recording.stem)}.abc"
+    if path.exists():
+        raise SongError(f"{path} already exists. Use it, or move it away to transcribe the recording again.")
+    download_missing(args.models, SHEETSAGE)
+    say("Writing down the melody and chords...")
+    result = transcription(args.models, args.recording)
+    path.write_text(result["abc"].rstrip() + "\n", encoding="utf-8")
+    for warning in result["warnings"]:
+        say(f"Note: {warning}")
+    say(f"Saved {path}. Look it over, then put these lines in song.toml:")
+    say(f"  score = {json.dumps(path.name, ensure_ascii=False)}\n  duration = {result['seconds']:g}")
+    return {"score_file": str(path), "seconds": result["seconds"], "warnings": result["warnings"]}
+
+
+def transcription(models: Path, recording: Path) -> dict:
+    script = Path(__file__).with_name("transcribe.py")
+    command = ["uv", "run", "--locked", "--script", script, models.absolute(), recording.absolute()]
+    done = subprocess.run(command, capture_output=True, text=True, check=False)
+    if done.returncode:
+        raise SongError(f"The recording could not be transcribed: {failure_reason(done.stderr)}.")
+    return json.loads(done.stdout)
+
+
 def list_takes(args):
     folder = song_folder(args.library, args.title)
     takes = read_takes(folder)
@@ -684,6 +791,11 @@ def parse(argv=None):
     again = add("retake", retake, "[Mutates] Keep the start of a take and write the rest again", model, making)
     again.add_argument("take", type=positive, help="number of the take to continue from")
     again.add_argument("--at", type=float, required=True, help="seconds to keep")
+    covering = add("cover", cover, "[Mutates] Write the melody and chords of a recording to a score")
+    covering.add_argument("recording", type=Path, help="audio file to take the melody and chords from")
+    covering.add_argument(
+        "--models", type=Path, default=TRANSCRIBER, help=f"SheetSage2 folder, 2.8 GB (default: {TRANSCRIBER})"
+    )
     add("list", list_takes, "Show a song's takes")
     return parser.parse_args(argv)
 

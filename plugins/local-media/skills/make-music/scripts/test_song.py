@@ -5,6 +5,7 @@ import pytest
 
 from song import (
     SongError,
+    checked_score,
     choose_seeds,
     ending_start,
     ends_loud,
@@ -45,6 +46,32 @@ def test_fixed_values_reach_the_model_under_its_own_names():
         "timesignature": "3",
         "duration": 120,
     }
+
+
+SCORE = "M:3/4\nK:Gm\nB2 AB G2|\n"
+
+
+def test_a_score_from_a_file_reaches_the_model():
+    options = generation_options({"description": "Folk", "score": "tune.abc"}, "", SCORE)
+    assert options["score"] == SCORE
+    assert options["abc"] is True
+
+
+def test_a_whole_score_is_accepted():
+    assert checked_score(SCORE, "tune.abc") == SCORE.strip()
+    assert checked_score(SCORE + "V: Ins\nG6|] % the end\n% a comment\n", "tune.abc")
+
+
+@pytest.mark.parametrize("score", ["", "B2 AB G2|", "K:Gm\n", "K:Gm\nB2 AB G2|\nG6", "K:Gm\nV: Ins\n"])
+def test_a_score_the_model_would_lose_part_of_is_refused(score):
+    with pytest.raises(SongError):
+        checked_score(score, "tune.abc")
+
+
+def test_a_score_without_a_duration_is_pointed_out():
+    options = {"lyrics": "la", "score": SCORE}
+    assert "score" in input_notes(options)[0]
+    assert input_notes({**options, "duration": 60}) == []
 
 
 def test_values_left_out_are_left_to_the_model():
