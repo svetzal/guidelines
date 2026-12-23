@@ -6,7 +6,7 @@
         "applicable": true,
         "followed": null,
         "evidence": [
-          "unit tests and integration tests are both present, and no test under src was found to call the file system, the network, another process, the clock, sleep or randomness itself",
+          "unit tests and integration tests are both present, and no test that runs by default was found to call the file system, the network, another process, the clock, sleep or randomness",
           "each of the 2 public function(s) that a library offers its callers has a doctest",
           "A check cannot tell whether each behavior is tested in the layer that suits it, or whether the code that a test calls outside the test code reaches outside."
         ],
@@ -38,14 +38,25 @@
       },
       "outside": {
         "applicable": true,
-        "followed": null,
+        "followed": false,
         "evidence": [
-          "unit tests and integration tests are both present, and no test under src was found to call the file system, the network, another process, the clock, sleep or randomness itself",
-          "3 of 4 test(s) in tests/ that run by default reach outside the process, themselves or through their helpers, which does not refute the intent yet",
-          "each of the 2 public function(s) that a library offers its callers has a doctest",
-          "A check cannot tell whether each behavior is tested in the layer that suits it, or whether the code that a test calls outside the test code reaches outside."
+          "3 of 4 test(s) in tests/ that run by default reach outside the process, themselves or through their helpers",
+          "each of the 2 public function(s) that a library offers its callers has a doctest"
         ],
-        "locations": [],
+        "locations": [
+          {
+            "line": 8,
+            "path": "tests/labels.rs"
+          },
+          {
+            "line": 14,
+            "path": "tests/labels.rs"
+          },
+          {
+            "line": 23,
+            "path": "tests/labels.rs"
+          }
+        ],
         "signals": {
           "build_suite_tests_that_reach_outside": [
             {

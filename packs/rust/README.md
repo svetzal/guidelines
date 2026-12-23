@@ -141,10 +141,8 @@ No test that `cargo test` runs by default does I/O, in `src` or in `tests/`. A t
 needs a real tool, process or file system is in `tests/*.rs`, and an
 `#[ignore = "integration: .."]` leaves it out of a normal run.
 `use-purpose-specific-test-layers` lists the tests in `tests/` that reach outside and have
-no `#[ignore]`. They do not refute the intent yet. The constant `OUTSIDE_TESTS_ARE_FAULTS`
-in `src/checks/test_layers.rs` decides that. It is off until the projects that adopted the
-intent pass. Until then the evidence says how many there are, and
-`signals.build_suite_tests_that_reach_outside` lists them.
+no `#[ignore]`, in `signals.build_suite_tests_that_reach_outside`. One of them refutes the
+intent.
 
 **Which tests count.** Cargo builds a test target from each `tests/*.rs`, from each
 `tests/*/main.rs`, and from the `path` of a `[[test]]`. The check reads those files and what
@@ -335,8 +333,7 @@ context-mixer benchmark exercise. The others each pin one behaviour of the check
 - `build-suite/`: in `outside/`, tests in `tests/` that reach outside the process, one by
   itself and two through helpers, next to one that is marked with `#[ignore]`. In
   `inside/`, the marked one is the only one that the check can tell. The code under test
-  reads the disk in another, which the check does not see. While such a test does not
-  refute the intent, both have `null`.
+  reads the disk in another, which the check does not see.
 - `public-doctests/`: in `documented/`, a library with a doctest on each function that a
   caller can reach. In `missing/`, examples that rustdoc does not compile, a method with
   none, and documentation from another file. In `beside-a-program/`, libraries with a

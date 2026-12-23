@@ -6,7 +6,7 @@
         "applicable": true,
         "followed": null,
         "evidence": [
-          "unit tests and integration tests are both present, and no test under src was found to call the file system, the network, another process, the clock, sleep or randomness itself",
+          "unit tests and integration tests are both present, and no test that runs by default was found to call the file system, the network, another process, the clock, sleep or randomness",
           "each of the 4 public function(s) that a library offers its callers has a doctest",
           "A check cannot tell whether each behavior is tested in the layer that suits it, or whether the code that a test calls outside the test code reaches outside."
         ],
@@ -47,7 +47,7 @@
         "applicable": true,
         "followed": null,
         "evidence": [
-          "unit tests and integration tests are both present, and no test under src was found to call the file system, the network, another process, the clock, sleep or randomness itself",
+          "unit tests and integration tests are both present, and no test that runs by default was found to call the file system, the network, another process, the clock, sleep or randomness",
           "3 of 4 public function(s) that a library offers its callers have no doctest, which does not refute the intent yet",
           "the documentation of 1 public function(s) is not written in place, so a check cannot tell whether they have a doctest",
           "A check cannot tell whether each behavior is tested in the layer that suits it, or whether the code that a test calls outside the test code reaches outside."
@@ -95,7 +95,7 @@
         "applicable": true,
         "followed": null,
         "evidence": [
-          "unit tests and integration tests are both present, and no test under src was found to call the file system, the network, another process, the clock, sleep or randomness itself",
+          "unit tests and integration tests are both present, and no test that runs by default was found to call the file system, the network, another process, the clock, sleep or randomness",
           "1 of 1 public function(s) that a library offers its callers have no doctest, which does not refute the intent yet",
           "A check cannot tell whether each behavior is tested in the layer that suits it, or whether the code that a test calls outside the test code reaches outside.",
           "1 of 2 public function(s) have no doctest in a library beside a program, which no other package here depends on. A person decides whether that library is only for its program, and so needs none."

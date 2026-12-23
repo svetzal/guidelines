@@ -14,7 +14,7 @@
           "1 call(s) in the tests under src reach sleep",
           "1 call(s) in the tests under src reach the clock",
           "3 call(s) in the tests under src reach the file system",
-          "1 of 1 test(s) in tests/ that run by default reach outside the process, themselves or through their helpers, which does not refute the intent yet",
+          "1 of 1 test(s) in tests/ that run by default reach outside the process, themselves or through their helpers",
           "1 of 1 public function(s) that a library offers its callers have no doctest, which does not refute the intent yet"
         ],
         "locations": [
@@ -41,6 +41,10 @@
           {
             "path": "src/store/tests.rs",
             "line": 11
+          },
+          {
+            "path": "tests/wiring.rs",
+            "line": 7
           }
         ]
       }

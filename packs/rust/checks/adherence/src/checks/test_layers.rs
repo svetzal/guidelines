@@ -24,20 +24,6 @@ use crate::workspace::Workspace;
 /// refutes nothing. Turn this on when those projects pass, and then take the toggle out.
 const MISSING_DOCTESTS_ARE_FAULTS: bool = false;
 
-/// Is a test in `tests/` that reaches outside the process, and is not marked `#[ignore]`,
-/// a fault?
-///
-/// A release toggle, for the same reason and with the same end. The projects that adopted
-/// the intent have such tests, because it did not ask to mark them.
-const OUTSIDE_TESTS_ARE_FAULTS: bool = false;
-
-/// Which findings refute the intent. The others are only told.
-#[derive(Clone, Copy)]
-struct Faults {
-    missing_doctests: bool,
-    outside_tests: bool,
-}
-
 /// A call in test code under `src` that reaches outside the test process.
 struct FastReach<'w> {
     place: Place,
@@ -64,14 +50,10 @@ struct Doctests<'w> {
 
 /// Judge the workspace.
 pub fn check(workspace: &Workspace) -> Verdict {
-    let faults = Faults {
-        missing_doctests: MISSING_DOCTESTS_ARE_FAULTS,
-        outside_tests: OUTSIDE_TESTS_ARE_FAULTS,
-    };
-    judge(workspace, faults)
+    judge(workspace, MISSING_DOCTESTS_ARE_FAULTS)
 }
 
-fn judge(workspace: &Workspace, refuting: Faults) -> Verdict {
+fn judge(workspace: &Workspace, missing_doctests_are_faults: bool) -> Verdict {
     let inline = paths(
         workspace
             .production()
@@ -116,23 +98,14 @@ fn judge(workspace: &Workspace, refuting: Faults) -> Verdict {
     }
     let mut places: Vec<Place> = reaches.into_iter().map(|reach| reach.place).collect();
     let mut notes = Vec::new();
-    let mut tell = |found: String, refutes: bool, found_at: Vec<Place>| {
-        if refutes {
-            faults.push(found);
-            places.extend(found_at);
-        } else {
-            notes.push(format!("{found}, which does not refute the intent yet"));
-        }
-    };
     if !suite.outside.is_empty() {
-        let found = format!(
+        faults.push(format!(
             "{} of {} test(s) in tests/ that run by default reach outside the process, \
              themselves or through their helpers",
             suite.outside.len(),
             suite.tests
-        );
-        let found_at = suite.outside.iter().map(OutsideTest::place).collect();
-        tell(found, refuting.outside_tests, found_at);
+        ));
+        places.extend(suite.outside.iter().map(OutsideTest::place));
     }
     if !doctests.missing.is_empty() {
         let found = format!(
@@ -140,15 +113,19 @@ fn judge(workspace: &Workspace, refuting: Faults) -> Verdict {
             doctests.missing.len(),
             doctests.offered
         );
-        let found_at = doctests.missing.iter().map(PublicFunction::place).collect();
-        tell(found, refuting.missing_doctests, found_at);
+        if missing_doctests_are_faults {
+            faults.push(found);
+            places.extend(doctests.missing.iter().map(PublicFunction::place));
+        } else {
+            notes.push(format!("{found}, which does not refute the intent yet"));
+        }
     }
     notes.extend(doctests.notes());
 
     let verdict = if faults.is_empty() {
-        let found = "unit tests and integration tests are both present, and no test under src was \
-                     found to call the file system, the network, another process, the clock, \
-                     sleep or randomness itself";
+        let found = "unit tests and integration tests are both present, and no test that runs by \
+                     default was found to call the file system, the network, another process, \
+                     the clock, sleep or randomness";
         let limits = "A check cannot tell whether each behavior is tested in the layer that suits \
                       it, or whether the code that a test calls outside the test code reaches outside.";
         let evidence = [vec![found.to_string()], notes, vec![limits.to_string()]].concat();
@@ -352,7 +329,7 @@ fn implementation_reaches<'w>(imports: &Imports<'w>, module: &'w Module) -> Hash
 mod tests {
     use serde_json::json;
 
-    use super::{check, judge, Faults};
+    use super::{check, judge};
     use crate::testing::{krate, read};
     use crate::workspace::Workspace;
 
@@ -416,19 +393,6 @@ mod tests {
         );
     }
 
-    const NEITHER: Faults = Faults {
-        missing_doctests: false,
-        outside_tests: false,
-    };
-    const DOCTESTS: Faults = Faults {
-        missing_doctests: true,
-        ..NEITHER
-    };
-    const OUTSIDE: Faults = Faults {
-        outside_tests: true,
-        ..NEITHER
-    };
-
     /// Both layers of tests. Of the tests in `tests/`, one reaches outside through a
     /// helper, one is ignored and one stays inside.
     fn with_an_outside_test() -> Workspace {
@@ -446,16 +410,19 @@ mod tests {
     }
 
     #[test]
-    fn while_its_toggle_is_off_a_test_that_reaches_outside_refutes_nothing() {
-        let verdict = judge(&with_an_outside_test(), NEITHER).into_json();
-        assert_eq!(verdict["followed"], json!(null));
-        assert_eq!(verdict["locations"], json!([]));
+    fn a_test_in_the_build_suite_that_reaches_outside_is_a_fault() {
+        let verdict = check(&with_an_outside_test()).into_json();
+        assert_eq!(verdict["followed"], json!(false));
         assert_eq!(
-            verdict["evidence"][1],
-            json!(
+            verdict["evidence"],
+            json!([
                 "1 of 2 test(s) in tests/ that run by default reach outside the process, \
-                 themselves or through their helpers, which does not refute the intent yet"
-            )
+                 themselves or through their helpers"
+            ])
+        );
+        assert_eq!(
+            verdict["locations"],
+            json!([{"path": "tests/a.rs", "line": 3}])
         );
         assert_eq!(
             verdict["signals"]["build_suite_tests_that_reach_outside"],
@@ -474,25 +441,8 @@ mod tests {
     }
 
     #[test]
-    fn once_its_toggle_is_on_a_test_that_reaches_outside_is_a_fault() {
-        let verdict = judge(&with_an_outside_test(), OUTSIDE).into_json();
-        assert_eq!(verdict["followed"], json!(false));
-        assert_eq!(
-            verdict["evidence"],
-            json!([
-                "1 of 2 test(s) in tests/ that run by default reach outside the process, \
-                 themselves or through their helpers"
-            ])
-        );
-        assert_eq!(
-            verdict["locations"],
-            json!([{"path": "tests/a.rs", "line": 3}])
-        );
-    }
-
-    #[test]
-    fn once_its_toggle_is_on_tests_that_stay_inside_have_no_fault() {
-        let verdict = judge(&library(""), OUTSIDE).into_json();
+    fn tests_that_stay_inside_have_no_fault() {
+        let verdict = check(&library("")).into_json();
         assert_eq!(verdict["followed"], json!(null));
         assert_eq!(verdict["evidence"].as_array().unwrap().len(), 2);
     }
@@ -542,7 +492,7 @@ mod tests {
     #[test]
     fn while_the_toggle_is_off_a_missing_doctest_refutes_nothing() {
         let workspace = library(&format!("pub fn a() {{}}\n{WITH}pub fn b() {{}}"));
-        let verdict = judge(&workspace, NEITHER).into_json();
+        let verdict = judge(&workspace, false).into_json();
         assert_eq!(verdict["followed"], json!(null));
         assert_eq!(verdict["locations"], json!([]));
         assert_eq!(
@@ -557,7 +507,7 @@ mod tests {
     #[test]
     fn while_the_toggle_is_off_another_fault_has_no_place_of_a_function() {
         let workspace = krate(&[("src/lib.rs", "pub fn a() {}")]);
-        let verdict = judge(&workspace, NEITHER).into_json();
+        let verdict = judge(&workspace, false).into_json();
         assert_eq!(verdict["followed"], json!(false));
         assert_eq!(verdict["locations"], json!([]));
         assert_eq!(verdict["evidence"].as_array().unwrap().len(), 3);
@@ -565,7 +515,7 @@ mod tests {
 
     #[test]
     fn once_the_toggle_is_on_a_missing_doctest_is_a_fault() {
-        let verdict = judge(&library("pub fn a() {}"), DOCTESTS).into_json();
+        let verdict = judge(&library("pub fn a() {}"), true).into_json();
         assert_eq!(verdict["followed"], json!(false));
         assert_eq!(
             verdict["evidence"],
@@ -579,7 +529,7 @@ mod tests {
 
     #[test]
     fn once_the_toggle_is_on_a_library_with_every_doctest_has_no_fault() {
-        let verdict = judge(&library(&format!("{WITH}pub fn a() {{}}")), DOCTESTS).into_json();
+        let verdict = judge(&library(&format!("{WITH}pub fn a() {{}}")), true).into_json();
         assert_eq!(verdict["followed"], json!(null));
         assert_eq!(
             verdict["evidence"][1],
@@ -592,7 +542,7 @@ mod tests {
     #[test]
     fn documentation_from_elsewhere_is_no_fault() {
         let workspace = library("#[doc = include_str!(\"a.md\")] pub fn a() {}");
-        let verdict = judge(&workspace, DOCTESTS).into_json();
+        let verdict = judge(&workspace, true).into_json();
         assert_eq!(verdict["followed"], json!(null));
         assert_eq!(
             verdict["signals"]["public_functions_with_documentation_from_elsewhere"],
@@ -627,7 +577,7 @@ mod tests {
     fn a_library_only_its_own_program_can_use_is_for_a_person_to_judge() {
         let workspace = with_a_program("");
         assert_eq!(listed(&workspace), [vec![], vec!["a/src/lib.rs:2"], vec![]]);
-        let verdict = judge(&workspace, DOCTESTS).into_json();
+        let verdict = judge(&workspace, true).into_json();
         assert_eq!(verdict["followed"], json!(null));
         assert_eq!(
             verdict["to_judge"][0]["locations"],
@@ -641,7 +591,7 @@ mod tests {
         let workspace = with_a_program("a = { path = \"../a\" }");
         assert_eq!(listed(&workspace), [vec!["a/src/lib.rs:2"], vec![], vec![]]);
         assert_eq!(
-            judge(&workspace, DOCTESTS).into_json()["followed"],
+            judge(&workspace, true).into_json()["followed"],
             json!(false)
         );
     }
