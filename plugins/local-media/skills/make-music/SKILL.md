@@ -1,0 +1,118 @@
+---
+name: make-music
+description: >
+  Make original songs and instrumentals on this Mac with the ACE Music V1 Flash model, from
+  a description and optional lyrics, using local MLX models (no app or online service). Use
+  when the user asks to make, write, compose or generate a song, jingle, theme, backing
+  track or instrumental, to try another take or seed of one, to change its tempo, key,
+  length or lyrics, or to keep the start of a take and redo the rest. Not for editing or
+  mixing existing recordings, covers of existing songs, speech, or transcription.
+license: MIT
+compatibility: Requires macOS on Apple Silicon, uv, and 10.9 GB of disk for the models
+metadata:
+  version: "1.0.0"
+  author: Stacey Vetzal
+---
+
+# Make music
+
+One script, `scripts/song.py`, loads the models, renders the takes and exits. No service stays running. It needs a Mac with Apple Silicon and `uv`. Tested on an M4 Max with 128 GB of memory; smaller Macs are untested. It does not use the ACE Music desktop app.
+
+```bash
+SONG=~/.claude/skills/make-music/scripts/song.py
+$SONG new "Winter Lights"                  # creates the folder, song.toml and lyrics.txt
+$SONG check "Winter Lights"                # validates inputs, renders nothing
+$SONG render "Winter Lights" --takes 3     # three takes with random seeds
+$SONG retake "Winter Lights" 2 --at 45     # keep 45 s of take 2, write the rest again
+$SONG list "Winter Lights"
+```
+
+Songs are in `~/Music/ACE Music/<title>/`. Add `--json` for a result to read, `--seeds 42 43` to choose seeds, and `--format mp3` (or `wav`, `m4a`) in place of FLAC.
+
+## Models
+
+The first run that needs them downloads the model files (10.9 GB) from Hugging Face to `~/.local/share/acemusic/models`. No account is needed. **Tell the user the size before that run**, and run it in the background: at 10 MB/s, 10 GB takes about 17 minutes. `check` never downloads. It says how much is missing.
+
+- The files come from one fixed version, so results do not change when the makers update a model.
+- A stopped download continues with the next run. Files that were finished are kept, and an unfinished one starts again.
+- After that, nothing uses the network or leaves the Mac.
+- To keep the files elsewhere, such as on an external disk, create a folder and pass it with `--models` on every command. A folder that does not exist, or that holds only other files, is refused, so a typing error cannot start a download.
+- That is also where ACE Music's own tools keep their models, so files they downloaded are used as they are. To free the space, delete the folder, unless one of those tools is still in use.
+
+## Workflow
+
+1. Agree what the song is for, its style and its rough length. Ask only for what the request leaves open.
+2. Run `new`, then fill in `song.toml` and `lyrics.txt`. Show the user new lyrics before a long render.
+3. Run `check` and act on its notes.
+4. Render two or three takes. Each seed gives a different song from the same inputs. Run it in the background: a take has taken one to two times its own length to make, plus about 10 seconds to load the models. New endings add to that, and on a busy Mac a 40-second take has needed 7 minutes.
+5. Give the user a link to each file and let them choose. You cannot hear the takes. Report length, tempo, key and seed, say if `ending` is `rewritten` or `abrupt`, and never describe how a take sounds.
+6. Follow the feedback:
+   - Nearly right: more seeds.
+   - Starts well, goes wrong later: `retake` from just before the problem.
+   - Wrong tempo, key or metre: set the value in `song.toml`. Words in the description are only hints.
+   - Wrong style or voice: rewrite the description.
+
+Render one command at a time. Two at once compete for the GPU.
+
+## song.toml
+
+| Setting | Meaning |
+| --- | --- |
+| `description` | Required. What a listener would hear |
+| `duration` | Target seconds, up to 600. The song may end a little early, or run up to 30 seconds over to reach its ending. Leave it out unless the length matters: the model then fits the length to the lyrics |
+| `bpm`, `key`, `beats_per_bar` | Fix the tempo, key (`"A minor"`, `"Bb major"`) and metre |
+| `language` | Code of the sung language, such as `"en"` |
+| `score` | `true` writes melody and chords first and saves them as `.abc` |
+| `seeds` | One take for each. `--takes` and `--seeds` override it |
+
+## Writing the inputs
+
+Description, in rough order of effect: specific genre, voice (gender, register, manner), the instruments that carry the song, mood and how it changes, production. One or two concrete sentences are enough. Describe the sound; do not name an artist. Avoid contradictions such as "slow, high-energy".
+
+Lyrics are sung as written, one phrase to a line, under section tags:
+
+```text
+[Verse 1 - Soft Female Vocal, Piano Only]
+Snow on the harbour, lights in the pines
+
+[Chorus - Full Band, Stacked Harmonies]
+Carry me home when the evening is slow
+
+[Guitar Solo - Twangy Telecaster]
+```
+
+- A note after the dash shapes that section. A tag with no lines is an instrumental passage.
+- Write a repeated chorus out each time. Put backing vocals in parentheses.
+- Describe an ending the music can finish on, such as `[Outro - Final Chord Rings Out]`. "Hard stop" and "abrupt ending" sound like a mistake.
+- For an instrumental, say "instrumental" in the description and leave `lyrics.txt` empty or use tags only.
+- Description and lyrics together can be up to 4,075 characters. A three-minute song usually has two verses, two or three choruses and a bridge.
+
+`references/prompting.md` is the model maker's full guide. Read it before writing the first song of a session, and for unusual styles, other languages or structured instrumentals. Its command-line and web page columns do not apply here: tempo, key, metre, length, score and seed are set in `song.toml`. Three things it describes are not available in `song.py`: following a score you supply, covers, and sampling settings.
+
+## What is saved
+
+- `take-NN-seedS.flac` is the audio (48 kHz stereo). Takes are numbered and never overwritten.
+- `take-NN-seedS.json` holds the inputs, seed and plan that made it, even after `song.toml` changes.
+- `.work/` holds what `retake` needs, about 23 MB for each minute of audio. Once the user has chosen a final take, offer to delete it. The takes stay playable but can no longer be continued.
+
+### Endings
+
+The model stops dead at its length limit, even mid-phrase, and can also end a song at full volume. `song.py` never fades a song out. It checks whether the sound dies away, and if not, it goes back 8 to 12 seconds and lets the model write a new ending, up to four times. The song can become shorter, or up to 30 seconds longer. The take's `ending` says what happened:
+
+- `natural`: the song ended well the first time.
+- `rewritten`: the music from `ending_from` seconds is a new ending that dies away.
+- `abrupt`: no try ended well. Tell the user, then render another seed.
+
+The check measures loudness only. It cannot tell if an ending is musically good, or if a final word was lost.
+
+## Using the songs
+
+The [model licence](https://huggingface.co/ACE-Music/ACE-Music-V1-Flash/blob/main/LICENSE) allows commercial use below US$500,000 in annual revenue, and finished songs can go to clients. Offering music generation as a service needs a separate licence, and the output may not train other AI models. Read the licence before a new kind of use.
+
+## When something fails
+
+- `The download ... did not finish`: check the network and run the same command again.
+- `The take did not finish`: read the logs it names.
+- The first run after `uv cache clean` downloads about 200 MB of Python packages. Rendering itself needs no network.
+- `song.py` pins ACE Music 0.3.4 in its header and `song.py.lock`. To upgrade, change the tag, run `uv lock --script song.py`, run the tests with the command at the top of `test_song.py`, then render a short vocal take and a retake.
+- Known advisory on 2026-12-23: Pillow 13.0.0 (CVE-2026-137940, no fixed version listed). Check it when upgrading.

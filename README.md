@@ -14,7 +14,7 @@ consistent.
     `jvm-ecosystem`, …). Each agent enforces quality gates, vertical slices,
     and language-idiomatic patterns.
   - **Functional plugins** — task skills such as `design`, `technical-writing`,
-    `image-generators`, and `product-atlas`.
+    `image-generators`, `local-media`, and `product-atlas`.
   - **Personal plugins** — `stacey-voice`.
 - **[`intents/`](intents/README.md)** and **`ecosystems.toml`** — The intent
   atlas: falsifiable engineering intent records and the ecosystem sensors that
