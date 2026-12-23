@@ -1,0 +1,125 @@
+{
+  "check_config": {},
+  "validators": {
+    "use-purpose-specific-test-layers": {
+      "inside": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          "unit tests and integration tests are both present, and no test under src was found to call the file system, the network, another process, the clock, sleep or randomness itself",
+          "each of the 2 public function(s) that a library offers its callers has a doctest",
+          "A check cannot tell whether each behavior is tested in the layer that suits it, or whether the code that a test calls outside the test code reaches outside."
+        ],
+        "locations": [],
+        "signals": {
+          "build_suite_tests_that_reach_outside": [],
+          "fast_layer_reaches": [],
+          "inline_unit_modules": [
+            "src/lib.rs"
+          ],
+          "integration_test_files": [
+            "tests/common/mod.rs",
+            "tests/labels.rs"
+          ],
+          "public_functions_with_a_doctest": [
+            {
+              "function": "src/lib.rs::labels",
+              "where": "src/lib.rs:10"
+            },
+            {
+              "function": "src/lib.rs::count_in",
+              "where": "src/lib.rs:19"
+            }
+          ],
+          "public_functions_with_documentation_from_elsewhere": [],
+          "public_functions_without_a_doctest": [],
+          "public_functions_without_a_doctest_beside_a_program": []
+        }
+      },
+      "outside": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          "unit tests and integration tests are both present, and no test under src was found to call the file system, the network, another process, the clock, sleep or randomness itself",
+          "3 of 4 test(s) in tests/ that run by default reach outside the process, themselves or through their helpers, which does not refute the intent yet",
+          "each of the 2 public function(s) that a library offers its callers has a doctest",
+          "A check cannot tell whether each behavior is tested in the layer that suits it, or whether the code that a test calls outside the test code reaches outside."
+        ],
+        "locations": [],
+        "signals": {
+          "build_suite_tests_that_reach_outside": [
+            {
+              "reaches": [
+                {
+                  "call": "std::fs::read_to_string",
+                  "reaches": "the file system",
+                  "through": [],
+                  "where": "tests/labels.rs:9"
+                }
+              ],
+              "test": "one_reaches_it_itself",
+              "where": "tests/labels.rs:8"
+            },
+            {
+              "reaches": [
+                {
+                  "call": "fs::create_dir",
+                  "reaches": "the file system",
+                  "through": [
+                    "Shelf::write",
+                    "make",
+                    "make_in"
+                  ],
+                  "where": "tests/common/mod.rs:37"
+                }
+              ],
+              "test": "one_reaches_it_through_a_method_of_a_helper",
+              "where": "tests/labels.rs:14"
+            },
+            {
+              "reaches": [
+                {
+                  "call": "std::thread::sleep",
+                  "reaches": "sleep",
+                  "through": [],
+                  "where": "tests/labels.rs:25"
+                },
+                {
+                  "call": "Command::new",
+                  "reaches": "other processes",
+                  "through": [
+                    "list"
+                  ],
+                  "where": "tests/common/mod.rs:42"
+                }
+              ],
+              "test": "listing::one_reaches_two_things",
+              "where": "tests/labels.rs:23"
+            }
+          ],
+          "fast_layer_reaches": [],
+          "inline_unit_modules": [
+            "src/lib.rs"
+          ],
+          "integration_test_files": [
+            "tests/common/mod.rs",
+            "tests/labels.rs"
+          ],
+          "public_functions_with_a_doctest": [
+            {
+              "function": "src/lib.rs::labels",
+              "where": "src/lib.rs:10"
+            },
+            {
+              "function": "src/lib.rs::count_in",
+              "where": "src/lib.rs:19"
+            }
+          ],
+          "public_functions_with_documentation_from_elsewhere": [],
+          "public_functions_without_a_doctest": [],
+          "public_functions_without_a_doctest_beside_a_program": []
+        }
+      }
+    }
+  }
+}

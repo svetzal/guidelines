@@ -38,6 +38,15 @@ impl Module {
             .any(|folder| self.path_in_package.starts_with(folder))
     }
 
+    /// Does Cargo take it for the start of a test target, from its place alone?
+    pub fn starts_a_test_target(&self) -> bool {
+        let place = self.path_in_package.strip_prefix("tests/");
+        place.is_some_and(|place| match place.split_once('/') {
+            Some((_, inner)) => inner == "main.rs",
+            None => true,
+        })
+    }
+
     /// Is it below the `src` folder of its crate?
     pub fn is_under_src(&self) -> bool {
         self.path_in_package.starts_with("src/")
@@ -156,6 +165,16 @@ mod tests {
     fn the_lines_of_tests_are_empty_in_the_production_source() {
         let module = module("src/lib.rs", "fn a() {}\n#[test]\nfn b() {}\nfn c() {}\n");
         assert_eq!(module.production_source(), "fn a() {}\n\n\nfn c() {}\n");
+    }
+
+    #[test]
+    fn a_test_target_starts_directly_in_the_folder_of_tests_or_in_a_main_file() {
+        let starts = |path| module(path, "").starts_a_test_target();
+        assert!(starts("tests/a.rs"));
+        assert!(starts("tests/a/main.rs"));
+        for path in ["tests/common/mod.rs", "tests/a/b/main.rs", "src/main.rs"] {
+            assert!(!starts(path), "{path}");
+        }
     }
 
     #[test]

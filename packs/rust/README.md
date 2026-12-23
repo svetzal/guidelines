@@ -26,7 +26,10 @@ packs/rust/
     src/functions.rs, src/assertions.rs  what test code does, and which tests can fail
     src/imports.rs, src/reach.rs         full paths of names, and what they reach
                                          outside the process
+    src/scopes.rs        the modules of a crate, and what a path stands for in each
     src/public_api.rs    which functions of a library a caller can reach
+    src/helpers.rs       which helper in the test code a call goes to
+    src/build_suite.rs   the tests in `tests/` that run by default, and what they reach
     src/reasons.rs, src/prints.rs        what messages say: stated reasons, diagnostic
                                          prints, and named fields
     src/checks/          the checks, one file for each intent
@@ -100,6 +103,9 @@ them are in `calls` like any other. It also gives:
 - `asserted_errors`: each assertion that says only that a result is an error,
   with the expression it is about, the function that gave the result, and whether
   the test uses that expression anywhere else.
+- `locals`: the names that a function gives to values, its parameters too, and where
+  each value comes from, as far as its expression or its type says. A method call has
+  the same for its receiver.
 - `tail` and `empty_signature` on a function: the expression that gives its value,
   and the signature of one with an empty body.
 
@@ -126,8 +132,48 @@ they report nothing.
   nothing says whether `files.write(..)` is a disk or a fake. A test with
   `#[ignore]` is not in the fast layer. In `signals`, `implementation_does_too`
   says whether the production code of the same file reaches the same thing, as it
-  does when a gateway has its own tests. It also looks for public functions without a
-  doctest, as the next part says.
+  does when a gateway has its own tests. It also looks for tests in `tests/` that reach
+  outside, and for public functions without a doctest, as the next two parts say.
+
+### Tests in `tests/` that reach outside the process
+
+No test that `cargo test` runs by default does I/O, in `src` or in `tests/`. A test that
+needs a real tool, process or file system is in `tests/*.rs`, and an
+`#[ignore = "integration: .."]` leaves it out of a normal run.
+`use-purpose-specific-test-layers` lists the tests in `tests/` that reach outside and have
+no `#[ignore]`. They do not refute the intent yet. The constant `OUTSIDE_TESTS_ARE_FAULTS`
+in `src/checks/test_layers.rs` decides that. It is off until the projects that adopted the
+intent pass. Until then the evidence says how many there are, and
+`signals.build_suite_tests_that_reach_outside` lists them.
+
+**Which tests count.** Cargo builds a test target from each `tests/*.rs`, from each
+`tests/*/main.rs`, and from the `path` of a `[[test]]`. The check reads those files and what
+they declare with `mod`. A test in a file that two targets load is there once.
+
+**What reaching outside is.** It is the same as for a test under `src`: the same paths, and
+the same exceptions. A clock that `start_paused` stops costs nothing, and neither does a
+`Command` that is read and never started. The paused clock of a test counts for its helpers
+too.
+
+**How a test is followed.** Its calls lead to helpers in the test code of the package, and
+those to others. A free function is looked up through modules and imports, as the compiler
+does it. A method is followed when the test code defines the type of the receiver and the
+source says that the receiver has it: `World::new()`, `Self::new()`, a literal, a parameter
+with a type, or what a helper says it returns. For each thing that a test reaches, the
+signal has the nearest call, its place, and in `through` the helpers on the way there.
+
+**What the check does not see.** None of these is called a fault:
+
+- What the code under test does. A test that only calls the library, which then reads a
+  file, is not listed. Neither is one that uses a helper from another package.
+- A method of a value whose type the source does not settle: a field, an element of a list,
+  what is in a `Result` or an `Option`, or a `dyn` or `impl` type. The same goes for a
+  method that comes through `Deref` or that a trait gives by default.
+- A function that is handed over as a value, as in `spawn(serve)`, and a type that a
+  function defines in its own body.
+- What a macro of the test code does, and tests that a macro makes.
+- A method that reaches the disk by itself, such as `path.exists()`, and a tool that another
+  file of the tests exports again with `pub use`.
 
 ### Public functions without a doctest
 
@@ -286,6 +332,11 @@ context-mixer benchmark exercise. The others each pin one behaviour of the check
   in `pass/`. In `fail/`, the ways it can accept any.
 - `fast-layer/`: in `pass/`, tests whose names and types sound like
   the outside world and reach none of it. In `fail/`, tests that do.
+- `build-suite/`: in `outside/`, tests in `tests/` that reach outside the process, one by
+  itself and two through helpers, next to one that is marked with `#[ignore]`. In
+  `inside/`, the marked one is the only one that the check can tell. The code under test
+  reads the disk in another, which the check does not see. While such a test does not
+  refute the intent, both have `null`.
 - `public-doctests/`: in `documented/`, a library with a doctest on each function that a
   caller can reach. In `missing/`, examples that rustdoc does not compile, a method with
   none, and documentation from another file. In `beside-a-program/`, libraries with a

@@ -8,8 +8,9 @@ use syn::visit::Visit;
 use super::asserted::{asserted_errors, Arguments};
 use super::docs::{doctest, is_hidden};
 use super::modules::Modules;
+use super::origin::Origin;
 use super::scope::is_test_gated;
-use super::{Body, Call, FileFacts, Home, Item, Kind, MacroCall, Use, Visibility};
+use super::{Body, Call, FileFacts, Home, Item, Kind, Local, MacroCall, Use, Visibility};
 
 /// The facts of one parsed file.
 pub fn file_facts(path: &str, file: &syn::File, modules: &Modules) -> FileFacts {
@@ -146,6 +147,26 @@ impl<'m> Collector<'m> {
                 Some(tail.to_token_stream().to_string())
             }
             _ => None,
+        }
+    }
+
+    /// Record what a pattern gives a name to, and visit it. Only a pattern that is one
+    /// name says where its value comes from.
+    fn bind(&mut self, pattern: &syn::Pat, origin: Origin) {
+        match pattern {
+            syn::Pat::Ident(name) if name.subpat.is_none() => self.name(&name.ident, origin),
+            syn::Pat::Type(typed) => self.visit_pat_type(typed),
+            _ => self.visit_pat(pattern),
+        }
+    }
+
+    fn name(&mut self, name: &syn::Ident, origin: Origin) {
+        if self.in_test_scope {
+            self.facts.locals.push(Local {
+                name: name.to_string(),
+                in_item: self.current_item(),
+                origin,
+            });
         }
     }
 }
@@ -409,6 +430,12 @@ impl<'ast> Visit<'ast> for Collector<'_> {
             name: node.method.to_string(),
             full: format!("{}.{}", node.receiver.to_token_stream(), node.method).replace(' ', ""),
             is_method: true,
+            receiver: if self.in_test_scope {
+                Origin::of(&node.receiver)
+            } else {
+                Origin::Unknown
+            },
+            locals_before: self.facts.locals.len(),
             line: line_of(node.method.span()),
             in_item: self.current_item(),
             in_test_scope: self.in_test_scope,
@@ -424,6 +451,8 @@ impl<'ast> Visit<'ast> for Collector<'_> {
                 name,
                 full: path.path.to_token_stream().to_string().replace(' ', ""),
                 is_method: false,
+                receiver: Origin::Unknown,
+                locals_before: self.facts.locals.len(),
                 line,
                 in_item: self.current_item(),
                 in_test_scope: self.in_test_scope,
@@ -431,6 +460,40 @@ impl<'ast> Visit<'ast> for Collector<'_> {
             });
         }
         syn::visit::visit_expr_call(self, node);
+    }
+
+    // A name is there only after the value that it is for.
+    fn visit_local(&mut self, node: &'ast syn::Local) {
+        let origin = node
+            .init
+            .as_ref()
+            .map_or(Origin::Unknown, |init| Origin::of(&init.expr));
+        if let Some(init) = &node.init {
+            self.visit_local_init(init);
+        }
+        self.bind(&node.pat, origin);
+    }
+
+    fn visit_expr_let(&mut self, node: &'ast syn::ExprLet) {
+        self.visit_expr(&node.expr);
+        self.bind(&node.pat, Origin::Unknown);
+    }
+
+    fn visit_expr_for_loop(&mut self, node: &'ast syn::ExprForLoop) {
+        self.visit_expr(&node.expr);
+        self.bind(&node.pat, Origin::Unknown);
+        self.visit_block(&node.body);
+    }
+
+    /// A parameter of a function or a closure, with its type.
+    fn visit_pat_type(&mut self, node: &'ast syn::PatType) {
+        self.bind(&node.pat, Origin::of_type(&node.ty));
+        self.visit_type(&node.ty);
+    }
+
+    fn visit_pat_ident(&mut self, node: &'ast syn::PatIdent) {
+        self.name(&node.ident, Origin::Unknown);
+        syn::visit::visit_pat_ident(self, node);
     }
 
     fn visit_expr_try(&mut self, node: &'ast syn::ExprTry) {

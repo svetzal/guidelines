@@ -10,12 +10,14 @@
 //! built or run.
 
 pub mod assertions;
+pub mod build_suite;
 pub mod checks;
 pub mod config;
 pub mod crates;
 pub mod facts;
 pub mod folder;
 pub mod functions;
+pub mod helpers;
 pub mod imports;
 pub mod json;
 pub mod literals;
@@ -27,6 +29,7 @@ pub mod public_api;
 pub mod reach;
 pub mod reasons;
 pub mod refusal;
+pub mod scopes;
 #[cfg(test)]
 mod testing;
 pub mod tree;

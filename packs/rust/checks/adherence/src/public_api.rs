@@ -1,14 +1,13 @@
 //! Which functions of a library a caller outside the crate can reach.
 //!
-//! The names of every module are worked out first, with what each `use` brings in. Then
-//! the public names are followed from the crate root down. A name that the source does
-//! not settle, such as one that a macro makes, leads nowhere.
+//! The public names are followed from the crate root down.
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use crate::facts::{Home, Item, Kind, Use, Visibility};
+use crate::facts::{Home, Item, Kind, Visibility};
 use crate::imports::without_generics;
 use crate::module::Module;
+use crate::scopes::{Reading, Scopes, Target};
 
 /// A function or a method that a caller outside the crate can reach.
 #[derive(Clone, Copy)]
@@ -23,8 +22,9 @@ pub struct PublicFunction<'w> {
 /// the files. What is marked `#[doc(hidden)]`, or is inside something that is, is not
 /// among them.
 pub fn public_functions<'w>(modules: &'w [Module], root: &'w Module) -> Vec<PublicFunction<'w>> {
-    let mut library = Library::declared_from(modules, root);
-    library.import();
+    let library = Library {
+        scopes: Scopes::declared_from(modules, root, Reading::Shipped),
+    };
     let reached = library.reached();
     let mut found = library.free_functions(&reached);
     found.extend(library.methods(&reached));
@@ -42,211 +42,12 @@ pub fn public_functions<'w>(modules: &'w [Module], root: &'w Module) -> Vec<Publ
     found.into_values().collect()
 }
 
-/// Every module of one library. The crate root is the first.
+/// The names of one library that ship.
 struct Library<'w> {
-    scopes: Vec<Scope<'w>>,
-}
-
-/// One module: a whole file, or an inline module in one.
-struct Scope<'w> {
-    file: &'w Module,
-    home: Home,
-    parent: Option<usize>,
-    /// Is it, or a module around it, marked `#[doc(hidden)]`?
-    hidden: bool,
-    /// What it defines, and what it imports by name.
-    named: Bindings<'w>,
-    /// What its glob imports bring in.
-    globbed: Bindings<'w>,
-    /// The names of imports that lead to nothing here, as those from another crate do.
-    /// Such a name still comes before the same one from a glob.
-    unknown: BTreeSet<&'w str>,
-}
-
-type Bindings<'w> = BTreeMap<&'w str, BTreeSet<Binding>>;
-
-/// What a name stands for in one module.
-#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
-struct Binding {
-    target: Target,
-    is_public: bool,
-}
-
-#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
-enum Target {
-    /// A module, by its place in [`Library::scopes`].
-    Scope(usize),
-    /// An item of a module, by the places of both.
-    Item { scope: usize, item: usize },
+    scopes: Scopes<'w>,
 }
 
 impl<'w> Library<'w> {
-    /// Follow the module declarations from the crate root, and name what each module
-    /// defines.
-    fn declared_from(modules: &'w [Module], root: &'w Module) -> Self {
-        let files: BTreeMap<&str, &Module> = modules
-            .iter()
-            .map(|module| (module.path.as_str(), module))
-            .collect();
-        let mut library = Self {
-            scopes: vec![Scope::new(root, Home::File, None, root.facts.hidden)],
-        };
-        let mut next = 0;
-        while next < library.scopes.len() {
-            library.define(next, &files);
-            next += 1;
-        }
-        library
-    }
-
-    fn define(&mut self, at: usize, files: &BTreeMap<&str, &'w Module>) {
-        let (file, hidden) = (self.scopes[at].file, self.scopes[at].hidden);
-        for (place, item) in self.scopes[at].items() {
-            let target = match &item.kind {
-                Kind::Module { file: loaded } => {
-                    let inner = match loaded {
-                        None => {
-                            Scope::new(file, Home::Item(place), Some(at), hidden || item.hidden)
-                        }
-                        Some(path) => {
-                            let Some(loaded) = files.get(path.as_str()) else {
-                                continue;
-                            };
-                            if self.is_inside(at, loaded) {
-                                continue;
-                            }
-                            let hidden = hidden || item.hidden || loaded.facts.hidden;
-                            Scope::new(loaded, Home::File, Some(at), hidden)
-                        }
-                    };
-                    self.scopes.push(inner);
-                    Target::Scope(self.scopes.len() - 1)
-                }
-                Kind::Function { .. } | Kind::Struct | Kind::Enum | Kind::Trait => Target::Item {
-                    scope: at,
-                    item: place,
-                },
-                Kind::TraitFunction { .. } | Kind::Impl { .. } => continue,
-            };
-            let is_public = item.visibility == Visibility::Public;
-            let binding = Binding { target, is_public };
-            let named = &mut self.scopes[at].named;
-            named.entry(&item.name).or_default().insert(binding);
-        }
-    }
-
-    /// Is this module in that file, or declared from it? Files can declare each other.
-    fn is_inside(&self, at: usize, file: &Module) -> bool {
-        std::iter::successors(Some(at), |at| self.scopes[*at].parent)
-            .any(|at| self.scopes[at].file.path == file.path)
-    }
-
-    /// Bring in what each `use` names, until nothing new comes in. One `use` can lead to
-    /// what another brings in.
-    fn import(&mut self) {
-        for scope in &mut self.scopes {
-            let named = scope.imports().filter(|import| import.name != "*");
-            scope.unknown = named.map(|import| import.name.as_str()).collect();
-        }
-        let mut is_new = true;
-        while is_new {
-            is_new = false;
-            for at in 0..self.scopes.len() {
-                let imports: Vec<&Use> = self.scopes[at].imports().collect();
-                for import in imports {
-                    is_new |= self.bring_in(at, import);
-                }
-            }
-        }
-    }
-
-    fn bring_in(&mut self, at: usize, import: &'w Use) -> bool {
-        if import.from_outside {
-            return false;
-        }
-        let offers = import.visibility == Visibility::Public && !import.hidden;
-        let brought = |found: Binding| Binding {
-            is_public: found.is_public && offers,
-            ..found
-        };
-        let mut is_new = false;
-        if import.name == "*" {
-            let Some(path) = import.path.strip_suffix("::*") else {
-                return false;
-            };
-            for inner in self.find(at, path).into_iter().filter_map(Binding::scope) {
-                for name in self.scopes[inner].names() {
-                    for found in self.look_up(inner, name) {
-                        let known = self.scopes[at].globbed.entry(name).or_default();
-                        is_new |= known.insert(brought(found));
-                    }
-                }
-            }
-        } else {
-            for found in self.find(at, &import.path) {
-                let scope = &mut self.scopes[at];
-                scope.unknown.remove(import.name.as_str());
-                let known = scope.named.entry(&import.name).or_default();
-                is_new |= known.insert(brought(found));
-            }
-        }
-        is_new
-    }
-
-    /// What a path stands for in a module.
-    fn find(&self, at: usize, path: &str) -> Vec<Binding> {
-        let mut here = Some(at);
-        let mut segments = path.split("::").peekable();
-        while let Some(word) = segments.next_if(|word| matches!(*word, "crate" | "self" | "super"))
-        {
-            here = match word {
-                "crate" => Some(0),
-                "super" => here.and_then(|at| self.scopes[at].parent),
-                _ => here,
-            };
-        }
-        // Who can use a path from here is for the compiler to say.
-        let start = here.map(|at| Binding {
-            target: Target::Scope(at),
-            is_public: true,
-        });
-        segments.fold(Vec::from_iter(start), |found, name| {
-            let scopes = found.into_iter().filter_map(Binding::scope);
-            scopes.flat_map(|at| self.look_up(at, name)).collect()
-        })
-    }
-
-    /// What a name stands for in a module. A name that the module defines or imports by
-    /// name comes before the same one from a glob.
-    fn look_up(&self, at: usize, name: &str) -> Vec<Binding> {
-        let scope = &self.scopes[at];
-        let named = scope.named.get(name).into_iter().flatten().copied();
-        let named: Vec<Binding> = named.collect();
-        if scope.unknown.contains(name) {
-            return named;
-        }
-        let is_function = |binding: &Binding| self.is_function(binding.target);
-        let globbed = scope.globbed.get(name).into_iter().flatten().copied();
-        // A function and a type can have the same name.
-        let globbed = globbed.filter(|found| {
-            !named
-                .iter()
-                .any(|known| is_function(known) == is_function(found))
-        });
-        let globbed: Vec<Binding> = globbed.collect();
-        [named, globbed].concat()
-    }
-
-    fn is_function(&self, target: Target) -> bool {
-        match target {
-            Target::Scope(_) => false,
-            Target::Item { scope, item } => matches!(
-                self.scopes[scope].file.facts.items[item].kind,
-                Kind::Function { .. }
-            ),
-        }
-    }
-
     /// The items that a public name leads to from the crate root.
     fn reached(&self) -> BTreeSet<Target> {
         let mut found = BTreeSet::new();
@@ -256,8 +57,8 @@ impl<'w> Library<'w> {
                 continue;
             }
             if let Target::Scope(at) = target {
-                let names = self.scopes[at].names().into_iter();
-                let bindings = names.flat_map(|name| self.look_up(at, name));
+                let names = self.scopes.all[at].names().into_iter();
+                let bindings = names.flat_map(|name| self.scopes.look_up(at, name));
                 waiting.extend(
                     bindings
                         .filter(|binding| binding.is_public)
@@ -270,9 +71,9 @@ impl<'w> Library<'w> {
 
     fn is_hidden(&self, target: Target) -> bool {
         match target {
-            Target::Scope(at) => self.scopes[at].hidden,
+            Target::Scope(at) => self.scopes.all[at].hidden,
             Target::Item { scope, item } => {
-                let scope = &self.scopes[scope];
+                let scope = &self.scopes.all[scope];
                 scope.hidden || scope.file.facts.items[item].hidden
             }
         }
@@ -281,9 +82,9 @@ impl<'w> Library<'w> {
     fn free_functions(&self, reached: &BTreeSet<Target>) -> Vec<(&'w Module, usize)> {
         reached
             .iter()
-            .filter(|target| self.is_function(**target))
+            .filter(|target| self.scopes.is_function(**target))
             .filter_map(|target| match target {
-                Target::Item { scope, item } => Some((self.scopes[*scope].file, *item)),
+                Target::Item { scope, item } => Some((self.scopes.all[*scope].file, *item)),
                 Target::Scope(_) => None,
             })
             .collect()
@@ -292,16 +93,20 @@ impl<'w> Library<'w> {
     /// The public methods of the types among these. The `impl` can be in any module.
     fn methods(&self, reached: &BTreeSet<Target>) -> Vec<(&'w Module, usize)> {
         let mut found = Vec::new();
-        for (at, scope) in self.scopes.iter().enumerate() {
+        for (at, scope) in self.scopes.all.iter().enumerate() {
             if scope.hidden {
                 continue;
             }
-            for (block, item) in scope.items().into_iter().filter(|(_, item)| !item.hidden) {
+            for (block, item) in scope
+                .items(Reading::Shipped)
+                .into_iter()
+                .filter(|(_, item)| !item.hidden)
+            {
                 let Kind::Impl { of: None, target } = &item.kind else {
                     continue;
                 };
                 let path = without_generics(&target.replace(' ', ""));
-                let mut types = self.find(at, &path).into_iter();
+                let mut types = self.scopes.find(at, &path).into_iter();
                 if !types.any(|binding| reached.contains(&binding.target)) {
                     continue;
                 }
@@ -317,52 +122,6 @@ impl<'w> Library<'w> {
             }
         }
         found
-    }
-}
-
-impl<'w> Scope<'w> {
-    fn new(file: &'w Module, home: Home, parent: Option<usize>, hidden: bool) -> Self {
-        Self {
-            file,
-            home,
-            parent,
-            hidden,
-            named: BTreeMap::new(),
-            globbed: BTreeMap::new(),
-            unknown: BTreeSet::new(),
-        }
-    }
-
-    /// The items directly in it that ship, each with its place in the file.
-    fn items(&self) -> Vec<(usize, &'w Item)> {
-        let items = self.file.facts.items.iter().enumerate();
-        items
-            .filter(|(_, item)| item.home == self.home && !self.file.has_in_tests(item))
-            .collect()
-    }
-
-    /// The imports directly in it that ship.
-    fn imports(&self) -> impl Iterator<Item = &'w Use> {
-        let home = self.home;
-        let uses = self.file.facts.uses.iter();
-        uses.filter(move |import| import.home == home && !import.in_test_scope)
-    }
-
-    fn names(&self) -> BTreeSet<&'w str> {
-        self.named
-            .keys()
-            .chain(self.globbed.keys())
-            .copied()
-            .collect()
-    }
-}
-
-impl Binding {
-    fn scope(self) -> Option<usize> {
-        match self.target {
-            Target::Scope(at) => Some(at),
-            Target::Item { .. } => None,
-        }
     }
 }
 

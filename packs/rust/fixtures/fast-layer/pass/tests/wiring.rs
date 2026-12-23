@@ -4,6 +4,7 @@ use counter::hours::HourStore;
 use counter::store::FileStore;
 
 #[test]
+#[ignore = "integration: the file system"]
 fn what_is_written_is_read_back() {
     let folder = std::env::temp_dir().join(format!("counter-{}", std::process::id()));
     fs::create_dir_all(&folder).unwrap();

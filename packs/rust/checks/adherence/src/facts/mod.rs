@@ -8,12 +8,14 @@ mod asserted;
 mod collector;
 mod docs;
 mod modules;
+mod origin;
 mod scope;
 
 pub use asserted::AssertedError;
 pub use collector::file_facts;
 pub use docs::Doctest;
 pub use modules::{resolve, Files, Modules};
+pub use origin::Origin;
 
 /// Everything one source file contributes.
 #[derive(Default)]
@@ -36,6 +38,9 @@ pub struct FileFacts {
     pub items: Vec<Item>,
     /// The functions and methods the file calls.
     pub calls: Vec<Call>,
+    /// The names that the functions in test scope give to values, in the order of the
+    /// source. A parameter is one.
+    pub locals: Vec<Local>,
     /// The macros the file invokes or defines.
     pub macros: Vec<MacroCall>,
     /// The item around each `?` in test scope.
@@ -154,8 +159,22 @@ pub struct Call {
     pub in_item: String,
     /// Is it compiled only for tests?
     pub in_test_scope: bool,
+    /// In test scope and for a method, where its receiver comes from.
+    pub receiver: Origin,
+    /// How many of [`FileFacts::locals`] come before it.
+    pub locals_before: usize,
     /// For `.expect(..)`, what is between the brackets, as token text.
     pub message: Option<String>,
+}
+
+/// A name that a function gives to a value.
+pub struct Local {
+    /// The name.
+    pub name: String,
+    /// The path of the function.
+    pub in_item: String,
+    /// Where the value comes from.
+    pub origin: Origin,
 }
 
 /// One macro invocation, which in Rust is where `panic!` and `println!` live.

@@ -6,6 +6,7 @@ use std::sync::LazyLock;
 use regex::Regex;
 
 use crate::facts::{Body, Call, Item, Kind, MacroCall};
+use crate::imports::without_generics;
 use crate::module::Module;
 use crate::words::{fixed, words, words_in_code, words_of_function};
 
@@ -35,7 +36,8 @@ pub struct Function<'w> {
     pub calls: Vec<&'w Call>,
     /// The macros in its own body.
     pub macros: Vec<&'w MacroCall>,
-    returns: Option<&'w str>,
+    /// The type it returns, as token text.
+    pub returns: Option<&'w str>,
     body: &'w Body,
     /// The trait and the type of the `impl` block that holds it.
     implementation: Option<(Option<&'w str>, &'w str)>,
@@ -138,6 +140,20 @@ impl<'w> Function<'w> {
     /// The name of the type that its `impl` block is for.
     pub fn implemented_type(&self) -> Option<String> {
         self.implementation.map(|(_, target)| base_type(target))
+    }
+
+    /// The path of the type that its `impl` block is for, as that block writes it.
+    pub fn implemented_path(&self) -> Option<String> {
+        self.implementation
+            .map(|(_, target)| without_generics(&target.replace(' ', "")))
+    }
+
+    /// Its name, after the name of its type when it has one: `World::new`.
+    pub fn name(&self) -> String {
+        match self.implemented_type() {
+            Some(implemented) => format!("{implemented}::{}", self.item.name),
+            None => self.item.name.clone(),
+        }
     }
 
     /// Is it what a trait asks of a type?

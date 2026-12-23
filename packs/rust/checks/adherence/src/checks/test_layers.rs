@@ -1,12 +1,13 @@
-//! Are there tests in each layer, does the fast one stay inside its own process, and does
-//! each public function of a library have a doctest?
+//! Are there tests in each layer, do those that run on every build stay inside their own
+//! process, and does each public function of a library have a doctest?
 
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 
 use serde_json::{json, Value};
 
 use super::paths;
-use crate::facts::{Call, Doctest};
+use crate::build_suite::{is_harmless, BuildSuite, OutsideTest, Reached};
+use crate::facts::Doctest;
 use crate::folder;
 use crate::functions::{test_functions, Function};
 use crate::imports::Imports;
@@ -23,9 +24,19 @@ use crate::workspace::Workspace;
 /// refutes nothing. Turn this on when those projects pass, and then take the toggle out.
 const MISSING_DOCTESTS_ARE_FAULTS: bool = false;
 
-/// Reading a command back, and starting it.
-const COMMAND_READS: [&str; 4] = ["get_args", "get_current_dir", "get_envs", "get_program"];
-const COMMAND_STARTS: [&str; 4] = ["exec", "output", "spawn", "status"];
+/// Is a test in `tests/` that reaches outside the process, and is not marked `#[ignore]`,
+/// a fault?
+///
+/// A release toggle, for the same reason and with the same end. The projects that adopted
+/// the intent have such tests, because it did not ask to mark them.
+const OUTSIDE_TESTS_ARE_FAULTS: bool = false;
+
+/// Which findings refute the intent. The others are only told.
+#[derive(Clone, Copy)]
+struct Faults {
+    missing_doctests: bool,
+    outside_tests: bool,
+}
 
 /// A call in test code under `src` that reaches outside the test process.
 struct FastReach<'w> {
@@ -53,10 +64,14 @@ struct Doctests<'w> {
 
 /// Judge the workspace.
 pub fn check(workspace: &Workspace) -> Verdict {
-    judge(workspace, MISSING_DOCTESTS_ARE_FAULTS)
+    let faults = Faults {
+        missing_doctests: MISSING_DOCTESTS_ARE_FAULTS,
+        outside_tests: OUTSIDE_TESTS_ARE_FAULTS,
+    };
+    judge(workspace, faults)
 }
 
-fn judge(workspace: &Workspace, missing_doctests_are_faults: bool) -> Verdict {
+fn judge(workspace: &Workspace, refuting: Faults) -> Verdict {
     let inline = paths(
         workspace
             .production()
@@ -69,12 +84,15 @@ fn judge(workspace: &Workspace, missing_doctests_are_faults: bool) -> Verdict {
             .filter(|module| module.is_integration_test()),
     );
     let reaches = fast_layer_reaches(&workspace.modules);
+    let suite = BuildSuite::of(workspace);
     let doctests = Doctests::of(workspace);
 
     let shown = json!({
         "inline_unit_modules": inline,
         "integration_test_files": integration,
         "fast_layer_reaches": reaches.iter().map(FastReach::signal).collect::<Vec<_>>(),
+        "build_suite_tests_that_reach_outside":
+            suite.outside.iter().map(OutsideTest::signal).collect::<Vec<_>>(),
         "public_functions_with_a_doctest": listed(&doctests.present),
         "public_functions_without_a_doctest": listed(&doctests.missing),
         "public_functions_without_a_doctest_beside_a_program": listed(&doctests.of_a_program),
@@ -97,30 +115,42 @@ fn judge(workspace: &Workspace, missing_doctests_are_faults: bool) -> Verdict {
         ));
     }
     let mut places: Vec<Place> = reaches.into_iter().map(|reach| reach.place).collect();
-    let mut notes = doctests.notes();
+    let mut notes = Vec::new();
+    let mut tell = |found: String, refutes: bool, found_at: Vec<Place>| {
+        if refutes {
+            faults.push(found);
+            places.extend(found_at);
+        } else {
+            notes.push(format!("{found}, which does not refute the intent yet"));
+        }
+    };
+    if !suite.outside.is_empty() {
+        let found = format!(
+            "{} of {} test(s) in tests/ that run by default reach outside the process, \
+             themselves or through their helpers",
+            suite.outside.len(),
+            suite.tests
+        );
+        let found_at = suite.outside.iter().map(OutsideTest::place).collect();
+        tell(found, refuting.outside_tests, found_at);
+    }
     if !doctests.missing.is_empty() {
-        let missing = format!(
+        let found = format!(
             "{} of {} public function(s) that a library offers its callers have no doctest",
             doctests.missing.len(),
             doctests.offered
         );
-        if missing_doctests_are_faults {
-            faults.push(missing);
-            places.extend(doctests.missing.iter().map(PublicFunction::place));
-        } else {
-            notes.insert(
-                0,
-                format!("{missing}, which does not refute the intent yet"),
-            );
-        }
+        let found_at = doctests.missing.iter().map(PublicFunction::place).collect();
+        tell(found, refuting.missing_doctests, found_at);
     }
+    notes.extend(doctests.notes());
 
     let verdict = if faults.is_empty() {
         let found = "unit tests and integration tests are both present, and no test under src was \
                      found to call the file system, the network, another process, the clock, \
                      sleep or randomness itself";
         let limits = "A check cannot tell whether each behavior is tested in the layer that suits \
-                      it, or whether the code a test runs reaches outside.";
+                      it, or whether the code that a test calls outside the test code reaches outside.";
         let evidence = [vec![found.to_string()], notes, vec![limits.to_string()]].concat();
         Verdict::unproven(shown, evidence)
     } else {
@@ -231,6 +261,31 @@ fn listed(functions: &[PublicFunction<'_>]) -> Vec<Value> {
     functions.iter().map(signal).collect()
 }
 
+impl OutsideTest<'_> {
+    fn place(&self) -> Place {
+        self.module.at(self.line)
+    }
+
+    fn signal(&self) -> Value {
+        json!({
+            "where": self.place().label(),
+            "test": self.name,
+            "reaches": self.reaches.iter().map(Reached::signal).collect::<Vec<_>>(),
+        })
+    }
+}
+
+impl Reached<'_> {
+    fn signal(&self) -> Value {
+        json!({
+            "reaches": self.reach.label(),
+            "call": self.call,
+            "where": self.place.label(),
+            "through": self.through,
+        })
+    }
+}
+
 impl FastReach<'_> {
     fn signal(&self) -> Value {
         json!({
@@ -259,7 +314,7 @@ fn fast_layer_reaches(modules: &[Module]) -> Vec<FastReach<'_>> {
                 continue;
             };
             let function = functions.get(&(&*module.path, &*call.in_item));
-            if function.is_some_and(|function| is_harmless(reach, function)) {
+            if function.is_some_and(|function| is_harmless(reach, function, &function.calls)) {
                 continue;
             }
             let implementation =
@@ -273,24 +328,6 @@ fn fast_layer_reaches(modules: &[Module]) -> Vec<FastReach<'_>> {
         }
     }
     found
-}
-
-/// Does what this function reaches cost a normal run nothing? A test marked
-/// `#[ignore]` is not part of a normal run, so it is not in the fast layer.
-fn is_harmless(reach: Reach, function: &Function<'_>) -> bool {
-    match reach {
-        _ if function.is_ignored() => true,
-        Reach::Clock | Reach::Sleep => function.has_paused_clock(),
-        Reach::Processes => only_builds_commands(&function.calls),
-        _ => false,
-    }
-}
-
-/// Does it look at a `Command` it made, and never start one?
-fn only_builds_commands(calls: &[&Call]) -> bool {
-    let calls_one_of =
-        |names: [&str; 4]| calls.iter().any(|call| names.contains(&call.name.as_str()));
-    calls_one_of(COMMAND_READS) && !calls_one_of(COMMAND_STARTS)
 }
 
 /// What the production code that these tests sit beside reaches.
@@ -315,7 +352,7 @@ fn implementation_reaches<'w>(imports: &Imports<'w>, module: &'w Module) -> Hash
 mod tests {
     use serde_json::json;
 
-    use super::{check, judge};
+    use super::{check, judge, Faults};
     use crate::testing::{krate, read};
     use crate::workspace::Workspace;
 
@@ -379,6 +416,87 @@ mod tests {
         );
     }
 
+    const NEITHER: Faults = Faults {
+        missing_doctests: false,
+        outside_tests: false,
+    };
+    const DOCTESTS: Faults = Faults {
+        missing_doctests: true,
+        ..NEITHER
+    };
+    const OUTSIDE: Faults = Faults {
+        outside_tests: true,
+        ..NEITHER
+    };
+
+    /// Both layers of tests. Of the tests in `tests/`, one reaches outside through a
+    /// helper, one is ignored and one stays inside.
+    fn with_an_outside_test() -> Workspace {
+        krate(&[
+            ("src/lib.rs", TESTS),
+            (
+                "tests/a.rs",
+                "fn made() { std::fs::read(a); }
+                 #[test]
+                 fn outside() { made(); }
+                 #[test] #[ignore = \"integration: a file\"] fn marked() { made(); }
+                 #[test] fn inside() {}",
+            ),
+        ])
+    }
+
+    #[test]
+    fn while_its_toggle_is_off_a_test_that_reaches_outside_refutes_nothing() {
+        let verdict = judge(&with_an_outside_test(), NEITHER).into_json();
+        assert_eq!(verdict["followed"], json!(null));
+        assert_eq!(verdict["locations"], json!([]));
+        assert_eq!(
+            verdict["evidence"][1],
+            json!(
+                "1 of 2 test(s) in tests/ that run by default reach outside the process, \
+                 themselves or through their helpers, which does not refute the intent yet"
+            )
+        );
+        assert_eq!(
+            verdict["signals"]["build_suite_tests_that_reach_outside"],
+            json!([{
+                "where": "tests/a.rs:3",
+                "test": "outside",
+                "reaches": [{
+                    "reaches": "the file system",
+                    "call": "std::fs::read",
+                    "where": "tests/a.rs:1",
+                    "through": ["made"],
+                }],
+            }])
+        );
+        assert_eq!(verdict["signals"]["fast_layer_reaches"], json!([]));
+    }
+
+    #[test]
+    fn once_its_toggle_is_on_a_test_that_reaches_outside_is_a_fault() {
+        let verdict = judge(&with_an_outside_test(), OUTSIDE).into_json();
+        assert_eq!(verdict["followed"], json!(false));
+        assert_eq!(
+            verdict["evidence"],
+            json!([
+                "1 of 2 test(s) in tests/ that run by default reach outside the process, \
+                 themselves or through their helpers"
+            ])
+        );
+        assert_eq!(
+            verdict["locations"],
+            json!([{"path": "tests/a.rs", "line": 3}])
+        );
+    }
+
+    #[test]
+    fn once_its_toggle_is_on_tests_that_stay_inside_have_no_fault() {
+        let verdict = judge(&library(""), OUTSIDE).into_json();
+        assert_eq!(verdict["followed"], json!(null));
+        assert_eq!(verdict["evidence"].as_array().unwrap().len(), 2);
+    }
+
     const WITH: &str = "/// ```\n/// f();\n/// ```\n";
     const TESTS: &str = "#[cfg(test)] mod tests {}\n";
 
@@ -424,7 +542,7 @@ mod tests {
     #[test]
     fn while_the_toggle_is_off_a_missing_doctest_refutes_nothing() {
         let workspace = library(&format!("pub fn a() {{}}\n{WITH}pub fn b() {{}}"));
-        let verdict = judge(&workspace, false).into_json();
+        let verdict = judge(&workspace, NEITHER).into_json();
         assert_eq!(verdict["followed"], json!(null));
         assert_eq!(verdict["locations"], json!([]));
         assert_eq!(
@@ -439,7 +557,7 @@ mod tests {
     #[test]
     fn while_the_toggle_is_off_another_fault_has_no_place_of_a_function() {
         let workspace = krate(&[("src/lib.rs", "pub fn a() {}")]);
-        let verdict = judge(&workspace, false).into_json();
+        let verdict = judge(&workspace, NEITHER).into_json();
         assert_eq!(verdict["followed"], json!(false));
         assert_eq!(verdict["locations"], json!([]));
         assert_eq!(verdict["evidence"].as_array().unwrap().len(), 3);
@@ -447,7 +565,7 @@ mod tests {
 
     #[test]
     fn once_the_toggle_is_on_a_missing_doctest_is_a_fault() {
-        let verdict = judge(&library("pub fn a() {}"), true).into_json();
+        let verdict = judge(&library("pub fn a() {}"), DOCTESTS).into_json();
         assert_eq!(verdict["followed"], json!(false));
         assert_eq!(
             verdict["evidence"],
@@ -461,7 +579,7 @@ mod tests {
 
     #[test]
     fn once_the_toggle_is_on_a_library_with_every_doctest_has_no_fault() {
-        let verdict = judge(&library(&format!("{WITH}pub fn a() {{}}")), true).into_json();
+        let verdict = judge(&library(&format!("{WITH}pub fn a() {{}}")), DOCTESTS).into_json();
         assert_eq!(verdict["followed"], json!(null));
         assert_eq!(
             verdict["evidence"][1],
@@ -474,7 +592,7 @@ mod tests {
     #[test]
     fn documentation_from_elsewhere_is_no_fault() {
         let workspace = library("#[doc = include_str!(\"a.md\")] pub fn a() {}");
-        let verdict = judge(&workspace, true).into_json();
+        let verdict = judge(&workspace, DOCTESTS).into_json();
         assert_eq!(verdict["followed"], json!(null));
         assert_eq!(
             verdict["signals"]["public_functions_with_documentation_from_elsewhere"],
@@ -509,7 +627,7 @@ mod tests {
     fn a_library_only_its_own_program_can_use_is_for_a_person_to_judge() {
         let workspace = with_a_program("");
         assert_eq!(listed(&workspace), [vec![], vec!["a/src/lib.rs:2"], vec![]]);
-        let verdict = judge(&workspace, true).into_json();
+        let verdict = judge(&workspace, DOCTESTS).into_json();
         assert_eq!(verdict["followed"], json!(null));
         assert_eq!(
             verdict["to_judge"][0]["locations"],
@@ -523,7 +641,7 @@ mod tests {
         let workspace = with_a_program("a = { path = \"../a\" }");
         assert_eq!(listed(&workspace), [vec!["a/src/lib.rs:2"], vec![], vec![]]);
         assert_eq!(
-            judge(&workspace, true).into_json()["followed"],
+            judge(&workspace, DOCTESTS).into_json()["followed"],
             json!(false)
         );
     }

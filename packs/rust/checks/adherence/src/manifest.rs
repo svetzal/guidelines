@@ -121,6 +121,15 @@ impl<'m> Manifest<'m> {
         self.table.get("lib")?.get("path")?.as_str()
     }
 
+    /// The files that its `[[test]]` entries say a test target starts in.
+    pub fn test_paths(&self) -> impl Iterator<Item = &'m str> {
+        let targets = self.table.get("test").and_then(Value::as_array);
+        targets
+            .into_iter()
+            .flatten()
+            .filter_map(|target| target.get("path")?.as_str())
+    }
+
     /// Every dependency by the name it has here, with those for tests, for a build script
     /// and for one platform.
     fn every_dependency(&self) -> impl Iterator<Item = (&'m str, &'m Value)> {
