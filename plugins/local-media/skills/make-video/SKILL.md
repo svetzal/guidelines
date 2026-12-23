@@ -11,7 +11,7 @@ description: >
 license: MIT
 compatibility: Requires macOS on Apple Silicon, uv, ffmpeg, and 70 GB of disk for the model
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
   author: Stacey Vetzal
 ---
 
@@ -76,6 +76,7 @@ Measured on an M4 Max with 128 GB, for one clip of 5 seconds, with loading:
 | --- | --- |
 | `draft`, 640x352 | 4 to 5 minutes, 7 in a run partly on battery |
 | `standard`, 960x544 | 46 minutes |
+| `standard`, 1344x768 (`wide-hd`) | about 2 hours, estimated from its first steps at 10 minutes each |
 
 Time grows faster than length and size. For a first try, keep to 5 seconds at the default size. Ctrl-C or `kill` stops a run cleanly and keeps the finished clips. The Mac does not go to sleep by itself during a run. If the lid is closed, the run pauses, and it continues when the Mac wakes.
 
