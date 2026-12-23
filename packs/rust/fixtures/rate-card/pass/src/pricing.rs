@@ -27,6 +27,15 @@ pub const INTERNATIONAL_ZONE: &str = "international";
 /// Returns [`QuoteError::UnknownZone`] when the card quotes no bands for the
 /// parcel's zone, and [`QuoteError::Overweight`] when the parcel exceeds the
 /// heaviest band that zone offers.
+///
+/// ```
+/// use ratecard::{Parcel, QuoteError, RateCard, pricing::price};
+///
+/// let parcel = Parcel { weight_grams: 600, zone: "domestic".into() };
+/// let card = RateCard::parse("domestic\t500\t599\n")?;
+/// assert_eq!(price(&parcel, &card), Err(QuoteError::Overweight { grams: 600, limit: 500 }));
+/// # Ok::<(), QuoteError>(())
+/// ```
 pub fn price(parcel: &Parcel, card: &RateCard) -> Result<Quote, QuoteError> {
     let bands = card.bands(&parcel.zone);
     let Some(heaviest) = bands.last() else {
@@ -50,6 +59,13 @@ pub fn price(parcel: &Parcel, card: &RateCard) -> Result<Quote, QuoteError> {
 }
 
 /// Returns everything added on top of a band price.
+///
+/// ```
+/// use ratecard::{Parcel, pricing::surcharge};
+///
+/// let parcel = Parcel { weight_grams: 12_000, zone: "international".into() };
+/// assert_eq!(surcharge(&parcel, 1_000), 500 + 200);
+/// ```
 pub fn surcharge(parcel: &Parcel, base_cents: u64) -> u64 {
     let mut total = 0;
     if parcel.weight_grams > HEAVY_THRESHOLD_GRAMS {
@@ -62,6 +78,10 @@ pub fn surcharge(parcel: &Parcel, base_cents: u64) -> u64 {
 }
 
 /// Takes a percentage of an amount, rounding halves up, in integer cents.
+///
+/// ```
+/// assert_eq!(ratecard::pricing::percent_half_up(1_499, 20), 300);
+/// ```
 pub fn percent_half_up(amount_cents: u64, percent: u64) -> u64 {
     (amount_cents * percent + 50) / 100
 }

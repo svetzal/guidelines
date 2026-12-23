@@ -47,6 +47,14 @@ impl RateCard {
     }
 
     /// Returns the bands quoted for a zone, lightest first.
+    ///
+    /// ```
+    /// # use ratecard::RateCard;
+    /// let card = RateCard::parse("domestic\t2000\t899\ndomestic\t500\t599\n")?;
+    /// assert_eq!(card.bands("domestic")[0].max_grams, 500);
+    /// assert!(card.bands("moon").is_empty());
+    /// # Ok::<(), ratecard::QuoteError>(())
+    /// ```
     pub fn bands(&self, zone: &str) -> Vec<&Band> {
         self.entries
             .iter()

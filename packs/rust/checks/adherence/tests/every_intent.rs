@@ -65,6 +65,10 @@ fn project() -> Memory {
                 "//! Rates.
                  pub mod disk;
                  /// The rate for a weight.
+                 ///
+                 /// ```
+                 /// assert_eq!(rates::rate(&rates::disk::Disk), Ok(20));
+                 /// ```
                  pub fn rate(store: &dyn Store) -> Result<u32, Missing> {
                      tracing::info!(limit = 500, \"looked up\");
                      pick(20).expect(\"in range, checked above\")

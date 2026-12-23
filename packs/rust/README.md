@@ -176,10 +176,7 @@ signal has the nearest call, its place, and in `through` the helpers on the way 
 ### Public functions without a doctest
 
 `use-purpose-specific-test-layers` lists each public function and method of a library, and
-whether its documentation has a doctest. A missing doctest does not refute the intent yet.
-The constant `MISSING_DOCTESTS_ARE_FAULTS` in `src/checks/test_layers.rs` decides that. It
-is off until the projects that adopted the intent pass. Until then the evidence says how
-many functions have none, and the signals list them.
+whether its documentation has a doctest. A missing doctest refutes the intent.
 
 **Which functions count.** A library starts in `src/lib.rs`, or in the `path` of `[lib]`.
 What only a program loads is not in it. A plain `pub fn` counts when a caller outside the
@@ -337,8 +334,7 @@ context-mixer benchmark exercise. The others each pin one behaviour of the check
 - `public-doctests/`: in `documented/`, a library with a doctest on each function that a
   caller can reach. In `missing/`, examples that rustdoc does not compile, a method with
   none, and documentation from another file. In `beside-a-program/`, libraries with a
-  program: one that another package depends on, and one that only a person can judge. While
-  a missing doctest does not refute the intent, each of the three has `null`.
+  program: one that another package depends on, and one that only a person can judge.
 - `stated-reasons/`: in `pass/`, every `expect` and `unreachable!`
   says why the code cannot fail. In `fail/`, the messages name the failure, are
   empty, or are held somewhere else. What Clippy refuses is there too, and is not

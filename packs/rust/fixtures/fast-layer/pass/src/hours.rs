@@ -15,6 +15,26 @@ pub trait Clock {
 }
 
 /// Is the counter open now?
+///
+/// ```
+/// use counter::hours::{Clock, HourStore, is_open};
+///
+/// struct Desk(u32);
+/// impl HourStore for Desk {
+///     fn read_to_string(&self, _: &str) -> Option<String> {
+///         Some("9-17".into())
+///     }
+///     fn write(&self, _: &str, _: &str) {}
+/// }
+/// impl Clock for Desk {
+///     fn now(&self) -> u32 {
+///         self.0
+///     }
+/// }
+///
+/// assert!(is_open(&Desk(9), &Desk(9)));
+/// assert!(!is_open(&Desk(17), &Desk(17)));
+/// ```
 pub fn is_open(store: &dyn HourStore, clock: &dyn Clock) -> bool {
     let Some(text) = store.read_to_string("hours") else {
         return false;

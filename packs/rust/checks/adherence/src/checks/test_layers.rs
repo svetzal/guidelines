@@ -17,13 +17,6 @@ use crate::reach::{reached_by_path, Reach};
 use crate::verdict::{Place, Verdict};
 use crate::workspace::Workspace;
 
-/// Is a public function of a library without a doctest a fault?
-///
-/// A release toggle. The intent asks for a doctest on each, and the projects that adopted
-/// it before that have none yet. So a check says how many are without one, and that
-/// refutes nothing. Turn this on when those projects pass, and then take the toggle out.
-const MISSING_DOCTESTS_ARE_FAULTS: bool = false;
-
 /// A call in test code under `src` that reaches outside the test process.
 struct FastReach<'w> {
     place: Place,
@@ -50,10 +43,6 @@ struct Doctests<'w> {
 
 /// Judge the workspace.
 pub fn check(workspace: &Workspace) -> Verdict {
-    judge(workspace, MISSING_DOCTESTS_ARE_FAULTS)
-}
-
-fn judge(workspace: &Workspace, missing_doctests_are_faults: bool) -> Verdict {
     let inline = paths(
         workspace
             .production()
@@ -108,17 +97,12 @@ fn judge(workspace: &Workspace, missing_doctests_are_faults: bool) -> Verdict {
         places.extend(suite.outside.iter().map(OutsideTest::place));
     }
     if !doctests.missing.is_empty() {
-        let found = format!(
+        faults.push(format!(
             "{} of {} public function(s) that a library offers its callers have no doctest",
             doctests.missing.len(),
             doctests.offered
-        );
-        if missing_doctests_are_faults {
-            faults.push(found);
-            places.extend(doctests.missing.iter().map(PublicFunction::place));
-        } else {
-            notes.push(format!("{found}, which does not refute the intent yet"));
-        }
+        ));
+        places.extend(doctests.missing.iter().map(PublicFunction::place));
     }
     notes.extend(doctests.notes());
 
@@ -329,7 +313,7 @@ fn implementation_reaches<'w>(imports: &Imports<'w>, module: &'w Module) -> Hash
 mod tests {
     use serde_json::json;
 
-    use super::{check, judge};
+    use super::check;
     use crate::testing::{krate, read};
     use crate::workspace::Workspace;
 
@@ -490,32 +474,8 @@ mod tests {
     }
 
     #[test]
-    fn while_the_toggle_is_off_a_missing_doctest_refutes_nothing() {
-        let workspace = library(&format!("pub fn a() {{}}\n{WITH}pub fn b() {{}}"));
-        let verdict = judge(&workspace, false).into_json();
-        assert_eq!(verdict["followed"], json!(null));
-        assert_eq!(verdict["locations"], json!([]));
-        assert_eq!(
-            verdict["evidence"][1],
-            json!(
-                "1 of 2 public function(s) that a library offers its callers have no doctest, \
-                 which does not refute the intent yet"
-            )
-        );
-    }
-
-    #[test]
-    fn while_the_toggle_is_off_another_fault_has_no_place_of_a_function() {
-        let workspace = krate(&[("src/lib.rs", "pub fn a() {}")]);
-        let verdict = judge(&workspace, false).into_json();
-        assert_eq!(verdict["followed"], json!(false));
-        assert_eq!(verdict["locations"], json!([]));
-        assert_eq!(verdict["evidence"].as_array().unwrap().len(), 3);
-    }
-
-    #[test]
-    fn once_the_toggle_is_on_a_missing_doctest_is_a_fault() {
-        let verdict = judge(&library("pub fn a() {}"), true).into_json();
+    fn a_missing_doctest_is_a_fault() {
+        let verdict = check(&library("pub fn a() {}")).into_json();
         assert_eq!(verdict["followed"], json!(false));
         assert_eq!(
             verdict["evidence"],
@@ -528,8 +488,8 @@ mod tests {
     }
 
     #[test]
-    fn once_the_toggle_is_on_a_library_with_every_doctest_has_no_fault() {
-        let verdict = judge(&library(&format!("{WITH}pub fn a() {{}}")), true).into_json();
+    fn a_library_with_every_doctest_has_no_fault() {
+        let verdict = check(&library(&format!("{WITH}pub fn a() {{}}"))).into_json();
         assert_eq!(verdict["followed"], json!(null));
         assert_eq!(
             verdict["evidence"][1],
@@ -542,7 +502,7 @@ mod tests {
     #[test]
     fn documentation_from_elsewhere_is_no_fault() {
         let workspace = library("#[doc = include_str!(\"a.md\")] pub fn a() {}");
-        let verdict = judge(&workspace, true).into_json();
+        let verdict = check(&workspace).into_json();
         assert_eq!(verdict["followed"], json!(null));
         assert_eq!(
             verdict["signals"]["public_functions_with_documentation_from_elsewhere"],
@@ -577,7 +537,7 @@ mod tests {
     fn a_library_only_its_own_program_can_use_is_for_a_person_to_judge() {
         let workspace = with_a_program("");
         assert_eq!(listed(&workspace), [vec![], vec!["a/src/lib.rs:2"], vec![]]);
-        let verdict = judge(&workspace, true).into_json();
+        let verdict = check(&workspace).into_json();
         assert_eq!(verdict["followed"], json!(null));
         assert_eq!(
             verdict["to_judge"][0]["locations"],
@@ -590,10 +550,7 @@ mod tests {
     fn a_library_that_another_package_depends_on_offers_its_functions() {
         let workspace = with_a_program("a = { path = \"../a\" }");
         assert_eq!(listed(&workspace), [vec!["a/src/lib.rs:2"], vec![], vec![]]);
-        assert_eq!(
-            judge(&workspace, true).into_json()["followed"],
-            json!(false)
-        );
+        assert_eq!(check(&workspace).into_json()["followed"], json!(false));
     }
 
     #[test]

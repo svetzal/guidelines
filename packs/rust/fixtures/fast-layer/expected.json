@@ -15,36 +15,40 @@
           "1 call(s) in the tests under src reach the clock",
           "3 call(s) in the tests under src reach the file system",
           "1 of 1 test(s) in tests/ that run by default reach outside the process, themselves or through their helpers",
-          "1 of 1 public function(s) that a library offers its callers have no doctest, which does not refute the intent yet"
+          "1 of 1 public function(s) that a library offers its callers have no doctest"
         ],
         "locations": [
           {
-            "path": "src/hours/tests.rs",
-            "line": 15
+            "line": 15,
+            "path": "src/hours/tests.rs"
           },
           {
-            "path": "src/hours/tests.rs",
-            "line": 23
+            "line": 23,
+            "path": "src/hours/tests.rs"
           },
           {
-            "path": "src/hours/tests.rs",
-            "line": 24
+            "line": 24,
+            "path": "src/hours/tests.rs"
           },
           {
-            "path": "src/hours/tests.rs",
-            "line": 30
+            "line": 30,
+            "path": "src/hours/tests.rs"
           },
           {
-            "path": "src/hours/tests.rs",
-            "line": 35
+            "line": 35,
+            "path": "src/hours/tests.rs"
           },
           {
-            "path": "src/store/tests.rs",
-            "line": 11
+            "line": 11,
+            "path": "src/store/tests.rs"
           },
           {
-            "path": "tests/wiring.rs",
-            "line": 7
+            "line": 7,
+            "path": "tests/wiring.rs"
+          },
+          {
+            "line": 18,
+            "path": "src/hours.rs"
           }
         ]
       }

@@ -60,12 +60,16 @@
         "followed": false,
         "evidence": [
           "1 call(s) in the tests under src reach the file system",
-          "1 of 1 public function(s) that a library offers its callers have no doctest, which does not refute the intent yet"
+          "1 of 1 public function(s) that a library offers its callers have no doctest"
         ],
         "locations": [
           {
-            "path": "tariff/src/source.rs",
-            "line": 37
+            "line": 37,
+            "path": "tariff/src/source.rs"
+          },
+          {
+            "line": 10,
+            "path": "tariff/src/pricing/mod.rs"
           }
         ]
       },
@@ -74,7 +78,7 @@
         "followed": false,
         "evidence": [
           "no tests/*.rs for wiring and cross-module behaviour",
-          "4 of 4 public function(s) that a library offers its callers have no doctest, which does not refute the intent yet"
+          "4 of 4 public function(s) that a library offers its callers have no doctest"
         ]
       }
     },

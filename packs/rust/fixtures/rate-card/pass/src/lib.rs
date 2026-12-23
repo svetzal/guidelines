@@ -26,6 +26,12 @@ pub use source::RateCardSource;
 /// [`QuoteError::MalformedRateCard`] when it does not parse,
 /// [`QuoteError::UnknownZone`] when the zone is not quoted, and
 /// [`QuoteError::Overweight`] when the parcel exceeds every band.
+///
+/// ```no_run
+/// let parcel = ratecard::Parcel { weight_grams: 400, zone: "domestic".into() };
+/// println!("{}", ratecard::quote(&parcel)?.total_cents);
+/// # Ok::<(), ratecard::QuoteError>(())
+/// ```
 pub fn quote(parcel: &Parcel) -> Result<Quote, QuoteError> {
     quote_with(parcel, &FileRateCardSource)
 }
@@ -35,6 +41,21 @@ pub fn quote(parcel: &Parcel) -> Result<Quote, QuoteError> {
 /// # Errors
 ///
 /// The same failures as [`quote`], from whichever source is supplied.
+///
+/// ```
+/// use ratecard::{Parcel, QuoteError, RateCardSource};
+///
+/// struct Fixed;
+/// impl RateCardSource for Fixed {
+///     fn load(&self) -> Result<String, QuoteError> {
+///         Ok("domestic\t500\t599\n".into())
+///     }
+/// }
+///
+/// let parcel = Parcel { weight_grams: 400, zone: "domestic".into() };
+/// assert_eq!(ratecard::quote_with(&parcel, &Fixed)?.total_cents, 599);
+/// # Ok::<(), QuoteError>(())
+/// ```
 pub fn quote_with(parcel: &Parcel, source: &dyn RateCardSource) -> Result<Quote, QuoteError> {
     let card = RateCard::parse(&source.load()?)?;
     let priced = pricing::price(parcel, &card)?;
