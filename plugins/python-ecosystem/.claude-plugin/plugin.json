@@ -1,7 +1,7 @@
 {
   "name": "python-ecosystem",
-  "version": "2.0.0",
-  "description": "Python craftsperson agents with a uv toolchain skill",
+  "version": "2.1.0",
+  "description": "Python craftsperson agents, with skills for the uv toolchain and for the Python scripts of agent skills",
   "author": {
     "name": "Stacey Vetzal",
     "email": "stacey@vetzal.com"

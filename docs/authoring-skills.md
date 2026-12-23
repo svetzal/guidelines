@@ -131,7 +131,9 @@ is better than a generic "see references/ for details."
 
 Bundle reusable logic in `scripts/` with inline dependency declarations:
 
-- **Python**: PEP 723 inline metadata, run with `uv run scripts/foo.py`
+- **Python**: PEP 723 inline metadata and a lock file, run through uv. Follow the
+  [python-skill-scripts](../plugins/python-ecosystem/skills/python-skill-scripts/SKILL.md) skill,
+  which has a starter script and test
 - **JavaScript/TypeScript**: use `npx`, `bunx`, or Deno `npm:` specifiers
 - **Go**: `go run package@version`
 
