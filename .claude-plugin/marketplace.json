@@ -6,7 +6,7 @@
   },
   "metadata": {
     "description": "Curated craftsperson agents and skills for software development",
-    "version": "2.12.0"
+    "version": "2.13.0"
   },
   "plugins": [
     {
@@ -89,7 +89,7 @@
     },
     {
       "name": "local-media",
-      "description": "Images, music and speech made on an Apple Silicon Mac with local MLX models",
+      "description": "Images, video, music and speech made on an Apple Silicon Mac with local MLX models",
       "source": "./plugins/local-media",
       "category": "functional"
     },

@@ -1,0 +1,219 @@
+"""Run with: uv run --no-project --with pytest pytest -p no:cacheprovider test_clip.py"""
+
+import base64
+
+import pytest
+
+from clip import (
+    DRAFT_SIZES,
+    FPS,
+    MAX_PIXELS,
+    SIZES,
+    ClipError,
+    Remote,
+    bytes_to_download,
+    check_room,
+    check_shots,
+    check_total,
+    choose_seeds,
+    failure_reason,
+    file_stem,
+    frames_for,
+    holds_another_model,
+    is_final,
+    next_number,
+    parse_size,
+    part_cut_off,
+    prompt_notes,
+    request_body,
+    shape_of,
+    with_pictures,
+)
+
+FULL = "integrated_multimodal_description: [Shot 1] A canoe.\n\noverall_soundscape: Water.\n\nnon_diegetic_music: N/A"
+
+
+@pytest.mark.parametrize("name", SIZES)
+def test_every_named_shape_is_a_size_the_model_accepts(name):
+    width, height = parse_size(name, "standard")
+    assert parse_size(f"{width}x{height}", "standard") == (width, height)
+    assert width * height <= MAX_PIXELS
+
+
+@pytest.mark.parametrize("name", DRAFT_SIZES)
+def test_a_draft_is_smaller_and_keeps_its_shape(name):
+    draft, full = parse_size(name, "draft"), parse_size(name, "standard")
+    assert parse_size("{}x{}".format(*draft), "best") == draft
+    assert draft[0] * draft[1] < full[0] * full[1] / 2
+    assert part_cut_off(draft, full) < 0.04
+
+
+def test_a_size_that_was_asked_for_is_kept_in_a_draft():
+    assert parse_size("wide-hd", "draft") == SIZES["wide-hd"]
+    assert parse_size("960x544", "draft") == (960, 544)
+
+
+@pytest.mark.parametrize("text", ["big", "960", "960x", "128x960", "1376x768", "-32x960"])
+def test_a_size_the_model_cannot_make_is_refused(text):
+    with pytest.raises(ClipError):
+        parse_size(text, "standard")
+
+
+def test_a_size_off_the_grid_is_answered_with_the_nearest_one():
+    with pytest.raises(ClipError, match="960x544"):
+        parse_size("960x540", "standard")
+
+
+@pytest.mark.parametrize(
+    ("picture", "shape"),
+    [
+        ((1920, 1080), "wide"),
+        ((3000, 1000), "wide"),
+        ((4032, 3024), "landscape"),
+        ((1000, 1000), "square"),
+        ((832, 1248), "portrait"),
+        ((1080, 1920), "tall"),
+    ],
+)
+def test_the_clip_takes_the_shape_of_the_picture(picture, shape):
+    assert shape_of(*picture) == shape
+
+
+def test_only_a_picture_of_another_shape_is_cut():
+    assert part_cut_off((1920, 1088), (960, 544)) == 0
+    assert part_cut_off((1000, 1000), (1000, 500)) == part_cut_off((500, 1000), (1000, 1000)) == 0.5
+
+
+@pytest.mark.parametrize("seconds", [2, 4, 5, 7.5, 10, 15])
+def test_a_length_becomes_the_nearest_one_the_model_makes(seconds):
+    frames = frames_for(seconds)
+    assert frames % 17 == 5
+    assert abs(frames / FPS - seconds) <= 17 / FPS / 2
+
+
+@pytest.mark.parametrize("seconds", [0, 1.9, 16, float("nan")])
+def test_a_length_the_model_cannot_make_is_refused(seconds):
+    with pytest.raises(ClipError):
+        frames_for(seconds)
+
+
+def test_a_clip_too_large_for_the_engine_is_refused_before_rendering():
+    check_total(frames_for(15), SIZES["wide"])
+    with pytest.raises(ClipError, match="can last 11 seconds"):
+        check_total(frames_for(15), SIZES["wide-hd"])
+
+
+def test_cuts_must_follow_each_other_inside_the_clip():
+    check_shots(
+        "[Shot 1] A bell. At 12:30 it rings. [Shot 2] At 00:02.500, the camera cuts. [Shot 3] At 00:04.000, it cuts.", 5
+    )
+    with pytest.raises(ClipError, match="later"):
+        check_shots("[Shot 2] At 00:04.000, the camera cuts. [Shot 3] At 00:02.000, it cuts.", 5)
+    with pytest.raises(ClipError, match=r"cuts at 6 s, but the clip lasts 5\.17 s"):
+        check_shots("[Shot 2] At 00:06.000, the camera cuts to a dog.", 5.17)
+
+
+def test_a_prompt_in_the_trained_layout_needs_no_notes():
+    assert prompt_notes(FULL) == []
+    assert len(prompt_notes("A canoe on a lake")) == 3
+    assert len(prompt_notes(FULL.replace("[Shot 1] ", ""))) == 1
+
+
+def test_pictures_are_placed_on_the_timeline():
+    prompt = "[Shot 1] A. [Shot 2] At 00:02.000, the camera cuts to B."
+    assert with_pictures(prompt, 5.17, first=False, last=False) == prompt
+    first = with_pictures(prompt, 5.17, first=True, last=False)
+    assert "at 0.00 seconds" in first
+    assert first.endswith("\n\n" + prompt)
+    assert "[Shot 2]) aligns with the 5.17-second" in with_pictures(prompt, 5.17, first=False, last=True)
+    both = with_pictures(prompt, 5.17, first=True, last=True)
+    assert "Picture 1 (from Shot 1) aligns with the 0.00-second" in both
+    assert "Picture 2 (from Shot 2) aligns with the 5.17-second" in both
+
+
+def test_a_prompt_that_already_places_its_pictures_is_left_alone():
+    prompt = with_pictures("A", 5, first=True, last=True)
+    assert with_pictures(prompt, 5, first=True, last=True) == prompt
+
+
+@pytest.mark.parametrize(
+    ("text", "stem"),
+    [
+        ("Winter Lights", "winter-lights"),
+        (FULL, "a-canoe-overall-soundscape-water-non"),
+        ("integrated_multimodal_description: [Shot 1] A red canoe drifts on a still lake", "a-red-canoe-drifts-on-a"),
+        ("../../etc: x", "etc-x"),
+        ("!!!", "clip"),
+    ],
+)
+def test_names_become_plain_file_names(text, stem):
+    assert file_stem(text) == stem
+
+
+def test_a_new_clip_never_reuses_a_number():
+    names = ["canoe-01-seed4.mp4", "canoe-09-seed4.json", "canoe-two-30-seed1.mp4", "notes.txt"]
+    assert next_number("canoe", names) == 10
+    assert next_number("dog", names) == 1
+    assert next_number("canoe", ["Canoe-04-seed1.mp4"]) == 5
+
+
+def test_given_seeds_win_over_random_ones():
+    assert choose_seeds([5, 6], 1, lambda: 7) == [5, 6]
+    assert choose_seeds(None, 3, lambda: 7) == [7, 7, 7]
+    with pytest.raises(ClipError):
+        choose_seeds([-1], 1, lambda: 7)
+
+
+def test_a_stopped_download_needs_only_the_rest():
+    files = [Remote("a", "", 100, ""), Remote("b", "", 50, "")]
+    assert bytes_to_download(files, {}, {}) == 150
+    assert bytes_to_download(files, {"b": 50}, {"a": 70}) == 30
+
+
+def test_a_damaged_file_or_part_is_fetched_whole():
+    files = [Remote("a", "", 100, "")]
+    assert bytes_to_download(files, {"a": 90}, {}) == 100
+    assert bytes_to_download(files, {}, {"a": 101}) == 100
+
+
+def test_the_files_of_another_model_are_never_replaced():
+    files = [Remote("config.json", "", 100, ""), Remote("vocab.json", "", 50, "")]
+    assert holds_another_model(files, {"config.json": 90, "vocab.json": 50})
+    assert not holds_another_model(files, {"vocab.json": 50})
+
+
+@pytest.mark.parametrize(
+    ("reason", "final"),
+    [
+        ("The requested URL returned error: 404", True),
+        ("The requested URL returned error: 429", False),
+        ("The requested URL returned error: 503", False),
+        ("Could not resolve host: huggingface.co", False),
+        ("", False),
+    ],
+)
+def test_only_a_lasting_refusal_ends_a_download_at_once(reason, final):
+    assert is_final(reason) is final
+
+
+def test_a_download_that_would_fill_the_disk_is_refused():
+    check_room(0, free=0)
+    check_room(70 * 10**9, free=80 * 10**9)
+    with pytest.raises(ClipError, match=r"70\.0 GB"):
+        check_room(70 * 10**9, free=74 * 10**9)
+
+
+def test_the_request_carries_the_quality_and_only_the_pictures_given():
+    inputs = {"prompt": "x", "size": (960, 544), "frames": 124, "quality": "draft", "first": b"png", "last": None}
+    body = request_body(inputs, 7)
+    assert body["turbo"] is True
+    assert body["seed"] == 7
+    assert base64.b64decode(body["first_frame_image"]) == b"png"
+    assert "last_frame_image" not in body
+    assert "turbo" not in request_body(inputs | {"quality": "best"}, 7)
+
+
+def test_a_failure_says_why():
+    assert failure_reason("loading\nerror: no such file.\nbye\n") == "error: no such file"
+    assert failure_reason("one\ntwo\n") == "two"
+    assert failure_reason("") == "no reason given"
