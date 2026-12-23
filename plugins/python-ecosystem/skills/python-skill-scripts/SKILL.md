@@ -12,7 +12,7 @@ description: >
 license: MIT
 compatibility: Requires uv
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
   author: Stacey Vetzal
 ---
 
@@ -134,8 +134,19 @@ the script's own packages, add `--with-requirements thing.py`, which reads its h
   place, state the folder in the help, and accept another with `--models`.
 - Check that every file the loader needs is there, configuration and tokenizer files as
   well as weights, before loading anything.
-- Set `HF_HUB_OFFLINE=1` before importing the library, so that a run cannot start a large
-  download. Downloading is a separate step that the user agrees to.
+- When files are missing, download them on the first real run, after every input has been
+  checked. Say the size and the folder first, and have `SKILL.md` tell the agent to give
+  the user the size before that run. `check` reports what is missing and never downloads.
+- Download named files at a fixed revision, with `hf download` from the script's own
+  environment (list `huggingface-hub` in the header). Run it as a separate process, and
+  set `HF_HUB_OFFLINE=1` in the script itself, so that no library fetches anything else.
+- For public files, remove `HF_TOKEN` from that process and set
+  `HF_HUB_DISABLE_IMPLICIT_TOKEN=1`. Otherwise an expired sign-in makes the download fail.
+- `hf` does not resume a file that was cut off. It starts the file again and leaves the old
+  part behind. Clear those parts, under a lock so that two runs do not meet, and fetch one
+  file at a time so that a stop loses little.
+- Check the free disk space, and refuse a custom model folder that does not exist, because
+  a typing error would otherwise start a download of many gigabytes.
 - Load once for all the work of one command, then exit. Add a background service only when
   loading time makes the tool unusable, because someone then has to start and stop it.
 - Close model processes when the work fails or is stopped. Press Ctrl-C, and also send
