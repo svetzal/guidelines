@@ -1,17 +1,27 @@
-//! Are there tests in each layer, and does the fast one stay inside its own process?
+//! Are there tests in each layer, does the fast one stay inside its own process, and does
+//! each public function of a library have a doctest?
 
-use std::collections::{BTreeMap, HashMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 
 use serde_json::{json, Value};
 
 use super::paths;
-use crate::facts::Call;
+use crate::facts::{Call, Doctest};
+use crate::folder;
 use crate::functions::{test_functions, Function};
 use crate::imports::Imports;
 use crate::module::Module;
+use crate::public_api::{public_functions, PublicFunction};
 use crate::reach::{reached_by_path, Reach};
 use crate::verdict::{Place, Verdict};
 use crate::workspace::Workspace;
+
+/// Is a public function of a library without a doctest a fault?
+///
+/// A release toggle. The intent asks for a doctest on each, and the projects that adopted
+/// it before that have none yet. So a check says how many are without one, and that
+/// refutes nothing. Turn this on when those projects pass, and then take the toggle out.
+const MISSING_DOCTESTS_ARE_FAULTS: bool = false;
 
 /// Reading a command back, and starting it.
 const COMMAND_READS: [&str; 4] = ["get_args", "get_current_dir", "get_envs", "get_program"];
@@ -26,8 +36,27 @@ struct FastReach<'w> {
     implementation_does_too: bool,
 }
 
+/// The public functions of the libraries, by what their documentation shows.
+#[derive(Default)]
+struct Doctests<'w> {
+    present: Vec<PublicFunction<'w>>,
+    missing: Vec<PublicFunction<'w>>,
+    /// The documentation is not written in place, so nothing here says what is in it.
+    unreadable: Vec<PublicFunction<'w>>,
+    /// Without one, in a library that may be there only for the program of its package.
+    of_a_program: Vec<PublicFunction<'w>>,
+    /// How many functions the libraries offer that are there for other code.
+    offered: usize,
+    /// How many functions there are in the other libraries.
+    offered_to_a_program: usize,
+}
+
 /// Judge the workspace.
 pub fn check(workspace: &Workspace) -> Verdict {
+    judge(workspace, MISSING_DOCTESTS_ARE_FAULTS)
+}
+
+fn judge(workspace: &Workspace, missing_doctests_are_faults: bool) -> Verdict {
     let inline = paths(
         workspace
             .production()
@@ -40,59 +69,166 @@ pub fn check(workspace: &Workspace) -> Verdict {
             .filter(|module| module.is_integration_test()),
     );
     let reaches = fast_layer_reaches(&workspace.modules);
+    let doctests = Doctests::of(workspace);
 
     let shown = json!({
         "inline_unit_modules": inline,
         "integration_test_files": integration,
-        "documented_examples": documented_examples(workspace),
         "fast_layer_reaches": reaches.iter().map(FastReach::signal).collect::<Vec<_>>(),
+        "public_functions_with_a_doctest": listed(&doctests.present),
+        "public_functions_without_a_doctest": listed(&doctests.missing),
+        "public_functions_without_a_doctest_beside_a_program": listed(&doctests.of_a_program),
+        "public_functions_with_documentation_from_elsewhere": listed(&doctests.unreadable),
     });
-    let mut evidence = Vec::new();
+    let mut faults = Vec::new();
     if inline.is_empty() {
-        evidence.push("no inline #[cfg(test)] module for unit-level behaviour".to_string());
+        faults.push("no inline #[cfg(test)] module for unit-level behaviour".to_string());
     }
     if integration.is_empty() {
-        evidence.push("no tests/*.rs for wiring and cross-module behaviour".to_string());
+        faults.push("no tests/*.rs for wiring and cross-module behaviour".to_string());
     }
     let mut counts: BTreeMap<&str, usize> = BTreeMap::new();
     for reach in &reaches {
         *counts.entry(reach.reach.label()).or_default() += 1;
     }
     for (label, count) in counts {
-        evidence.push(format!(
+        faults.push(format!(
             "{count} call(s) in the tests under src reach {label}"
         ));
     }
-    if !evidence.is_empty() {
-        let mut seen = HashSet::new();
-        let places = reaches.into_iter().map(|reach| reach.place);
-        let places = places.filter(|place| seen.insert(place.clone())).collect();
-        return Verdict::refuted(shown, evidence, places);
+    let mut places: Vec<Place> = reaches.into_iter().map(|reach| reach.place).collect();
+    let mut notes = doctests.notes();
+    if !doctests.missing.is_empty() {
+        let missing = format!(
+            "{} of {} public function(s) that a library offers its callers have no doctest",
+            doctests.missing.len(),
+            doctests.offered
+        );
+        if missing_doctests_are_faults {
+            faults.push(missing);
+            places.extend(doctests.missing.iter().map(PublicFunction::place));
+        } else {
+            notes.insert(
+                0,
+                format!("{missing}, which does not refute the intent yet"),
+            );
+        }
     }
-    Verdict::unproven(
-        shown,
-        vec![
-            "unit tests and integration tests are both present, and no test under src was found \
-             to call the file system, the network, another process, the clock, sleep or \
-             randomness itself"
-                .to_string(),
-            "A check cannot tell whether each behavior is tested in the layer that suits it, \
-             or whether the code a test runs reaches outside."
-                .to_string(),
-        ],
-    )
+
+    let verdict = if faults.is_empty() {
+        let found = "unit tests and integration tests are both present, and no test under src was \
+                     found to call the file system, the network, another process, the clock, \
+                     sleep or randomness itself";
+        let limits = "A check cannot tell whether each behavior is tested in the layer that suits \
+                      it, or whether the code a test runs reaches outside.";
+        let evidence = [vec![found.to_string()], notes, vec![limits.to_string()]].concat();
+        Verdict::unproven(shown, evidence)
+    } else {
+        let mut seen = HashSet::new();
+        places.retain(|place| seen.insert(place.clone()));
+        Verdict::refuted(shown, [faults, notes].concat(), places)
+    };
+    match doctests.question() {
+        Some((text, places)) => verdict.with_question(text, places),
+        None => verdict,
+    }
 }
 
-fn documented_examples(workspace: &Workspace) -> Vec<String> {
-    workspace
-        .production()
-        .flat_map(|module| {
-            let items = module.facts.items.iter();
-            items
-                .filter(|item| item.doc.contains("```"))
-                .map(|item| module.label_of(item))
+impl<'w> Doctests<'w> {
+    fn of(workspace: &'w Workspace) -> Self {
+        let modules = &workspace.modules;
+        let packages: BTreeSet<&str> = modules
+            .iter()
+            .map(|module| module.package.as_str())
+            .collect();
+        let mut found = Self::default();
+        for package in &packages {
+            let manifest = workspace.manifests.of(package);
+            let root = folder::plain(manifest.library_path().unwrap_or("src/lib.rs"));
+            let mut files = workspace
+                .production()
+                .filter(|module| module.package == *package);
+            let Some(root) = files.clone().find(|module| module.path_in_package == root) else {
+                continue;
+            };
+            let has_a_program =
+                manifest.declares_a_program() || files.any(Module::is_part_of_a_program);
+            let is_beside_a_program =
+                has_a_program && !workspace.manifests.is_used_by_another(package, &packages);
+            for function in public_functions(modules, root) {
+                found.add(function, is_beside_a_program);
+            }
+        }
+        found
+    }
+
+    fn add(&mut self, function: PublicFunction<'w>, is_beside_a_program: bool) {
+        let doctest = function.item.doctest;
+        if doctest != Doctest::Unreadable {
+            if is_beside_a_program {
+                self.offered_to_a_program += 1;
+            } else {
+                self.offered += 1;
+            }
+        }
+        match doctest {
+            Doctest::Present => &mut self.present,
+            Doctest::Unreadable => &mut self.unreadable,
+            Doctest::Absent if is_beside_a_program => &mut self.of_a_program,
+            Doctest::Absent => &mut self.missing,
+        }
+        .push(function);
+    }
+
+    /// What there is to say about them that is no fault.
+    fn notes(&self) -> Vec<String> {
+        let mut notes = Vec::new();
+        if self.missing.is_empty() && self.offered > 0 {
+            notes.push(format!(
+                "each of the {} public function(s) that a library offers its callers has a doctest",
+                self.offered
+            ));
+        }
+        if !self.unreadable.is_empty() {
+            notes.push(format!(
+                "the documentation of {} public function(s) is not written in place, so a check \
+                 cannot tell whether they have a doctest",
+                self.unreadable.len()
+            ));
+        }
+        notes
+    }
+
+    /// What a person decides, with the places it is about.
+    fn question(&self) -> Option<(String, Vec<Place>)> {
+        let without = &self.of_a_program;
+        (!without.is_empty()).then(|| {
+            let text = format!(
+                "{} of {} public function(s) have no doctest in a library beside a program, which \
+                 no other package here depends on. A person decides whether that library is only \
+                 for its program, and so needs none.",
+                without.len(),
+                self.offered_to_a_program
+            );
+            (text, without.iter().map(PublicFunction::place).collect())
         })
-        .collect()
+    }
+}
+
+impl PublicFunction<'_> {
+    fn place(&self) -> Place {
+        self.module.at(self.item.line)
+    }
+}
+
+fn listed(functions: &[PublicFunction<'_>]) -> Vec<Value> {
+    let signal = |function: &PublicFunction<'_>| {
+        json!({
+            "where": function.place().label(),
+            "function": function.module.label_of(function.item),
+        })
+    };
+    functions.iter().map(signal).collect()
 }
 
 impl FastReach<'_> {
@@ -179,8 +315,9 @@ fn implementation_reaches<'w>(imports: &Imports<'w>, module: &'w Module) -> Hash
 mod tests {
     use serde_json::json;
 
-    use super::check;
-    use crate::testing::krate;
+    use super::{check, judge};
+    use crate::testing::{krate, read};
+    use crate::workspace::Workspace;
 
     fn reaches(source: &str) -> Vec<(String, bool)> {
         let workspace = krate(&[("src/lib.rs", source)]);
@@ -240,5 +377,180 @@ mod tests {
                 "no tests/*.rs for wiring and cross-module behaviour",
             ])
         );
+    }
+
+    const WITH: &str = "/// ```\n/// f();\n/// ```\n";
+    const TESTS: &str = "#[cfg(test)] mod tests {}\n";
+
+    /// A crate with both layers of tests, and this in its library.
+    fn library(source: &str) -> Workspace {
+        krate(&[
+            ("src/lib.rs", &format!("{TESTS}{source}")),
+            ("tests/a.rs", ""),
+        ])
+    }
+
+    /// The places in the lists of functions: without a doctest, the same beside a
+    /// program, and with one.
+    fn listed(workspace: &Workspace) -> [Vec<String>; 3] {
+        let verdict = check(workspace).into_json();
+        [
+            "public_functions_without_a_doctest",
+            "public_functions_without_a_doctest_beside_a_program",
+            "public_functions_with_a_doctest",
+        ]
+        .map(|name| {
+            let functions = verdict["signals"][name].as_array().unwrap().iter();
+            functions
+                .map(|function| function["where"].as_str().unwrap().to_string())
+                .collect()
+        })
+    }
+
+    #[test]
+    fn a_public_function_is_listed_by_whether_it_has_a_doctest() {
+        let workspace = library(&format!("pub fn a() {{}}\n{WITH}pub fn b() {{}}"));
+        assert_eq!(
+            listed(&workspace),
+            [vec!["src/lib.rs:2"], vec![], vec!["src/lib.rs:6"]]
+        );
+        let verdict = check(&workspace).into_json();
+        assert_eq!(
+            verdict["signals"]["public_functions_without_a_doctest"],
+            json!([{"where": "src/lib.rs:2", "function": "src/lib.rs::a"}])
+        );
+    }
+
+    #[test]
+    fn while_the_toggle_is_off_a_missing_doctest_refutes_nothing() {
+        let workspace = library(&format!("pub fn a() {{}}\n{WITH}pub fn b() {{}}"));
+        let verdict = judge(&workspace, false).into_json();
+        assert_eq!(verdict["followed"], json!(null));
+        assert_eq!(verdict["locations"], json!([]));
+        assert_eq!(
+            verdict["evidence"][1],
+            json!(
+                "1 of 2 public function(s) that a library offers its callers have no doctest, \
+                 which does not refute the intent yet"
+            )
+        );
+    }
+
+    #[test]
+    fn while_the_toggle_is_off_another_fault_has_no_place_of_a_function() {
+        let workspace = krate(&[("src/lib.rs", "pub fn a() {}")]);
+        let verdict = judge(&workspace, false).into_json();
+        assert_eq!(verdict["followed"], json!(false));
+        assert_eq!(verdict["locations"], json!([]));
+        assert_eq!(verdict["evidence"].as_array().unwrap().len(), 3);
+    }
+
+    #[test]
+    fn once_the_toggle_is_on_a_missing_doctest_is_a_fault() {
+        let verdict = judge(&library("pub fn a() {}"), true).into_json();
+        assert_eq!(verdict["followed"], json!(false));
+        assert_eq!(
+            verdict["evidence"],
+            json!(["1 of 1 public function(s) that a library offers its callers have no doctest"])
+        );
+        assert_eq!(
+            verdict["locations"],
+            json!([{"path": "src/lib.rs", "line": 2}])
+        );
+    }
+
+    #[test]
+    fn once_the_toggle_is_on_a_library_with_every_doctest_has_no_fault() {
+        let verdict = judge(&library(&format!("{WITH}pub fn a() {{}}")), true).into_json();
+        assert_eq!(verdict["followed"], json!(null));
+        assert_eq!(
+            verdict["evidence"][1],
+            json!(
+                "each of the 1 public function(s) that a library offers its callers has a doctest"
+            )
+        );
+    }
+
+    #[test]
+    fn documentation_from_elsewhere_is_no_fault() {
+        let workspace = library("#[doc = include_str!(\"a.md\")] pub fn a() {}");
+        let verdict = judge(&workspace, true).into_json();
+        assert_eq!(verdict["followed"], json!(null));
+        assert_eq!(
+            verdict["signals"]["public_functions_with_documentation_from_elsewhere"],
+            json!([{"where": "src/lib.rs:2", "function": "src/lib.rs::a"}])
+        );
+        assert_eq!(
+            verdict["evidence"][1],
+            json!(
+                "the documentation of 1 public function(s) is not written in place, so a check \
+                 cannot tell whether they have a doctest"
+            )
+        );
+    }
+
+    /// A package with a library and a program, and another package.
+    fn with_a_program(other: &str) -> Workspace {
+        read(&[
+            ("a/Cargo.toml", "[package]\nname = \"a\""),
+            ("a/src/lib.rs", &format!("{TESTS}pub fn f() {{}}")),
+            ("a/src/main.rs", "pub fn g() {}"),
+            ("a/tests/a.rs", ""),
+            (
+                "b/Cargo.toml",
+                &format!("[package]\nname = \"b\"\n[dependencies]\n{other}"),
+            ),
+            ("b/src/main.rs", ""),
+        ])
+        .unwrap()
+    }
+
+    #[test]
+    fn a_library_only_its_own_program_can_use_is_for_a_person_to_judge() {
+        let workspace = with_a_program("");
+        assert_eq!(listed(&workspace), [vec![], vec!["a/src/lib.rs:2"], vec![]]);
+        let verdict = judge(&workspace, true).into_json();
+        assert_eq!(verdict["followed"], json!(null));
+        assert_eq!(
+            verdict["to_judge"][0]["locations"],
+            json!([{"path": "a/src/lib.rs", "line": 2}])
+        );
+        assert_eq!(verdict["evidence"][2], verdict["to_judge"][0]["text"]);
+    }
+
+    #[test]
+    fn a_library_that_another_package_depends_on_offers_its_functions() {
+        let workspace = with_a_program("a = { path = \"../a\" }");
+        assert_eq!(listed(&workspace), [vec!["a/src/lib.rs:2"], vec![], vec![]]);
+        assert_eq!(
+            judge(&workspace, true).into_json()["followed"],
+            json!(false)
+        );
+    }
+
+    #[test]
+    fn a_package_with_only_a_program_offers_nothing() {
+        let workspace = krate(&[
+            ("src/main.rs", "pub mod a; pub fn f() {}"),
+            ("src/a.rs", "pub fn g() {}"),
+        ]);
+        assert_eq!(listed(&workspace), [vec![""; 0], vec![], vec![]]);
+        let evidence = check(&workspace).into_json()["evidence"].to_string();
+        assert!(!evidence.contains("doctest"), "{evidence}");
+    }
+
+    #[test]
+    fn a_library_can_start_in_a_file_that_its_manifest_names() {
+        let workspace = read(&[
+            (
+                "Cargo.toml",
+                "[package]\nname = \"a\"\n[lib]\npath = \"./src/api.rs\"",
+            ),
+            ("src/api.rs", "pub mod inner;"),
+            ("src/inner.rs", "pub fn f() {}"),
+            ("src/lib.rs", "pub fn g() {}"),
+        ])
+        .unwrap();
+        assert_eq!(listed(&workspace), [vec!["src/inner.rs:1"], vec![], vec![]]);
     }
 }

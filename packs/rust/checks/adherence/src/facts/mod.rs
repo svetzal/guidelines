@@ -6,11 +6,13 @@
 
 mod asserted;
 mod collector;
+mod docs;
 mod modules;
 mod scope;
 
 pub use asserted::AssertedError;
 pub use collector::file_facts;
+pub use docs::Doctest;
 pub use modules::{resolve, Files, Modules};
 
 /// Everything one source file contributes.
@@ -26,6 +28,8 @@ pub struct FileFacts {
     pub crate_doc: String,
     /// The `#![..]` attributes at the top of the file, without the documentation.
     pub crate_attrs: Vec<String>,
+    /// Does the file hide its module with `#![doc(hidden)]`?
+    pub hidden: bool,
     /// What the file imports.
     pub uses: Vec<Use>,
     /// What the file defines.
@@ -54,10 +58,27 @@ pub struct Item {
     pub visibility: Visibility,
     /// Its documentation, one line for each `///`.
     pub doc: String,
+    /// Does that have an example that rustdoc compiles?
+    pub doctest: Doctest,
+    /// Does it have `#[doc(hidden)]`?
+    pub hidden: bool,
+    /// Where it is in its file.
+    pub home: Home,
     /// Its other attributes, as token text.
     pub attrs: Vec<String>,
     /// Is it compiled only for tests?
     pub in_test_scope: bool,
+}
+
+/// What a definition is directly inside of.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Home {
+    /// The file.
+    File,
+    /// The inline module, trait or `impl` at this place in [`FileFacts::items`].
+    Item(usize),
+    /// A block of code. Nothing outside that block can name the definition.
+    Block,
 }
 
 /// What an item is.
@@ -159,6 +180,14 @@ pub struct Use {
     pub path: String,
     /// The name the path has in this file.
     pub name: String,
+    /// Does it start with `::`, so that it names another crate?
+    pub from_outside: bool,
+    /// Who can use that name.
+    pub visibility: Visibility,
+    /// Does it have `#[doc(hidden)]`?
+    pub hidden: bool,
+    /// Where it is in its file.
+    pub home: Home,
     /// Is it compiled only for tests?
     pub in_test_scope: bool,
 }

@@ -1,0 +1,144 @@
+{
+  "check_config": {},
+  "validators": {
+    "use-purpose-specific-test-layers": {
+      "documented": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          "unit tests and integration tests are both present, and no test under src was found to call the file system, the network, another process, the clock, sleep or randomness itself",
+          "each of the 4 public function(s) that a library offers its callers has a doctest",
+          "A check cannot tell whether each behavior is tested in the layer that suits it, or whether the code a test runs reaches outside."
+        ],
+        "locations": [],
+        "signals": {
+          "fast_layer_reaches": [],
+          "inline_unit_modules": [
+            "src/lib.rs"
+          ],
+          "integration_test_files": [
+            "tests/prices.rs"
+          ],
+          "public_functions_with_a_doctest": [
+            {
+              "function": "src/lib.rs::price",
+              "where": "src/lib.rs:14"
+            },
+            {
+              "function": "src/weight.rs::grams",
+              "where": "src/weight.rs:18"
+            },
+            {
+              "function": "src/weight.rs::in_grams",
+              "where": "src/weight.rs:27"
+            },
+            {
+              "function": "src/weight.rs::heavier",
+              "where": "src/weight.rs:39"
+            }
+          ],
+          "public_functions_with_documentation_from_elsewhere": [],
+          "public_functions_without_a_doctest": [],
+          "public_functions_without_a_doctest_beside_a_program": []
+        }
+      },
+      "missing": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          "unit tests and integration tests are both present, and no test under src was found to call the file system, the network, another process, the clock, sleep or randomness itself",
+          "3 of 4 public function(s) that a library offers its callers have no doctest, which does not refute the intent yet",
+          "the documentation of 1 public function(s) is not written in place, so a check cannot tell whether they have a doctest",
+          "A check cannot tell whether each behavior is tested in the layer that suits it, or whether the code a test runs reaches outside."
+        ],
+        "locations": [],
+        "signals": {
+          "fast_layer_reaches": [],
+          "inline_unit_modules": [
+            "src/lib.rs"
+          ],
+          "integration_test_files": [
+            "tests/labels.rs"
+          ],
+          "public_functions_with_a_doctest": [
+            {
+              "function": "src/lib.rs::price",
+              "where": "src/lib.rs:14"
+            }
+          ],
+          "public_functions_with_documentation_from_elsewhere": [
+            {
+              "function": "src/labels.rs::stamp",
+              "where": "src/labels.rs:23"
+            }
+          ],
+          "public_functions_without_a_doctest": [
+            {
+              "function": "src/labels.rs::label",
+              "where": "src/labels.rs:8"
+            },
+            {
+              "function": "src/labels.rs::crate_label",
+              "where": "src/labels.rs:17"
+            },
+            {
+              "function": "src/rules.rs::is_heavy",
+              "where": "src/rules.rs:7"
+            }
+          ],
+          "public_functions_without_a_doctest_beside_a_program": []
+        }
+      },
+      "beside-a-program": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          "unit tests and integration tests are both present, and no test under src was found to call the file system, the network, another process, the clock, sleep or randomness itself",
+          "1 of 1 public function(s) that a library offers its callers have no doctest, which does not refute the intent yet",
+          "A check cannot tell whether each behavior is tested in the layer that suits it, or whether the code a test runs reaches outside.",
+          "1 of 2 public function(s) have no doctest in a library beside a program, which no other package here depends on. A person decides whether that library is only for its program, and so needs none."
+        ],
+        "locations": [],
+        "to_judge": [
+          {
+            "locations": [
+              {
+                "line": 4,
+                "path": "parcels/src/lib.rs"
+              }
+            ],
+            "text": "1 of 2 public function(s) have no doctest in a library beside a program, which no other package here depends on. A person decides whether that library is only for its program, and so needs none."
+          }
+        ],
+        "signals": {
+          "fast_layer_reaches": [],
+          "inline_unit_modules": [
+            "parcels/src/lib.rs"
+          ],
+          "integration_test_files": [
+            "parcels/tests/prices.rs"
+          ],
+          "public_functions_with_a_doctest": [
+            {
+              "function": "parcels/src/lib.rs::price_of",
+              "where": "parcels/src/lib.rs:17"
+            }
+          ],
+          "public_functions_with_documentation_from_elsewhere": [],
+          "public_functions_without_a_doctest": [
+            {
+              "function": "scales/src/lib.rs::rounded",
+              "where": "scales/src/lib.rs:4"
+            }
+          ],
+          "public_functions_without_a_doctest_beside_a_program": [
+            {
+              "function": "parcels/src/lib.rs::price",
+              "where": "parcels/src/lib.rs:4"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

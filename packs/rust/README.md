@@ -26,6 +26,7 @@ packs/rust/
     src/functions.rs, src/assertions.rs  what test code does, and which tests can fail
     src/imports.rs, src/reach.rs         full paths of names, and what they reach
                                          outside the process
+    src/public_api.rs    which functions of a library a caller can reach
     src/reasons.rs, src/prints.rs        what messages say: stated reasons, diagnostic
                                          prints, and named fields
     src/checks/          the checks, one file for each intent
@@ -125,7 +126,60 @@ they report nothing.
   nothing says whether `files.write(..)` is a disk or a fake. A test with
   `#[ignore]` is not in the fast layer. In `signals`, `implementation_does_too`
   says whether the production code of the same file reaches the same thing, as it
-  does when a gateway has its own tests.
+  does when a gateway has its own tests. It also looks for public functions without a
+  doctest, as the next part says.
+
+### Public functions without a doctest
+
+`use-purpose-specific-test-layers` lists each public function and method of a library, and
+whether its documentation has a doctest. A missing doctest does not refute the intent yet.
+The constant `MISSING_DOCTESTS_ARE_FAULTS` in `src/checks/test_layers.rs` decides that. It
+is off until the projects that adopted the intent pass. Until then the evidence says how
+many functions have none, and the signals list them.
+
+**Which functions count.** A library starts in `src/lib.rs`, or in the `path` of `[lib]`.
+What only a program loads is not in it. A plain `pub fn` counts when a caller outside the
+crate can reach it:
+
+- A free function is in a chain of `pub mod` from the crate root, or a `pub use` that can
+  be reached itself exports it. That can be by name, under another name, with `*`, in a
+  group, through a module that is exported, or through several private modules.
+- The type of a method can be reached in the same way. The `impl` can be in any module of
+  the library.
+- Functions of a trait or of an `impl` of a trait do not count. Neither does test code, nor
+  what is `#[doc(hidden)]`: the function, its `impl`, its type, a module around it, or the
+  `pub use` that exports it.
+
+**What a doctest is.** It is a fenced block in the documentation of the function itself,
+with no tag, or with only these: `rust`, `no_run`, `should_panic`, `edition2021` and the
+like, `standalone_crate`, `test_harness`, and `ignore-` with a target. A block with
+`ignore`, `text`, `compile_fail` or another language is none.
+
+**What a person decides.** A package can have a library and a program. When no other
+package in the project depends on it, its library may be there only for its own program,
+and then its functions need no doctest. Those without one are in
+`signals.public_functions_without_a_doctest_beside_a_program` and in `to_judge`, and are
+never faults.
+
+**What the check does not see.** None of these is called a fault:
+
+- Documentation that is not written in place, such as `#[doc = include_str!(..)]`, or that
+  is in a `cfg_attr`. Such a function is in
+  `signals.public_functions_with_documentation_from_elsewhere`, unless the rest of its
+  documentation has a doctest.
+- Functions, modules and exports that a macro makes, and functions in an `extern` block.
+- Methods of a union or of a `dyn` type, and methods of a type that a caller can reach only
+  through a type alias, or only as a value that a function returns.
+- An `impl` inside the body of a function or a constant.
+- What a library exports from another crate. That crate has to show how to use it.
+- A library that starts outside the `src` folder of its crate, and paths in a `use` that
+  only the 2015 edition reads from the crate root.
+- Code for one platform or one feature is counted with the rest, because no build is
+  chosen.
+
+The check is stricter than rustdoc in three places. Rustdoc also compiles a block that is
+only indented, a block that starts on the line of a list or quote mark, and a block with an
+unknown tag next to `rust`. The check does not count them, so write a plain fenced block.
 
 ### Building the program
 
@@ -232,6 +286,11 @@ context-mixer benchmark exercise. The others each pin one behaviour of the check
   in `pass/`. In `fail/`, the ways it can accept any.
 - `fast-layer/`: in `pass/`, tests whose names and types sound like
   the outside world and reach none of it. In `fail/`, tests that do.
+- `public-doctests/`: in `documented/`, a library with a doctest on each function that a
+  caller can reach. In `missing/`, examples that rustdoc does not compile, a method with
+  none, and documentation from another file. In `beside-a-program/`, libraries with a
+  program: one that another package depends on, and one that only a person can judge. While
+  a missing doctest does not refute the intent, each of the three has `null`.
 - `stated-reasons/`: in `pass/`, every `expect` and `unreachable!`
   says why the code cannot fail. In `fail/`, the messages name the failure, are
   empty, or are held somewhere else. What Clippy refuses is there too, and is not

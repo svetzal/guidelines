@@ -1,0 +1,3 @@
+[workspace]
+members = ["counter", "parcels", "scales"]
+resolver = "2"

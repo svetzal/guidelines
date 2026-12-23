@@ -13,7 +13,8 @@
           "1 call(s) in the tests under src reach other processes",
           "1 call(s) in the tests under src reach sleep",
           "1 call(s) in the tests under src reach the clock",
-          "3 call(s) in the tests under src reach the file system"
+          "3 call(s) in the tests under src reach the file system",
+          "1 of 1 public function(s) that a library offers its callers have no doctest, which does not refute the intent yet"
         ],
         "locations": [
           {

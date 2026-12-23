@@ -63,8 +63,8 @@ pub struct Verdict {
     signals: Value,
     evidence: Vec<String>,
     locations: Vec<Place>,
-    /// What only a person can settle, and the places it is about.
-    to_judge: Option<(String, Vec<Place>)>,
+    /// Each thing that only a person can settle, and the places it is about.
+    to_judge: Vec<(String, Vec<Place>)>,
 }
 
 /// So many places are written out in the evidence. The signals have them all.
@@ -83,7 +83,7 @@ impl Verdict {
             signals,
             evidence,
             locations,
-            to_judge: None,
+            to_judge: Vec::new(),
         }
     }
 
@@ -100,7 +100,7 @@ impl Verdict {
             signals,
             evidence,
             locations: Vec::new(),
-            to_judge: None,
+            to_judge: Vec::new(),
         }
     }
 
@@ -111,8 +111,20 @@ impl Verdict {
             signals,
             evidence: vec![reason.to_string()],
             locations,
-            to_judge: None,
+            to_judge: Vec::new(),
         }
+    }
+
+    /// The same answer, with something that only a person can settle.
+    ///
+    /// The evidence says the same in words. The protocol has a list of such places only
+    /// for an answer that is not settled, so any other answer has the evidence alone.
+    pub fn with_question(mut self, text: String, places: Vec<Place>) -> Self {
+        self.evidence.push(text.clone());
+        if self.answer == Answer::Unproven {
+            self.to_judge.push((text, places));
+        }
+        self
     }
 
     /// The same answer, with the files that the check could not read.
@@ -146,7 +158,7 @@ impl Verdict {
             self.answer = Answer::Unproven;
             self.locations.clear();
             let places = unread.iter().map(|(place, _)| place.clone()).collect();
-            self.to_judge = Some((what, places));
+            self.to_judge.push((what, places));
         }
         self
     }
@@ -167,8 +179,12 @@ impl Verdict {
             "evidence": self.evidence,
             "locations": places(&self.locations),
         });
-        if let Some((text, about)) = &self.to_judge {
-            document["to_judge"] = json!([{"text": text, "locations": places(about)}]);
+        if !self.to_judge.is_empty() {
+            document["to_judge"] = self
+                .to_judge
+                .iter()
+                .map(|(text, about)| json!({"text": text, "locations": places(about)}))
+                .collect();
         }
         document
     }
@@ -231,6 +247,28 @@ mod tests {
             refuted["signals"]["files_that_cannot_be_parsed"],
             json!([{"where": "src/a.rs:2", "error": "expected `(`"}])
         );
+    }
+
+    #[test]
+    fn a_question_is_listed_only_when_the_answer_is_not_settled() {
+        let asked = |verdict: Verdict| {
+            let places = vec![Place::new("src/lib.rs", 3)];
+            verdict
+                .with_question("is it so?".to_string(), places)
+                .with_unread_files(&[(Place::new("src/a.rs", 2), "expected `(`")])
+                .into_json()
+        };
+        let open = asked(Verdict::unproven(json!({}), Vec::new()));
+        assert_eq!(open["evidence"][0], json!("is it so?"));
+        assert_eq!(
+            open["to_judge"][0],
+            json!({"text": "is it so?", "locations": [{"path": "src/lib.rs", "line": 3}]})
+        );
+        assert_eq!(open["to_judge"].as_array().unwrap().len(), 2);
+
+        let refuted = asked(Verdict::refuted(json!({}), Vec::new(), Vec::new()));
+        assert_eq!(refuted["evidence"][0], json!("is it so?"));
+        assert_eq!(refuted.get("to_judge"), None);
     }
 
     #[test]

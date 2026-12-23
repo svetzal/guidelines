@@ -6,15 +6,17 @@ use syn::spanned::Spanned;
 use syn::visit::Visit;
 
 use super::asserted::{asserted_errors, Arguments};
+use super::docs::{doctest, is_hidden};
 use super::modules::Modules;
 use super::scope::is_test_gated;
-use super::{Body, Call, FileFacts, Item, Kind, MacroCall, Use, Visibility};
+use super::{Body, Call, FileFacts, Home, Item, Kind, MacroCall, Use, Visibility};
 
 /// The facts of one parsed file.
 pub fn file_facts(path: &str, file: &syn::File, modules: &Modules) -> FileFacts {
     let mut collector = Collector::new(path, modules);
     collector.facts.crate_doc = doc_string(&file.attrs);
     collector.facts.crate_attrs = attribute_strings(&file.attrs);
+    collector.facts.hidden = is_hidden(&file.attrs);
     collector.visit_file(file);
     collector.facts
 }
@@ -24,6 +26,7 @@ struct Collector<'m> {
     facts: FileFacts,
     modules: &'m Modules,
     scope: Vec<String>,
+    home: Home,
     in_test_scope: bool,
 }
 
@@ -38,6 +41,7 @@ impl<'m> Collector<'m> {
             },
             modules,
             scope: Vec::new(),
+            home: Home::File,
             in_test_scope,
         }
     }
@@ -55,17 +59,24 @@ impl<'m> Collector<'m> {
         self.in_test_scope = enclosing;
     }
 
-    /// Visit what is inside an item, with the name of the item in its path.
-    fn inside(&mut self, name: String, visit: impl FnOnce(&mut Self)) {
+    /// Visit what is inside a recorded item, with the name of the item in its path.
+    fn inside(&mut self, item: usize, name: String, visit: impl FnOnce(&mut Self)) {
         self.scope.push(name);
-        visit(self);
+        self.at_home(Home::Item(item), visit);
         self.scope.pop();
+    }
+
+    fn at_home(&mut self, home: Home, visit: impl FnOnce(&mut Self)) {
+        let enclosing = std::mem::replace(&mut self.home, home);
+        visit(self);
+        self.home = enclosing;
     }
 
     fn current_item(&self) -> String {
         self.scope.join("::")
     }
 
+    /// Record an item, and give its place among the items.
     fn record(
         &mut self,
         kind: Kind,
@@ -73,7 +84,7 @@ impl<'m> Collector<'m> {
         at: Span,
         visibility: Visibility,
         attrs: &[syn::Attribute],
-    ) {
+    ) -> usize {
         self.facts.items.push(Item {
             kind,
             name: name.to_string(),
@@ -81,9 +92,13 @@ impl<'m> Collector<'m> {
             line: line_of(at),
             visibility,
             doc: doc_string(attrs),
+            doctest: doctest(attrs),
+            hidden: is_hidden(attrs),
+            home: self.home,
             attrs: attribute_strings(attrs),
             in_test_scope: self.in_test_scope,
         });
+        self.facts.items.len() - 1
     }
 
     /// Record a function that has a body, and visit what is inside it.
@@ -105,8 +120,8 @@ impl<'m> Collector<'m> {
         };
         let name = signature.ident.to_string();
         let at = signature.ident.span();
-        self.record(kind, &name, at, visibility_of(visibility), attrs);
-        self.inside(name, |this| {
+        let item = self.record(kind, &name, at, visibility_of(visibility), attrs);
+        self.inside(item, name, |this| {
             this.read_assertions(block);
             visit(this);
         });
@@ -280,8 +295,8 @@ impl<'ast> Visit<'ast> for Collector<'_> {
         let kind = Kind::Module {
             file: self.modules.loaded_by.get(&declaration).cloned(),
         };
-        self.record(kind, &name, at, visibility_of(&node.vis), &node.attrs);
-        self.inside(name, |this| syn::visit::visit_item_mod(this, node));
+        let item = self.record(kind, &name, at, visibility_of(&node.vis), &node.attrs);
+        self.inside(item, name, |this| syn::visit::visit_item_mod(this, node));
     }
 
     fn visit_item_fn(&mut self, node: &'ast syn::ItemFn) {
@@ -302,8 +317,10 @@ impl<'ast> Visit<'ast> for Collector<'_> {
             returns: returned_type(&node.sig.output),
         };
         let at = node.sig.ident.span();
-        self.record(kind, &name, at, Visibility::Inherited, &node.attrs);
-        self.inside(name, |this| syn::visit::visit_trait_item_fn(this, node));
+        let item = self.record(kind, &name, at, Visibility::Inherited, &node.attrs);
+        self.inside(item, name, |this| {
+            syn::visit::visit_trait_item_fn(this, node)
+        });
     }
 
     fn visit_item_struct(&mut self, node: &'ast syn::ItemStruct) {
@@ -335,14 +352,14 @@ impl<'ast> Visit<'ast> for Collector<'_> {
     fn visit_item_trait(&mut self, node: &'ast syn::ItemTrait) {
         let name = node.ident.to_string();
         let visibility = visibility_of(&node.vis);
-        self.record(
+        let item = self.record(
             Kind::Trait,
             &name,
             node.ident.span(),
             visibility,
             &node.attrs,
         );
-        self.inside(name, |this| syn::visit::visit_item_trait(this, node));
+        self.inside(item, name, |this| syn::visit::visit_item_trait(this, node));
     }
 
     fn visit_item_impl(&mut self, node: &'ast syn::ItemImpl) {
@@ -360,22 +377,31 @@ impl<'ast> Visit<'ast> for Collector<'_> {
             target,
         };
         let at = node.impl_token.span;
-        self.record(kind, &header, at, Visibility::Inherited, &node.attrs);
-        self.inside(header, |this| syn::visit::visit_item_impl(this, node));
+        let item = self.record(kind, &header, at, Visibility::Inherited, &node.attrs);
+        self.inside(item, header, |this| syn::visit::visit_item_impl(this, node));
     }
 
     fn visit_item_use(&mut self, node: &'ast syn::ItemUse) {
         let mut paths = Vec::new();
         imported_paths(&node.tree, &[], &mut paths);
         let in_test_scope = self.in_test_scope;
+        let home = self.home;
         self.facts
             .uses
             .extend(paths.into_iter().map(|(path, name)| Use {
                 path,
                 name,
+                from_outside: node.leading_colon.is_some(),
+                visibility: visibility_of(&node.vis),
+                hidden: is_hidden(&node.attrs),
+                home,
                 in_test_scope,
             }));
         syn::visit::visit_item_use(self, node);
+    }
+
+    fn visit_block(&mut self, node: &'ast syn::Block) {
+        self.at_home(Home::Block, |this| syn::visit::visit_block(this, node));
     }
 
     fn visit_expr_method_call(&mut self, node: &'ast syn::ExprMethodCall) {
@@ -448,7 +474,7 @@ fn join(scope: &[String], name: &str) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::super::{FileFacts, Item, Kind};
+    use super::super::{FileFacts, Home, Item, Kind, Visibility};
     use super::{file_facts, Modules};
 
     fn facts(source: &str) -> FileFacts {
@@ -502,6 +528,53 @@ mod tests {
         let facts = facts("use std::{fs::{self, File as Handle}, io::*};");
         let names: Vec<&str> = facts.uses.iter().map(|import| &*import.name).collect();
         assert_eq!(names, ["fs", "Handle", "*"]);
+    }
+
+    #[test]
+    fn an_import_says_who_can_use_its_name() {
+        let facts = facts("pub use a::{B, C}; pub(crate) use ::d; #[doc(hidden)] use e;");
+        let shown: Vec<_> = facts
+            .uses
+            .iter()
+            .map(|import| (import.visibility, import.from_outside, import.hidden))
+            .collect();
+        assert_eq!(
+            shown,
+            [
+                (Visibility::Public, false, false),
+                (Visibility::Public, false, false),
+                (Visibility::Restricted, true, false),
+                (Visibility::Inherited, false, true),
+            ]
+        );
+    }
+
+    #[test]
+    fn a_definition_knows_what_it_is_directly_inside_of() {
+        let facts = facts(
+            "mod a { use b::c; struct D; impl D { fn e() { use b::f; fn g() {} } } }
+             const _: () = { struct H; };
+             struct I;",
+        );
+        let items: Vec<(&str, Home)> = facts
+            .items
+            .iter()
+            .map(|item| (&*item.name, item.home))
+            .collect();
+        assert_eq!(
+            items,
+            [
+                ("a", Home::File),
+                ("D", Home::Item(0)),
+                ("impl D", Home::Item(0)),
+                ("e", Home::Item(2)),
+                ("g", Home::Block),
+                ("H", Home::Block),
+                ("I", Home::File),
+            ]
+        );
+        let uses: Vec<Home> = facts.uses.iter().map(|import| import.home).collect();
+        assert_eq!(uses, [Home::Item(0), Home::Block]);
     }
 
     #[test]

@@ -8,6 +8,9 @@ use toml::{Table, Value};
 use crate::folder;
 use crate::refusal::Refusal;
 
+/// The tables that a dependency can be in.
+const DEPENDENCIES: [&str; 3] = ["dependencies", "dev-dependencies", "build-dependencies"];
+
 static NO_TABLE: LazyLock<Table> = LazyLock::new(Table::new);
 
 /// The `Cargo.toml` of each folder that has one. A folder without one, or with one
@@ -33,6 +36,40 @@ impl Manifests {
             folder,
             table: self.0.get(folder).unwrap_or(&NO_TABLE),
         }
+    }
+
+    /// Does another of these packages depend on this one, for its code, its tests or its
+    /// build?
+    pub fn is_used_by_another(&self, package: &str, packages: &BTreeSet<&str>) -> bool {
+        let Ok(Some(name)) = self.of(package).package_name() else {
+            return false;
+        };
+        packages
+            .iter()
+            .filter(|other| **other != package)
+            .any(|other| self.needs(other, name))
+    }
+
+    fn needs(&self, package: &str, name: &str) -> bool {
+        self.of(package)
+            .every_dependency()
+            .any(|(alias, detail)| self.dependency_name(package, alias, detail) == name)
+    }
+
+    /// The name of the package behind a dependency. An inherited one can have its real
+    /// name in the workspace.
+    fn dependency_name<'n>(&'n self, package: &str, alias: &'n str, detail: &'n Value) -> &'n str {
+        let real_name = |detail: &'n Value| detail.get("package").and_then(Value::as_str);
+        let inherited = || {
+            detail.get("workspace")?;
+            folder::with_parents(package).find_map(|holder| {
+                let shared = self.0.get(holder)?.get("workspace")?.get("dependencies")?;
+                shared.get(alias)
+            })
+        };
+        real_name(detail)
+            .or_else(|| inherited().and_then(real_name))
+            .unwrap_or(alias)
     }
 
     /// Does this crate, which the workspace does not list, state its lints?
@@ -77,6 +114,24 @@ impl<'m> Manifest<'m> {
         self.table
             .get("bin")
             .is_some_and(|programs| programs.as_array().is_none_or(|list| !list.is_empty()))
+    }
+
+    /// The file that its `[lib]` says the library starts in.
+    pub fn library_path(&self) -> Option<&'m str> {
+        self.table.get("lib")?.get("path")?.as_str()
+    }
+
+    /// Every dependency by the name it has here, with those for tests, for a build script
+    /// and for one platform.
+    fn every_dependency(&self) -> impl Iterator<Item = (&'m str, &'m Value)> {
+        let platforms = self.table.get("target").and_then(Value::as_table);
+        let platforms = platforms.into_iter().flat_map(Table::values);
+        std::iter::once(self.table)
+            .chain(platforms.filter_map(Value::as_table))
+            .flat_map(|holder| DEPENDENCIES.iter().filter_map(|key| holder.get(*key)))
+            .filter_map(Value::as_table)
+            .flat_map(Table::iter)
+            .map(|(name, detail)| (name.as_str(), detail))
     }
 
     /// The names of the packages it depends on, whatever it calls them.
@@ -202,6 +257,8 @@ pub fn packages_of_programs(
 
 #[cfg(test)]
 mod tests {
+    use std::collections::BTreeSet;
+
     use super::{packages_of_programs, Manifests};
     use crate::refusal::Refusal;
 
@@ -240,6 +297,46 @@ mod tests {
         ];
         let found = packages_of_programs(&manifests, &packages).unwrap();
         assert_eq!(Vec::from_iter(found), ["app", "core", "deep", "tool"]);
+    }
+
+    #[test]
+    fn a_package_is_used_by_another_in_any_kind_of_dependency() {
+        let is_used = |dependency: &str| {
+            let user = format!("[package]\nname = \"user\"\n{dependency}");
+            let manifests = manifests(&[
+                (
+                    ".",
+                    "[workspace.dependencies]\nshared = { package = \"core-lib\", path = \"core\" }",
+                ),
+                ("core", "[package]\nname = \"core-lib\""),
+                ("user", &user),
+            ]);
+            manifests.is_used_by_another("core", &BTreeSet::from(["core", "user"]))
+        };
+        for dependency in [
+            "[dependencies]\ncore-lib = \"1\"",
+            "[dependencies]\nc = { package = \"core-lib\" }",
+            "[dependencies]\nshared.workspace = true",
+            "[dev-dependencies]\ncore-lib = \"1\"",
+            "[build-dependencies]\ncore-lib = \"1\"",
+            "[target.'cfg(unix)'.dependencies]\ncore-lib = \"1\"",
+        ] {
+            assert!(is_used(dependency), "{dependency}");
+        }
+        for dependency in [
+            "",
+            "[dependencies]\nother = \"1\"",
+            "[dependencies]\nshared = \"1\"",
+        ] {
+            assert!(!is_used(dependency), "{dependency}");
+        }
+    }
+
+    #[test]
+    fn a_package_that_names_itself_is_not_used_by_another() {
+        let text = "[package]\nname = \"core\"\n[dev-dependencies]\ncore = { path = \".\" }";
+        let manifests = manifests(&[("core", text)]);
+        assert!(!manifests.is_used_by_another("core", &BTreeSet::from(["core"])));
     }
 
     #[test]

@@ -23,6 +23,7 @@ pub mod manifest;
 pub mod module;
 pub mod prints;
 pub mod protocol;
+pub mod public_api;
 pub mod reach;
 pub mod reasons;
 pub mod refusal;

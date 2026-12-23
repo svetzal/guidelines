@@ -153,13 +153,11 @@ fn programs(workspace: &Workspace) -> Result<BTreeSet<String>, Refusal> {
     let mut builds = BTreeMap::new();
     for module in workspace.production() {
         let package = module.package.as_str();
-        let is_root = module.path_in_package == "src/main.rs"
-            || module.path_in_package.starts_with("src/bin/");
         let known = builds.entry(package).or_insert_with(|| {
             order.push(package);
             false
         });
-        *known |= is_root;
+        *known |= module.is_part_of_a_program();
     }
     let packages: Vec<(&str, bool)> = order
         .into_iter()

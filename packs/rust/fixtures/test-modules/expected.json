@@ -59,7 +59,8 @@
         "applicable": true,
         "followed": false,
         "evidence": [
-          "1 call(s) in the tests under src reach the file system"
+          "1 call(s) in the tests under src reach the file system",
+          "1 of 1 public function(s) that a library offers its callers have no doctest, which does not refute the intent yet"
         ],
         "locations": [
           {
@@ -72,7 +73,8 @@
         "applicable": true,
         "followed": false,
         "evidence": [
-          "no tests/*.rs for wiring and cross-module behaviour"
+          "no tests/*.rs for wiring and cross-module behaviour",
+          "4 of 4 public function(s) that a library offers its callers have no doctest, which does not refute the intent yet"
         ]
       }
     },

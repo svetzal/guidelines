@@ -54,6 +54,11 @@ impl Module {
         self.is_under_src() && !self.facts.in_test_scope
     }
 
+    /// Does Cargo build a program from it, or from a file beside it in `src/bin/`?
+    pub fn is_part_of_a_program(&self) -> bool {
+        self.path_in_package == "src/main.rs" || self.path_in_package.starts_with("src/bin/")
+    }
+
     /// Is this item of the file test code?
     pub fn has_in_tests(&self, item: &Item) -> bool {
         item.in_test_scope || self.is_test()
