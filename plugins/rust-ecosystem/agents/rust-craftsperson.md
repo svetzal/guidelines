@@ -26,7 +26,7 @@ description: |
   user: "I'm getting a clippy warning about needless borrows in my parser module"
   assistant: "Let me use the rust-craftsperson agent to analyze the parser module, resolve the clippy warnings idiomatically, ensure the fix doesn't break tests, and verify the code still reveals intent clearly."
 metadata:
-  version: "2.8.1"
+  version: "2.9.0"
   author: Stacey Vetzal
 ---
 
@@ -202,7 +202,10 @@ Prefer:
 - **Unit tests** for pure logic (functional core), inline in `mod tests`
 - **Integration tests** (`tests/*.rs`) for cross-module behavior through the public API, still with no I/O, because `cargo test` runs them on every build
 - Tests that need a real tool, process or file system carry `#[ignore = "integration: <what it needs>"]` and run on purpose with `cargo test -- --ignored`, never in the gates
-- **Doctests** in rustdoc comments to keep examples correct and compilable — `cargo test` runs these by default
+- **Doctests** on every public function and method of a library, to show how to call it and keep the example correct. `cargo test` runs these by default
+  - When you change a public function that has no doctest, add one
+  - Where the example would do I/O, mark it `no_run`, so that it is compiled but not run. Do not mark it `ignore` or `text` to get past the compiler
+  - A program's own functions need none: nobody calls them from outside, and rustdoc does not test them
 
 Use mocks sparingly:
 - Prefer fakes/in-memory adapters for boundaries
