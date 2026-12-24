@@ -41,7 +41,9 @@ $said"
     cargo build --release --locked --target-dir "$own" 2>&1) ||
     refuse "The Rust checks cannot run, because cargo could not build $name.
 $said"
-  mv -f "$own/release/$name" "$program" 2>/dev/null ||
+  # Cargo gives each of them a hard link to one file, and GNU mv does not replace a file
+  # with another link to it. A copy is a file of its own.
+  { cp "$own/release/$name" "$own/$name" && mv -f "$own/$name" "$program"; } 2>/dev/null ||
     refuse "The Rust checks cannot run, because cargo built no $name in $own/release.
 $said"
   rm -rf "$own"
