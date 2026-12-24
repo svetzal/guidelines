@@ -137,7 +137,9 @@ The verifier runs each validator as a subprocess, from the repository root:
 `--workspace` is the folder of one project: the outermost folder of the codebase
 in which `ecosystems.toml` recognizes the validator's language. That is often the
 root, and can be a folder such as `apps/shop`. The validator reads that folder and
-what is below it. When a codebase has several such folders beside each other, the
+what is below it. A check of gates may also read the files that say what the gates
+run above that folder, up to the one with `.git`, because the gates of one project are
+often at the root of its repository. When a codebase has several such folders beside each other, the
 verifier runs the validator once for each, and puts the verdicts together: the
 intent is held only when each of them that it applies to holds it. Lists, maps and
 counts of the same signal name are added up. All of them get the same `--config`.
