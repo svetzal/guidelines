@@ -1,0 +1,12 @@
+{
+  "name": "shop",
+  "bin": {
+    "shop": "src/total.ts"
+  },
+  "dependencies": {
+    "node-fetch": "3.3.2"
+  },
+  "devDependencies": {
+    "vitest": "4.0.0"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "gates": [
+    {
+      "name": "lint",
+      "command": "bunx biome check src/",
+      "required": true
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "name": "shop",
+  "devDependencies": {
+    "@playwright/test": "1.66.0"
+  }
+}

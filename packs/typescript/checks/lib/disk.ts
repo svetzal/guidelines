@@ -1,5 +1,6 @@
-import { type Dirent, readdirSync, readFileSync, statSync, writeSync } from "node:fs";
-import { join } from "node:path";
+import { type Dirent, existsSync, readdirSync, readFileSync, statSync, writeSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { findRepository, type Repository } from "./repository.ts";
 import { inOrder, isHidden, isOwnFolder, type Tree } from "./tree.ts";
 
 /** The only code of the checks that touches the disk. It writes to stdout and nothing else. */
@@ -10,6 +11,23 @@ export const readText = (path: string): string => readFileSync(path, "utf8");
 export function readTree(root: string): Tree {
   const files = filesIn(root, "", readdirSync(root, { withFileTypes: true }));
   return { files: files.sort(inOrder), read: (path) => readText(join(root, path)) };
+}
+
+/** Finds the repository around a project, and the files that say what its gates run. */
+export function readRepository(workspace: string): Repository {
+  const names = (folder: string): string[] =>
+    entriesOf(folder)
+      .map((entry) => entry.name)
+      .sort(inOrder);
+  return findRepository({ exists: existsSync, names, read: readIfThere }, resolve(workspace));
+}
+
+function readIfThere(path: string): string | undefined {
+  try {
+    return readText(path);
+  } catch {
+    return undefined;
+  }
 }
 
 /** Writes all of the text, also to a pipe that takes only a part of it at a time. */

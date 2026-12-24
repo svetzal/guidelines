@@ -1,0 +1,155 @@
+{
+  "check_config": {},
+  "validators": {
+    "apply-consistent-formatting": {
+      "pass": {
+        "applicable": true,
+        "followed": null
+      },
+      "monorepo/apps/shop": {
+        "applicable": true,
+        "followed": null
+      },
+      "unenforced": {
+        "applicable": true,
+        "followed": false
+      },
+      "unknown": {
+        "applicable": true,
+        "followed": null,
+        "to_judge": [
+          {
+            "text": "This check cannot follow what a gate starts here. Look whether that does what is asked.",
+            "locations": [
+              {
+                "path": ".hone-gates.json",
+                "line": 5
+              },
+              {
+                "path": ".github/workflows/ci.yml",
+                "line": 5
+              }
+            ]
+          }
+        ]
+      },
+      "none": {
+        "applicable": false
+      },
+      "warnings": {
+        "applicable": true,
+        "followed": null
+      },
+      "blanket": {
+        "applicable": true,
+        "followed": null
+      }
+    },
+    "require-zero-lint-warnings": {
+      "pass": {
+        "applicable": true,
+        "followed": null
+      },
+      "monorepo/apps/shop": {
+        "applicable": true,
+        "followed": null
+      },
+      "unenforced": {
+        "applicable": true,
+        "followed": false
+      },
+      "unknown": {
+        "applicable": true,
+        "followed": null,
+        "to_judge": [
+          {
+            "text": "This check cannot follow what a gate starts here. Look whether that does what is asked.",
+            "locations": [
+              {
+                "path": ".hone-gates.json",
+                "line": 5
+              },
+              {
+                "path": ".github/workflows/ci.yml",
+                "line": 5
+              }
+            ]
+          }
+        ]
+      },
+      "none": {
+        "applicable": false
+      },
+      "warnings": {
+        "applicable": true,
+        "followed": false,
+        "locations": [
+          {
+            "path": ".hone-gates.json",
+            "line": 5
+          }
+        ]
+      },
+      "blanket": {
+        "applicable": true,
+        "followed": null
+      }
+    },
+    "gate-on-clean-lint-and-format": {
+      "pass": {
+        "applicable": true,
+        "followed": null
+      },
+      "monorepo/apps/shop": {
+        "applicable": true,
+        "followed": null
+      },
+      "unenforced": {
+        "applicable": true,
+        "followed": false
+      },
+      "unknown": {
+        "applicable": true,
+        "followed": null,
+        "to_judge": [
+          {
+            "text": "This check cannot follow what a gate starts here. Look whether that does what is asked.",
+            "locations": [
+              {
+                "path": ".hone-gates.json",
+                "line": 5
+              },
+              {
+                "path": ".github/workflows/ci.yml",
+                "line": 5
+              }
+            ]
+          }
+        ]
+      },
+      "none": {
+        "applicable": false
+      },
+      "warnings": {
+        "applicable": true,
+        "followed": false,
+        "locations": [
+          {
+            "path": ".hone-gates.json",
+            "line": 5
+          }
+        ]
+      },
+      "blanket": {
+        "applicable": true,
+        "followed": false,
+        "locations": [
+          {
+            "path": "src/total.ts",
+            "line": 4
+          }
+        ]
+      }
+    }
+  }
+}

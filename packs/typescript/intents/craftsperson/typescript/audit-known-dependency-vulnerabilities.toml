@@ -11,7 +11,10 @@ capability = "Ability to avoid shipping dependencies with known exploitable defe
 threat = "Published vulnerabilities remain invisible when dependency metadata is not audited"
 expectation = "New advisories will be disclosed after dependencies have entered the project"
 strategy = "Run npm audit and resolve every moderate, high or critical finding before completion"
-evidence = [{ type = "gate", description = "npm audit reports no unresolved moderate, high or critical findings for the candidate dependency graph", required = true }]
+evidence = [
+  { type = "gate", description = "npm audit reports no unresolved moderate, high or critical findings for the candidate dependency graph", required = true },
+  { type = "static-check", language = "typescript", run = "packs/typescript/checks/audit-known-dependency-vulnerabilities.sh", description = "A required gate runs `npm audit`, and a finding that is moderate or worse stops it. No `--audit-level=high` and no `|| true` lets one through.", required = true },
+]
 tradeoff = "Remediation may force disruptive upgrades or block delivery when no compatible fix exists"
 scope = { project = "guidelines", paths = ["plugins/typescript-ecosystem/agents/typescript-craftsperson.md"] }
 sources = [{ type = "document", ref = "plugins/typescript-ecosystem/agents/typescript-craftsperson.md#quality-assurance-process", summary = "A dependency security audit is mandatory and moderate, high and critical findings must be addressed immediately.", confidence = 1.0 }]

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { codeOnly, importsOf, pieces } from "./source-text.ts";
+import { codeOnly, commentsOf, importsOf, pieces } from "./source-text.ts";
 
 const strings = (source: string): string[] =>
   pieces(source).flatMap((piece) => (piece.kind === "string" ? [piece.text] : []));
@@ -66,4 +66,12 @@ vi.mock("f");`),
 
 describe("codeOnly", () => {
   it("empties strings", () => assert.equal(codeOnly("a(`\ndescribe(`)"), 'a("")'));
+});
+
+describe("commentsOf", () => {
+  it("gives the comments with their lines, and not what looks like one in a string", () =>
+    assert.deepEqual(commentsOf('a; // one\n"// no"; /* two\n */ b'), [
+      { text: "// one", line: 1 },
+      { text: "/* two\n */", line: 2 },
+    ]));
 });

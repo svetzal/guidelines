@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { foldersUpFrom, inOrder, isOwnFolder, resolveImport } from "./tree.ts";
+import { foldersUpFrom, inOrder, isOwnFolder, pathFrom, resolveImport } from "./tree.ts";
 
 describe("isOwnFolder", () => {
   for (const name of ["src", "test", "__tests__", "packages"])
@@ -54,4 +54,12 @@ describe("resolveImport", () => {
   for (const [specifier, file] of cases)
     it(`finds ${file ?? "nothing"} for ${specifier}`, () =>
       assert.equal(resolveImport(files, from, specifier), file));
+});
+
+describe("pathFrom", () => {
+  it("joins paths, and writes the root as nothing", () => {
+    assert.equal(pathFrom("a/b", "../c/"), "a/c");
+    assert.equal(pathFrom("a", ".."), "");
+    assert.equal(pathFrom("", "./a"), "a");
+  });
 });

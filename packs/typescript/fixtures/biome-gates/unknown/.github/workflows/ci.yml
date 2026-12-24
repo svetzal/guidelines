@@ -1,0 +1,5 @@
+name: CI
+on: push
+jobs:
+  shared:
+    uses: example/workflows/.github/workflows/quality.yml@v1

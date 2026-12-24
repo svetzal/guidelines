@@ -1,0 +1,9 @@
+{
+  "name": "shop",
+  "scripts": {
+    "audit:deps": "npm audit --audit-level=moderate"
+  },
+  "dependencies": {
+    "till": "1.2.0"
+  }
+}

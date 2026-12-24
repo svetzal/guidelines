@@ -1,0 +1,2 @@
+[test]
+coverageThreshold = 0.8 # of lines and functions

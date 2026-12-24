@@ -1,0 +1,10 @@
+{
+  "name": "shop",
+  "bin": {
+    "shop": "src/cli.ts"
+  },
+  "scripts": {
+    "check": "bun run types && bun test",
+    "types": "tsc --noEmit"
+  }
+}

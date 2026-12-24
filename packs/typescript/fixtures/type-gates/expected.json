@@ -1,0 +1,33 @@
+{
+  "check_config": {},
+  "validators": {
+    "gate-on-clean-typecheck": {
+      "pass": {
+        "applicable": true,
+        "followed": null
+      },
+      "unexplained": {
+        "applicable": true,
+        "followed": false,
+        "locations": [
+          {
+            "path": "src/cli.ts",
+            "line": 3
+          }
+        ]
+      },
+      "untyped": {
+        "applicable": true,
+        "followed": false,
+        "locations": [
+          {
+            "path": "package.json"
+          }
+        ]
+      },
+      "none": {
+        "applicable": false
+      }
+    }
+  }
+}

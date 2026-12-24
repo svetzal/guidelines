@@ -1,0 +1,9 @@
+{
+  "gates": [
+    {
+      "name": "audit",
+      "command": "bun audit",
+      "required": true
+    }
+  ]
+}

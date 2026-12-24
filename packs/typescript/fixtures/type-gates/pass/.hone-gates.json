@@ -1,0 +1,9 @@
+{
+  "gates": [
+    {
+      "name": "check",
+      "command": "$HOME/.bun/bin/bun run check",
+      "required": true
+    }
+  ]
+}

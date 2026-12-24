@@ -1,0 +1,8 @@
+{
+  "name": "shop",
+  "scripts": {
+    "lint": "biome check --error-on-warnings",
+    "check": "npm run lint || true",
+    "test": "node --test"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "name": "shop",
+  "bin": {
+    "shop": "src/cli.ts"
+  },
+  "scripts": {
+    "start": "bun src/cli.ts"
+  }
+}

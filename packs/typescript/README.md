@@ -17,8 +17,8 @@ packs/typescript/
   checks/lib/            the program behind them
     run.sh               finds Node.js or Bun, and runs one check
     main.ts              reads the arguments, prints a verdict or a reason
-    disk.ts              lists and reads files, and writes to stdout; the only code that
-                         touches the disk
+    disk.ts              lists and reads files, finds the repository, and writes to stdout;
+                         the only code that touches the disk
     protocol.ts          the arguments, the settings and the document of one run
     verdict.ts           the shapes of the answers that a check can give
     tree.ts              the files of a project, and the file that an import loads
@@ -30,7 +30,22 @@ packs/typescript/
     discovery.ts         whether a runner finds a spec
     test-names.ts        the check on the names of tests
     test-places.ts       the check on the places of tests
-    fake-tree.ts         a project in memory, for the specs
+    json.ts, yaml.ts     read JSON, JSON with comments, and the YAML of a workflow
+    repository.ts        the repository around a project, and the files with its gates
+    workflows.ts         the scripts of a GitHub workflow, and when and where they run
+    shell.ts             the commands in a script, and whether a failure stops it
+    programs.ts          what a command starts, behind `npx`, `bun run` and the like
+    gates.ts             all that the gates run, and what cannot be followed
+    gate-verdict.ts      makes a verdict from what the gates run and lack
+    gate-lint.ts         the checks on Biome
+    gate-types.ts        the check on the compiler
+    gate-audit.ts        the check on the audit of dependencies
+    gate-coverage.ts     the checks on coverage, with coverage-settings.ts
+    gate-executables.ts  the checks on compiled programs, with executables.ts
+    suppressions.ts      the comments that hide problems of Biome and the compiler
+    bun-capabilities.ts  the check on what Bun has itself
+    fake-tree.ts, fake-repository.ts
+                         a project and a repository in memory, for the specs
     *_spec.ts            the specs, each beside its module
   fixtures/<set>/        what the validators are proven on
 ```
@@ -47,7 +62,7 @@ same as the one for TypeScript.
   the same output. They have been run with Node.js 24.24 and 26.15, and Bun 1.5.
 - The options that a person has set for their own programs, such as `NODE_OPTIONS`, have no
   effect. Nothing is written to disk, a cache of Node.js or Bun included.
-- Nothing in the workspace is run, and neither are the settings of its test runner.
+- Nothing in the workspace is run: no gate, no script and no settings of a tool.
 
 The specs touch no disk. After a change, run them with both:
 
@@ -80,6 +95,44 @@ is help for tests. A declaration file such as `pricing.d.ts` is neither a test n
 
 There is no parser. The checks tell comments and strings from code, and no more. So they
 can miss what is written in an unusual way.
+
+The checks of gates also read files **above the workspace**, up to the folder with `.git`,
+because the gates of one app are often at the root of its repository. They read there only
+the files that say what gates run, the `package.json` files that those start, and the
+settings of Biome and of coverage. Without `.git` they stay in the workspace, and so they do
+for a project in a folder such as `fixtures`. The evidence names a file above the workspace,
+and no location does.
+
+## How the checks read gates
+
+A gate is what stops work that is not good enough. The checks take it from two places:
+
+- `.hone-gates.json`, without the gates that have `"required": false`
+- the workflows of GitHub, without those that only start by hand or on a schedule
+
+From there they follow the scripts of `package.json`, `npm`, `npx`, `pnpm`, `yarn`, `bun`,
+`bunx`, `sh -c`, `cd` and `working-directory`. A script that no gate starts is no gate.
+
+| What a gate has | What it counts for |
+|-----------------|--------------------|
+| A comment, an `echo`, a step with `if: false` | Nothing |
+| `\|\| true`, `continue-on-error`, a pipe that hides the failure | It runs and stops nothing, so it does not count. The evidence says why |
+| `if:` with a condition, a workflow that another one calls, PowerShell | It counts, and the evidence says what is not certain |
+| A script file, a workflow or action from elsewhere, `make`, `turbo`, `cargo run` and other programs that run what their own files say | It cannot be followed |
+| Git hooks, and the files of other services such as `.gitlab-ci.yml` and `netlify.toml` | They cannot be followed |
+
+The answers are:
+
+- **Refuted** when the gates lack what the intent asks and all of them could be followed, or
+  when there are no gates. A comment in the code that hides a problem is a fault too,
+  whatever the gates do.
+- **`null`** when they lack it and something could not be followed. The evidence says what,
+  and a reader is asked to look there.
+- **`null`** when a gate does what is asked. The evidence names it. A gate in a file does not
+  show that its last run passed.
+
+`yaml.ts` and `shell.ts` read only the parts of YAML and the shell that they are sure of.
+They give up on the rest, and then the file or command cannot be followed.
 
 ## What each check sees
 
@@ -149,6 +202,78 @@ the check does not apply.
 A module without a spec beside it is mentioned, and is no fault: a file with only types, one
 that only exports others, and a thin gateway need none.
 
+### `apply-consistent-formatting`
+
+A gate runs `biome check`, `biome ci` or `biome format` on code of the project. With `--write`
+Biome repairs the files and passes, so that counts only when a gate runs
+`git diff --exit-code` too. It does not count when the settings switch the formatter off.
+Another formatter does not count, because the intent asks for Biome.
+
+### `require-zero-lint-warnings`
+
+A gate runs `biome check`, `biome ci` or `biome lint` with `--error-on-warnings`. Without that
+option Biome passes with warnings. It does with `--diagnostic-level=error` too, because that
+leaves warnings out before they are counted. Another linter does not count.
+
+### `gate-on-clean-lint-and-format`
+
+It asks for both of the above, and looks at the `biome-ignore` comments. Biome refuses one
+without a reason, but takes `biome-ignore lint:` and `biome-ignore lint/style:`. Those hide
+every problem, or a group of them, so each is a fault.
+
+### `gate-on-clean-typecheck`
+
+A gate runs `tsc`, `tsgo`, `vue-tsc` or `svelte-check`, without an option such as `--noCheck`.
+A `@ts-ignore`, `@ts-expect-error` or `@ts-nocheck` needs its reason in the comment, or in a
+comment just above it. A project in JavaScript is looked at when it has a `tsconfig.json`.
+
+### `audit-known-dependency-vulnerabilities`
+
+A gate runs `npm audit`, and a moderate finding stops it. So `--audit-level=high` is a fault,
+and an audit that runs only on a schedule stops no change. For `bun audit`, `pnpm audit`,
+`osv-scanner` and the like the check asks a reader, because the intent names `npm audit`. It
+does not apply when no `package.json` has a dependency.
+
+### `enforce-coverage-threshold` and `gate-regressions-with-coverage`
+
+A gate runs the tests, measures the coverage, and has a threshold to compare it with. The
+check knows Jest, Vitest, `bun test`, `node --test`, `c8` and `nyc`, with their options
+and settings. When a part of the settings comes from a package, it asks a reader. The second
+check is for Bun, and only `bun test` counts there. The first does not apply when there are no
+tests, or only browser tests.
+
+### `smoke-test-compiled-executable`
+
+When a script or a gate runs `bun build --compile`, a gate has to build the program and
+start the file that comes out. When none does and code names that file, such as a test that
+starts it, the check asks a reader. It does not apply when nothing is compiled.
+
+### `preserve-cross-platform-execution`
+
+The systems that a program is for come from `--target`, from the matrix of a workflow, and from
+`os` in `package.json`. A gate has to start the program on each one. `runs-on` says where a
+workflow runs, and nothing says it of `.hone-gates.json`, which runs on one computer. The
+check does not look at kinds of processor. It does not apply when nothing names a system.
+
+### `reuse-bun-runtime-capabilities`
+
+A dependency of the program is a fault when Bun does all of it, such as `node-fetch`, `rimraf`
+and `tsx`. For one that Bun has something like, such as `semver` and `yaml`, and for every
+other dependency, the check asks a reader. Development dependencies are left alone.
+
+Tests that use another runner or other assertions are a fault. For `node:test` the check asks
+a reader. Browser tests with Playwright are left out.
+
+Neither is a fault when a paragraph of a document names the package together with Bun. Then a
+reader is asked whether that is a good reason. The lists of packages are in
+`bun-capabilities.ts`. They need a look when Bun gets something new.
+
+## What has no check, and why
+
+`monitor-outdated-dependencies` asks that a report of outdated packages is reviewed as a part
+of a dependency review. No gate has to do that: a person can, and so can a service that is set
+up outside the repository. A check of gates would call a project wrong that does as it is asked.
+
 ## Fixtures
 
 Each set pins one behaviour of the checks.
@@ -162,3 +287,17 @@ Each set pins one behaviour of the checks.
 - `spec-places/`: in `pass/`, specs beside their modules, and those that only a reader can
   place. In `fail/`, specs in `test/` and `__tests__/`. In `browser/`, only browser tests.
   `none/` has no test.
+- `biome-gates/`: `pass/` has gates that stop for all that Biome finds, and
+  `monorepo/apps/shop/` has them above its folder. `warnings/` lets warnings through,
+  `unenforced/` has scripts and steps that stop nothing, `unknown/` has gates that cannot be
+  followed, and `blanket/` has comments that hide too much. `none/` has no code.
+- `type-gates/`: `pass/`, comments without a reason in `unexplained/`, no gate for the compiler
+  in `untyped/`, and nothing to compile in `none/`.
+- `audit-gates/`: `pass/`, an audit that lets findings through in `lenient/`, another tool in
+  `other/`, and no dependencies in `none/`.
+- `coverage-gates/`: thresholds in `jest/` and `bun/`, none in `uncompared/`, no coverage in
+  `unmeasured/`, settings from a package in `hidden/`, and only browser tests in `browser/`.
+- `executable-gates/`: `pass/`, a program that is started on one system in `untried/`, one that
+  no gate starts in `unstarted/`, and nothing compiled in `none/`.
+- `bun-capabilities/`: `pass/`, packages that Bun makes needless in `replaceable/`, the same with
+  a written reason in `explained/`, and neither packages nor tests in `none/`.

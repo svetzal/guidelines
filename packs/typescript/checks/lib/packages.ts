@@ -1,3 +1,4 @@
+import { isRecord, parseJson } from "./json.ts";
 import type { SettingsRunner } from "./runner-settings.ts";
 import { folderOf, foldersUpFrom, type Tree } from "./tree.ts";
 
@@ -11,6 +12,9 @@ export type Package = {
   readonly path: string;
   readonly name: string | undefined;
   readonly scripts: readonly string[];
+  readonly scriptsByName: ReadonlyMap<string, string>;
+  /** What the package needs to run, without what only its development needs. */
+  readonly runtimeDependencies: readonly string[];
   readonly dependencies: ReadonlySet<string>;
   /** The settings of Jest under the key `jest`, as JSON. */
   readonly jest: string | undefined;
@@ -38,17 +42,24 @@ export function packagesOf(tree: Tree): Packages {
 }
 
 export function readPackage(path: string, text: string): Package {
-  const content = parse(text);
+  const content = parseJson(text);
   const fields = isRecord(content) ? content : {};
   const inside = (key: string): Record<string, unknown> => {
     const value = fields[key];
     return isRecord(value) ? value : {};
   };
+  const scriptsByName = new Map(
+    Object.entries(inside("scripts")).filter(
+      (entry): entry is [string, string] => typeof entry[1] === "string",
+    ),
+  );
   return {
     folder: folderOf(path),
     path,
     name: typeof fields["name"] === "string" ? fields["name"] : undefined,
-    scripts: Object.values(inside("scripts")).filter((value) => typeof value === "string"),
+    scripts: [...scriptsByName.values()],
+    scriptsByName,
+    runtimeDependencies: Object.keys(inside("dependencies")),
     dependencies: new Set(
       ["dependencies", "devDependencies", "peerDependencies", "optionalDependencies"].flatMap(
         (key) => Object.keys(inside(key)),
@@ -92,14 +103,3 @@ export function runs(script: string, runner: Runner): boolean {
 const hasPlaywright = (one: Package): boolean =>
   one.dependencies.has("@playwright/test") ||
   one.scripts.some((script) => runs(script, "playwright"));
-
-function parse(text: string): unknown {
-  try {
-    return JSON.parse(text.replace(/^\uFEFF/, ""));
-  } catch {
-    return undefined;
-  }
-}
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null && !Array.isArray(value);

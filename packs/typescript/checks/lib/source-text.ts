@@ -35,7 +35,7 @@ const REGEX = /\/((?:\\.|\[(?:\\.|[^\]\\\n])*\]|[^/\\\n[])+)\/([a-z]*)/y;
 /** A `/` after one of these starts a regular expression, and after anything else divides. */
 const BEFORE_REGEX = /(?:^|[(,=:[!&|?{;]|=>|\breturn)\s*$/;
 
-export function pieces(source: string): Piece[] {
+export function pieces(source: string, onComment?: (text: string, at: number) => void): Piece[] {
   const found: Piece[] = [];
   let at = 0;
   let code = "";
@@ -50,9 +50,21 @@ export function pieces(source: string): Piece[] {
     at += regex?.[0].length ?? token.length;
     if (regex) add({ kind: "regex", text: regex[1] ?? "", flags: regex[2] ?? "" });
     else if (/^["'`]/.test(token)) add(stringPiece(token));
-    else code += /^\/[/*]/.test(token) ? " " : token;
+    else if (/^\/[/*]/.test(token)) onComment?.(token, at - token.length);
+    if (!regex && !/^["'`]/.test(token)) code += /^\/[/*]/.test(token) ? " " : token;
   }
   return code === "" ? found : [...found, { kind: "code", text: code }];
+}
+
+/** A comment, with its marks, and the line where it starts. */
+export type Comment = { readonly text: string; readonly line: number };
+
+export function commentsOf(source: string): Comment[] {
+  const found: Comment[] = [];
+  pieces(source, (text, at) => {
+    found.push({ text, line: source.slice(0, at).split("\n").length });
+  });
+  return found;
 }
 
 /** The imports of a file: `import`, `export .. from`, `import()`, `require()` and mocks. */

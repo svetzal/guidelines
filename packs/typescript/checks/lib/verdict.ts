@@ -3,7 +3,7 @@
 export type Location = { readonly path: string; readonly line?: number };
 
 /** A place, and what else the signals say of it. */
-export type Place = { readonly where: string };
+export type Place = { readonly where: string; readonly line?: number | undefined };
 
 export type Verdict = {
   readonly applicable: boolean;
@@ -19,8 +19,13 @@ export type Question = { readonly places: readonly Place[]; readonly text: strin
 
 type Signals = Verdict["signals"];
 
-const locations = (places: readonly Place[]): Location[] =>
-  [...new Set(places.map((place) => place.where))].map((path) => ({ path }));
+/** Each place once, and with its line when that is known. */
+function locations(places: readonly Place[]): Location[] {
+  const all = places.map(({ where: path, line }) =>
+    line === undefined ? { path } : { path, line },
+  );
+  return [...new Map(all.map((one) => [JSON.stringify(one), one])).values()];
+}
 
 export function refuted(
   signals: Signals,

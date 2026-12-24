@@ -1,0 +1,9 @@
+{
+  "name": "shop",
+  "bin": {
+    "shop": "src/total.ts"
+  },
+  "devDependencies": {
+    "vitest": "4.0.0"
+  }
+}

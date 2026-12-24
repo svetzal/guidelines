@@ -1,0 +1,75 @@
+{
+  "check_config": {},
+  "validators": {
+    "enforce-coverage-threshold": {
+      "jest": {
+        "applicable": true,
+        "followed": null
+      },
+      "bun": {
+        "applicable": true,
+        "followed": null
+      },
+      "uncompared": {
+        "applicable": true,
+        "followed": false,
+        "locations": [
+          {
+            "path": ".hone-gates.json",
+            "line": 5
+          }
+        ]
+      },
+      "unmeasured": {
+        "applicable": true,
+        "followed": false,
+        "locations": [
+          {
+            "path": "package.json"
+          }
+        ]
+      },
+      "hidden": {
+        "applicable": true,
+        "followed": null
+      },
+      "browser": {
+        "applicable": false
+      }
+    },
+    "gate-regressions-with-coverage": {
+      "jest": {
+        "applicable": true,
+        "followed": false,
+        "locations": [
+          {
+            "path": "package.json"
+          }
+        ]
+      },
+      "bun": {
+        "applicable": true,
+        "followed": null
+      },
+      "uncompared": {
+        "applicable": true,
+        "followed": false,
+        "locations": [
+          {
+            "path": ".hone-gates.json",
+            "line": 5
+          }
+        ]
+      },
+      "unmeasured": {
+        "applicable": true,
+        "followed": false,
+        "locations": [
+          {
+            "path": "package.json"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "shop",
+  "scripts": {
+    "test:coverage": "bun test --coverage"
+  }
+}

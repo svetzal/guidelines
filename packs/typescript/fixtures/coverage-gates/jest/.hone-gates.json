@@ -1,0 +1,9 @@
+{
+  "gates": [
+    {
+      "name": "test",
+      "command": "npm test -- --coverage",
+      "required": true
+    }
+  ]
+}

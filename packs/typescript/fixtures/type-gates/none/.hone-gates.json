@@ -1,0 +1,9 @@
+{
+  "gates": [
+    {
+      "name": "x",
+      "command": "bun src/cli.js",
+      "required": true
+    }
+  ]
+}

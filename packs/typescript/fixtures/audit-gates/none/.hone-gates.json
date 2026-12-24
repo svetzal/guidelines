@@ -1,0 +1,9 @@
+{
+  "gates": [
+    {
+      "name": "test",
+      "command": "node --test",
+      "required": true
+    }
+  ]
+}

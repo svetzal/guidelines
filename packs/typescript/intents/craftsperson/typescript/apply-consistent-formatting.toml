@@ -11,7 +11,10 @@ capability = "Ability to maintain a consistent visual code style without recurri
 threat = "Hand-formatted variations create noisy diffs and distract review from behavior"
 expectation = "Many edits and contributors will otherwise introduce stylistic drift"
 strategy = "Format with Biome before completion"
-evidence = [{ type = "gate", description = "npm run format completes successfully and a subsequent formatting check reports no changes needed", required = true }]
+evidence = [
+  { type = "gate", description = "npm run format completes successfully and a subsequent formatting check reports no changes needed", required = true },
+  { type = "static-check", language = "typescript", run = "packs/typescript/checks/apply-consistent-formatting.sh", description = "A required gate checks the formatting with Biome, such as `biome check`, `biome ci` or `biome format` without `--write`, so it stops for code that Biome would change.", required = true },
+]
 tradeoff = "Automated formatting can produce broad diffs and may choose layouts individual authors dislike"
 scope = { project = "guidelines", paths = ["plugins/typescript-ecosystem/agents/typescript-craftsperson.md"] }
 sources = [{ type = "document", ref = "plugins/typescript-ecosystem/agents/typescript-craftsperson.md#quality-assurance-process", summary = "The linting quality step explicitly requires formatting with Biome through npm run format.", confidence = 1.0 }]

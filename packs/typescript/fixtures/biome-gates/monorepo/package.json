@@ -1,0 +1,6 @@
+{
+  "name": "all",
+  "scripts": {
+    "lint": "echo there is nothing to lint here"
+  }
+}

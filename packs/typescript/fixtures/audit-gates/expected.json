@@ -1,0 +1,47 @@
+{
+  "check_config": {},
+  "validators": {
+    "audit-known-dependency-vulnerabilities": {
+      "pass": {
+        "applicable": true,
+        "followed": null
+      },
+      "lenient": {
+        "applicable": true,
+        "followed": false,
+        "locations": [
+          {
+            "path": ".github/workflows/ci.yml",
+            "line": 8
+          },
+          {
+            "path": ".github/workflows/nightly.yml",
+            "line": 9
+          },
+          {
+            "path": ".github/workflows/ci.yml",
+            "line": 7
+          }
+        ]
+      },
+      "other": {
+        "applicable": true,
+        "followed": null,
+        "to_judge": [
+          {
+            "text": "The intent asks for `npm audit`. Decide whether this audit does the same for this project.",
+            "locations": [
+              {
+                "path": ".hone-gates.json",
+                "line": 5
+              }
+            ]
+          }
+        ]
+      },
+      "none": {
+        "applicable": false
+      }
+    }
+  }
+}

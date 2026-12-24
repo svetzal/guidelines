@@ -11,7 +11,10 @@ capability = "Ability to detect when changed behavior falls outside the executab
 threat = "A passing but sparse suite leaves important paths unverified"
 expectation = "The implementation will grow and coverage can erode incrementally without a gate"
 strategy = "Run the test suite with coverage and require the configured threshold before completion"
-evidence = [{ type = "gate", description = "npm test -- --coverage exits successfully and reports coverage at or above the project threshold", required = true }]
+evidence = [
+  { type = "gate", description = "npm test -- --coverage exits successfully and reports coverage at or above the project threshold", required = true },
+  { type = "static-check", language = "typescript", run = "packs/typescript/checks/enforce-coverage-threshold.sh", description = "A required gate runs the tests with coverage, and the test runner has a threshold below which the run fails.", required = true },
+]
 tradeoff = "Coverage thresholds add runtime and can incentivize low-value assertions merely to raise a metric"
 scope = { project = "guidelines", paths = ["plugins/typescript-ecosystem/agents/typescript-craftsperson.md"] }
 sources = [{ type = "document", ref = "plugins/typescript-ecosystem/agents/typescript-craftsperson.md#quality-assurance-process", summary = "Coverage execution and an above-threshold result are mandatory completion steps.", confidence = 1.0 }]

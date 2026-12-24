@@ -1,0 +1,9 @@
+{
+  "gates": [
+    {
+      "name": "test",
+      "command": "bun test --coverage",
+      "required": true
+    }
+  ]
+}

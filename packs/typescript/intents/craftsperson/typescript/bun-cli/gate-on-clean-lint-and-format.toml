@@ -12,7 +12,10 @@ threat = "Accumulated warnings, formatting drift, and blanket suppressions norma
 threat_case_of = ["comprehensibility/signal"]
 expectation = "Many contributors and automated changes will otherwise apply inconsistent local conventions."
 strategy = "Run `biome check` with `--error-on-warnings`, apply its formatter, and document any indispensable scoped suppression."
-evidence = [{ type = "gate", description = "`biome check --error-on-warnings` exits successfully, which covers the linter and the formatter, and every `biome-ignore` comment names one rule and gives the reason.", required = true }]
+evidence = [
+  { type = "gate", description = "`biome check --error-on-warnings` exits successfully, which covers the linter and the formatter, and every `biome-ignore` comment names one rule and gives the reason.", required = true },
+  { type = "static-check", language = "bun-cli", run = "packs/typescript/checks/gate-on-clean-lint-and-format.sh", description = "A required gate runs `biome check --error-on-warnings`, with the linter and the formatter on, and every `biome-ignore` comment for the linter names a rule and not a group or all of them.", required = true },
+]
 tradeoff = "Strict automated style gates add tooling configuration and can reject readable code that falls outside a generic rule."
 scope = { project = "guidelines", paths = ["plugins/typescript-ecosystem/agents/typescript-bun-cli-craftsperson.md"] }
 sources = [{ type = "document", ref = "plugins/typescript-ecosystem/agents/typescript-bun-cli-craftsperson.md#quality-assurance-process", summary = "Mandates zero lint warnings, formatting, and documented necessity for lint suppressions.", confidence = 1.0 }]

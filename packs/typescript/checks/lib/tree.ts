@@ -36,6 +36,12 @@ export function folderOf(path: string): string {
   return folder === "." ? "" : folder;
 }
 
+/** A path from a folder. Both are from the same root, which is "". */
+export function pathFrom(folder: string, path: string): string {
+  const joined = posix.join(folder, path).replace(/\/$/, "");
+  return joined === "." ? "" : joined;
+}
+
 /** The folders from this one up to the root, both included. */
 export function foldersUpFrom(folder: string): string[] {
   return folder === "" ? [""] : [folder, ...foldersUpFrom(folderOf(folder))];

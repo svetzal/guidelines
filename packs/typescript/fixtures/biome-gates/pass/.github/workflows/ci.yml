@@ -1,0 +1,14 @@
+name: CI
+on:
+  push:
+    branches: [main]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: npm ci
+      - name: Lint and formatting
+        run: |
+          npm run lint
+          npm run format:check

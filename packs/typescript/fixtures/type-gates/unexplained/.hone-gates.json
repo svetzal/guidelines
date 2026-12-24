@@ -1,0 +1,9 @@
+{
+  "gates": [
+    {
+      "name": "types",
+      "command": "bunx tsc --noEmit",
+      "required": true
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "check_config": {},
+  "validators": {
+    "reuse-bun-runtime-capabilities": {
+      "pass": {
+        "applicable": true,
+        "followed": null,
+        "to_judge": [
+          {
+            "text": "Bun has something like this package. Look whether that is enough.",
+            "locations": [
+              {
+                "path": "package.json"
+              }
+            ]
+          },
+          {
+            "text": "Look whether it is written down what this package does that Bun does not.",
+            "locations": [
+              {
+                "path": "package.json"
+              }
+            ]
+          }
+        ]
+      },
+      "replaceable": {
+        "applicable": true,
+        "followed": false,
+        "locations": [
+          {
+            "path": "package.json"
+          },
+          {
+            "path": "src/total_spec.ts"
+          }
+        ]
+      },
+      "explained": {
+        "applicable": true,
+        "followed": null,
+        "to_judge": [
+          {
+            "text": "A document names this together with Bun. Look whether it gives a good reason not to use what Bun has.",
+            "locations": [
+              {
+                "path": "src/total_spec.ts"
+              }
+            ]
+          }
+        ]
+      },
+      "none": {
+        "applicable": false
+      }
+    }
+  }
+}

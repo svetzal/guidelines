@@ -1,0 +1,8 @@
+name: CI
+on: [push]
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - run: npm audit --audit-level=high
+      - run: npm audit || true

@@ -1,0 +1,9 @@
+{
+  "gates": [
+    {
+      "name": "lint",
+      "command": "bunx @biomejs/biome ci --error-on-warnings",
+      "required": true
+    }
+  ]
+}

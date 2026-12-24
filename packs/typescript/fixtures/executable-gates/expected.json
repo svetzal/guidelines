@@ -1,0 +1,51 @@
+{
+  "check_config": {},
+  "validators": {
+    "smoke-test-compiled-executable": {
+      "pass": {
+        "applicable": true,
+        "followed": null
+      },
+      "untried": {
+        "applicable": true,
+        "followed": null
+      },
+      "unstarted": {
+        "applicable": true,
+        "followed": false,
+        "locations": [
+          {
+            "path": ".github/workflows/build.yml",
+            "line": 20
+          }
+        ]
+      },
+      "none": {
+        "applicable": false
+      }
+    },
+    "preserve-cross-platform-execution": {
+      "pass": {
+        "applicable": true,
+        "followed": null
+      },
+      "untried": {
+        "applicable": true,
+        "followed": false,
+        "locations": [
+          {
+            "path": ".github/workflows/ci.yml",
+            "line": 8
+          }
+        ]
+      },
+      "unstarted": {
+        "applicable": true,
+        "followed": false
+      },
+      "none": {
+        "applicable": false
+      }
+    }
+  }
+}

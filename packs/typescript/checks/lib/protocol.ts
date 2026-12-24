@@ -1,3 +1,10 @@
+import { checkBunCapabilities } from "./bun-capabilities.ts";
+import { checkAudit } from "./gate-audit.ts";
+import { checkBunCoverage, checkCoverage } from "./gate-coverage.ts";
+import { checkPlatforms, checkSmokeTest } from "./gate-executables.ts";
+import { checkFormatting, checkLintAndFormat, checkLintWarnings } from "./gate-lint.ts";
+import { checkTypes } from "./gate-types.ts";
+import type { Project } from "./gate-verdict.ts";
 import { checkTestNames } from "./test-names.ts";
 import { checkTestPlaces } from "./test-places.ts";
 import type { Tree } from "./tree.ts";
@@ -10,13 +17,26 @@ export class Refusal extends Error {
   override readonly name = "Refusal";
 }
 
+/** Most checks need only the files of the project. Those of gates need what is around it. */
+export type Check = (tree: Tree, project: Project) => Verdict;
+
 export type Request = {
-  readonly check: (tree: Tree) => Verdict;
+  readonly check: Check;
   readonly workspace: string;
   readonly config: string | undefined;
 };
 
-const CHECKS: ReadonlyMap<string, (tree: Tree) => Verdict> = new Map([
+const CHECKS: ReadonlyMap<string, Check> = new Map<string, Check>([
+  ["apply-consistent-formatting", checkFormatting],
+  ["audit-known-dependency-vulnerabilities", checkAudit],
+  ["enforce-coverage-threshold", checkCoverage],
+  ["gate-on-clean-lint-and-format", checkLintAndFormat],
+  ["gate-on-clean-typecheck", checkTypes],
+  ["gate-regressions-with-coverage", checkBunCoverage],
+  ["preserve-cross-platform-execution", checkPlatforms],
+  ["require-zero-lint-warnings", checkLintWarnings],
+  ["reuse-bun-runtime-capabilities", checkBunCapabilities],
+  ["smoke-test-compiled-executable", checkSmokeTest],
   ["name-tests-as-specifications", checkTestNames],
   ["colocate-tests-with-modules", checkTestPlaces],
 ]);
@@ -41,7 +61,7 @@ export function parseRequest(words: readonly string[]): Request {
   return { check, workspace, config: options.get("--config") };
 }
 
-/** Neither check has a setting, but a file that is no JSON object is a mistake to report. */
+/** No check has a setting, but a file that is no JSON object is a mistake to report. */
 export function validateConfig(path: string, text: string): void {
   let config: unknown;
   try {

@@ -1,0 +1,14 @@
+{
+  "gates": [
+    {
+      "name": "server",
+      "command": "cd apps/server && ./check.sh",
+      "required": true
+    },
+    {
+      "name": "shop",
+      "command": "cd apps/shop && bun install --frozen-lockfile && bun run lint",
+      "required": true
+    }
+  ]
+}

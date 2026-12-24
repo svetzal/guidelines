@@ -1,0 +1,10 @@
+{
+  "name": "shop",
+  "bin": {
+    "shop": "src/cli.ts"
+  },
+  "scripts": {
+    "build": "bun build src/cli.ts --compile --outfile=build/shop",
+    "smoke": "./build/shop --version"
+  }
+}

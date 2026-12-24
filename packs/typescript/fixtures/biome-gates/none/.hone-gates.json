@@ -1,0 +1,9 @@
+{
+  "gates": [
+    {
+      "name": "test",
+      "command": "true",
+      "required": true
+    }
+  ]
+}

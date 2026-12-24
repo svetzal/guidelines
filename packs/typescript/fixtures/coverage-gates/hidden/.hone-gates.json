@@ -1,0 +1,9 @@
+{
+  "gates": [
+    {
+      "name": "test",
+      "command": "npx jest --coverage",
+      "required": true
+    }
+  ]
+}
