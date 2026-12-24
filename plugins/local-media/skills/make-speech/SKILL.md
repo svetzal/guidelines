@@ -6,11 +6,11 @@ description: >
   narration, read-aloud, audiobook passage, spoken line, character voice or a scene between
   several voices, to direct how a line is delivered, to retry a take, or to save, reuse or
   clone a voice with its owner's consent. Not for songs or music (make-music), transcribing
-  recordings, or editing existing audio.
+  recordings (transcribe), or editing existing audio.
 license: MIT
 compatibility: Requires macOS on Apple Silicon, uv, and 26.4 GB of disk for the models
 metadata:
-  version: "1.0.1"
+  version: "1.1.0"
   author: Stacey Vetzal
 ---
 
@@ -33,14 +33,14 @@ Recordings go to `~/Music/Drama 3/` as `name-NN-seedS.wav`, with the text, seed 
 
 ## Models
 
-The first run that needs them downloads the model files (26.4 GB) from Hugging Face to `~/.local/share/make-speech/models`. No account is needed. **Tell the user the size before that run**, and run it in the background: at 10 MB/s, 10 GB takes about 17 minutes. `check` never downloads. It says how much is missing.
+The first run that needs them downloads the model files (26.4 GB) from Hugging Face to `~/.local/share/make-speech/models` and `~/.local/share/transcribe/models`. No account is needed. **Tell the user the size before that run**, and run it in the background: at 10 MB/s, 10 GB takes about 17 minutes. `check` never downloads. It says how much is missing.
 
-- Drama 3 is 23.8 GB and Transcribe is 2.6 GB. Each is fetched only when a run needs it: `add` uses Transcribe alone.
+- Drama 3 is 23.8 GB. Transcribe is 2.6 GB and is shared with the `transcribe` skill, in that skill's folder. Whichever skill runs first downloads it, and `make-speech` works without the other. Each is fetched only when a run needs it: `add` uses Transcribe alone.
 - The files come from one fixed version, so results do not change when the makers update a model.
 - A stopped download continues with the next run. Files that were finished are kept, and an unfinished one starts again.
 - After that, nothing uses the network or leaves the Mac.
 - To keep the files elsewhere, such as on an external disk, create a folder and pass it with `--models` on every command. A folder that does not exist, or that holds only other files, is refused, so a typing error cannot start a download.
-- To free the space, delete the folder. It holds nothing of the user's.
+- To free the space, delete the `make-speech` folder. It holds nothing of the user's. `transcribe` needs the other one.
 
 ## Workflow
 

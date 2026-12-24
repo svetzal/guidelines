@@ -65,7 +65,7 @@ CUE_WIDTH, CUE_LINES, CUE_SECONDS, CUE_PAUSE = 42, 2, 6, 0.8  # of a subtitle
 SPARE_GB = 2  # disk space to leave free after a download
 PROGRESS_SECONDS = 30
 RETRY_SECONDS = (2, 10, 30, 60, 120, 120)  # waits between tries that bring nothing, before giving up
-LOCK = ".transcribe.lock"
+LOCK = ".transcribe.lock"  # make-speech, which uses the speech model too, takes the same one
 PART = ".part"
 STOPS = (signal.SIGINT, signal.SIGTERM, signal.SIGHUP)
 
@@ -153,7 +153,6 @@ SPEAKERS = Pack(
     ),
 )
 PACKS = (SPEECH, SPEAKERS)
-OTHER_MODELS = SHARE / "make-speech" / "models"  # make-speech keeps the same speech model here
 
 
 class TranscriptError(Exception):
@@ -700,9 +699,7 @@ def missing(folder: Path, files) -> list[Remote]:
 
 
 def folder_of(pack: Pack, models: Path) -> Path:
-    """Where a model is or will be: a whole copy that make-speech fetched will do."""
-    own, other = models / pack.folder, OTHER_MODELS / pack.folder
-    return other if models == MODELS and missing(own, pack.files) and not missing(other, pack.files) else own
+    return models / pack.folder
 
 
 def download_left(models: Path) -> int:

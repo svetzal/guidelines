@@ -11,7 +11,7 @@ description: >
 license: MIT
 compatibility: Requires macOS on Apple Silicon, uv, ffmpeg, and 2.8 GB of disk for the models
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
   author: Stacey Vetzal
 ---
 
@@ -55,7 +55,7 @@ ar, de, el, en, es, fr, it, ja, ko, nl, pl, pt, vi and zh.
 
 The first `make` downloads the models from Hugging Face to `~/.local/share/transcribe/models`. No account is needed.
 
-- Cohere Transcribe 2.0 (2.6 GB) writes the words. If `make-speech` has already fetched it, that copy is used.
+- Cohere Transcribe 2.0 (2.6 GB) writes the words. `make-speech` uses the same copy to check its recordings, so it may be there already.
 - Nemotron 3 Diarization (0.2 GB) finds who speaks when, for up to 8 people.
 - Tell the user the size before the first run. `check` never downloads. It says how much is missing.
 - The files come from one fixed version. A stopped download carries on with the next run.

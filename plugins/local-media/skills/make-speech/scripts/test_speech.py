@@ -1,6 +1,7 @@
 """Run with: uv run --no-project --with pytest --with numpy pytest -p no:cacheprovider test_speech.py"""
 
 import re
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -8,8 +9,10 @@ import pytest
 from speech import (
     LISTENER,
     MAX_FRAMES,
+    MODELS,
     RATE,
     SPEAKER,
+    TRANSCRIBE_MODELS,
     SpeechError,
     attempt_seed,
     check_voices,
@@ -17,6 +20,7 @@ from speech import (
     compare_words,
     failure_reason,
     file_stem,
+    folder_of,
     frame_limit,
     gigabytes_to_download,
     join,
@@ -292,6 +296,12 @@ def test_only_the_models_a_run_uses_are_downloaded():
     assert models_for("en") == (SPEAKER, LISTENER)
     assert models_for("sv") == (SPEAKER,)
     assert models_for("en", speaking=False) == (LISTENER,)
+
+
+def test_the_listener_is_the_one_of_the_transcribe_skill():
+    assert folder_of(MODELS, LISTENER) == TRANSCRIBE_MODELS / LISTENER.folder
+    assert folder_of(MODELS, SPEAKER) == MODELS / SPEAKER.folder
+    assert folder_of(Path("disk"), LISTENER) == Path("disk") / LISTENER.folder
 
 
 def test_a_failed_download_says_why():

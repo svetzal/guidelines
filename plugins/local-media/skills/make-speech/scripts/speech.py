@@ -42,13 +42,15 @@ from pathlib import Path
 from typing import NamedTuple
 
 LIBRARY = Path.home() / "Music" / "Drama 3"
-MODELS = Path.home() / ".local" / "share" / "make-speech" / "models"
+SHARE = Path.home() / ".local" / "share"
+MODELS = SHARE / "make-speech" / "models"
+TRANSCRIBE_MODELS = SHARE / "transcribe" / "models"  # of the transcribe skill, whose speech model listens here
 # The languages the word check understands. Drama 3 itself speaks many more.
 CHECKED_LANGUAGES = ("ar", "de", "el", "en", "es", "fr", "it", "ja", "ko", "nl", "pl", "pt", "vi", "zh")
 RATE = 44100
 SPARE_GB = 2  # disk space to leave free after a download
 PROGRESS_SECONDS = 30
-LOCK = ".download.lock"
+LOCK, TRANSCRIBE_LOCK = ".download.lock", ".transcribe.lock"
 MAX_SPEAKERS = 16
 MAX_FRAMES = 1024  # about 47 s, the most the model makes in one go
 MAX_PASSAGE_BYTES = 600  # more than this may not fit in MAX_FRAMES
@@ -404,14 +406,19 @@ def check_folder(folder: Path):
         raise SpeechError(f"Cannot save in {folder}: no permission to write in {nearest}.")
 
 
+def folder_of(models: Path, model: Model) -> Path:
+    """Where a model is or will be. The listener belongs to the transcribe skill, unless --models says otherwise."""
+    return (TRANSCRIBE_MODELS if models == MODELS and model == LISTENER else models) / model.folder
+
+
 def missing_files(folder: Path, model: Model) -> list[str]:
-    paths = {name: folder / model.folder / name for name in model.files}
+    paths = {name: folder_of(folder, model) / name for name in model.files}
     return [name for name, path in paths.items() if not path.is_file() or not path.stat().st_size]
 
 
 def partial_files(folder: Path, needed: tuple[Model, ...]) -> list[Path]:
     """Halves of files, from a download that is running or was stopped. The next one cannot use them."""
-    return [path for model in needed for path in (folder / model.folder / ".cache").rglob("*.incomplete")]
+    return [path for model in needed for path in (folder_of(folder, model) / ".cache").rglob("*.incomplete")]
 
 
 def gigabytes(paths) -> float:
@@ -440,10 +447,11 @@ def missing_gigabytes(folder: Path, needed: tuple[Model, ...]) -> float:
         return 0
     if folder != MODELS:
         check_custom_folder(folder, needed)
-    check_folder(folder)
+    for model in needed:
+        check_folder(folder_of(folder, model))
     nearest = next(path for path in (folder.absolute(), *folder.absolute().parents) if path.exists())
     total = sum(model.gigabytes for model in needed)
-    present = gigabytes(folder / model.folder / name for model in needed for name in model.files)
+    present = gigabytes(folder_of(folder, model) / name for model in needed for name in model.files)
     free = shutil.disk_usage(nearest).free / 1e9 + gigabytes(partial_files(folder, needed))
     return gigabytes_to_download(total, present, free)
 
@@ -453,18 +461,24 @@ def download_missing(folder: Path, needed: tuple[Model, ...]):
     left = missing_gigabytes(folder, needed)
     if not left:
         return
-    folder.mkdir(parents=True, exist_ok=True)
-    with (folder / LOCK).open("w") as lock:
-        try:
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError as error:
-            raise SpeechError(f"Another command is downloading to {folder}. Run this again when it is done.") from error
-        for path in partial_files(folder, needed):
-            path.unlink()
-        say_status(f"Model files are missing. Downloading {left:g} GB from Hugging Face to {folder}, this once...")
-        for model in needed:
-            if names := missing_files(folder, model):
-                download(folder / model.folder, model, names, lock)
+    say_status(f"Model files are missing. Downloading {left:g} GB from Hugging Face, this once...")
+    for model in needed:
+        if not missing_files(folder, model):
+            continue
+        target = folder_of(folder, model)
+        home = target.parent
+        home.mkdir(parents=True, exist_ok=True)
+        with (home / (TRANSCRIBE_LOCK if home == TRANSCRIBE_MODELS else LOCK)).open("w") as lock:
+            try:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError as error:
+                raise SpeechError(
+                    f"Another command is downloading to {home}. Run this again when it is done."
+                ) from error
+            for path in partial_files(folder, (model,)):
+                path.unlink()
+            say_status(f"  {model.repository}, to {target}")
+            download(target, model, missing_files(folder, model), lock)
     say_status("Model files are complete.")
 
 
@@ -669,8 +683,8 @@ class Studio:
 
         say_status("Loading the models...")
         self.language = language
-        self.listener = load_listener(models / LISTENER.folder) if language in CHECKED_LANGUAGES else None
-        self.speaker = load_speaker(models / SPEAKER.folder) if speaking else None
+        self.listener = load_listener(folder_of(models, LISTENER)) if language in CHECKED_LANGUAGES else None
+        self.speaker = load_speaker(folder_of(models, SPEAKER)) if speaking else None
 
     def listen(self, audio) -> str:
         """The words in a sound file or an array of samples."""
@@ -722,7 +736,8 @@ def check(args) -> dict:
     left = missing_gigabytes(args.models, models_for(args.language))
     say_status(f"Inputs are valid: {count} passage{'s' * (count != 1)}.")
     if left:
-        say_status(f"The first run will download {left:g} GB of model files to {args.models}.")
+        folders = [str(folder_of(args.models, model)) for model in models_for(args.language)]
+        say_status(f"The first run will download {left:g} GB of model files, for {' and '.join(folders)}.")
     else:
         say_status("Models found.")
     for note in inputs["notes"]:
@@ -852,7 +867,7 @@ def parse(argv=None):
         "--models",
         type=Path,
         default=MODELS,
-        help=f"folder of both models; missing files are downloaded (default: {MODELS})",
+        help=f"folder of both models; missing files are downloaded (default: {MODELS} and {TRANSCRIBE_MODELS})",
     )
     model.add_argument("--language", default="en", help="code of the spoken language (default: en)")
     speaking = argparse.ArgumentParser(add_help=False)
