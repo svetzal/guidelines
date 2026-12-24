@@ -227,6 +227,13 @@ impl<'m> Manifest<'m> {
             })
     }
 
+    /// The dependencies of its code that it has on every platform, by the name they have here.
+    pub fn dependencies_on_every_platform(&self) -> impl Iterator<Item = (&'m str, &'m Value)> {
+        let table = self.table.get("dependencies").and_then(Value::as_table);
+        let entries = table.into_iter().flatten();
+        entries.map(|(name, detail)| (name.as_str(), detail))
+    }
+
     /// Does it depend on a package that is not in a folder beside it?
     pub fn has_external_dependencies(&self, manifests: &Manifests) -> bool {
         self.every_dependency().any(|(_, alias, detail)| {

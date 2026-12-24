@@ -1,16 +1,16 @@
 //! Are there tests in each layer, do those that run on every build stay inside their own
 //! process, and does each public function of a library have a doctest?
 
-use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
+use std::collections::{BTreeMap, HashMap, HashSet};
 
 use serde_json::{json, Value};
 
 use super::paths;
 use crate::build_suite::{is_harmless, BuildSuite, OutsideTest, Reached};
 use crate::facts::Doctest;
-use crate::folder;
 use crate::functions::{test_functions, Function};
 use crate::imports::Imports;
+use crate::libraries::libraries;
 use crate::module::Module;
 use crate::public_api::{public_functions, PublicFunction};
 use crate::reach::{reached_by_path, Reach};
@@ -127,27 +127,10 @@ pub fn check(workspace: &Workspace) -> Verdict {
 
 impl<'w> Doctests<'w> {
     fn of(workspace: &'w Workspace) -> Self {
-        let modules = &workspace.modules;
-        let packages: BTreeSet<&str> = modules
-            .iter()
-            .map(|module| module.package.as_str())
-            .collect();
         let mut found = Self::default();
-        for package in &packages {
-            let manifest = workspace.manifests.of(package);
-            let root = folder::plain(manifest.library_path().unwrap_or("src/lib.rs"));
-            let mut files = workspace
-                .production()
-                .filter(|module| module.package == *package);
-            let Some(root) = files.clone().find(|module| module.path_in_package == root) else {
-                continue;
-            };
-            let has_a_program =
-                manifest.declares_a_program() || files.any(Module::is_part_of_a_program);
-            let is_beside_a_program =
-                has_a_program && !workspace.manifests.is_used_by_another(package, &packages);
-            for function in public_functions(modules, root) {
-                found.add(function, is_beside_a_program);
+        for library in libraries(workspace) {
+            for function in public_functions(&workspace.modules, library.root) {
+                found.add(function, library.is_beside_a_program);
             }
         }
         found

@@ -235,7 +235,7 @@ impl Needed {
 
 /// The features that no build of the workspace has unless somebody asks for them on the
 /// command line.
-fn off_by_default(workspace: &Workspace, package: &str) -> Vec<String> {
+pub(super) fn off_by_default(workspace: &Workspace, package: &str) -> Vec<String> {
     let features: BTreeMap<&str, Vec<&str>> = workspace.manifests.of(package).features().collect();
     let mut on = BTreeSet::new();
     let mut waiting = vec!["default"];

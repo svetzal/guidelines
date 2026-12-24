@@ -1,0 +1,32 @@
+{
+  "check_config": {},
+  "validators": {
+    "aggregate-errors-only-at-boundaries": {
+      "at-the-edge": {
+        "applicable": true,
+        "followed": null
+      },
+      "in-a-library": {
+        "applicable": true,
+        "followed": false,
+        "locations": [
+          {
+            "line": 15,
+            "path": "src/lib.rs"
+          }
+        ]
+      },
+      "the-same-name-from-elsewhere": {
+        "applicable": true,
+        "followed": null
+      },
+      "beside-a-program": {
+        "applicable": true,
+        "followed": null
+      },
+      "none": {
+        "applicable": false
+      }
+    }
+  }
+}

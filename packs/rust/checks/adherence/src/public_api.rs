@@ -42,6 +42,32 @@ pub fn public_functions<'w>(modules: &'w [Module], root: &'w Module) -> Vec<Publ
     found.into_values().collect()
 }
 
+/// A module that a caller outside the crate can reach: a file, or an inline module in one.
+#[derive(Clone, Copy)]
+pub struct PublicModule<'w> {
+    /// The file it is in.
+    pub module: &'w Module,
+    /// What its own items are directly inside of.
+    pub home: Home,
+}
+
+/// The public modules of the library that starts in the file `root`, itself among them.
+pub fn public_modules<'w>(modules: &'w [Module], root: &'w Module) -> Vec<PublicModule<'w>> {
+    let library = Library {
+        scopes: Scopes::declared_from(modules, root, Reading::Shipped),
+    };
+    let scopes = library.reached().into_iter().filter_map(|at| match at {
+        Target::Scope(at) => Some(&library.scopes.all[at]),
+        Target::Item { .. } => None,
+    });
+    scopes
+        .map(|scope| PublicModule {
+            module: scope.file,
+            home: scope.home,
+        })
+        .collect()
+}
+
 /// The names of one library that ship.
 struct Library<'w> {
     scopes: Scopes<'w>,

@@ -1,0 +1,31 @@
+{
+  "check_config": {},
+  "validators": {
+    "preserve-public-api-semantics": {
+      "compared-before-it-is-published": {
+        "applicable": true,
+        "followed": null
+      },
+      "compared-by-an-action": {
+        "applicable": true,
+        "followed": null
+      },
+      "published-without-a-look": {
+        "applicable": true,
+        "followed": false,
+        "locations": [
+          {
+            "path": ".github/workflows/checks.yml"
+          }
+        ]
+      },
+      "published-by-hand": {
+        "applicable": true,
+        "followed": null
+      },
+      "a-library-that-stays-at-home": {
+        "applicable": false
+      }
+    }
+  }
+}

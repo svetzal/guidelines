@@ -1,0 +1,63 @@
+{
+  "check_config": {},
+  "validators": {
+    "document-ffi-assumptions": {
+      "written-down-and-wrapped": {
+        "applicable": true,
+        "followed": null
+      },
+      "pointers-without-a-text": {
+        "applicable": true,
+        "followed": false,
+        "locations": [
+          {
+            "line": 6,
+            "path": "src/lib.rs"
+          }
+        ]
+      },
+      "a-text-only-at-the-call": {
+        "applicable": true,
+        "followed": null
+      },
+      "offered-to-others": {
+        "applicable": true,
+        "followed": null
+      },
+      "safe-code": {
+        "applicable": false
+      }
+    },
+    "encapsulate-unsafe-behind-safe-apis": {
+      "written-down-and-wrapped": {
+        "applicable": true,
+        "followed": null
+      },
+      "raw-for-callers": {
+        "applicable": true,
+        "followed": false,
+        "locations": [
+          {
+            "line": 7,
+            "path": "src/lib.rs"
+          },
+          {
+            "line": 11,
+            "path": "src/lib.rs"
+          }
+        ]
+      },
+      "raw-by-name": {
+        "applicable": true,
+        "followed": null
+      },
+      "offered-to-others": {
+        "applicable": true,
+        "followed": null
+      },
+      "safe-code": {
+        "applicable": false
+      }
+    }
+  }
+}

@@ -172,8 +172,10 @@ fn a_gate_that_runs_everything_shows_no_fault() {
         "audit-dependencies-and-policy",
         "cache-rust-ci-artifacts",
         "enforce-zero-curated-warnings",
+        "fuzz-adversarial-input-surfaces",
         "preserve-edition-and-resolver",
         "preserve-msrv",
+        "preserve-public-api-semantics",
         "prevent-formatting-edition-churn",
         "run-complete-default-quality-gate",
         "run-doctests-alongside-nextest",
@@ -187,10 +189,18 @@ fn a_gate_that_runs_everything_shows_no_fault() {
 }
 
 #[test]
-fn what_a_single_crate_without_async_code_has_no_need_of_does_not_apply() {
+fn what_a_plain_crate_has_no_need_of_does_not_apply() {
     for intent in [
+        "aggregate-errors-only-at-boundaries",
         "avoid-new-async-std-usage",
         "centralize-workspace-dependencies",
+        "detect-memory-and-race-faults-with-sanitizers",
+        "detect-undefined-behavior-with-miri",
+        "document-ffi-assumptions",
+        "encapsulate-unsafe-behind-safe-apis",
+        "keep-blocking-work-out-of-async-tasks",
+        "preserve-async-runtime",
+        "preserve-feature-semantics",
     ] {
         let document = answer(&format!("craftsperson/rust/{intent}")).unwrap();
         assert!(

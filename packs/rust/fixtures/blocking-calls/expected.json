@@ -1,0 +1,32 @@
+{
+  "check_config": {},
+  "validators": {
+    "keep-blocking-work-out-of-async-tasks": {
+      "handed-over": {
+        "applicable": true,
+        "followed": null
+      },
+      "in-the-task": {
+        "applicable": true,
+        "followed": false,
+        "locations": [
+          {
+            "line": 11,
+            "path": "src/lib.rs"
+          },
+          {
+            "line": 12,
+            "path": "src/lib.rs"
+          }
+        ]
+      },
+      "a-command-with-one-task": {
+        "applicable": true,
+        "followed": null
+      },
+      "nothing-asynchronous": {
+        "applicable": false
+      }
+    }
+  }
+}

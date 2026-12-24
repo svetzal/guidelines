@@ -2,6 +2,7 @@
 
 use serde_json::Value;
 
+use crate::folder::HERE;
 use crate::gates::{Gates, Run, Search};
 use crate::verdict::{Place, Verdict};
 
@@ -60,9 +61,37 @@ impl Answer {
                 );
                 self.fault(text, places(search.passes.iter().map(|(run, _)| *run)));
             }
+            None if gates.files.is_empty() => {
+                let text = "this repository has no workflow of GitHub and no .hone-gates.json";
+                if !self.faults.iter().any(|(known, _)| known == text) {
+                    self.fault(text, Vec::new());
+                }
+                self.fault(format!("no gate runs {what}"), Vec::new());
+            }
             None => self.fault(format!("no gate runs {what}"), gates.places()),
         }
         false
+    }
+
+    /// A gate can be above the folder of the project, and a location cannot. So the text
+    /// names the file, when it does not do so already.
+    fn name_what_is_above(&mut self) {
+        for (text, places) in self.faults.iter_mut().chain(&mut self.questions) {
+            let mut above: Vec<String> = Vec::new();
+            for label in places.iter().filter(|p| p.is_above()).map(Place::label) {
+                if !text.contains(&label) && !above.contains(&label) {
+                    above.push(label);
+                }
+            }
+            if !above.is_empty() {
+                text.push_str(&format!(" (read: {})", above.join(", ")));
+            }
+        }
+        for (_, places) in &mut self.questions {
+            if places.iter().all(Place::is_above) {
+                *places = vec![Place::manifest_of(HERE)];
+            }
+        }
     }
 
     /// The verdict. `limit` says what the check cannot judge, for when it finds no fault.
@@ -74,6 +103,7 @@ impl Answer {
             );
             self.question(text, places);
         }
+        self.name_what_is_above();
         let (texts, locations): (Vec<String>, Vec<Vec<Place>>) = self.faults.into_iter().unzip();
         if !texts.is_empty() {
             let mut unique: Vec<Place> = Vec::new();
@@ -81,6 +111,9 @@ impl Answer {
                 if !unique.contains(&place) {
                     unique.push(place);
                 }
+            }
+            if unique.iter().all(Place::is_above) {
+                unique = vec![Place::manifest_of(HERE)];
             }
             let questions = self.questions.into_iter().map(|(text, _)| text);
             return Verdict::refuted(

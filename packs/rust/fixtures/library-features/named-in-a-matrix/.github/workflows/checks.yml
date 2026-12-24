@@ -1,0 +1,11 @@
+name: checks
+on: push
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        features: [serde, std]
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo test --features ${{ matrix.features }}

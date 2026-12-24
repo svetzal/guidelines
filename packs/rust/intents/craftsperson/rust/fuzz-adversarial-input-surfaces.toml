@@ -11,7 +11,10 @@ capability = "Parsers, decoders, and protocol handlers remain robust across inpu
 threat = "Malformed or adversarial inputs trigger panics, hangs, memory faults, or violated invariants outside hand-written examples."
 expectation = "Externally controlled inputs will explore a much larger state space than curated tests cover."
 strategy = "Maintain cargo-fuzz targets for parser, decoder, protocol, and comparable security-sensitive input surfaces."
-evidence = [{ type = "fuzz_gate", description = "Relevant cargo fuzz targets run for a defined budget without reproducible crashes, hangs, sanitizer findings, or invariant violations.", required = true }]
+evidence = [
+  { type = "fuzz_gate", description = "Relevant cargo fuzz targets run for a defined budget without reproducible crashes, hangs, sanitizer findings, or invariant violations.", required = true },
+  { type = "static-check", language = "rust", run = "packs/rust/checks/fuzz-adversarial-input-surfaces.sh", description = "Where the project has fuzz targets, a gate runs them, and does not only build them. A timetable counts.", required = true },
+]
 tradeoff = "Fuzzing consumes substantial compute, depends on platform and LLVM sanitizer support, and cannot prove the absence of defects."
 scope = { project = "guidelines", paths = ["plugins/rust-ecosystem/agents/rust-craftsperson.md"] }
 sources = [{ type = "document", ref = "plugins/rust-ecosystem/agents/rust-craftsperson.md#optional-but-recommended-for-unsafeffi-or-security-critical-code", summary = "Recommends cargo-fuzz for parsers, decoders, and protocol surfaces, subject to platform constraints.", confidence = 1.0 }]

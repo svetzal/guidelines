@@ -10,8 +10,8 @@ use crate::gates::{Gates, Run};
 use crate::verdict::{Place, Verdict};
 use crate::workspace::Workspace;
 
-/// Judge the project. `settings` is its `rustfmt.toml`, with the name that it has.
-pub fn check(workspace: &Workspace, gates: &Gates, settings: Option<&(String, Table)>) -> Verdict {
+/// Judge the project. `settings` is its `rustfmt.toml`, with its place.
+pub fn check(workspace: &Workspace, gates: &Gates, settings: Option<&(Place, Table)>) -> Verdict {
     let editions: BTreeSet<&str> = workspace
         .packages()
         .map(|package| workspace.edition(package))
@@ -34,9 +34,10 @@ pub fn check(workspace: &Workspace, gates: &Gates, settings: Option<&(String, Ta
     let checks = gates.search(|run| checks_format(run) || is_followed_by_a_diff(run, gates));
     answer.look(gates, &checks, "cargo fmt --check");
     for (key, value) in [("style_edition", style), ("edition", set("edition"))] {
-        let (Some(value), Some((path, _))) = (value, settings) else {
+        let (Some(value), Some((file, _))) = (value, settings) else {
             continue;
         };
+        let path = file.label();
         let others: Vec<&str> = editions.iter().copied().filter(|e| *e != value).collect();
         if others.is_empty() {
             answer.found(format!("{path} has {key} {value}, as the packages do"));
@@ -46,7 +47,7 @@ pub fn check(workspace: &Workspace, gates: &Gates, settings: Option<&(String, Ta
             "{path} has {key} {value}, and packages here have edition {}",
             others.join(" and ")
         );
-        let places = vec![Place::file(path)];
+        let places = vec![file.clone()];
         if key == "edition" {
             // `cargo fmt` hands the edition of the package to rustfmt, and that one wins.
             let text = format!(
@@ -99,11 +100,12 @@ mod tests {
 
     use super::check;
     use crate::testing::{gated, gates, workspace_of};
+    use crate::verdict::Place;
 
     const PACKAGE: &str = "[package]\nname = \"a\"\nedition = \"2024\"";
 
     fn followed(settings: &str, command: &str) -> serde_json::Value {
-        let settings = ("rustfmt.toml".to_string(), settings.parse().unwrap());
+        let settings = (Place::file("rustfmt.toml"), settings.parse().unwrap());
         check(&workspace_of(PACKAGE), &gates(&[command]), Some(&settings)).into_json()["followed"]
             .clone()
     }

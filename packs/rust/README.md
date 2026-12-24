@@ -19,6 +19,7 @@ packs/rust/
     src/main.rs          reads the arguments, prints a verdict or a reason
     src/protocol.rs      one run: the arguments, the settings, the check, the document
     src/tree.rs          reads folders and files; the only code that touches the disk
+    src/repository.rs    where the project is in its repository, and the files above it
     src/crates.rs        which folders are crates, and which files are read
     src/manifest.rs      what the `Cargo.toml` files say
     src/facts/           what a source file holds, read with `syn`
@@ -27,6 +28,7 @@ packs/rust/
     src/imports.rs, src/reach.rs         full paths of names, and what they reach
                                          outside the process
     src/scopes.rs        the modules of a crate, and what a path stands for in each
+    src/libraries.rs     the libraries, and which of them can be there for a program alone
     src/public_api.rs    which functions of a library a caller can reach
     src/helpers.rs       which helper in the test code a call goes to
     src/build_suite.rs   the tests in `tests/` that run by default, and what they reach
@@ -258,9 +260,10 @@ RUSTDOCFLAGS="-D warnings" cargo doc --locked --no-deps --manifest-path packs/ru
 
 ## The checks on files and gates
 
-Eleven checks read no Rust syntax to find a fault. They read the `Cargo.toml` files, the
-`Cargo.lock`, the settings of rustfmt and of the toolchain, and what the gates run. All of
-them are about files as they are now. None knows what a change did.
+These checks find their faults in files, and not in Rust syntax. They read the `Cargo.toml`
+files, the `Cargo.lock`, the settings of rustfmt and of the toolchain, and what the gates run.
+Those on Miri and on sanitizers also read where unsafe code is. All of them are about files as
+they are now. None knows what a change did.
 
 | Check | What refutes the intent |
 | --- | --- |
@@ -268,9 +271,15 @@ them are about files as they are now. None knows what a change did.
 | `avoid-new-async-std-usage` | A package here depends on `async-std`. The check cannot tell since when, and its evidence says so. |
 | `cache-rust-ci-artifacts` | A workflow compiles the code for a change, and no job has a cache. |
 | `centralize-workspace-dependencies` | Two crates of the workspace use a dependency, and one of them states its version. |
+| `detect-memory-and-race-faults-with-sanitizers` | A package builds native code, calls it and has tests, and no gate runs them with a sanitizer. |
+| `detect-undefined-behavior-with-miri` | A package has unsafe code and tests, and no gate runs `cargo miri test`. |
 | `enforce-zero-curated-warnings` | No gate runs Clippy, or no run of it has warnings denied, or sees the tests, or sees a feature that is off by default. |
+| `fuzz-adversarial-input-surfaces` | The project has fuzz targets, and no gate runs them. To build them is not enough. |
+| `preserve-async-runtime` | One package always depends on two async runtimes, and no comment or Markdown file writes about it. |
 | `preserve-edition-and-resolver` | Every package has edition 2024, and the workspace resolves with an older resolver than 3. |
+| `preserve-feature-semantics` | A published library has a feature that is off by default, and no gate builds it. |
 | `preserve-msrv` | No gate compiles with the declared `rust-version`, or `rust-toolchain.toml` puts another in its place. |
+| `preserve-public-api-semantics` | A gate publishes a library, and no gate compares its public API with the last release. |
 | `prevent-formatting-edition-churn` | No gate runs `cargo fmt --check`, or `style_edition` is not the edition of any package. |
 | `run-complete-default-quality-gate` | A command of the default gate is in no gate, and no Markdown file or gate file writes about it. |
 | `run-doctests-alongside-nextest` | The gates run `cargo nextest` for a library, and no command runs its doctests. |
@@ -280,13 +289,34 @@ Only `centralize-workspace-dependencies` and `avoid-new-async-std-usage` can ans
 because the files say all that these two intents ask. The others answer `null` when they find
 no fault: a file says that a gate runs a command, and not that the command passes.
 
+A person judges the rest, in `to_judge`:
+
+- Miri cannot run native code, and knows few instructions of one processor. So unsafe code in a
+  package that calls native code, or in a file that uses `std::arch`, is a question. Unsafe
+  code without tests is one too. To set a variable of the environment does not count as unsafe
+  code here.
+- Unsafe code without native code of its own can need a sanitizer or not.
+- A project without fuzz targets gets no fault, because a check cannot tell whether its input
+  can be hostile.
+- A library beside a program, which no other package here uses, can be there for the program
+  alone. Its features and its public API are questions. So is the public API of a library that
+  no gate publishes, and of one with a version `0.0.x`.
+- A feature whose name starts with `_`, or has `nightly`, `unstable`, `bench`, `test`, `docs`,
+  `dev` or `internal` in it, is not for callers and is not looked at.
+- Different runtimes in different packages are a question. A runtime that a feature switches
+  on, or that is for tests or for one platform, is no second one. Neither is `tokio` without its
+  runtime, as a set of channels.
+- When no gate runs Miri, a sanitizer or a comparison of the API, and the project writes about
+  it, a person reads whether that is a good reason. For fuzz targets only the name of a service
+  that runs them counts.
+
 ### How the gates are read
 
 `src/gates/` is one model of what the gates run, and every check asks it. It reads:
 
-- `.github/workflows/*.yml` and `*.yaml`: each step, each combination of a matrix, and
-  reusable workflows and actions that are in the same project
-- the commands in `.hone-gates.json`
+- `.github/workflows/*.yml` and `*.yaml` at the top of the repository: each step, each
+  combination of a matrix, and reusable workflows and actions that are in the same repository
+- the commands in `.hone-gates.json`, in the folder of the project and in each one above it
 - what those start: aliases of cargo, plain recipes of a Makefile or a justfile, scripts of a
   `package.json`, and a program of the workspace that `cargo run` starts, as far as its source
   shows which commands it can start
@@ -297,17 +327,33 @@ person starts is not a gate. A command whose failure stops nothing, such as one 
 `|| true` or `continue-on-error`, does not count either, and the evidence says why. A command
 under another condition is a question in `to_judge`.
 
+**The gates of a project can be above it.** An app in a part of a repository often has its gates
+at the top. So a check looks in each folder above `--workspace`, up to the one with a `.git`. It
+stays in the folder that it is given when there is no `.git`, and when that folder is below one
+such as `fixtures`. A location never names a file outside the folder of the project: the
+evidence and `signals.gates` do.
+
+Each command has a folder: that of its step or its `cd`, or the one in `--manifest-path` or
+`-C`. A command in the folder of another app is not about this project, and does not count. It is
+in `signals.gates`. A command in the project counts, and so does one in a folder around it where
+Cargo finds a `Cargo.toml`. Without one, or when nobody can tell the folder, it is a question.
+
+When there is a `.git` and no gates at all, the gates are missing, and that is a fault. Without
+a `.git` the gates can be somewhere else, so the answer is `null`.
+
 **What cannot be followed is never a fault.** A script file, a reusable workflow of another
 repository, an action that nobody here knows, a task file that decides something while it
-runs, YAML with anchors or tags, or another CI system can each run any command. When a
-command is not found and one of these is there, the answer is `null`, and `to_judge` says
-which. The answer is the same when the folder has no gates at all, as for a project in a part
-of a repository that has its gates at the top: a check reads only the folder it is given.
+runs, YAML with anchors or tags, a git hook, `pre-commit`, `lefthook` or another CI system can
+each run any command. When a command is not found and one of these is there, the answer is
+`null`, and `to_judge` says which. A script or an image in the folder of another app is not one
+of them.
 
 **What the checks do not see:**
 
-- Which crates a command is about. `--exclude`, `-p` and the folder that a command runs in are
-  not compared with the crates of the project.
+- Which crates a command is about. The folder of a command is compared with that of the
+  project, and `--exclude` and `-p` are not compared with its crates. So a gate at the top of a
+  repository that runs `cargo test` for a workspace counts for an app that has a workspace of
+  its own.
 - Filters on paths and branches. A workflow that runs only for some files counts.
 - Whether a merge waits for the gate, and whether anybody looks at a list in
   `.hone-gates.json`.
@@ -315,14 +361,50 @@ of a repository that has its gates at the top: a check reads only the folder it 
 - Whether a reason to leave out a command is a good one. Text that names the command makes it
   a question for a person.
 
-### Where Clippy is enough
+## The checks on errors, async code and native code
+
+These four read syntax. No stable Clippy rule finds what they look for.
+
+| Check | What refutes the intent |
+| --- | --- |
+| `aggregate-errors-only-at-boundaries` | A public function of a library returns the error of `anyhow` or `eyre`. |
+| `document-ffi-assumptions` | A function at the border with another language has a raw pointer, and no documentation or comment is beside it. |
+| `encapsulate-unsafe-behind-safe-apis` | A library makes a native function or a `static mut` public, where no name says that it is raw. |
+| `keep-blocking-work-out-of-async-tasks` | Async code calls a function that blocks its thread. |
+
+**General errors.** The public functions are those that a caller can reach, as for the
+doctests. `anyhow::Result<T, Missing>` has an error of its own and is no fault. A library beside a
+program, a function with the name `run`, `main` or `serve`, and a `Box<dyn Error>` are
+questions, because the application can end there. The check does not see a type alias of the
+crate, or what a program does inside.
+
+**Blocking calls.** These count: `std::thread::sleep` and `park`, `std::fs` when it reads,
+writes, copies or removes a tree, `TcpStream::connect` of `std`, a `Command` of `std` that is
+waited for, `reqwest::blocking`, `ureq`, and `block_on` of `futures`. A name is followed through
+the imports of its file. A closure that is not async counts as code that is handed over, as to
+`spawn_blocking`. In `main`, and in a program that starts no second task, a call holds up nobody,
+so it is a question. A file that is read in a program that is no server is one too. The check does
+not see calls in the arguments of a macro such as `select!`, a function that blocks inside, or
+long computations.
+
+**Functions at the border.** That is a function in an `extern` block, or an `extern` function
+with `no_mangle` or `export_name`. The text can be on the function or on its block. The check
+cannot tell whether it covers the pointers, the owner and the threads. A file with safety
+comments at the calls is a question. So is a binding: a generated file, a package with a
+name in `-sys` or `-ffi`, and one with ten or more native functions and fewer of its own.
+
+**Raw items for callers.** In a binding, beside a program, and in a module with a name such as
+`ffi`, `sys` or `raw`, they are questions. So is each public `unsafe fn`: some callers need one.
+The check does not see a native function that a `pub use` exports from a private module.
+
+## Where Clippy is enough
 
 `document-every-unsafe-contract` has no check here. Its record names the Clippy rule
 `undocumented_unsafe_blocks`. The rule wants a comment, and a person judges what it says.
 
-The rules of rustc are not named in the records yet, because `assay` reads only the settings
-of Clippy. `missing_unsafe_on_extern`, `unsafe_attr_outside_unsafe` and
-`unsafe_op_in_unsafe_fn` are right for `follow-rust-2024-unsafe-rules`.
+`follow-rust-2024-unsafe-rules` names three rules of rustc: `missing_unsafe_on_extern`,
+`unsafe_attr_outside_unsafe` and `unsafe_op_in_unsafe_fn`. `assay` looks for them in
+`[lints.rust]`, and knows from which edition on they need no setting.
 
 These rules look right for an intent, and are not:
 
@@ -435,6 +517,15 @@ context-mixer benchmark exercise. The others each pin one behaviour of the check
   `async-runtime/`: what the manifests, the lock file and the settings of rustfmt say.
 - `build-cache/` and `doctests-beside-nextest/`: caches of something else or of a part, and
   test commands that leave the doctests out.
+- `unsafe-code/`: unsafe code that Miri runs, or that no gate looks at, and native code with and
+  without a sanitizer.
+- `fuzz-targets/`: targets that run on a timetable, that are only built, or that a service runs.
+- `library-features/`, `published-api/` and `one-runtime/`: what a library promises its callers,
+  and the ways to keep it.
+- `general-errors/`: an error of `anyhow` at the edge of a program, in a library, and between
+  them.
+- `blocking-calls/`: async code that waits for its runtime, and async code that blocks.
+- `native-border/`: native functions with a text and a safe function around them, and without.
 - `unparsed/`: in `some/`, a file that does not parse next to one with a
   fault. In `gateway/`, a crate that would hold the intent if every file could be read. In
   `none/`, no file parses, so there is no verdict.

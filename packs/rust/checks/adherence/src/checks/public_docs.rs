@@ -9,6 +9,7 @@ use serde_json::json;
 
 use super::paths;
 use crate::facts::{Item, Kind, Visibility};
+use crate::gates::Gates;
 use crate::refusal::Refusal;
 use crate::tree::SourceTree;
 use crate::verdict::Verdict;
@@ -56,6 +57,15 @@ pub fn gate_files(tree: &dyn SourceTree, root: &Path) -> Result<Vec<GateFile>, R
         }
     }
     Ok(found)
+}
+
+/// The gates above the folder of the project that build its documentation.
+pub fn gates_above(gates: &Gates) -> impl Iterator<Item = GateFile> + '_ {
+    let runs = gates.search(|run| run.is("doc") && run.at.place.is_above());
+    runs.sure.into_iter().map(|run| GateFile {
+        path: run.at.place.label(),
+        text: run.text(),
+    })
 }
 
 impl GateFile {

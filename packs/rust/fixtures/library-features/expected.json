@@ -1,0 +1,31 @@
+{
+  "check_config": {},
+  "validators": {
+    "preserve-feature-semantics": {
+      "all-of-them": {
+        "applicable": true,
+        "followed": null
+      },
+      "one-is-never-built": {
+        "applicable": true,
+        "followed": false,
+        "locations": [
+          {
+            "path": ".github/workflows/checks.yml"
+          }
+        ]
+      },
+      "named-in-a-matrix": {
+        "applicable": true,
+        "followed": null
+      },
+      "never-without-the-defaults": {
+        "applicable": true,
+        "followed": null
+      },
+      "a-library-that-stays-at-home": {
+        "applicable": false
+      }
+    }
+  }
+}

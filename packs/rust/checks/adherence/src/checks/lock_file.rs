@@ -100,7 +100,7 @@ pub fn check(workspace: &Workspace, has_lock: bool, ignored: Option<&str>) -> Ve
 }
 
 /// A `publish` of `false`, or of an empty list, keeps a package at home.
-fn is_published(workspace: &Workspace, package: &str) -> bool {
+pub(super) fn is_published(workspace: &Workspace, package: &str) -> bool {
     match workspace.manifests.package_key(package, "publish") {
         Some(Value::Boolean(publish)) => *publish,
         Some(Value::Array(registries)) => !registries.is_empty(),

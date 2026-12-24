@@ -96,8 +96,13 @@ pub fn own_files(
     found
 }
 
+/// Does a folder with this name hold code that is not the project's own?
+pub fn is_code_of_others(folder: &str) -> bool {
+    NOT_THE_PROJECTS_OWN.contains(&folder)
+}
+
 fn is_the_projects_own(folder: &str) -> bool {
-    !folder.starts_with('.') && !NOT_THE_PROJECTS_OWN.contains(&folder)
+    !folder.starts_with('.') && !is_code_of_others(folder)
 }
 
 /// The path of a folder or a file of the workspace.

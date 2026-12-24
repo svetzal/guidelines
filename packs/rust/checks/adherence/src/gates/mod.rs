@@ -15,13 +15,12 @@ mod tasks;
 mod workflow;
 mod yaml;
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use serde_json::{json, Value};
 use toml::Table;
 
 pub use cargo::Cargo;
-pub use read::text_of;
 pub use shell::Force;
 
 use crate::verdict::Place;
@@ -76,6 +75,9 @@ pub struct Run {
     pub named_toolchain: Option<String>,
     /// The toolchain that its job installed. A `rust-toolchain.toml` goes over it.
     pub default_toolchain: Option<String>,
+    /// The folder that it is about, from the one of the repository. `None` when nobody can
+    /// tell.
+    pub folder: Option<String>,
     /// Where and when.
     pub at: Setting,
 }
@@ -119,7 +121,11 @@ pub struct Job {
 /// Everything that the gates run.
 #[derive(Debug, Default)]
 pub struct Gates {
-    /// The files that say what runs.
+    /// The folder of the project in the repository.
+    pub project: String,
+    /// Was the whole repository read, up to its `.git`?
+    is_all_there_is: bool,
+    /// The files that say what runs, from the folder of the repository.
     pub files: Vec<String>,
     /// The commands.
     pub runs: Vec<Run>,
@@ -132,7 +138,9 @@ pub struct Gates {
     /// What cannot be followed, and the job that it is in.
     closed: Vec<(Setting, String)>,
     /// The files of other systems that run gates.
-    elsewhere: Vec<String>,
+    elsewhere: Vec<Place>,
+    /// Commands about code beside the project, and where each one is.
+    beside: BTreeSet<(String, String)>,
 }
 
 /// What a search among the commands found.
@@ -144,6 +152,25 @@ pub struct Search<'g> {
     pub doubtful: Vec<(&'g Run, &'static str)>,
     /// Those whose failure changes nothing, each with the reason.
     pub passes: Vec<(&'g Run, &'static str)>,
+}
+
+impl Search<'_> {
+    /// The same, for a command that is as good on a timetable as on a change.
+    pub fn on_any_day(mut self) -> Self {
+        let (timed, doubtful) = self
+            .doubtful
+            .into_iter()
+            .partition(|(run, _)| run.at.when == When::Timetable && run.at.force == Force::Stops);
+        self.doubtful = doubtful;
+        self.sure
+            .extend(timed.into_iter().map(|(run, _): (_, _)| run));
+        self
+    }
+
+    /// Does nothing here fit, whatever it stops?
+    pub fn is_empty(&self) -> bool {
+        self.sure.is_empty() && self.doubtful.is_empty() && self.passes.is_empty()
+    }
 }
 
 impl Gates {
@@ -163,19 +190,19 @@ impl Gates {
     /// Why a command that is not seen can still be run, and where that is.
     pub fn unseen(&self) -> Option<(String, Vec<Place>)> {
         if !self.elsewhere.is_empty() {
-            let places = self.elsewhere.iter().map(|path| Place::file(path));
+            let names: Vec<String> = self.elsewhere.iter().map(Place::label).collect();
             return Some((
                 format!(
                     "{} can run more, and this check does not read it",
-                    self.elsewhere.join(" and ")
+                    names.join(" and ")
                 ),
-                places.collect(),
+                self.elsewhere.clone(),
             ));
         }
-        if self.files.is_empty() {
+        if self.files.is_empty() && !self.is_all_there_is {
             return Some((
-                "this folder has no workflow and no .hone-gates.json, and gates can be in a \
-                 folder around it or somewhere else"
+                "this folder has no workflow and no .hone-gates.json, and it has no .git, so its \
+                 gates can be somewhere else"
                     .to_string(),
                 vec![Place::file("Cargo.toml")],
             ));
@@ -201,7 +228,10 @@ impl Gates {
 
     /// The files as places.
     pub fn places(&self) -> Vec<Place> {
-        self.files.iter().map(|path| Place::file(path)).collect()
+        self.files
+            .iter()
+            .map(|path| Place::in_repository(path, &self.project, 0))
+            .collect()
     }
 
     /// What was read, for the signals of a check.
@@ -214,7 +244,7 @@ impl Gates {
                 .filter(|run| run.cargo.is_some())
                 .map(|run| {
                     json!({
-                        "where": run.at.place.label(),
+                        "gate": run.at.place.label(),
                         "command": run.text(),
                         "doubt": run.at.doubt(),
                     })
@@ -223,9 +253,14 @@ impl Gates {
             "not_followed": self
                 .closed
                 .iter()
-                .map(|(at, what)| json!({"where": at.place.label(), "what": what}))
+                .map(|(at, what)| json!({"gate": at.place.label(), "what": what}))
                 .collect::<Vec<_>>(),
-            "not_read": self.elsewhere,
+            "not_read": self.elsewhere.iter().map(Place::label).collect::<Vec<_>>(),
+            "about_other_code": self
+                .beside
+                .iter()
+                .map(|(place, command)| json!({"gate": place, "command": command}))
+                .collect::<Vec<_>>(),
         })
     }
 }

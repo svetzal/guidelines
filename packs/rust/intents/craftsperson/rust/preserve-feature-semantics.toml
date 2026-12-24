@@ -11,7 +11,10 @@ capability = "Consumers can opt into and out of crate capabilities without unexp
 threat = "Ordinary changes alter feature membership or defaults and silently expand or remove consumer behavior."
 expectation = "Published crates will be used under multiple feature combinations and downstream dependency graphs."
 strategy = "Treat feature flags and default-features behavior as compatibility invariants and require authorization for default changes."
-evidence = [{ type = "ci_gate", description = "Representative feature combinations compile and tests verify default-feature behavior remains stable.", required = true }]
+evidence = [
+  { type = "ci_gate", description = "Representative feature combinations compile and tests verify default-feature behavior remains stable.", required = true },
+  { type = "static-check", language = "rust", run = "packs/rust/checks/preserve-feature-semantics.sh", description = "A gate builds each published library with each feature that callers can switch on.", required = true },
+]
 tradeoff = "Stable feature semantics can constrain cleanup and make the feature matrix more expensive to maintain."
 scope = { project = "guidelines", paths = ["plugins/rust-ecosystem/agents/rust-craftsperson.md"] }
 sources = [{ type = "document", ref = "plugins/rust-ecosystem/agents/rust-craftsperson.md#detect--preserve-invariants-mandatory", summary = "Requires preserving feature flags and default-features semantics and avoiding SemVer-incompatible enablement.", confidence = 1.0 }]

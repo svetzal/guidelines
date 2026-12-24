@@ -10,6 +10,7 @@ mod docs;
 mod modules;
 mod origin;
 mod scope;
+mod unsafety;
 
 pub use asserted::AssertedError;
 pub use collector::file_facts;
@@ -45,6 +46,12 @@ pub struct FileFacts {
     pub macros: Vec<MacroCall>,
     /// The item around each `?` in test scope.
     pub tries: Vec<String>,
+    /// The unsafe code of the file, apart from foreign blocks.
+    pub unsafes: Vec<UnsafeCode>,
+    /// The functions at the border with another language.
+    pub foreign: Vec<ForeignFunction>,
+    /// The names of what is shared and can change: each `static mut`.
+    pub mutable_statics: Vec<MutableStatic>,
     /// Each assertion in test scope that claims only that a result is an error.
     pub asserted_errors: Vec<AssertedError>,
 }
@@ -97,6 +104,8 @@ pub enum Kind {
     Function {
         /// The type it returns, as token text.
         returns: Option<String>,
+        /// Is it an `unsafe fn`?
+        is_unsafe: bool,
         /// What its body shows.
         body: Body,
     },
@@ -157,6 +166,9 @@ pub struct Call {
     pub line: usize,
     /// The path of the item around it.
     pub in_item: String,
+    /// Does it run as a part of an async function or block? The code of a closure that is
+    /// not async does not, because it can run elsewhere.
+    pub in_async: bool,
     /// Is it compiled only for tests?
     pub in_test_scope: bool,
     /// In test scope and for a method, where its receiver comes from.
@@ -165,6 +177,53 @@ pub struct Call {
     pub locals_before: usize,
     /// For `.expect(..)`, what is between the brackets, as token text.
     pub message: Option<String>,
+}
+
+/// An unsafe block, an `unsafe fn` or an `unsafe impl`.
+pub struct UnsafeCode {
+    /// The line of the word `unsafe`.
+    pub line: usize,
+    /// Does it only change the variables of the environment? That is unsafe because of
+    /// other threads, and touches no memory of its own.
+    pub is_about_environment: bool,
+    /// Is it compiled only for tests?
+    pub in_test_scope: bool,
+}
+
+/// A function in an `extern` block, or one here that other languages call.
+pub struct ForeignFunction {
+    /// Its name.
+    pub name: String,
+    /// The line of its name.
+    pub line: usize,
+    /// Is it offered to other languages, and not taken from one?
+    pub is_offered: bool,
+    /// Does its signature have a raw pointer?
+    pub has_pointers: bool,
+    /// Does it, or the `extern` block around it, have documentation?
+    pub is_documented: bool,
+    /// The line where its attributes start, and that of the block around it.
+    pub starts: [usize; 2],
+    /// Who can name it.
+    pub visibility: Visibility,
+    /// Where it is in its file. For one in an `extern` block, where that is.
+    pub home: Home,
+    /// Is it compiled only for tests?
+    pub in_test_scope: bool,
+}
+
+/// One `static mut`.
+pub struct MutableStatic {
+    /// Its name.
+    pub name: String,
+    /// The line of its name.
+    pub line: usize,
+    /// Who can name it.
+    pub visibility: Visibility,
+    /// Where it is in its file.
+    pub home: Home,
+    /// Is it compiled only for tests?
+    pub in_test_scope: bool,
 }
 
 /// A name that a function gives to a value.

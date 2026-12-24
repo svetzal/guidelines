@@ -1,0 +1,10 @@
+name: checks
+on: 
+  schedule:
+    - cron: "0 3 * * *"
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo +nightly fuzz run gross -- -max_total_time=300

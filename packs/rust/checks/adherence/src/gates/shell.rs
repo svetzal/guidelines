@@ -3,6 +3,8 @@
 //! This is no shell. It knows quotes, comments, here-documents, groups and the operators
 //! between commands. Where a script decides at run time, the command is in doubt.
 
+use crate::folder::HERE;
+
 /// What happens when a command fails.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Force {
@@ -25,6 +27,9 @@ pub struct Command {
     pub line: usize,
     /// What its failure does.
     pub force: Force,
+    /// The folder that it runs in, from the one that the script starts in. It starts with
+    /// a `/` when it is from the root of the repository. `None` when nobody can tell.
+    pub folder: Option<String>,
 }
 
 /// How a shell is started.
@@ -63,6 +68,8 @@ enum Part {
     Group {
         items: Vec<Item>,
         is_function: bool,
+        /// Is it between round brackets, so that a `cd` in it ends with it?
+        is_apart: bool,
     },
 }
 
@@ -73,6 +80,7 @@ struct Item {
 }
 
 const BRANCH: &str = "it is inside an if, a loop or a function";
+const AFTER_OR: &str = "it runs only when another command fails";
 const NOT_LAST: &str = "a later command decides how the script ends";
 
 /// Every command of a script, in order.
@@ -94,6 +102,7 @@ pub fn commands(script: &str, shell: Shell) -> Vec<Command> {
     let mut walk = Walk {
         shell,
         exported: Vec::new(),
+        folder: Some(HERE.to_string()),
         found: Vec::new(),
     };
     walk.items(&items, Force::Stops, true);
@@ -405,6 +414,7 @@ fn parse(tokens: &mut Tokens) -> Vec<Item> {
                     part: Part::Group {
                         items: parse(tokens),
                         is_function: std::mem::take(&mut is_function),
+                        is_apart: false,
                     },
                     join: Join::End,
                 });
@@ -419,6 +429,7 @@ fn parse(tokens: &mut Tokens) -> Vec<Item> {
                 part: Part::Group {
                     items: parse(tokens),
                     is_function: false,
+                    is_apart: true,
                 },
                 join: Join::End,
             }),
@@ -460,6 +471,7 @@ fn without_keywords(words: Vec<String>, depth: &mut usize) -> (Vec<String>, Opti
 struct Walk {
     shell: Shell,
     exported: Vec<(String, String)>,
+    folder: Option<String>,
     found: Vec<Command>,
 }
 
@@ -492,7 +504,7 @@ impl Walk {
             force = Force::Doubtful("it is in a pipe, which takes the result of its last command");
         }
         if list[..at].iter().any(|item| item.join == Join::Or) {
-            force = force.max(Force::Doubtful("it runs only when another command fails"));
+            force = force.max(Force::Doubtful(AFTER_OR));
         }
         if list
             .last()
@@ -521,13 +533,22 @@ impl Walk {
 
     fn part(&mut self, part: &Part, force: Force, is_last: bool) {
         let (words, line, doubt) = match part {
-            Part::Group { items, is_function } => {
+            Part::Group {
+                items,
+                is_function,
+                is_apart,
+            } => {
                 let own = if *is_function {
                     Force::Doubtful(BRANCH)
                 } else {
                     Force::Stops
                 };
-                return self.items(items, force.max(own), is_last);
+                let folder = self.folder.clone();
+                self.items(items, force.max(own), is_last);
+                if *is_apart || *is_function {
+                    self.folder = folder;
+                }
+                return;
             }
             Part::Simple { words, line, doubt } => (words, *line, *doubt),
         };
@@ -549,8 +570,27 @@ impl Walk {
                 words: words.to_vec(),
                 env: self.exported.iter().cloned().chain(own).collect(),
                 line,
+                folder: self.folder.clone(),
                 force: force.max(doubt.map_or(Force::Stops, Force::Doubtful)),
             }),
+        }
+        self.go(
+            words,
+            doubt.is_none() && !matches!(force, Force::Doubtful(BRANCH | AFTER_OR)),
+        );
+    }
+
+    /// Follow a `cd`. Nobody can tell where one leads that may not run.
+    fn go(&mut self, words: &[String], is_sure: bool) {
+        match words.first().map(String::as_str) {
+            Some("cd" | "pushd") => {
+                let target = words[1..].iter().find(|word| !word.starts_with('-'));
+                self.folder = target
+                    .filter(|_| is_sure)
+                    .and_then(|target| gone_to(self.folder.as_deref(), target));
+            }
+            Some("popd") => self.folder = None,
+            _ => {}
         }
     }
 
@@ -564,6 +604,23 @@ impl Walk {
             }
         }
     }
+}
+
+/// Where a `cd` leads to. Some paths are known to be the root of the repository.
+fn gone_to(from: Option<&str>, target: &str) -> Option<String> {
+    let roots = [
+        "$GITHUB_WORKSPACE",
+        "${GITHUB_WORKSPACE}",
+        "${{ github.workspace }}",
+        "$(git rev-parse --show-toplevel)",
+    ];
+    if let Some(rest) = roots.iter().find_map(|root| target.strip_prefix(root)) {
+        return Some(format!("/{}", rest.trim_start_matches('/')));
+    }
+    if target.starts_with(['/', '~']) || target.contains(['$', '`']) || target.contains("{{") {
+        return None;
+    }
+    Some(format!("{}/{target}", from?.trim_end_matches('/')))
 }
 
 fn split(setting: &str) -> Option<(String, String)> {
@@ -675,5 +732,33 @@ mod tests {
                 "?2:date"
             ]
         );
+    }
+
+    #[test]
+    fn a_command_runs_where_the_last_cd_leads() {
+        for (script, folder) in [
+            ("run", Some(".")),
+            ("cd a/b && run", Some("./a/b")),
+            ("cd a\ncd ../b || exit 1\nrun", Some("./a/../b")),
+            ("(cd a && make); run", Some(".")),
+            ("{ cd a; }; run", Some("./a")),
+            ("cd \"$GITHUB_WORKSPACE/a\"; run", Some("/a")),
+            ("cd $(git rev-parse --show-toplevel); run", Some("/")),
+            ("cd $DIR; run", None),
+            ("cd /tmp; run", None),
+            ("if x; then cd a; fi; run", None),
+        ] {
+            let found = commands(script, STOPS);
+            assert_eq!(
+                found
+                    .iter()
+                    .rfind(|c| c.words == ["run"])
+                    .unwrap()
+                    .folder
+                    .as_deref(),
+                folder,
+                "{script}"
+            );
+        }
     }
 }

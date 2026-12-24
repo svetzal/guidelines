@@ -1,0 +1,62 @@
+{
+  "check_config": {},
+  "validators": {
+    "detect-undefined-behavior-with-miri": {
+      "under-miri": {
+        "applicable": true,
+        "followed": null
+      },
+      "without-miri": {
+        "applicable": true,
+        "followed": false,
+        "locations": [
+          {
+            "path": ".github/workflows/checks.yml"
+          }
+        ]
+      },
+      "only-set-up": {
+        "applicable": true,
+        "followed": false,
+        "locations": [
+          {
+            "path": ".github/workflows/checks.yml"
+          }
+        ]
+      },
+      "a-reason-given": {
+        "applicable": true,
+        "followed": null
+      },
+      "native-code": {
+        "applicable": true,
+        "followed": null
+      },
+      "safe-code": {
+        "applicable": false
+      }
+    },
+    "detect-memory-and-race-faults-with-sanitizers": {
+      "native-code-under-a-sanitizer": {
+        "applicable": true,
+        "followed": null
+      },
+      "native-code": {
+        "applicable": true,
+        "followed": false,
+        "locations": [
+          {
+            "path": ".github/workflows/checks.yml"
+          }
+        ]
+      },
+      "without-miri": {
+        "applicable": true,
+        "followed": null
+      },
+      "safe-code": {
+        "applicable": false
+      }
+    }
+  }
+}

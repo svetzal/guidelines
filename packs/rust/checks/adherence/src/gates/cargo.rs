@@ -64,6 +64,8 @@ pub struct Cargo {
     pub subcommand: String,
     /// The arguments up to a `--`. For `cargo hack` its own options are among them.
     pub arguments: Vec<String>,
+    /// The options in front of the subcommand.
+    pub in_front: Vec<String>,
     /// The arguments after the `--`.
     pub rest: Vec<String>,
 }
@@ -79,7 +81,7 @@ impl Cargo {
                 Some(first) if first == plugin => &words[1..],
                 _ => words,
             };
-            return Some(Self::of(None, plugin, words));
+            return Some(Self::of(None, &[], plugin, words));
         }
         if name != "cargo" {
             return None;
@@ -91,10 +93,21 @@ impl Cargo {
         }
         let subcommand = words.get(at).map_or("", String::as_str);
         let rest = words.get(at + 1..).unwrap_or_default();
-        Some(Self::of(toolchain, subcommand, rest))
+        let in_front = words.get(usize::from(toolchain.is_some())..at);
+        Some(Self::of(
+            toolchain,
+            in_front.unwrap_or_default(),
+            subcommand,
+            rest,
+        ))
     }
 
-    fn of(toolchain: Option<&str>, subcommand: &str, words: &[String]) -> Self {
+    fn of(
+        toolchain: Option<&str>,
+        in_front: &[String],
+        subcommand: &str,
+        words: &[String],
+    ) -> Self {
         let end = words.iter().position(|word| word == "--");
         let (arguments, rest) = match end {
             Some(end) => (&words[..end], &words[end + 1..]),
@@ -112,6 +125,7 @@ impl Cargo {
                     toolchain: toolchain.map(str::to_string),
                     subcommand: long_form(&word).to_string(),
                     arguments,
+                    in_front: in_front.to_vec(),
                     rest: rest.to_vec(),
                 };
             }
@@ -121,6 +135,7 @@ impl Cargo {
             toolchain: toolchain.map(str::to_string),
             subcommand: subcommand.to_string(),
             arguments,
+            in_front: in_front.to_vec(),
             rest: rest.to_vec(),
         }
     }
@@ -150,6 +165,27 @@ impl Cargo {
             }
         }
         None
+    }
+
+    /// The folder that it is told to work in, or that has the `Cargo.toml` or the
+    /// `Cargo.lock` it is given.
+    pub fn folder(&self) -> Option<&str> {
+        let front = |option: &str| {
+            let at = self.in_front.iter().position(|word| word == option)?;
+            self.in_front.get(at + 1).map(String::as_str)
+        };
+        let of_file = |path| match str::rsplit_once(path, '/') {
+            Some((folder, _)) => folder,
+            None => crate::folder::HERE,
+        };
+        let file = self
+            .value("--manifest-path")
+            .or_else(|| front("--manifest-path"));
+        let lock = || {
+            let lock = self.value("--file").or_else(|| self.value("-f"));
+            lock.filter(|_| self.is("audit"))
+        };
+        file.or_else(lock).map(of_file).or_else(|| front("-C"))
     }
 
     /// Does this module know what the subcommand does? It does not know one that the
@@ -272,6 +308,22 @@ mod tests {
             ("cargo build", false),
         ] {
             assert_eq!(read(command).unwrap().tests(), runs, "{command}");
+        }
+    }
+
+    #[test]
+    fn a_command_can_be_about_another_folder() {
+        for (command, folder) in [
+            (
+                "cargo test --manifest-path apps/a/Cargo.toml",
+                Some("apps/a"),
+            ),
+            ("cargo deny --manifest-path=Cargo.toml check", Some(".")),
+            ("cargo -C apps/a test", Some("apps/a")),
+            ("cargo audit --file apps/a/Cargo.lock", Some("apps/a")),
+            ("cargo test", None),
+        ] {
+            assert_eq!(read(command).unwrap().folder(), folder, "{command}");
         }
     }
 }

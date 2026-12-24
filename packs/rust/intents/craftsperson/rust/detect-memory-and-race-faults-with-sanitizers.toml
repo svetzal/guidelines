@@ -11,7 +11,10 @@ capability = "Native high-risk execution can expose memory corruption, leaks, an
 threat = "Use-after-free, out-of-bounds access, leaks, or data races occur only under runtime conditions ordinary tests do not diagnose."
 expectation = "Unsafe, FFI, and concurrent code will interact with native layouts, allocators, and scheduling."
 strategy = "Run the applicable nightly address, memory, or thread sanitizer for high-risk native test targets."
-evidence = [{ type = "sanitizer_gate", description = "Selected sanitizer runs complete without findings for representative supported targets, with platform limitations documented.", required = true }]
+evidence = [
+  { type = "sanitizer_gate", description = "Selected sanitizer runs complete without findings for representative supported targets, with platform limitations documented.", required = true },
+  { type = "static-check", language = "rust", run = "packs/rust/checks/detect-memory-and-race-faults-with-sanitizers.sh", description = "Where a package builds native code, calls it and has tests, a gate runs them with a sanitizer, or the project writes about one.", required = true },
+]
 tradeoff = "Sanitizer builds are slow, platform-constrained, resource-intensive, and can alter timing or memory behavior."
 scope = { project = "guidelines", paths = ["plugins/rust-ecosystem/agents/rust-craftsperson.md"] }
 sources = [{ type = "document", ref = "plugins/rust-ecosystem/agents/rust-craftsperson.md#optional-but-recommended-for-unsafeffi-or-security-critical-code", summary = "Recommends nightly address, thread, and memory sanitizers to detect native memory and race failures.", confidence = 1.0 }]

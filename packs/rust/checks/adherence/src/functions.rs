@@ -80,7 +80,7 @@ fn functions_of(module: &Module, in_tests: bool) -> Vec<Function<'_>> {
 
     let mut found = Vec::new();
     for item in &module.facts.items {
-        let Kind::Function { returns, body } = &item.kind else {
+        let Kind::Function { returns, body, .. } = &item.kind else {
             continue;
         };
         if module.has_in_tests(item) != in_tests {

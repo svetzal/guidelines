@@ -1,0 +1,28 @@
+{
+  "check_config": {},
+  "validators": {
+    "fuzz-adversarial-input-surfaces": {
+      "on-a-timetable": {
+        "applicable": true,
+        "followed": null
+      },
+      "only-built": {
+        "applicable": true,
+        "followed": false,
+        "locations": [
+          {
+            "path": ".github/workflows/checks.yml"
+          }
+        ]
+      },
+      "a-service-runs-them": {
+        "applicable": true,
+        "followed": null
+      },
+      "no-targets": {
+        "applicable": true,
+        "followed": null
+      }
+    }
+  }
+}

@@ -10,7 +10,11 @@ use super::docs::{doctest, is_hidden};
 use super::modules::Modules;
 use super::origin::Origin;
 use super::scope::is_test_gated;
-use super::{Body, Call, FileFacts, Home, Item, Kind, Local, MacroCall, Use, Visibility};
+use super::unsafety;
+use super::{
+    Body, Call, FileFacts, ForeignFunction, Home, Item, Kind, Local, MacroCall, MutableStatic,
+    UnsafeCode, Use, Visibility,
+};
 
 /// The facts of one parsed file.
 pub fn file_facts(path: &str, file: &syn::File, modules: &Modules) -> FileFacts {
@@ -29,6 +33,7 @@ struct Collector<'m> {
     scope: Vec<String>,
     home: Home,
     in_test_scope: bool,
+    in_async: bool,
 }
 
 impl<'m> Collector<'m> {
@@ -44,6 +49,7 @@ impl<'m> Collector<'m> {
             scope: Vec::new(),
             home: Home::File,
             in_test_scope,
+            in_async: false,
         }
     }
 
@@ -113,6 +119,7 @@ impl<'m> Collector<'m> {
     ) {
         let kind = Kind::Function {
             returns: returned_type(&signature.output),
+            is_unsafe: signature.unsafety.is_some(),
             body: Body {
                 end_line: block.span().end().line,
                 tail: self.tail(block),
@@ -121,10 +128,35 @@ impl<'m> Collector<'m> {
         };
         let name = signature.ident.to_string();
         let at = signature.ident.span();
+        if let Some(word) = &signature.unsafety {
+            self.unsafe_code(line_of(word.span), false);
+        }
+        if let Some(offered) = unsafety::offered(signature, attrs) {
+            self.facts.foreign.push(ForeignFunction {
+                visibility: visibility_of(visibility),
+                home: self.home,
+                in_test_scope: self.in_test_scope,
+                ..offered
+            });
+        }
         let item = self.record(kind, &name, at, visibility_of(visibility), attrs);
         self.inside(item, name, |this| {
             this.read_assertions(block);
-            visit(this);
+            this.with_async(signature.asyncness.is_some(), visit);
+        });
+    }
+
+    fn with_async(&mut self, is_async: bool, visit: impl FnOnce(&mut Self)) {
+        let enclosing = std::mem::replace(&mut self.in_async, is_async);
+        visit(self);
+        self.in_async = enclosing;
+    }
+
+    fn unsafe_code(&mut self, line: usize, is_about_environment: bool) {
+        self.facts.unsafes.push(UnsafeCode {
+            line,
+            is_about_environment,
+            in_test_scope: self.in_test_scope,
         });
     }
 
@@ -340,7 +372,9 @@ impl<'ast> Visit<'ast> for Collector<'_> {
         let at = node.sig.ident.span();
         let item = self.record(kind, &name, at, Visibility::Inherited, &node.attrs);
         self.inside(item, name, |this| {
-            syn::visit::visit_trait_item_fn(this, node)
+            this.with_async(node.sig.asyncness.is_some(), |this| {
+                syn::visit::visit_trait_item_fn(this, node);
+            });
         });
     }
 
@@ -397,6 +431,9 @@ impl<'ast> Visit<'ast> for Collector<'_> {
             of: implemented,
             target,
         };
+        if let Some(word) = &node.unsafety {
+            self.unsafe_code(line_of(word.span), false);
+        }
         let at = node.impl_token.span;
         let item = self.record(kind, &header, at, Visibility::Inherited, &node.attrs);
         self.inside(item, header, |this| syn::visit::visit_item_impl(this, node));
@@ -421,6 +458,50 @@ impl<'ast> Visit<'ast> for Collector<'_> {
         syn::visit::visit_item_use(self, node);
     }
 
+    fn visit_item_foreign_mod(&mut self, node: &'ast syn::ItemForeignMod) {
+        for item in &node.items {
+            if let syn::ForeignItem::Fn(function) = item {
+                let in_test_scope = self.in_test_scope || is_test_gated(&function.attrs);
+                self.facts.foreign.push(ForeignFunction {
+                    visibility: visibility_of(&function.vis),
+                    home: self.home,
+                    in_test_scope,
+                    ..unsafety::taken(function, node)
+                });
+            }
+        }
+        syn::visit::visit_item_foreign_mod(self, node);
+    }
+
+    fn visit_item_static(&mut self, node: &'ast syn::ItemStatic) {
+        if matches!(node.mutability, syn::StaticMutability::Mut(_)) {
+            self.facts.mutable_statics.push(MutableStatic {
+                name: node.ident.to_string(),
+                line: line_of(node.ident.span()),
+                visibility: visibility_of(&node.vis),
+                home: self.home,
+                in_test_scope: self.in_test_scope,
+            });
+        }
+        syn::visit::visit_item_static(self, node);
+    }
+
+    fn visit_expr_unsafe(&mut self, node: &'ast syn::ExprUnsafe) {
+        let line = line_of(node.unsafe_token.span);
+        self.unsafe_code(line, unsafety::is_about_environment(&node.block));
+        syn::visit::visit_expr_unsafe(self, node);
+    }
+
+    fn visit_expr_async(&mut self, node: &'ast syn::ExprAsync) {
+        self.with_async(true, |this| syn::visit::visit_expr_async(this, node));
+    }
+
+    fn visit_expr_closure(&mut self, node: &'ast syn::ExprClosure) {
+        self.with_async(node.asyncness.is_some(), |this| {
+            syn::visit::visit_expr_closure(this, node);
+        });
+    }
+
     fn visit_block(&mut self, node: &'ast syn::Block) {
         self.at_home(Home::Block, |this| syn::visit::visit_block(this, node));
     }
@@ -438,6 +519,7 @@ impl<'ast> Visit<'ast> for Collector<'_> {
             locals_before: self.facts.locals.len(),
             line: line_of(node.method.span()),
             in_item: self.current_item(),
+            in_async: self.in_async,
             in_test_scope: self.in_test_scope,
             message: (node.method == "expect").then(|| node.args.to_token_stream().to_string()),
         });
@@ -455,6 +537,7 @@ impl<'ast> Visit<'ast> for Collector<'_> {
                 locals_before: self.facts.locals.len(),
                 line,
                 in_item: self.current_item(),
+                in_async: self.in_async,
                 in_test_scope: self.in_test_scope,
                 message: None,
             });

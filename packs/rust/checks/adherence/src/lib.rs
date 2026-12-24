@@ -21,6 +21,7 @@ pub mod gates;
 pub mod helpers;
 pub mod imports;
 pub mod json;
+pub mod libraries;
 pub mod literals;
 pub mod manifest;
 pub mod module;
@@ -30,6 +31,7 @@ pub mod public_api;
 pub mod reach;
 pub mod reasons;
 pub mod refusal;
+pub mod repository;
 pub mod scopes;
 #[cfg(test)]
 mod testing;

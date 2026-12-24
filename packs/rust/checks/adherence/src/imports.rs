@@ -25,6 +25,25 @@ pub fn without_generics(path: &str) -> String {
     path
 }
 
+/// The path behind one that a file writes: `std::fs::read` for `fs::read` after
+/// `use std::fs`. `None` when the file imports the name twice, for different things.
+///
+/// What a glob import brings in is not looked at, and neither is test code.
+pub fn full_path(module: &Module, path: &str) -> Option<String> {
+    let path = path.strip_prefix("::").unwrap_or(path);
+    let first = path.split("::").next().unwrap_or(path);
+    let uses = module.facts.uses.iter();
+    let mut paths = uses
+        .filter(|import| !import.in_test_scope && import.name == first)
+        .map(|import| import.path.trim_start_matches("::"));
+    let Some(full) = paths.next() else {
+        return Some(path.to_string());
+    };
+    paths
+        .all(|other| other == full)
+        .then(|| format!("{full}{}", &path[first.len()..]))
+}
+
 /// What the files of a workspace import, and which file declares which.
 pub struct Imports<'w> {
     modules: HashMap<&'w str, &'w Module>,

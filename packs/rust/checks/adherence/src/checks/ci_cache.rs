@@ -5,6 +5,7 @@ use std::collections::BTreeSet;
 use serde_json::json;
 
 use super::answer::Answer;
+use crate::folder::{self, HERE};
 use crate::gates::{Action, Gates, Run, When};
 use crate::verdict::{Place, Verdict};
 use crate::workspace::Workspace;
@@ -117,7 +118,7 @@ fn kept(gates: &Gates, job: usize) -> Kept {
         .actions
         .iter()
         .filter(|action| action.at.job == job)
-        .map(by_action);
+        .map(|action| by_action(action, &gates.project));
     let by_command = gates
         .runs
         .iter()
@@ -137,10 +138,11 @@ fn kept(gates: &Gates, job: usize) -> Kept {
         .unwrap_or(rest)
 }
 
-fn by_action(action: &Action) -> Kept {
+fn by_action(action: &Action, project: &str) -> Kept {
     let input = |key: &str| action.with.get(key).map_or("", String::as_str);
     match action.name.as_str() {
-        "swatinem/rust-cache" | "leafwing-studios/cargo-cache" => Kept::All,
+        "swatinem/rust-cache" => by_rust_cache(input("workspaces"), project),
+        "leafwing-studios/cargo-cache" => Kept::All,
         "actions-rust-lang/setup-rust-toolchain" | "moonrepo/setup-rust" => {
             if input("cache") == "false" {
                 Kept::Nothing
@@ -164,6 +166,28 @@ fn by_action(action: &Action) -> Kept {
         }
         name if name.contains("cache") => Kept::Unknown,
         _ => Kept::Nothing,
+    }
+}
+
+/// It keeps the target folder of each workspace that it is told of, which is the root of the
+/// repository when it is told of none. What was downloaded it always keeps.
+fn by_rust_cache(workspaces: &str, project: &str) -> Kept {
+    let named = workspaces.lines().map(|line| {
+        let folder = line.split("->").next().unwrap_or_default();
+        folder::plain(folder.trim())
+    });
+    let named: Vec<String> = named.filter(|folder| folder != HERE).collect();
+    let is_own = |folder: &str| {
+        folder == project
+            || folder::within(folder, project).is_some()
+            || folder::within(project, folder).is_some()
+    };
+    if named.iter().any(|folder| is_own(folder)) || (named.is_empty() && project == HERE) {
+        Kept::All
+    } else if named.iter().any(|folder| folder.contains('$')) {
+        Kept::Unknown
+    } else {
+        Kept::Downloads
     }
 }
 

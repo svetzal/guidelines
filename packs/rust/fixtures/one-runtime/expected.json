@@ -1,0 +1,31 @@
+{
+  "check_config": {},
+  "validators": {
+    "preserve-async-runtime": {
+      "tokio": {
+        "applicable": true,
+        "followed": null
+      },
+      "two-in-one-package": {
+        "applicable": true,
+        "followed": false,
+        "locations": [
+          {
+            "path": "Cargo.toml"
+          }
+        ]
+      },
+      "two-with-a-reason": {
+        "applicable": true,
+        "followed": null
+      },
+      "the-choice-of-a-caller": {
+        "applicable": true,
+        "followed": null
+      },
+      "no-runtime": {
+        "applicable": false
+      }
+    }
+  }
+}

@@ -3,7 +3,7 @@
 use serde_json::json;
 
 use super::answer::Answer;
-use crate::gates::{Cargo, Force, Gates, Run, Search, When};
+use crate::gates::{Cargo, Gates, Run};
 use crate::verdict::Verdict;
 use crate::workspace::Workspace;
 
@@ -22,10 +22,14 @@ pub fn check(workspace: &Workspace, gates: &Gates) -> Verdict {
         return Verdict::not_applicable(signals, reason, Vec::new());
     }
     let mut answer = Answer::default();
-    let audits = on_any_day(gates.search(|run| run.cargo.as_ref().is_some_and(audits)));
+    // New advisories come out on days without a change, so a timetable is as good here.
+    let audits = gates.search(|run| run.cargo.as_ref().is_some_and(audits));
+    let audits = audits.on_any_day();
     answer.look(gates, &audits, "cargo audit");
 
-    let deny = on_any_day(gates.search(|run| run.is("deny") && !parts(run).is_empty()));
+    let deny = gates
+        .search(|run| run.is("deny") && !parts(run).is_empty())
+        .on_any_day();
     if answer.look(gates, &deny, "cargo deny check") {
         let seen: Vec<&str> = deny.sure.iter().flat_map(|run| parts(run)).collect();
         let missing: Vec<&str> = POLICY
@@ -37,7 +41,9 @@ pub fn check(workspace: &Workspace, gates: &Gates) -> Verdict {
             let covers = |run: &Run| missing.iter().all(|part| parts(run).contains(part));
             answer.look(
                 gates,
-                &on_any_day(gates.search(|run| run.is("deny") && covers(run))),
+                &gates
+                    .search(|run| run.is("deny") && covers(run))
+                    .on_any_day(),
                 &what,
             );
         }
@@ -56,19 +62,6 @@ fn audits(cargo: &Cargo) -> bool {
             .arguments
             .first()
             .is_none_or(|word| !matches!(word.as_str(), "bin" | "fix"))
-}
-
-/// New advisories come out on days without a change, so a timetable is as good here.
-fn on_any_day(mut search: Search<'_>) -> Search<'_> {
-    let (timed, doubtful) = search
-        .doubtful
-        .into_iter()
-        .partition(|(run, _)| run.at.when == When::Timetable && run.at.force == Force::Stops);
-    search.doubtful = doubtful;
-    search
-        .sure
-        .extend(timed.into_iter().map(|(run, _): (_, _)| run));
-    search
 }
 
 /// The parts that a run of `cargo deny` checks.

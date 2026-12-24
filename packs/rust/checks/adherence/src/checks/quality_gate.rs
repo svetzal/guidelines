@@ -1,17 +1,13 @@
 //! Do the gates run each command of the default gate, or does the project write about the
 //! ones that it leaves out?
 
-use std::path::Path;
-
 use serde_json::json;
 
 use super::answer::Answer;
+use super::prose::{mentions, Prose};
 use super::zero_warnings::denies_warnings;
-use crate::crates::own_files;
 use crate::gates::{Cargo, Gates, Run};
-use crate::refusal::Refusal;
-use crate::tree::SourceTree;
-use crate::verdict::{Place, Verdict};
+use crate::verdict::Verdict;
 use crate::workspace::Workspace;
 
 /// One command of the default gate.
@@ -50,31 +46,6 @@ const DENY: Part = Part {
     words: &["cargo deny", "cargo-deny"],
 };
 
-/// A file in which a project can say why it leaves something out.
-pub struct Prose {
-    path: String,
-    text: String,
-}
-
-/// Read what a project writes about itself: its Markdown, but not its history, and the
-/// files of its gates.
-pub fn prose(tree: &dyn SourceTree, root: &Path, gates: &Gates) -> Result<Vec<Prose>, Refusal> {
-    let is_prose = |name: &str| {
-        let name = name.to_lowercase();
-        name.ends_with(".md") && !name.starts_with("changelog")
-    };
-    let mut paths = own_files(tree, root, is_prose);
-    paths.extend(gates.files.iter().cloned());
-    let mut found = Vec::new();
-    for path in paths {
-        if let Some(text) = crate::gates::text_of(tree, root, &path)? {
-            let text = text.to_lowercase();
-            found.push(Prose { path, text });
-        }
-    }
-    Ok(found)
-}
-
 /// Judge the project.
 pub fn check(workspace: &Workspace, gates: &Gates, prose: &[Prose]) -> Verdict {
     let manifests = &workspace.manifests;
@@ -99,11 +70,7 @@ pub fn check(workspace: &Workspace, gates: &Gates, prose: &[Prose]) -> Verdict {
         let search = gates.search(fits);
         let is_missing =
             search.sure.is_empty() && search.doubtful.is_empty() && gates.unseen().is_none();
-        let mentions: Vec<Place> = prose
-            .iter()
-            .filter(|file| part.words.iter().any(|word| file.text.contains(word)))
-            .map(|file| Place::file(&file.path))
-            .collect();
+        let mentions = mentions(prose, part.words);
         if is_missing {
             left_out.push(part.what);
         }
@@ -146,6 +113,7 @@ mod tests {
 
     use super::{check, Prose};
     use crate::testing::{gates, read};
+    use crate::verdict::Place;
 
     const ALL: [&str; 7] = [
         "cargo fmt --check",
@@ -161,8 +129,9 @@ mod tests {
         let manifest = "[package]\nname = \"a\"\n[dependencies]\nserde = \"1\"";
         let workspace = read(&[("Cargo.toml", manifest), source]).unwrap();
         let prose = Prose {
-            path: "README.md".to_string(),
+            place: Place::file("README.md"),
             text: prose.to_string(),
+            is_gate: false,
         };
         check(&workspace, &gates(commands), &[prose]).into_json()
     }

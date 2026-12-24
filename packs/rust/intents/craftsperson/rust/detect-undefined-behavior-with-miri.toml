@@ -11,7 +11,10 @@ capability = "Unsafe and FFI code can be exercised against Rust's interpreter-le
 threat = "Undefined behavior remains latent because ordinary tests observe only successful native executions."
 expectation = "Low-level code will rely on aliasing, initialization, pointer, and provenance assumptions that the type system cannot fully enforce."
 strategy = "Run applicable tests under nightly Miri for unsafe, FFI, or otherwise memory-model-sensitive code."
-evidence = [{ type = "miri_gate", description = "cargo +nightly miri test passes for the supported high-risk test surface, with exclusions documented.", required = true }]
+evidence = [
+  { type = "miri_gate", description = "cargo +nightly miri test passes for the supported high-risk test surface, with exclusions documented.", required = true },
+  { type = "static-check", language = "rust", run = "packs/rust/checks/detect-undefined-behavior-with-miri.sh", description = "Where a package has unsafe code and tests, and no native code, a gate runs cargo miri test, or the project writes about Miri.", required = true },
+]
 tradeoff = "Miri is slow, requires nightly, does not support every platform interaction, and explores only executed paths."
 scope = { project = "guidelines", paths = ["plugins/rust-ecosystem/agents/rust-craftsperson.md"] }
 sources = [{ type = "document", ref = "plugins/rust-ecosystem/agents/rust-craftsperson.md#optional-but-recommended-for-unsafeffi-or-security-critical-code", summary = "Recommends Miri to detect undefined behavior in unsafe code.", confidence = 1.0 }]

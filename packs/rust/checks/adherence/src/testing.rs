@@ -4,10 +4,13 @@ use std::collections::BTreeMap;
 use std::io;
 use std::path::{Path, PathBuf};
 
+use crate::checks::prose::Prose;
 use crate::gates::Gates;
 use crate::module::Module;
 use crate::refusal::Refusal;
+use crate::repository::Repository;
 use crate::tree::{Entry, EntryKind, SourceTree};
+use crate::verdict::Place;
 use crate::workspace::Workspace;
 
 /// Where the made workspaces are.
@@ -94,8 +97,19 @@ pub fn gated(on: &str, steps: &str) -> Gates {
     gates_in(&[(".github/workflows/ci.yml", &workflow)])
 }
 
+/// The files of a project with this text, unless it is empty.
+pub fn written_about(text: &str) -> Vec<Prose> {
+    let prose = Prose {
+        place: Place::file("README.md"),
+        text: text.to_lowercase(),
+        is_gate: false,
+    };
+    Vec::from_iter((!text.is_empty()).then_some(prose))
+}
+
 fn gates_in(files: &[(&str, &str)]) -> Gates {
     let tree = Written::new(files);
     let workspace = Workspace::read(&tree, Path::new(ROOT)).unwrap();
-    Gates::read(&tree, Path::new(ROOT), &workspace).unwrap()
+    let repository = Repository::around(&tree, Path::new(ROOT));
+    Gates::read(&repository, &workspace).unwrap()
 }

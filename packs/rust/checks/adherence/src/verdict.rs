@@ -5,7 +5,10 @@ use serde_json::{json, Value};
 /// A place in the workspace.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct Place {
-    path: String,
+    /// What the evidence calls the file.
+    name: String,
+    /// Its path from the workspace. `None` when it is above that.
+    path: Option<String>,
     /// One-based. Zero when it is not known.
     line: usize,
 }
@@ -14,9 +17,24 @@ impl Place {
     /// A line of a file.
     pub fn new(path: &str, line: usize) -> Self {
         Self {
-            path: path.to_string(),
+            name: path.to_string(),
+            path: Some(path.to_string()),
             line,
         }
+    }
+
+    /// A line of a file that has a path from the repository around the project.
+    pub fn in_repository(path: &str, project: &str, line: usize) -> Self {
+        Self {
+            name: path.to_string(),
+            path: crate::folder::within(path, project).map(str::to_string),
+            line,
+        }
+    }
+
+    /// Is it above the workspace? Then the evidence can name it, and a location cannot.
+    pub fn is_above(&self) -> bool {
+        self.path.is_none()
     }
 
     /// A whole file.
@@ -31,15 +49,18 @@ impl Place {
 
     /// Another line of the same file.
     pub fn on_line(&self, line: usize) -> Self {
-        Self::new(&self.path, line)
+        Self {
+            line,
+            ..self.clone()
+        }
     }
 
     /// The place as `path:line`, as the signals have it, or the path alone.
     pub fn label(&self) -> String {
         if self.line == 0 {
-            self.path.clone()
+            self.name.clone()
         } else {
-            format!("{}:{}", self.path, self.line)
+            format!("{}:{}", self.name, self.line)
         }
     }
 
@@ -181,7 +202,10 @@ impl Verdict {
             Answer::Refuted | Answer::NotApplicable => Value::Bool(false),
             Answer::Unproven => Value::Null,
         };
-        let places = |places: &[Place]| places.iter().map(Place::to_json).collect::<Value>();
+        let places = |places: &[Place]| {
+            let inside = places.iter().filter(|place| !place.is_above());
+            inside.map(Place::to_json).collect::<Value>()
+        };
         let mut document = json!({
             "applicable": self.answer != Answer::NotApplicable,
             "followed": followed,

@@ -28,7 +28,11 @@ fn main() -> ExitCode {
 }
 
 fn answered() -> Result<Vec<u8>, Refusal> {
-    let request = Request::parse(std::env::args_os().skip(1))?;
+    let mut request = Request::parse(std::env::args_os().skip(1))?;
+    // The folders above a path such as `.` show only in its full form.
+    if let Ok(full) = std::fs::canonicalize(&request.workspace) {
+        request.workspace = full;
+    }
     thread::Builder::new()
         .stack_size(STACK)
         .spawn(move || request.answer(&Disk))

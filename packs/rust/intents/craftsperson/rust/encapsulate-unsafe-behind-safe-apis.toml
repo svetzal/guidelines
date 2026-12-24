@@ -11,7 +11,10 @@ capability = "Most of the codebase can rely on compiler-enforced safety without 
 threat = "Unsafe operations spread through callers and widen the surface where memory-safety assumptions can be violated."
 expectation = "Some integrations may eventually require unsafe or FFI despite a preference for safe Rust."
 strategy = "Minimize unsafe scope and expose unsafe implementation details through a narrowly validated safe API."
-evidence = [{ type = "review", description = "Unsafe operations are localized, and external callers use safe interfaces with enforced preconditions.", required = true }]
+evidence = [
+  { type = "review", description = "Unsafe operations are localized, and external callers use safe interfaces with enforced preconditions.", required = true },
+  { type = "static-check", language = "rust", run = "packs/rust/checks/encapsulate-unsafe-behind-safe-apis.sh", description = "No library makes a native function or a static mut public, outside a module or a package whose name says that it is raw.", required = true },
+]
 tradeoff = "Safe wrappers can add validation cost and may expose less flexibility than the underlying primitive."
 scope = { project = "guidelines", paths = ["plugins/rust-ecosystem/agents/rust-craftsperson.md"] }
 sources = [{ type = "document", ref = "plugins/rust-ecosystem/agents/rust-craftsperson.md#unsafe-and-ffi-non-negotiable-rules", summary = "Requires minimizing unsafe scope and encapsulating unsafe operations behind safe APIs.", confidence = 1.0 }]

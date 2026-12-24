@@ -1,7 +1,6 @@
 //! Finds the gates of a project, and follows what they start.
 
 use std::collections::{BTreeMap, BTreeSet};
-use std::path::Path;
 use std::sync::LazyLock;
 
 use regex::Regex;
@@ -13,10 +12,9 @@ use super::workflow::{combinations, env, fill, force, when, Names};
 use super::yaml::{self, Node};
 use super::{Action, Cargo, Gates, Job, Run, Setting, When};
 use crate::crates::own_files;
-use crate::folder::HERE;
+use crate::folder::{self, HERE};
 use crate::refusal::Refusal;
-use crate::tree::SourceTree;
-use crate::verdict::Place;
+use crate::repository::Repository;
 use crate::words::fixed;
 use crate::workspace::Workspace;
 
@@ -24,7 +22,18 @@ const WORKFLOWS: &str = ".github/workflows";
 const GATE_LIST: &str = ".hone-gates.json";
 
 /// Where other systems keep what they run.
-const ELSEWHERE: [&str; 14] = [
+const ELSEWHERE: [&str; 25] = [
+    ".pre-commit-config.yaml",
+    ".pre-commit-config.yml",
+    "amplify.yml",
+    "buildspec.yml",
+    "lefthook.yml",
+    "lefthook.yaml",
+    "lefthook.toml",
+    ".lefthook.yml",
+    ".lefthook.yaml",
+    ".lefthook.toml",
+    "netlify.toml",
     ".gitlab-ci.yml",
     ".circleci/config.yml",
     ".travis.yml",
@@ -40,6 +49,9 @@ const ELSEWHERE: [&str; 14] = [
     ".forgejo/workflows",
     ".gitea/workflows",
 ];
+
+/// Where the hooks of git can be.
+const HOOKS: [&str; 2] = [".githooks", ".husky"];
 
 /// Programs that run what a file of the project says, or another command.
 const STARTERS: [&str; 42] = [
@@ -108,18 +120,16 @@ static STARTED: LazyLock<Regex> =
     LazyLock::new(|| fixed(r#"\bCommand::new\(\s*(?:"([^"]*)"\s*\))?"#));
 
 impl Gates {
-    /// Read the gates of the project in this folder.
-    pub fn read(
-        tree: &dyn SourceTree,
-        root: &Path,
-        workspace: &Workspace,
-    ) -> Result<Self, Refusal> {
+    /// Read the gates of a project, also those above its folder.
+    pub fn read(repository: &Repository<'_>, workspace: &Workspace) -> Result<Self, Refusal> {
         let mut reader = Reader {
-            tree,
-            root,
+            repository,
             workspace,
-            gates: Self::default(),
-            aliases: BTreeMap::new(),
+            gates: Self {
+                project: repository.project.clone(),
+                is_all_there_is: repository.is_git,
+                ..Self::default()
+            },
             workflows: BTreeMap::new(),
         };
         reader.read()?;
@@ -127,22 +137,34 @@ impl Gates {
     }
 }
 
-/// The text of a file of the project, or `None` when it is not there.
-pub fn text_of(tree: &dyn SourceTree, root: &Path, path: &str) -> Result<Option<String>, Refusal> {
-    let place = root.join(path);
-    let text = tree
-        .read(&place)
-        .map_err(|fault| Refusal::Unreadable(place.display().to_string(), fault.to_string()))?;
-    Ok(text.map(|text| String::from_utf8_lossy(&text).into_owned()))
-}
-
 struct Reader<'r> {
-    tree: &'r dyn SourceTree,
-    root: &'r Path,
+    repository: &'r Repository<'r>,
     workspace: &'r Workspace,
     gates: Gates,
-    aliases: BTreeMap<String, Vec<String>>,
     workflows: BTreeMap<String, Node>,
+}
+
+/// The steps of a job, or of an action.
+struct Steps<'s> {
+    /// The file that they are in.
+    path: &'s str,
+    nodes: &'s [Node],
+    /// What they get when they do not choose.
+    shell: Option<&'s str>,
+    folder: Option<&'s str>,
+}
+
+/// How a command lies to the project.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Aim {
+    /// It can be about the project.
+    Project,
+    /// It is about something beside it.
+    Other,
+    /// It is in a folder around it, where Cargo finds no `Cargo.toml`.
+    Above,
+    /// Nobody can tell where it runs.
+    Unknown,
 }
 
 /// What holds for every command of a script.
@@ -152,49 +174,134 @@ struct Around {
     env: Names,
     named_toolchain: Option<String>,
     default_toolchain: Option<String>,
+    /// The folder in the repository. `None` when nobody can tell.
+    folder: Option<String>,
     depth: usize,
 }
 
 impl Around {
+    /// At the root of the repository, with nothing set.
+    fn at(at: Setting) -> Self {
+        Self {
+            at,
+            env: Names::new(),
+            named_toolchain: None,
+            default_toolchain: None,
+            folder: Some(HERE.to_string()),
+            depth: 0,
+        }
+    }
+
     fn with_force(&self, force: Force) -> Self {
         let mut around = self.clone();
         around.at.force = around.at.force.max(force);
         around.depth += 1;
         around
     }
+
+    /// The folder that a path leads to from here. With a `/` in front it starts at the
+    /// root of the repository.
+    fn folder_at(&self, path: &str) -> Option<String> {
+        if path.contains(['$', '`']) || path.contains("{{") {
+            return None;
+        }
+        match path.strip_prefix('/') {
+            Some(path) => folder::resolve(HERE, path),
+            None => folder::resolve(self.folder.as_deref()?, path),
+        }
+    }
 }
 
 impl Reader<'_> {
     fn read(&mut self) -> Result<(), Refusal> {
-        for path in [".cargo/config.toml", ".cargo/config"] {
-            if let Some(text) = text_of(self.tree, self.root, path)? {
-                self.gates.cargo_config = text.parse().unwrap_or_default();
-                break;
+        let repository = self.repository;
+        self.gates.cargo_config = self.cargo_config(&repository.project)?;
+        for folder in repository.folders_down() {
+            for name in ELSEWHERE {
+                let path = folder::join(folder, name);
+                let is_folder = repository.tree.is_folder(&repository.root.join(&path));
+                if is_folder || self.text(&path)?.is_some() {
+                    self.elsewhere(&path);
+                }
             }
-        }
-        self.aliases = aliases(&self.gates.cargo_config);
-        for path in ELSEWHERE {
-            let place = self.root.join(path);
-            let is_there = self.tree.is_folder(&place) || self.text(path)?.is_some();
-            if is_there {
-                self.gates.elsewhere.push(path.to_string());
+            for name in HOOKS {
+                let hooks = folder::join(folder, name);
+                let entries = repository.tree.entries(&repository.root.join(&hooks));
+                let is_hook = |name: &str| name.starts_with("pre-") || name == "commit-msg";
+                if entries.iter().any(|entry| is_hook(&entry.name)) {
+                    self.elsewhere(&hooks);
+                }
             }
         }
         self.read_workflows()?;
-        if let Some(text) = self.text(GATE_LIST)? {
-            self.gates.files.push(GATE_LIST.to_string());
-            self.gate_list(&text)?;
+        for folder in repository.folders_down() {
+            let path = folder::join(folder, GATE_LIST);
+            if let Some(text) = self.text(&path)? {
+                self.gates.files.push(path.clone());
+                self.gate_list(&path, folder, &text)?;
+            }
         }
         Ok(())
     }
 
-    fn text(&self, path: &str) -> Result<Option<String>, Refusal> {
-        text_of(self.tree, self.root, path)
+    fn elsewhere(&mut self, path: &str) {
+        self.gates.elsewhere.push(self.repository.place(path, 0));
     }
 
-    fn close(&mut self, at: &Setting, what: String) {
+    fn text(&self, path: &str) -> Result<Option<String>, Refusal> {
+        self.repository.text(path)
+    }
+
+    /// The settings that Cargo has in a folder. The nearest file comes first.
+    fn cargo_config(&self, folder: &str) -> Result<Table, Refusal> {
+        let mut config = Table::new();
+        for folder in folder::with_parents(folder) {
+            for name in [".cargo/config.toml", ".cargo/config"] {
+                if let Some(text) = self.text(&folder::join(folder, name))? {
+                    add_missing(&mut config, text.parse().unwrap_or_default());
+                    break;
+                }
+            }
+        }
+        Ok(config)
+    }
+
+    /// How a folder that something runs in lies to the project.
+    fn aim(&self, folder: Option<&str>) -> Result<Aim, Refusal> {
+        let project = &self.repository.project;
+        let Some(folder) = folder else {
+            // Nothing else is there to be about.
+            return Ok(if project == HERE {
+                Aim::Project
+            } else {
+                Aim::Unknown
+            });
+        };
+        if folder == project || folder::within(folder, project).is_some() {
+            return Ok(Aim::Project);
+        }
+        if folder::within(project, folder).is_none() {
+            return Ok(Aim::Other);
+        }
+        // Cargo looks for a `Cargo.toml` in the folder and above it.
+        for above in folder::with_parents(folder) {
+            if self.text(&folder::join(above, "Cargo.toml"))?.is_some() {
+                return Ok(Aim::Project);
+            }
+        }
+        Ok(Aim::Above)
+    }
+
+    fn close(&mut self, around: &Around, what: String) {
+        let at = &around.at;
+        let project = &self.repository.project;
+        let is_beside = around.folder.as_deref().is_some_and(|folder| {
+            folder != project
+                && folder::within(folder, project).is_none()
+                && folder::within(project, folder).is_none()
+        });
         // What cannot stop a change is no gate, whatever it runs.
-        if !matches!(at.force, Force::Passes(_)) {
+        if !matches!(at.force, Force::Passes(_)) && !is_beside {
             let entry = (at.clone(), what);
             if !self.gates.closed.contains(&entry) {
                 self.gates.closed.push(entry);
@@ -202,17 +309,17 @@ impl Reader<'_> {
         }
     }
 
-    fn job(&mut self, place: Place, name: &str, runs_on: Option<String>) -> usize {
+    fn job(&mut self, path: &str, line: usize, name: &str, runs_on: Option<String>) -> usize {
         self.gates.jobs.push(Job {
-            place,
+            place: self.repository.place(path, line),
             name: name.to_string(),
             runs_on,
         });
         self.gates.jobs.len() - 1
     }
 
-    fn gate_list(&mut self, text: &str) -> Result<(), Refusal> {
-        let refused = |fault: &str| Refusal::Unreadable(GATE_LIST.to_string(), fault.to_string());
+    fn gate_list(&mut self, path: &str, folder: &str, text: &str) -> Result<(), Refusal> {
+        let refused = |fault: &str| Refusal::Unreadable(path.to_string(), fault.to_string());
         let list: serde_json::Value =
             serde_json::from_str(text).map_err(|fault| refused(&fault.to_string()))?;
         let gates = list["gates"]
@@ -235,12 +342,9 @@ impl Reader<'_> {
                 Some(line) if lines.len() == gates.len() => *line,
                 _ => 0,
             };
-            let place = Place::new(GATE_LIST, line);
-            let job = self.job(
-                place.clone(),
-                gate["name"].as_str().unwrap_or_default(),
-                None,
-            );
+            let place = self.repository.place(path, line);
+            let name = gate["name"].as_str().unwrap_or_default();
+            let job = self.job(path, line, name, None);
             let force = if gate["required"] == serde_json::Value::Bool(false) {
                 Force::Passes("the list says that it is not required")
             } else {
@@ -256,6 +360,7 @@ impl Reader<'_> {
                 env: Names::new(),
                 named_toolchain: None,
                 default_toolchain: None,
+                folder: Some(folder.to_string()),
                 depth: 0,
             };
             self.script(command, None, STARTED_BY_SH, &around)?;
@@ -264,9 +369,11 @@ impl Reader<'_> {
     }
 
     fn read_workflows(&mut self) -> Result<(), Refusal> {
-        let mut names: Vec<String> = self
+        // GitHub reads only those at the root of a repository.
+        let repository = self.repository;
+        let mut names: Vec<String> = repository
             .tree
-            .entries(&self.root.join(WORKFLOWS))
+            .entries(&repository.root.join(WORKFLOWS))
             .into_iter()
             .map(|entry| entry.name)
             .filter(|name| name.ends_with(".yml") || name.ends_with(".yaml"))
@@ -284,15 +391,14 @@ impl Reader<'_> {
                 }
                 None if text.trim().is_empty() => {}
                 None => {
-                    let job = self.job(Place::file(&path), &path, None);
                     let at = Setting {
-                        place: Place::file(&path),
+                        place: repository.place(&path, 0),
                         when: When::Change,
                         force: Force::Stops,
-                        job,
+                        job: self.job(&path, 0, &path, None),
                     };
                     self.close(
-                        &at,
+                        &Around::at(at),
                         format!("{path}, which uses YAML that it does not know"),
                     );
                 }
@@ -321,13 +427,13 @@ impl Reader<'_> {
                 None => format!("{:?}", node.value),
             });
             let line = job.line.saturating_sub(1).max(1);
-            let index = self.job(Place::new(path, line), name, runs_on);
+            let index = self.job(path, line, name, runs_on);
             for names in combinations(job) {
                 let Some(own) = force(job, &names) else {
                     continue;
                 };
                 let at = Setting {
-                    place: Place::new(path, line),
+                    place: self.repository.place(path, line),
                     when,
                     force: outer.max(own),
                     job: index,
@@ -341,8 +447,8 @@ impl Reader<'_> {
                         }
                         _ => {
                             let mut at = at;
-                            at.place = Place::new(path, called.line);
-                            self.close(&at, format!("the workflow {target}"));
+                            at.place = self.repository.place(path, called.line);
+                            self.close(&Around::at(at), format!("the workflow {target}"));
                         }
                     }
                     continue;
@@ -366,35 +472,59 @@ impl Reader<'_> {
         for (name, value) in &variables {
             names.insert(format!("env.{name}"), value.clone());
         }
-        let mut around = Around {
-            at,
-            named_toolchain: None,
-            default_toolchain: None,
-            env: variables,
-            depth: 0,
+        let setting = |key: &str| {
+            let text = [job, workflow]
+                .into_iter()
+                .find_map(|node| node.get("defaults")?.get("run")?.get(key)?.text());
+            text.map(|text| fill(text, &names))
         };
-        let default_shell = [job, workflow]
-            .into_iter()
-            .find_map(|node| node.get("defaults")?.get("run")?.get("shell")?.text());
-        for step in job.get("steps").map(Node::items).unwrap_or_default() {
-            let Some(own) = force(step, &names) else {
+        let shell = setting("shell");
+        let folder = setting("working-directory");
+        let mut around = Around {
+            env: variables,
+            ..Around::at(at)
+        };
+        let steps = Steps {
+            path,
+            nodes: job.get("steps").map(Node::items).unwrap_or_default(),
+            shell: shell.as_deref(),
+            folder: folder.as_deref(),
+        };
+        self.steps_of(&steps, &names, &mut around)
+    }
+
+    /// Follow the steps of a job or of an action. What one of them installs is there for the
+    /// next ones.
+    fn steps_of(
+        &mut self,
+        steps: &Steps<'_>,
+        names: &Names,
+        around: &mut Around,
+    ) -> Result<(), Refusal> {
+        let path = steps.path;
+        for step in steps.nodes {
+            let Some(own) = force(step, names) else {
                 continue;
             };
             let mut here = around.with_force(own);
-            here.depth = 0;
-            here.env.extend(env(step, &names));
+            here.env.extend(env(step, names));
             if let Some(uses) = step.get("uses") {
-                here.at.place = Place::new(path, uses.line);
+                here.at.place = self.repository.place(path, uses.line);
                 let with = step.get("with").map(Node::entries).unwrap_or_default();
                 let with = with
                     .iter()
-                    .filter_map(|(key, value)| Some((key.clone(), fill(value.text()?, &names))))
+                    .filter_map(|(key, value)| Some((key.clone(), fill(value.text()?, names))))
                     .collect();
-                self.action(uses.text().unwrap_or_default(), with, &here, &mut around)?;
+                self.action(uses.text().unwrap_or_default(), with, &here, around)?;
             }
             if let Some(run) = step.get("run") {
-                here.at.place = Place::new(path, run.line);
-                let shell = step.get("shell").and_then(Node::text).or(default_shell);
+                here.at.place = self.repository.place(path, run.line);
+                let folder = step.get("working-directory").and_then(Node::text);
+                let folder = folder.or(steps.folder).map(|folder| fill(folder, names));
+                if let Some(folder) = folder {
+                    here.folder = here.folder_at(folder.trim_start_matches("./"));
+                }
+                let shell = step.get("shell").and_then(Node::text).or(steps.shell);
                 let shell = match shell {
                     None => STEP,
                     Some("sh") => STEP,
@@ -407,11 +537,11 @@ impl Reader<'_> {
                         pipefail: own.contains("pipefail"),
                     },
                     Some(other) => {
-                        self.close(&here.at, format!("a step in the shell {other}"));
+                        self.close(&here, format!("a step in the shell {other}"));
                         continue;
                     }
                 };
-                let script = fill(run.text().unwrap_or_default(), &names);
+                let script = fill(run.text().unwrap_or_default(), names);
                 self.script(&script, Some(run.line), shell, &here)?;
                 if let Some(toolchain) = chosen_toolchain(&script, "default") {
                     around.default_toolchain = Some(toolchain);
@@ -422,6 +552,52 @@ impl Reader<'_> {
             }
         }
         Ok(())
+    }
+
+    /// Follow an action of the project itself, when it is made of steps.
+    fn own_action(
+        &mut self,
+        uses: &str,
+        with: &Names,
+        here: &Around,
+        around: &mut Around,
+    ) -> Result<bool, Refusal> {
+        let folder = folder::plain(uses);
+        let mut read = None;
+        for name in ["action.yml", "action.yaml"] {
+            let path = folder::join(&folder, name);
+            if let Some(text) = self.text(&path)? {
+                read = yaml::parse(&text).map(|node| (path, node));
+                break;
+            }
+        }
+        let Some((path, action)) = read.filter(|_| here.depth < DEPTH) else {
+            return Ok(false);
+        };
+        let steps = action.get("runs").and_then(|runs| runs.get("steps"));
+        let Some(steps) = steps.map(Node::items) else {
+            return Ok(false);
+        };
+        let mut names = Names::new();
+        for (name, input) in action.get("inputs").map(Node::entries).unwrap_or_default() {
+            let given = with.get(name).map(String::as_str);
+            let given = given.or_else(|| input.get("default")?.text());
+            if let Some(value) = given {
+                names.insert(format!("inputs.{name}"), value.to_string());
+            }
+        }
+        let steps = Steps {
+            path: &path,
+            nodes: steps,
+            shell: None,
+            folder: None,
+        };
+        let mut inner = here.clone();
+        self.steps_of(&steps, &names, &mut inner)?;
+        around.named_toolchain = inner.named_toolchain;
+        around.default_toolchain = inner.default_toolchain;
+        around.folder = inner.folder;
+        Ok(true)
     }
 
     /// Commands that an action stands for are added as those commands.
@@ -437,13 +613,21 @@ impl Reader<'_> {
             .trim_start_matches("https://github.com/")
             .to_lowercase();
         if name.starts_with("./") {
-            self.close(&here.at, format!("the action {uses}"));
+            if !self.own_action(uses, &with, here, around)? {
+                self.close(here, format!("the action {uses}"));
+            }
             return Ok(());
         }
         let input = |key: &str| with.get(key).map_or("", String::as_str).trim().to_string();
         let toolchain = || Some(input("toolchain")).filter(|toolchain| !toolchain.is_empty());
         let mut command = None;
         match name.as_str() {
+            // The code of this repository, or of another one, goes into a folder.
+            "actions/checkout" if !matches!(&*input("path"), "" | "." | "./") => {
+                if input("repository").is_empty() {
+                    around.folder = None;
+                }
+            }
             "dtolnay/rust-toolchain" => {
                 let from_version = Some(version)
                     .filter(|version| !matches!(*version, "master" | "v1"))
@@ -475,6 +659,9 @@ impl Reader<'_> {
             "actions-rs/clippy-check" | "actions-rs-plus/clippy-check" => {
                 command = Some(format!("cargo clippy {}", input("args")));
             }
+            "obi1kenobi/cargo-semver-checks-action" => {
+                command = Some("cargo semver-checks".to_string());
+            }
             "actions-rust-lang/rustfmt" => command = Some("cargo fmt --all --check".to_string()),
             "actions-rs/tarpaulin" => {
                 command = Some(format!("cargo tarpaulin {}", input("args")));
@@ -483,7 +670,7 @@ impl Reader<'_> {
                 command = Some(format!("cargo {} {}", input("command"), input("args")));
             }
             other if may_run_checks(other) => {
-                self.close(&here.at, format!("the action {uses}"));
+                self.close(here, format!("the action {uses}"));
             }
             _ => {}
         }
@@ -510,7 +697,7 @@ impl Reader<'_> {
         around: &Around,
     ) -> Result<(), Refusal> {
         if around.depth > DEPTH {
-            self.close(&around.at, "commands that start each other".to_string());
+            self.close(around, "commands that start each other".to_string());
             return Ok(());
         }
         for command in commands(script, shell) {
@@ -519,6 +706,10 @@ impl Reader<'_> {
                 here.at.place = here.at.place.on_line(start + command.line - 1);
             }
             here.env.extend(command.env);
+            here.folder = match command.folder {
+                Some(folder) => here.folder_at(&folder),
+                None => None,
+            };
             self.command(command.words, here)?;
         }
         Ok(())
@@ -559,14 +750,20 @@ impl Reader<'_> {
             _ if SCRIPT_RUNNERS.contains(&name) => {
                 let installs = ["install", "i", "ci", "add"];
                 let is_install = first.is_some_and(|word| installs.contains(&word.as_str()));
-                !is_install && self.scripts_can_run_cargo()?
+                !is_install && self.scripts_can_run_cargo(around.folder.as_deref())?
             }
-            "docker" | "podman" => first.is_some_and(|word| {
-                matches!(&**word, "build" | "buildx" | "compose" | "run" | "exec")
-            }),
+            "docker" | "podman" => match first.map(String::as_str) {
+                // The last word is the folder that the image is made from.
+                Some("build" | "buildx") => !arguments
+                    .last()
+                    .is_some_and(|it| self.is_file_beside(it, &around)),
+                first => matches!(first, Some("compose" | "run" | "exec")),
+            },
             "mise" => !first.is_some_and(|word| matches!(&**word, "install" | "trust")),
             _ if STARTERS.contains(&name) => true,
-            _ if program.contains('/') => is_file_of_project(program),
+            _ if program.contains('/') => {
+                is_file_of_project(program) && !self.is_file_beside(program, &around)
+            }
             _ if MENTIONS.contains(&name) => false,
             // A program that is given Cargo can run it.
             _ => arguments.iter().any(|word| {
@@ -574,14 +771,51 @@ impl Reader<'_> {
             }),
         };
         if is_closed {
-            self.close(&around.at, what());
+            self.close(&around, what());
         } else {
-            self.add(words, None, around);
+            self.add(words, None, around)?;
         }
         Ok(())
     }
 
-    fn add(&mut self, words: Vec<String>, cargo: Option<Cargo>, around: Around) {
+    /// Is this path in the folder of another project, such as `apps/web` beside `apps/cli`?
+    /// A folder at the root of the repository can hold what all projects share.
+    fn is_file_beside(&self, path: &str, around: &Around) -> bool {
+        let project = &self.repository.project;
+        let Some((parent, _)) = project.rsplit_once('/') else {
+            return false;
+        };
+        around.folder_at(path).is_some_and(|path| {
+            folder::within(&path, parent).is_some() && folder::within(&path, project).is_none()
+        })
+    }
+
+    fn add(
+        &mut self,
+        words: Vec<String>,
+        cargo: Option<Cargo>,
+        mut around: Around,
+    ) -> Result<(), Refusal> {
+        if let Some(cargo) = &cargo {
+            if let Some(path) = cargo.folder() {
+                around.folder = around.folder_at(path);
+            }
+        }
+        let doubt = match self.aim(around.folder.as_deref())? {
+            Aim::Project => None,
+            Aim::Other => {
+                if cargo.is_some() {
+                    let place = around.at.place.label();
+                    self.gates.beside.insert((place, words.join(" ")));
+                }
+                return Ok(());
+            }
+            Aim::Above => Some("no Cargo.toml is where it runs, or above that"),
+            Aim::Unknown => Some("a check cannot tell in which folder it runs"),
+        };
+        if let Some(doubt) = doubt.filter(|_| cargo.is_some()) {
+            around.at.force = around.at.force.max(Force::Doubtful(doubt));
+        }
         let toolchain = cargo.as_ref().and_then(|cargo| cargo.toolchain.clone());
         let from_env = around.env.get("RUSTUP_TOOLCHAIN").cloned();
         let run = Run {
@@ -590,22 +824,28 @@ impl Reader<'_> {
             env: around.env,
             named_toolchain: toolchain.or(from_env).or(around.named_toolchain),
             default_toolchain: around.default_toolchain,
+            folder: around.folder,
             at: around.at,
         };
         if !self.gates.runs.contains(&run) {
             self.gates.runs.push(run);
         }
+        Ok(())
     }
 
     fn cargo(&mut self, cargo: Cargo, words: Vec<String>, around: Around) -> Result<(), Refusal> {
-        if let Some(meant) = self.aliases.get(&cargo.subcommand) {
+        let known = match &around.folder {
+            Some(folder) => aliases(&self.cargo_config(folder)?),
+            None => aliases(&self.gates.cargo_config),
+        };
+        if let Some(meant) = known.get(&cargo.subcommand) {
             let mut meant = [&["cargo".to_string()], &meant[..], &cargo.arguments[..]].concat();
             if !cargo.rest.is_empty() {
                 meant.push("--".to_string());
                 meant.extend(cargo.rest);
             }
             if around.depth > DEPTH {
-                self.close(&around.at, "commands that start each other".to_string());
+                self.close(&around, "commands that start each other".to_string());
                 return Ok(());
             }
             return self.command(meant, around.with_force(Force::Stops));
@@ -617,10 +857,9 @@ impl Reader<'_> {
         };
         if is_closed {
             let what = format!("`{}`", shortened(&words.join(" ")));
-            self.close(&around.at, what);
+            self.close(&around, what);
         }
-        self.add(words, Some(cargo), around);
-        Ok(())
+        self.add(words, Some(cargo), around)
     }
 
     /// A program of the project can start any command, unless its source shows each
@@ -669,7 +908,7 @@ impl Reader<'_> {
     }
 
     /// Does a script of a `package.json` here run Cargo, or something that can?
-    fn scripts_can_run_cargo(&self) -> Result<bool, Refusal> {
+    fn scripts_can_run_cargo(&self, folder: Option<&str>) -> Result<bool, Refusal> {
         let starts = |script: &str| {
             commands(script, STEP).iter().any(|command| {
                 let program = command.words.first().map_or("", String::as_str);
@@ -681,8 +920,18 @@ impl Reader<'_> {
                     || is_file_of_project(program)
             })
         };
-        for path in own_files(self.tree, self.root, |name| name == "package.json") {
-            let text = self.text(&path)?.unwrap_or_default();
+        // A package manager takes the nearest `package.json`, and that one can start those
+        // below it.
+        let mut start = HERE;
+        for above in folder.into_iter().flat_map(folder::with_parents) {
+            if self.text(&folder::join(above, "package.json"))?.is_some() {
+                start = above;
+                break;
+            }
+        }
+        let below = self.repository.root.join(start);
+        for path in own_files(self.repository.tree, &below, |name| name == "package.json") {
+            let text = self.text(&folder::join(start, &path))?.unwrap_or_default();
             let Ok(package) = serde_json::from_str::<serde_json::Value>(&text) else {
                 return Ok(true);
             };
@@ -713,16 +962,30 @@ impl Reader<'_> {
                 && (!word.starts_with('-') || word.starts_with("-j") || word == "-s")
                 && !word.contains('=')
         };
+        let mut around = around.clone();
+        let mut arguments = arguments;
+        if let [option, folder, rest @ ..] = arguments {
+            if of_make && option == "-C" {
+                around.folder = around.folder_at(folder);
+                arguments = rest;
+            }
+        }
         let mut read = None;
-        for path in files {
-            if let Some(text) = self.text(path)? {
-                let tasks = if of_make {
-                    Tasks::of_makefile(&text)
-                } else {
-                    Tasks::of_justfile(&text)
-                };
-                read = tasks.map(|tasks| ((*path).to_string(), tasks));
-                break;
+        // `just` also looks in the folders above.
+        let folders = around.folder.as_deref().into_iter();
+        let folders = folders.flat_map(folder::with_parents);
+        'found: for folder in folders.take(if of_make { 1 } else { usize::MAX }) {
+            for name in files {
+                let path = folder::join(folder, name);
+                if let Some(text) = self.text(&path)? {
+                    let tasks = if of_make {
+                        Tasks::of_makefile(&text)
+                    } else {
+                        Tasks::of_justfile(&text)
+                    };
+                    read = tasks.map(|tasks| (path, folder.to_string(), tasks));
+                    break 'found;
+                }
             }
         }
         let names: Vec<String> = arguments
@@ -730,21 +993,22 @@ impl Reader<'_> {
             .filter(|word| !word.starts_with('-'))
             .cloned()
             .collect();
-        let found = read
-            .filter(|_| arguments.iter().all(is_plain))
-            .and_then(|(path, tasks)| {
-                let names = if names.is_empty() {
-                    vec![tasks.first.clone()?]
-                } else {
-                    names
-                };
-                let order = in_order(&tasks, &names)?;
-                Some((path, tasks, order))
-            });
-        let Some((path, tasks, order)) = found.filter(|_| around.depth <= DEPTH) else {
-            self.close(&around.at, what.to_string());
+        let found =
+            read.filter(|_| arguments.iter().all(is_plain))
+                .and_then(|(path, folder, tasks)| {
+                    let names = if names.is_empty() {
+                        vec![tasks.first.clone()?]
+                    } else {
+                        names
+                    };
+                    let order = in_order(&tasks, &names)?;
+                    Some((path, folder, tasks, order))
+                });
+        let Some((path, folder, tasks, order)) = found.filter(|_| around.depth <= DEPTH) else {
+            self.close(&around, what.to_string());
             return Ok(());
         };
+        around.folder = Some(folder);
         let lines = order
             .iter()
             .filter_map(|name| tasks.get(name))
@@ -758,7 +1022,7 @@ impl Reader<'_> {
                 Force::Stops
             };
             let mut here = around.with_force(force);
-            here.at.place = Place::new(&path, *line);
+            here.at.place = self.repository.place(&path, *line);
             self.script(text, None, STARTED_BY_SH, &here)?;
         }
         Ok(())
@@ -912,6 +1176,21 @@ fn shortened(text: &str) -> String {
     }
 }
 
+/// Tables are put together, and what is there already stays.
+fn add_missing(config: &mut Table, more: Table) {
+    for (key, value) in more {
+        match (config.get_mut(&key), value) {
+            (Some(toml::Value::Table(known)), toml::Value::Table(more)) => {
+                add_missing(known, more);
+            }
+            (Some(_), _) => {}
+            (None, value) => {
+                config.insert(key, value);
+            }
+        }
+    }
+}
+
 fn aliases(config: &Table) -> BTreeMap<String, Vec<String>> {
     let Some(table) = config.get("alias").and_then(toml::Value::as_table) else {
         return BTreeMap::new();
@@ -935,6 +1214,7 @@ mod tests {
     use std::path::Path;
 
     use crate::gates::{Gates, Run};
+    use crate::repository::Repository;
     use crate::testing::{Written, ROOT};
     use crate::workspace::Workspace;
 
@@ -942,8 +1222,14 @@ mod tests {
 
     fn read(files: &[(&str, &str)]) -> Gates {
         let tree = Written::new(&[&[PACKAGE], files].concat());
-        let workspace = Workspace::read(&tree, Path::new(ROOT)).unwrap();
-        Gates::read(&tree, Path::new(ROOT), &workspace).unwrap()
+        read_in(&tree, "")
+    }
+
+    /// The gates of the project in a folder.
+    fn read_in(tree: &Written, project: &str) -> Gates {
+        let folder = Path::new(ROOT).join(project);
+        let workspace = Workspace::read(tree, &folder).unwrap();
+        Gates::read(&Repository::around(tree, &folder), &workspace).unwrap()
     }
 
     /// A workflow for every push, with these lines as the steps of its one job.
@@ -1217,5 +1503,129 @@ mod tests {
         let gates = read(&[(CI, &workflow)]);
         assert_eq!(gates.runs[0].default_toolchain.as_deref(), Some("1.85"));
         assert_eq!(gates.unseen(), None);
+    }
+
+    const APP: (&str, &str) = ("apps/one/Cargo.toml", "[package]\nname = \"one\"");
+    const GIT: (&str, &str) = (".git/HEAD", "");
+
+    fn around(files: &[(&str, &str)]) -> Gates {
+        read_in(&Written::new(&[&[APP, GIT], files].concat()), "apps/one")
+    }
+
+    #[test]
+    fn the_gates_at_the_root_of_the_repository_are_those_of_the_project_too() {
+        let workflow = steps(
+            "- run: cd apps/one && cargo test\n- run: cargo doc\n  working-directory: apps/one\n\
+             - run: cargo deny --manifest-path apps/one/Cargo.toml check",
+        );
+        let list = list("cd apps/one && cargo fmt --check");
+        let gates = around(&[(CI, &workflow), (".hone-gates.json", &list)]);
+        assert_eq!(
+            labels(gates.runs.iter().filter(|run| run.cargo.is_some())),
+            [
+                format!("{CI}:6 cargo test"),
+                format!("{CI}:7 cargo doc"),
+                format!("{CI}:9 cargo deny --manifest-path apps/one/Cargo.toml check"),
+                ".hone-gates.json:2 cargo fmt --check".to_string(),
+            ]
+        );
+        assert_eq!(gates.unseen(), None);
+        assert!(gates.places().iter().all(|place| place.is_above()));
+    }
+
+    #[test]
+    fn gates_about_code_beside_the_project_do_not_count() {
+        let workflow = steps(
+            "- run: cd apps/two && cargo test && ./check.sh\n- run: cargo doc\n  \
+             working-directory: apps/two\n- run: (cd apps/two; cargo fmt)\n\
+             - run: cargo test --manifest-path apps/two/Cargo.toml",
+        );
+        let gates = around(&[(CI, &workflow)]);
+        assert!(gates.runs.iter().all(|run| run.cargo.is_none()));
+        assert_eq!(gates.unseen(), None);
+        let beside = gates.signals()["about_other_code"].clone();
+        assert_eq!(beside.as_array().unwrap().len(), 4);
+    }
+
+    #[test]
+    fn a_script_of_another_project_is_not_about_this_one() {
+        let unseen = |script: &str| around(&[(CI, &steps(script))]).unseen().is_some();
+        assert!(!unseen("- run: apps/two/scripts/check.sh"));
+        assert!(unseen("- run: scripts/check.sh"));
+        assert!(unseen("- run: apps/one/check.sh"));
+        assert!(!unseen(
+            "- run: docker build -f apps/two/Dockerfile apps/two"
+        ));
+        assert!(unseen("- run: docker build ."));
+    }
+
+    #[test]
+    fn a_command_that_can_be_about_the_project_is_in_doubt() {
+        let workflow = steps("- run: cargo test\n- run: cd $APP && cargo doc");
+        let doubts = |files: &[(&str, &str)]| {
+            let gates = around(files);
+            gates.search(|run| run.cargo.is_some()).doubtful.len()
+        };
+        assert_eq!(doubts(&[(CI, &workflow)]), 2);
+        // Here the project is a member of the workspace around it.
+        let workspace = ("Cargo.toml", "[workspace]\nmembers = [\"apps/one\"]");
+        assert_eq!(doubts(&[(CI, &workflow), workspace]), 1);
+    }
+
+    #[test]
+    fn github_reads_only_the_workflows_at_the_root_of_a_repository() {
+        let inner = format!("apps/one/{CI}");
+        let workflow = steps("- run: cargo test");
+        assert!(around(&[(&inner, &workflow)]).files.is_empty());
+    }
+
+    #[test]
+    fn a_repository_that_has_no_gates_is_seen_to_have_none() {
+        assert_eq!(around(&[]).unseen(), None);
+        for other in ["apps/one/lefthook.yml", ".husky/pre-commit", "Jenkinsfile"] {
+            let (why, _) = around(&[(other, "")]).unseen().unwrap();
+            assert!(why.contains("can run more"), "{why}");
+        }
+    }
+
+    #[test]
+    fn a_job_and_a_make_recipe_choose_a_folder() {
+        let workflow = "on: push\njobs:\n  a:\n    defaults:\n      run:\n        \
+                        working-directory: ./apps/one\n    steps:\n    - run: cargo test\n    \
+                        - run: make -C ../.. lint";
+        let make = (
+            "Makefile",
+            "lint:\n\tcd apps/one && cargo clippy\n\tcargo doc\n",
+        );
+        let gates = around(&[(CI, workflow), make]);
+        let runs = gates.runs.iter().filter(|run| run.cargo.is_some());
+        let found: Vec<_> = runs.map(|run| run.folder.as_deref()).collect();
+        assert_eq!(found, [Some("apps/one"), Some("apps/one"), Some(".")]);
+        assert_eq!(gates.unseen(), None);
+    }
+
+    #[test]
+    fn an_action_of_the_project_is_followed() {
+        let workflow = steps(
+            "- uses: ./.github/actions/rust\n  with:\n    toolchain: '1.85'\n- run: cargo test",
+        );
+        let action = "inputs:\n  toolchain:\n    default: stable\n  flags:\n    default: --lib\n\
+                      runs:\n  using: composite\n  steps:\n\
+                      \x20 - uses: dtolnay/rust-toolchain@master\n    with:\n      \
+                      toolchain: ${{ inputs.toolchain }}\n  \
+                      - run: cargo doc ${{ inputs.flags }}\n    shell: bash";
+        let gates = read(&[(CI, &workflow), (".github/actions/rust/action.yml", action)]);
+        let found: Vec<_> = gates
+            .runs
+            .iter()
+            .map(|run| (run.text(), run.default_toolchain.as_deref()))
+            .collect();
+        let expected = [
+            ("cargo doc --lib", Some("1.85")),
+            ("cargo test", Some("1.85")),
+        ];
+        assert_eq!(found, expected.map(|(text, rust)| (text.to_string(), rust)));
+        assert_eq!(gates.unseen(), None);
+        assert!(read(&[(CI, &workflow)]).unseen().is_some());
     }
 }
