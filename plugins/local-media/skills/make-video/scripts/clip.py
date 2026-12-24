@@ -10,13 +10,16 @@
   clip.py make --first porch.png --prompt-file wind.txt         start from a picture
   clip.py make --first closed.png --last open.png --prompt-file flower.txt
   clip.py make --first canoe-01-seed7.mp4 --prompt-file next.txt     carry on from a clip
+  clip.py make --ref-image anna.png --ref-audio voice.wav --prompt-file cafe.txt      copy a look, a voice
+  clip.py make --ref-video walk.mp4 --prompt-file snow.txt      copy or change a video
   clip.py check --first porch.png --prompt-file wind.txt        test the inputs; makes nothing
   clip.py look canoe-01-seed7.mp4                               a sheet of frames to look at
 
 Clips are numbered and never overwritten. The settings that made each one, with its seed,
-are saved beside it as JSON. The first run downloads the model, 70 GB. After that, nothing
-here uses the network. The model's licence does not cover the EU, the UK, South Korea or
-the USA, for making clips or for showing them.
+are saved beside it as JSON. The first run downloads the model, 70 GB. Reference pictures,
+videos and sounds need a second model, 35 GB more. After that, nothing here uses the network.
+The model's licence does not cover the EU, the UK, South Korea or the USA, for making clips or
+for showing them.
 """
 
 import argparse
@@ -44,7 +47,6 @@ from typing import NamedTuple
 
 LIBRARY = Path.home() / "Movies" / "MiniMax H3"
 SHARE = Path.home() / ".local" / "share" / "make-video"
-MODEL = SHARE / "models" / "minimax-h3-fl2va-mlx-serve-8bit"
 SHAPES = {"wide": (16, 9), "landscape": (4, 3), "square": (1, 1), "portrait": (3, 4), "tall": (9, 16)}
 SIZES = {
     "wide": (960, 544),
@@ -78,6 +80,22 @@ FPS = 24
 MIN_SECONDS, MAX_SECONDS = 2, 15
 MAX_RAW_BYTES = 768 * 1024 * 1024  # the engine returns no clip larger than this
 FIELDS = ("integrated_multimodal_description:", "overall_soundscape:", "non_diegetic_music:")
+REFERENCE_FIELDS = (
+    "subject_definitions:",
+    "summary:",
+    "retention_analysis:",
+    "detailed_description:",
+    "overall_soundscape:",
+    "non_diegetic_music:",
+)
+MAX_REFERENCES = {"image": 9, "video": 3, "audio": 3}
+MAX_FILES = 12  # over all kinds together
+REFERENCE_SECONDS = 2, 15  # the shortest one, and the most for all of one kind together
+MAX_REFERENCE_SIDE = 2048  # the engine uses no more of the short side of a picture
+LENGTH_SLACK = 0.6  # seconds; a clip of 5 is made 5.17 long, and so are its references
+MAX_REQUEST_BYTES = 500_000_000
+SOUND_RATE = 32_000  # what the model hears
+NO_REFERENCES = {"images": [], "videos": [], "audios": [], "labels": {}}
 MOVIES = {".mp4", ".mov", ".m4v", ".mkv", ".webm"}
 SPARE_GB = 5  # disk space to leave free after a download
 PROGRESS_SECONDS = 30
@@ -96,29 +114,64 @@ class Remote(NamedTuple):
     sha256: str
 
 
-HUB = "https://huggingface.co/ddalcu/MiniMax-H3-FL2VA-MLX-Serve-8bit/resolve/64314cde0ac6d90f132bc94ae58e0c82f77396c6/"
-MODEL_FILES = tuple(
-    Remote(name, HUB + name, size, sha256)
-    for name, size, sha256 in (
-        ("NOTICE", 552, "3ea3c60ee64954fc0898e68b7534e3613ba74586256aec6edad557b7f217c7c6"),
-        ("config.json", 724, "add27928e87c54c6a88901d8a8c177df47691661e455f6747bc8916cee6149ec"),
-        ("MODIFICATIONS.md", 1_630, "3439a033d427a8b3225640fad4dc76787496982ee4565deafc556852a7af902a"),
-        ("tokenizer_config.json", 11_003, "a07e942ac874baa13758de8d1fbdb186683cc03416b5589e1b6671c6b3057c68"),
-        ("LICENSE", 17_604, "59b99642b95ea21630e311198ddbfffbfe05aadba0c2f5d884cbdf4efcc90f44"),
-        ("merges.txt", 1_671_839, "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3"),
-        ("vocab.json", 2_776_833, "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"),
-        ("tokenizer.json", 7_032_403, "a5d85b6dcc535e6b93115a9ef287e6132fdbf30270da6218194ba742261173c7"),
-        ("audio_vae.safetensors", 605_254_808, "8e505d95dd1561d47abd43d4238fd40d9bb1ae9e147ed0a4cba778d76ae4db48"),
-        ("turbo_lora.safetensors", 779_849_816, "5a6eeba171cf183020a4ad48774bb2968f29f8168afd6ec17a04987f3528b4ea"),
-        ("video_vae.safetensors", 5_207_808_496, "7c1f131492e7eddacaac9069a61b81bdd39de5cc96561e677c5eab1cdce5e522"),
-        (
-            "text_encoder.safetensors",
-            28_222_741_760,
-            "79514b061aa0acbeb802bbe37e4853f1b0d0e6fe7fad4f61624057201773bf56",
-        ),
-        ("transformer.safetensors", 35_248_980_296, "eb619c2537c3557aeb94cfcc63754bccf63e3942401ad541104d059b073fdb76"),
-    )
+class Pack(NamedTuple):
+    """One of the two H3 models: a folder and the files it must hold."""
+
+    folder: Path
+    files: tuple[Remote, ...]
+
+
+HUB = "https://huggingface.co/ddalcu/"
+FRAMES_HUB = HUB + "MiniMax-H3-FL2VA-MLX-Serve-8bit/resolve/64314cde0ac6d90f132bc94ae58e0c82f77396c6/"
+REFERENCES_HUB = HUB + "MiniMax-H3-REF2VA-MLX-Serve-8bit/resolve/407a9355cd49a5c70ece453e2ae9613b0db45d09/"
+
+
+def remotes(hub: str, *files: tuple[str, int, str]) -> tuple[Remote, ...]:
+    return tuple(Remote(name, hub + name, size, sha256) for name, size, sha256 in files)
+
+
+# The two models differ in one large file. The rest is the same, byte for byte, and is stored once.
+SHARED_FILES = remotes(
+    FRAMES_HUB,
+    ("tokenizer_config.json", 11_003, "a07e942ac874baa13758de8d1fbdb186683cc03416b5589e1b6671c6b3057c68"),
+    ("LICENSE", 17_604, "59b99642b95ea21630e311198ddbfffbfe05aadba0c2f5d884cbdf4efcc90f44"),
+    ("merges.txt", 1_671_839, "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3"),
+    ("vocab.json", 2_776_833, "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"),
+    ("tokenizer.json", 7_032_403, "a5d85b6dcc535e6b93115a9ef287e6132fdbf30270da6218194ba742261173c7"),
+    ("audio_vae.safetensors", 605_254_808, "8e505d95dd1561d47abd43d4238fd40d9bb1ae9e147ed0a4cba778d76ae4db48"),
+    ("turbo_lora.safetensors", 779_849_816, "5a6eeba171cf183020a4ad48774bb2968f29f8168afd6ec17a04987f3528b4ea"),
+    ("video_vae.safetensors", 5_207_808_496, "7c1f131492e7eddacaac9069a61b81bdd39de5cc96561e677c5eab1cdce5e522"),
+    ("text_encoder.safetensors", 28_222_741_760, "79514b061aa0acbeb802bbe37e4853f1b0d0e6fe7fad4f61624057201773bf56"),
 )
+FRAMES_MODEL = Pack(
+    SHARE / "models" / "minimax-h3-fl2va-mlx-serve-8bit",
+    remotes(
+        FRAMES_HUB,
+        ("config.json", 724, "add27928e87c54c6a88901d8a8c177df47691661e455f6747bc8916cee6149ec"),
+        ("NOTICE", 552, "3ea3c60ee64954fc0898e68b7534e3613ba74586256aec6edad557b7f217c7c6"),
+        ("MODIFICATIONS.md", 1_630, "3439a033d427a8b3225640fad4dc76787496982ee4565deafc556852a7af902a"),
+    )
+    + SHARED_FILES
+    + remotes(
+        FRAMES_HUB,
+        ("transformer.safetensors", 35_248_980_296, "eb619c2537c3557aeb94cfcc63754bccf63e3942401ad541104d059b073fdb76"),
+    ),
+)
+REFERENCES_MODEL = Pack(
+    SHARE / "models" / "minimax-h3-ref2va-mlx-serve-8bit",
+    remotes(
+        REFERENCES_HUB,
+        ("config.json", 726, "44be4dab923f105d708785ed4715e47eade37fe74f5c0a902c862aa6075a8265"),
+        ("NOTICE", 121, "154fe7fbdf198395d53c57d6786b2fbf7e63a083ff70843c5ef78c0c7303d91a"),
+        ("MODIFICATIONS.md", 1_107, "30176e7b10deb8c369ede038f13f3676a67d5c6f508e5e77c26f5ce25c059a6e"),
+    )
+    + SHARED_FILES
+    + remotes(
+        REFERENCES_HUB,
+        ("transformer.safetensors", 35_248_980_518, "76a2003f331c1230ccb149ba3bb8275ace458d64bd19f2f0e4dfabedd1740bf8"),
+    ),
+)
+PACKS = (FRAMES_MODEL, REFERENCES_MODEL)
 ENGINE_VERSION = "26.12.6"
 ENGINE = SHARE / "engine" / f"mlx-serve-{ENGINE_VERSION}"
 ENGINE_FILE = Remote(
@@ -202,12 +255,79 @@ def check_shots(prompt: str, seconds: float):
         raise ClipError(f"The prompt cuts at {times[-1]:g} s, but the clip lasts {seconds:.2f} s.")
 
 
-def prompt_notes(prompt: str) -> list[str]:
+def prompt_notes(prompt: str, fields=FIELDS) -> list[str]:
     """What a working prompt still lacks to follow the layout the model was trained on."""
-    notes = [f'The prompt has no "{field}" part.' for field in FIELDS if field not in prompt]
-    if FIELDS[0] in prompt and "[Shot 1]" not in prompt:
-        notes.append('The description does not start with "[Shot 1]".')
+    notes = [f'The prompt has no "{field}" part.' for field in fields if field not in prompt]
+    if len(notes) < len(fields) and "[Shot 1]" not in prompt:
+        notes.append('The description has no "[Shot 1]".')
     return notes
+
+
+def reference_labels(images: list, videos: list[tuple], audios: list) -> dict[str, str]:
+    """The label by which the prompt calls each file, in the order the engine counts them.
+
+    Each video comes with whether its sound is used. That sound takes an Audio number, before the separate sounds.
+    """
+    labels = {f"Picture {number}": str(path) for number, path in enumerate(images, 1)}
+    sounds = []
+    for number, (path, with_sound) in enumerate(videos, 1):
+        labels[f"Video {number}"] = str(path)
+        if with_sound:
+            sounds.append(f"the sound of {path}")
+    return labels | {f"Audio {number}": str(path) for number, path in enumerate([*sounds, *audios], 1)}
+
+
+def label_notes(prompt: str, labels: dict[str, str]) -> list[str]:
+    """Refuse a label that stands for nothing; report references that the prompt does not use or explain."""
+    used = set(re.findall(r"<((?:Picture|Video|Audio) \d+)>", prompt))
+    if unknown := sorted(used - set(labels)):
+        given = ", ".join(f"<{label}>" for label in labels) or "none"
+        raise ClipError(f"The prompt uses <{unknown[0]}>, but there is no such reference. Given: {given}.")
+    notes = [f"The prompt never mentions <{label}>, {path}." for label, path in labels.items() if label not in used]
+    definitions = prompt.partition("summary:")[0]
+    subjects = sorted(set(re.findall(r"<Subject \d+>", prompt)) - set(re.findall(r"<Subject \d+>", definitions)))
+    return notes + [f"{subject} is used, but not defined under subject_definitions." for subject in subjects]
+
+
+def check_counts(**counts: int):
+    for kind, count in counts.items():
+        if count > MAX_REFERENCES[kind]:
+            raise ClipError(f"The model takes at most {MAX_REFERENCES[kind]} reference {kind} files, not {count}.")
+    if sum(counts.values()) > MAX_FILES:
+        raise ClipError(f"The model takes at most {MAX_FILES} reference files in all, not {sum(counts.values())}.")
+
+
+def check_shortest(path: Path, seconds: float):
+    if seconds < REFERENCE_SECONDS[0]:
+        raise ClipError(f"{path} lasts {seconds:.1f} s. A reference must last at least {REFERENCE_SECONDS[0]} s.")
+
+
+def check_longest(kind: str, lengths: list[float]):
+    """Hold the parts used of all references of one kind to the limit that MiniMax gives."""
+    most = REFERENCE_SECONDS[1]
+    if (total := sum(lengths)) > most + LENGTH_SLACK:
+        raise ClipError(
+            f"The parts used of the reference {kind} files last {total:.1f} s together, and the most is {most} s. "
+            "Cut out what matters first: ffmpeg -ss START -t SECONDS -i FILE CUT-FILE"
+        )
+
+
+def check_request_size(files: list[bytes]):
+    """The engine refuses a request over 512 MB; the files travel in it as base64."""
+    if (total := sum(len(data) for data in files) * 4 / 3) > MAX_REQUEST_BYTES:
+        raise ClipError(f"The references are too large together ({total / 1e6:.0f} MB). Use fewer or smaller ones.")
+
+
+def is_other_model(sizes: dict[str, int], files, others) -> bool:
+    """Whether a folder has a file that belongs to the other model and not to this one."""
+    own = {file.name: file.size for file in files}
+    return any(sizes.get(file.name) == file.size != own.get(file.name) for file in others)
+
+
+def reference_frames(available: int, wanted: int) -> int:
+    """How many frames of a reference the engine will use: no more than the clip has, and 17k + 5."""
+    frames = min(available, wanted)
+    return frames - (frames - 5) % 17 if frames >= 5 else 0
 
 
 def with_pictures(prompt: str, seconds: float, first: bool, last: bool) -> str:
@@ -230,7 +350,7 @@ def with_pictures(prompt: str, seconds: float, first: bool, last: bool) -> str:
 
 def file_stem(text: str) -> str:
     """A short, plain file name from a title or the first words of a description."""
-    text = re.sub(r"^.*?\[Shot 1\]", "", text, count=1, flags=re.DOTALL)
+    text = re.sub(r"^(.*detailed_description:)?.*?\[Shot 1\]", "", text, count=1, flags=re.DOTALL)
     words = re.findall(r"[^\W_]+", text.lower())
     return "-".join(words[:6])[:60] or "clip"
 
@@ -273,8 +393,21 @@ def request_body(inputs: dict, seed: int) -> dict:
     body |= {"seed": seed, "stream": True, **QUALITY[inputs["quality"]]}
     for name in ("first", "last"):
         if inputs[name]:
-            body[f"{name}_frame_image"] = base64.b64encode(inputs[name]).decode()
+            body[f"{name}_frame_image"] = as_text(inputs[name])
+    if images := inputs["images"]:
+        body |= {"ref_images": [as_text(image) for image in images], "ref_image_size": inputs["detail"]}
+    if videos := inputs["videos"]:
+        body["ref_videos"] = [
+            {"frames": [as_text(frame) for frame in frames]} | ({"audio": as_text(sound)} if sound else {})
+            for frames, sound in videos
+        ]
+    if audios := inputs["audios"]:
+        body["ref_audios"] = [as_text(audio) for audio in audios]
     return body
+
+
+def as_text(data: bytes) -> str:
+    return base64.b64encode(data).decode()
 
 
 def is_final(reason: str) -> bool:
@@ -345,7 +478,8 @@ def run_tool(*command, **options) -> subprocess.CompletedProcess:
 def last_frame(movie: Path, folder: Path) -> Path:
     picture = folder / "last-frame.png"
     for start in (["-sseof", "-1"], []):  # the sound may run on past the picture; then read it all
-        done = run_tool("ffmpeg", "-v", "error", *start, "-i", movie, "-map", "0:v:0", "-update", "1", "-y", picture)
+        options = ("-i", movie, "-map", "0:v:0", "-vf", "scale=iw*sar:ih,setsar=1", "-update", "1", "-y", picture)
+        done = run_tool("ffmpeg", "-v", "error", *start, *options)
         if picture.exists():
             return picture
     raise ClipError(f"Cannot read the last frame of {movie}: {failure_reason(done.stderr.decode(errors='replace'))}.")
@@ -399,6 +533,79 @@ def load_picture(path: Path):
     return Image.composite(image, Image.new("RGB", image.size, "white"), alpha) if alpha else image
 
 
+def load_reference_picture(path: Path) -> bytes:
+    """The whole picture as PNG, no larger than the engine can use."""
+    from io import BytesIO
+
+    if path.suffix.lower() in MOVIES:
+        raise ClipError(f"{path} is a video. Give it with --ref-video.")
+    image = load_picture(path)
+    scale = MAX_REFERENCE_SIDE / min(image.size)
+    if scale < 1:
+        image = image.resize([round(side * scale) for side in image.size])
+    data = BytesIO()
+    image.save(data, format="PNG")
+    return data.getvalue()
+
+
+def load_reference_video(path: Path, wanted: int, size: tuple[int, int]) -> list[bytes]:
+    """The start of a video as JPEG frames, as long as the clip and with no more pixels than it."""
+    fit = f"min(1,sqrt({size[0] * size[1]}/(iw*sar*ih)))"
+    width, height = (f"max({STEP},round({side}*{fit}/{STEP})*{STEP})" for side in ("iw*sar", "ih"))
+    with tempfile.TemporaryDirectory(prefix="make-video-") as work:
+        done = run_tool(
+            *("ffmpeg", "-v", "error", "-i", path, "-map", "0:v:0", "-frames:v", wanted),
+            *(
+                "-vf",
+                f"fps={FPS},scale=w='{width}':h='{height}':flags=lanczos:out_color_matrix=bt601:out_range=pc,setsar=1",
+                "-q:v",
+                "2",
+            ),
+            f"{work}/%05d.jpg",
+        )
+        frames = [frame.read_bytes() for frame in sorted(Path(work).glob("*.jpg"))]
+    if not frames:
+        raise ClipError(f"Cannot read {path} as a video: {failure_reason(done.stderr.decode(errors='replace'))}.")
+    if done.returncode:
+        reason = failure_reason(done.stderr.decode(errors="replace"))
+        raise ClipError(
+            f"{path} is damaged after {len(frames) / FPS:.1f} s: {reason}. Repair it or cut out a good part."
+        )
+    check_shortest(path, len(frames) / FPS)
+    return frames[: reference_frames(len(frames), wanted)]
+
+
+def load_sound(path: Path, seconds: float | None = None) -> bytes:
+    """The sound of a file as stereo samples of 16 bits. Empty when it has none.
+
+    With a length, it is the sound of a video: cut to that, and kept in step with a picture that starts before it.
+    """
+    cut = ("-af", "aresample=async=1:first_pts=0", "-t", f"{seconds:.6f}") if seconds else ()
+    command = ("ffmpeg", "-v", "error", "-i", path, "-map", "0:a:0?", "-ac", "2", "-ar", SOUND_RATE, *cut)
+    return run_tool(*command, "-f", "s16le", "-").stdout
+
+
+def sound_seconds(samples: bytes) -> float:
+    return len(samples) / (SOUND_RATE * 4)
+
+
+def as_wav(samples: bytes) -> bytes:
+    from io import BytesIO
+
+    data = BytesIO()
+    with wave.open(data, "wb") as wav:
+        wav.setnchannels(2)
+        wav.setsampwidth(2)
+        wav.setframerate(SOUND_RATE)
+        wav.writeframes(samples)
+    return data.getvalue()
+
+
+def is_hdr(movie: Path) -> bool:
+    probe = ("ffprobe", "-v", "error", "-select_streams", "v:0", "-of", "csv=p=0", "-show_entries")
+    return run_tool(*probe, "stream=color_transfer", movie).stdout.decode().strip() in ("arib-std-b67", "smpte2084")
+
+
 def fill_frame(image, size: tuple[int, int]) -> bytes:
     """The middle of the picture at exactly the size of the clip, as PNG."""
     from io import BytesIO
@@ -425,39 +632,69 @@ def engine_files() -> tuple[Remote, ...]:
     return () if (ENGINE / "mlx-serve").is_file() else (ENGINE_FILE,)
 
 
-def download_left(folder: Path) -> int:
+def twin(file: Remote, folder: Path) -> Path | None:
+    """The same file in the folder of the other model, where a hard link can share it."""
+    disk = nearest_folder(folder).stat().st_dev
+    for pack in PACKS:
+        found = pack.folder / file.name
+        if pack.folder != folder and file in pack.files and found.is_file():
+            facts = found.stat()
+            if facts.st_size == file.size and facts.st_dev == disk:
+                return found
+    return None
+
+
+def share(source: Path, target: Path) -> bool:
+    """Let two names hold one file. False when the disk cannot do that."""
+    target.unlink(missing_ok=True)
+    try:
+        target.hardlink_to(source)
+    except OSError:
+        return False
+    target.with_name(target.name + PART).unlink(missing_ok=True)
+    return True
+
+
+def download_left(pack: Pack) -> int:
     """How many bytes a run would download first: 0 when everything is there."""
-    lacking = missing(folder, MODEL_FILES)
-    if lacking and folder != MODEL:
-        check_custom_folder(folder)
+    lacking = missing(*pack)
+    if lacking and pack not in PACKS:
+        check_custom_folder(pack)
     left = 0
-    for place, files in ((folder, lacking), (ENGINE.parent, engine_files())):
+    for place, files in ((pack.folder, lacking), (ENGINE.parent, engine_files())):
         if files:
             check_folder(place)
+            files = [file for file in files if not twin(file, place)]
             left += bytes_to_download(files, sizes_in(place, files), sizes_in(place, files, PART))
-    check_room(left, shutil.disk_usage(nearest_folder(folder)).free)
+    check_room(left, shutil.disk_usage(nearest_folder(pack.folder)).free)
     return left
 
 
-def check_custom_folder(folder: Path):
+def check_custom_folder(pack: Pack):
     """A typing error must not start a download of many gigabytes, or replace the files of another model."""
+    folder = pack.folder
     if not folder.is_dir():
         raise ClipError(f"There is no model folder {folder}. Create it to download into it, or leave out --model.")
+    sizes = sizes_in(folder, pack.files)
+    if any(is_other_model(sizes, pack.files, other.files) for other in PACKS):
+        raise ClipError(
+            f"{folder} holds the other H3 model. Clips with references and clips without need a folder each."
+        )
     if (folder / LOCK).exists():  # this script has downloaded to it before
         return
     used = any(not path.name.startswith(".") for path in folder.iterdir())
-    sizes = sizes_in(folder, MODEL_FILES)
-    if used and (not sizes or holds_another_model(MODEL_FILES, sizes)):
+    if used and (not sizes or holds_another_model(pack.files, sizes)):
         raise ClipError(f"{folder} holds other files, not this model. Give --model an empty folder, or leave it out.")
 
 
-def download_missing(folder: Path):
+def download_missing(pack: Pack):
     """Fetch what is not there yet. A stopped download carries on where it was."""
-    if not (missing(folder, MODEL_FILES) or engine_files()):
+    if not (missing(*pack) or engine_files()):
         return
-    left = download_left(folder)
-    say(f"Downloading {max(left / 1e9, 0.1):.1f} GB to {folder}, this once...")
-    for place, files in ((ENGINE.parent, engine_files()), (folder, missing(folder, MODEL_FILES))):
+    left = download_left(pack)
+    if left:
+        say(f"Downloading {max(left / 1e9, 0.1):.1f} GB to {pack.folder}, this once...")
+    for place, files in ((ENGINE.parent, engine_files()), (pack.folder, missing(*pack))):
         if not files:
             continue
         place.mkdir(parents=True, exist_ok=True)
@@ -469,10 +706,13 @@ def download_missing(folder: Path):
                     f"Another command is downloading to {place}. Run this again when it is done."
                 ) from error
             for file in missing(place, files):
-                fetch(file, place, lock)
+                source = twin(file, place)
+                if not (source and share(source, place / file.name)):
+                    fetch(file, place, lock)
             if place == ENGINE.parent:
                 unpack_engine()
-    say("The download is complete.")
+    if left:
+        say("The download is complete.")
 
 
 def fetch(file: Remote, folder: Path, lock):
@@ -666,7 +906,9 @@ def wait_until_ready(process, port: int, log):
 
 def generate(port: int, body: dict, log) -> dict:
     """Send one request, report its progress and return the finished frames and sound."""
-    connection = http.client.HTTPConnection("127.0.0.1", port, timeout=1800)
+    connection = http.client.HTTPConnection(
+        "127.0.0.1", port, timeout=None
+    )  # one step can take an hour; a dead engine closes this
     try:
         data = json.dumps(body).encode()
         connection.request("POST", "/v1/video/generations", data, {"Content-Type": "application/json"})
@@ -679,7 +921,8 @@ def generate(port: int, body: dict, log) -> dict:
                 continue
             event = json.loads(line[6:])
             if event["type"] == "error":
-                raise ClipError(f"The engine stopped: {event['message']}")
+                # The engine can give an old, wrong message here (seen in 26.12.6); its log has the true one.
+                raise ClipError(f"The engine stopped: {event['message']}. Its log says: {failure_reason(log())}.")
             if event["type"] == "complete":
                 return event
             stage = event.get("stage", "")
@@ -701,33 +944,100 @@ def say(message: str):
     print(message, file=sys.stderr, flush=True)
 
 
+def chosen_pack(args) -> Pack:
+    """The model that can do what is asked, in the folder that is asked for."""
+    pack = REFERENCES_MODEL if args.ref_image or args.ref_video or args.ref_audio else FRAMES_MODEL
+    return pack._replace(folder=args.model) if args.model else pack
+
+
+def prepare_references(args, frames: int, size: tuple[int, int], prompt: str) -> tuple[dict, list[str]]:
+    """Read the reference files; return them with their labels, and notes on them."""
+    images = [load_reference_picture(path) for path in args.ref_image]
+    videos, used, audios, notes = [], [], [], []
+    for path in args.ref_video:
+        pictures = load_reference_video(path, frames, size)
+        seconds = len(pictures) / FPS
+        if (length := picture_length(path)) > seconds + 1.5 / FPS:
+            notes.append(f"Only the first {seconds:.2f} of the {length:.2f} s of {path} are used.")
+        if is_hdr(path):
+            notes.append(f"{path} is an HDR video, so its colours may come out pale. Export it as SDR for true ones.")
+        # The engine does not cut a sound to its pictures, so this does.
+        sound = load_sound(path, seconds) if args.ref_video_sound else b""
+        if args.ref_video_sound and not sound:
+            notes.append(f"{path} has no sound.")
+        videos.append((pictures, as_wav(sound) if sound else None))
+        used.append((path.resolve(), bool(sound)))
+    for path in args.ref_audio:
+        sound = load_sound(path)
+        if not sound:
+            raise ClipError(f"{path} has no sound that ffmpeg can read.")
+        check_shortest(path, sound_seconds(sound))
+        audios.append(sound)
+    check_longest("video", [len(pictures) / FPS for pictures, _ in videos])
+    check_longest("audio", [sound_seconds(sound) for sound in audios])
+    audios = [as_wav(sound) for sound in audios]
+    check_request_size([*images, *audios, *(data for pictures, sound in videos for data in (*pictures, sound or b""))])
+    labels = reference_labels(
+        [path.resolve() for path in args.ref_image], used, [path.resolve() for path in args.ref_audio]
+    )
+    references = {"images": images, "videos": videos, "audios": audios, "labels": labels}
+    return references, notes + label_notes(prompt, labels)
+
+
+def shape_guide(args, pictures: dict):
+    """The picture whose shape the clip takes, if there is one."""
+    if args.ref_video and not args.size:
+        with tempfile.TemporaryDirectory(prefix="make-video-") as work:
+            return load_picture(last_frame(args.ref_video[0], Path(work)))
+    return pictures["first"] or pictures["last"]
+
+
 def prepare_inputs(args) -> dict:
     """Test everything a run needs except the model, and return it."""
     check_tools()
     check_folder(args.folder)
     prompt = read_prompt(args.prompt, args.prompt_file)
+    check_counts(image=len(args.ref_image), video=len(args.ref_video), audio=len(args.ref_audio))
+    with_references = bool(args.ref_image or args.ref_video or args.ref_audio)
+    if with_references and (args.first or args.last):
+        raise ClipError(
+            "--first and --last do not work with references. Give the picture with --ref-image, "
+            "and say in the prompt that the shot begins from it, or ends on it."
+        )
+    if args.ref_video_sound and not args.ref_video:
+        raise ClipError("--ref-video-sound needs a --ref-video.")
+    for path in (*args.ref_image, *args.ref_video, *args.ref_audio):
+        if not path.is_file():
+            raise ClipError(f"There is no file at {path}.")
+    if REFERENCE_FIELDS[0] in prompt and not with_references:
+        raise ClipError(f'The prompt has a "{REFERENCE_FIELDS[0]}" part, but no reference is given.')
     pictures = {name: load_picture(path) if (path := getattr(args, name)) else None for name in ("first", "last")}
-    guide = pictures["first"] or pictures["last"]
+    guide = shape_guide(args, pictures)
     size = parse_size(args.size or (shape_of(*guide.size) if guide else "wide"), args.quality)
     frames = frames_for(args.seconds)
     check_total(frames, size)
     seconds = frames / FPS
     check_shots(prompt, seconds)
-    notes = prompt_notes(prompt)
+    notes = prompt_notes(prompt, REFERENCE_FIELDS if with_references else FIELDS)
     for name, image in pictures.items():
         if image and (lost := part_cut_off(image.size, size)) >= 0.05:
             notes.append(f"The {name} picture has another shape: {lost:.0%} of it, at its edges, is cut off.")
         if image and (image.width < size[0] * 0.75 or image.height < size[1] * 0.75):
             notes.append(f"The {name} picture is smaller than the clip and will look soft.")
+    references, reference_notes = (
+        prepare_references(args, frames, size, prompt) if with_references else (NO_REFERENCES, [])
+    )
     return {
         "prompt": with_pictures(prompt, seconds, bool(pictures["first"]), bool(pictures["last"])),
         "stem": file_stem(args.name or prompt),
         "size": size,
         "frames": frames,
         "quality": args.quality,
+        "detail": args.ref_detail,
         "seeds": choose_seeds(args.seeds, args.count, lambda: secrets.randbits(32)),
-        "notes": notes,
+        "notes": notes + reference_notes,
         **{name: fill_frame(image, size) if image else None for name, image in pictures.items()},
+        **references,
     }
 
 
@@ -736,18 +1046,26 @@ def describe(inputs: dict) -> str:
     return f"{width}x{height}, {inputs['frames'] / FPS:.2f} s, {inputs['quality']} quality"
 
 
-def check(args) -> dict:
-    inputs = prepare_inputs(args)
-    left = download_left(args.model)
-    ready = not (missing(args.model, MODEL_FILES) or engine_files())
+def report(inputs: dict):
+    for label, path in inputs["labels"].items():
+        say(f"<{label}> is {path}")
     for note in inputs["notes"]:
         say(f"Note: {note}")
-    found = "Model found." if ready else f"The first run will download {left / 1e9:.1f} GB to {args.model}."
+
+
+def check(args) -> dict:
+    inputs = prepare_inputs(args)
+    pack = chosen_pack(args)
+    left = download_left(pack)
+    report(inputs)
+    ready = not (missing(*pack) or engine_files())
+    found = "Model found." if ready else f"The first run will download {left / 1e9:.1f} GB to {pack.folder}."
     say(f"Inputs are valid: {describe(inputs)}. {found}")
     return {
         "size": inputs["size"],
         "seconds": round(inputs["frames"] / FPS, 2),
         "prompt": inputs["prompt"],
+        "references": inputs["labels"],
         "notes": inputs["notes"],
         "download_gb": round(left / 1e9, 1),
     }
@@ -756,12 +1074,12 @@ def check(args) -> dict:
 def make(args) -> dict:
     """Make one clip for each seed."""
     inputs = prepare_inputs(args)
-    for note in inputs["notes"]:
-        say(f"Note: {note}")
-    download_missing(args.model)
+    pack = chosen_pack(args)
+    report(inputs)
+    download_missing(pack)
     made = []
     say(f"Starting the engine: {describe(inputs)}")
-    with running_engine(args.model) as (port, log):
+    with running_engine(pack.folder) as (port, log):
         for index, seed in enumerate(inputs["seeds"], 1):
             say(f"Clip {index} of {len(inputs['seeds'])}, seed {seed}")
             started = time.monotonic()
@@ -777,7 +1095,10 @@ def make(args) -> dict:
                 "prompt": inputs["prompt"],
                 "first": str(args.first.resolve()) if args.first else None,
                 "last": str(args.last.resolve()) if args.last else None,
-                "model": args.model.name,
+                "references": inputs["labels"],
+                "ref_detail": args.ref_detail if inputs["images"] else None,
+                "consent": args.consent,
+                "model": pack.folder.name,
                 "engine": ENGINE.name,
                 "render_seconds": round(time.monotonic() - started),
                 "made": datetime.now().astimezone().isoformat(timespec="seconds"),
@@ -834,6 +1155,23 @@ def parse(argv=None):
     prompt.add_argument("--prompt-file", type=Path, help="text file holding the prompt")
     shared.add_argument("--first", type=Path, metavar="FILE", help="picture to start on, or a clip to carry on from")
     shared.add_argument("--last", type=Path, metavar="FILE", help="picture to end on")
+    for kind, about in (
+        ("image", "picture of a person, thing, place or style to copy: <Picture 1> in the prompt"),
+        ("video", "video to change, carry on, or copy a look or movement from: <Video 1>"),
+        ("audio", "voice, music or sound to copy: <Audio 1>; a video gives its sound"),
+    ):
+        repeat = f"{about}; repeat for more, up to {MAX_REFERENCES[kind]}"
+        shared.add_argument(f"--ref-{kind}", type=Path, metavar="FILE", action="append", default=[], help=repeat)
+    shared.add_argument("--ref-video-sound", action="store_true", help="use the sound of the reference videos as well")
+    shared.add_argument(
+        "--ref-detail",
+        choices=("match", "max"),
+        default="match",
+        help="reference pictures at the size of the clip, or as large as the model takes, which is slower (default: match)",
+    )
+    shared.add_argument(
+        "--consent", metavar="WHO", help="who agreed, when a reference is a real person; kept in the JSON"
+    )
     shared.add_argument("--seconds", type=float, default=5, help=f"{MIN_SECONDS} to {MAX_SECONDS} (default: 5)")
     shared.add_argument("--size", help=f"{', '.join(SIZES)}, or WIDTHxHEIGHT (default: the picture's shape, or wide)")
     shared.add_argument("--quality", choices=QUALITY, default="standard", help="default: standard")
@@ -843,7 +1181,7 @@ def parse(argv=None):
     shared.add_argument("--name", help="start of the file names (default: the first words of the description)")
     shared.add_argument("--folder", type=Path, default=LIBRARY, help=f"where to save (default: {LIBRARY})")
     shared.add_argument(
-        "--model", type=Path, default=MODEL, help=f"model folder; missing files are downloaded (default: {MODEL})"
+        "--model", type=Path, help=f"model folder; missing files are downloaded (default: one in {SHARE / 'models'})"
     )
     output = argparse.ArgumentParser(add_help=False)
     output.add_argument("--json", action="store_true", help="print the result as JSON on standard output")
