@@ -1,6 +1,6 @@
 {
   "name": "local-media",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "description": "Images, video, 3D models, music and speech made on an Apple Silicon Mac with local MLX models, and transcripts of recordings",
   "author": {
     "name": "Stacey Vetzal",

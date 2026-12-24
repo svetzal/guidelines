@@ -42,7 +42,7 @@ from threading import Thread
 from typing import NamedTuple
 
 LIBRARY = Path.home() / "Music" / "ACE Music"
-MODELS = Path.home() / ".local" / "share" / "acemusic" / "models"
+MODELS = Path.home() / ".local" / "share" / "make-music" / "models" / "ace-music-v1-flash"
 TRANSCRIBER = MODELS.with_name("sheetsage2")
 FORMATS = ("flac", "wav", "mp3", "m4a")
 # The model reads 4096 characters, including the "# Caption" and "# Lyric" headings put around

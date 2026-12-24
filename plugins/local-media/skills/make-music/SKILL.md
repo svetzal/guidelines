@@ -11,7 +11,7 @@ description: >
 license: MIT
 compatibility: Requires macOS on Apple Silicon, uv, and 10.9 GB of disk for the models (2.8 GB more for covers)
 metadata:
-  version: "1.1.0"
+  version: "1.1.1"
   author: Stacey Vetzal
 ---
 
@@ -33,13 +33,14 @@ Songs are in `~/Music/ACE Music/<title>/`. Add `--json` for a result to read, `-
 
 ## Models
 
-The first run that needs them downloads the model files (10.9 GB) from Hugging Face to `~/.local/share/acemusic/models`. No account is needed. **Tell the user the size before that run**, and run it in the background: at 10 MB/s, 10 GB takes about 17 minutes. `check` never downloads. It says how much is missing.
+The first run that needs them downloads the model files (10.9 GB) from Hugging Face to `~/.local/share/make-music/models/ace-music-v1-flash`. No account is needed. **Tell the user the size before that run**, and run it in the background: at 10 MB/s, 10 GB takes about 17 minutes. `check` never downloads. It says how much is missing.
 
 - The files come from one fixed version, so results do not change when the makers update a model.
 - A stopped download continues with the next run. Files that were finished are kept, and an unfinished one starts again.
 - After that, nothing uses the network or leaves the Mac.
 - To keep the files elsewhere, such as on an external disk, create a folder and pass it with `--models` on every command. A folder that does not exist, or that holds only other files, is refused, so a typing error cannot start a download.
-- That is also where ACE Music's own tools keep their models, so files they downloaded are used as they are. To free the space, delete the folder, unless one of those tools is still in use.
+- To free the space, delete the folder. It holds nothing of the user's.
+- ACE Music's own tools keep the same files in `~/.local/share/acemusic/models`. To use that copy, pass it with `--models`, or move it if those tools are gone.
 
 ## Workflow
 
@@ -125,7 +126,7 @@ B4A2B2G4|B4A2B2G4|B4A2B2G4|B4A2B2G4|
 
 Every line of notes must end with a bar line. The model may still leave the score: of three takes of one 92-bar instrumental, one kept almost every note until it made up its own last 20 seconds, and two also skipped bars. To test a take, cut it into pieces of about 40 seconds, run `cover` on each in another song folder, and compare the scores. Short pieces avoid the slipping bar lines.
 
-`cover` downloads SheetSage2 once (2.8 GB) to `~/.local/share/acemusic/sheetsage2`. **Tell the user the size first.** Its `--models` option names another folder for it.
+`cover` downloads SheetSage2 once (2.8 GB) to `~/.local/share/make-music/models/sheetsage2`. **Tell the user the size first.** Its `--models` option names another folder for it.
 
 **Rights.** Check who owns the tune, the words and the arrangement. An old tune can have newer words: the melody of "Carol of the Bells" (Leontovych, 1916) is far older than its English words (1936). A cover of a protected song needs the owner's permission before it is published. SheetSage2's weights are licensed for non-commercial use only (CC BY-NC 4.0), so do not use `cover` for paid or client work. Following a score you wrote does not use it.
 
