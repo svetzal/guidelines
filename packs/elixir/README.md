@@ -120,10 +120,8 @@ parser, and work on the syntax tree with three things worked out: full module na
   validator from the root of this repository, so the workspace does not choose the one that
   reads it.
 - Each run compiles the modules that its check needs, in memory. It writes nothing to disk.
-- They are written for Elixir 1.14 or newer. All have been run with 1.18, 1.19 and 1.20,
-  and the checks on tests, tasks, evaluations, atoms and changesets with 1.14 and 1.17 too.
-  The others use only functions that the documentation of Elixir gives as 1.14 or older.
-  No run with 1.14 or 1.17 has proven them yet.
+- They are written for Elixir 1.14 or newer. All have been run on
+  every fixture with 1.14, 1.17, 1.18, 1.19 and 1.20, and give the same answers.
   With an older one there is no verdict, and the first line of stderr says so. Without an
   `elixir` command, that line comes from `env`. `assay calibrate` then shows it in each
   Elixir and Phoenix row and fails.
