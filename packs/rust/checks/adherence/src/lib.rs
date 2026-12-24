@@ -17,6 +17,7 @@ pub mod crates;
 pub mod facts;
 pub mod folder;
 pub mod functions;
+pub mod gates;
 pub mod helpers;
 pub mod imports;
 pub mod json;

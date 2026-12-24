@@ -1,0 +1,11 @@
+[package]
+name = "parcels"
+version = "0.1.0"
+edition = "2024"
+
+[features]
+default = []
+zones = []
+
+[dependencies]
+thiserror = "2"

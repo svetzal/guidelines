@@ -11,7 +11,10 @@ capability = "New compiler and Clippy diagnostics remain visible and actionable 
 threat = { claim = "comprehensibility/warning-backlog-hides-defects" }
 expectation = "Compiler and curated lint diagnostics will evolve as the codebase and toolchain change."
 strategy = "Run Clippy for all targets and features with warnings denied after selecting an appropriate lint set."
-evidence = [{ type = "ci_gate", description = "cargo clippy --all-targets --all-features -- -D warnings succeeds.", required = true }]
+evidence = [
+  { type = "ci_gate", description = "cargo clippy --all-targets --all-features -- -D warnings succeeds.", required = true },
+  { type = "static-check", language = "rust", run = "packs/rust/checks/enforce-zero-curated-warnings.sh", description = "The gates run Clippy with warnings denied, for all targets and for the features that are off by default, and a failure stops them.", required = true },
+]
 tradeoff = "Toolchain upgrades can unexpectedly block CI on newly introduced lints."
 scope = { project = "guidelines", paths = ["plugins/rust-ecosystem/agents/rust-craftsperson.md"] }
 sources = [{ type = "document", ref = "plugins/rust-ecosystem/agents/rust-craftsperson.md#lint-configuration", summary = "Sets zero warnings in CI as the standard after curating lint policy.", confidence = 1.0 }]

@@ -24,6 +24,16 @@ impl Place {
         Self::new(path, 0)
     }
 
+    /// The `Cargo.toml` in a folder.
+    pub fn manifest_of(folder: &str) -> Self {
+        Self::file(&crate::folder::join(folder, "Cargo.toml"))
+    }
+
+    /// Another line of the same file.
+    pub fn on_line(&self, line: usize) -> Self {
+        Self::new(&self.path, line)
+    }
+
     /// The place as `path:line`, as the signals have it, or the path alone.
     pub fn label(&self) -> String {
         if self.line == 0 {

@@ -11,7 +11,10 @@ capability = "Nontrivial Rust projects receive timely CI feedback without rebuil
 threat = "Repeated registry downloads and full recompilation make quality gates prohibitively slow."
 expectation = "Rust build cost will grow with dependency count, workspace size, and comprehensive gate coverage."
 strategy = "Cache Cargo registry and git sources plus target artifacts keyed by Cargo.lock and toolchain, using sccache or a Rust cache action where effective."
-evidence = [{ type = "ci_observation", description = "CI logs show cache hits for unchanged lockfile and toolchain inputs and materially reduced warm-build duration.", required = true }]
+evidence = [
+  { type = "ci_observation", description = "CI logs show cache hits for unchanged lockfile and toolchain inputs and materially reduced warm-build duration.", required = true },
+  { type = "static-check", language = "rust", run = "packs/rust/checks/cache-rust-ci-artifacts.sh", description = "Each workflow job that compiles the code for a change has a cache for what Cargo downloads and builds, from a cache action or sccache.", required = true },
+]
 tradeoff = "Build caches consume storage, require invalidation policy, and can occasionally mask environment-sensitive build issues."
 scope = { project = "guidelines", paths = ["plugins/rust-ecosystem/agents/rust-craftsperson.md"] }
 sources = [{ type = "document", ref = "plugins/rust-ecosystem/agents/rust-craftsperson.md#ci-caching-guidance", summary = "Mandates caching Cargo sources and target artifacts keyed by lockfile and toolchain.", confidence = 1.0 }]

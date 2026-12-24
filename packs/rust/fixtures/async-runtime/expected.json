@@ -1,0 +1,40 @@
+{
+  "check_config": {},
+  "validators": {
+    "avoid-new-async-std-usage": {
+      "another-runtime": {
+        "applicable": true,
+        "followed": true
+      },
+      "async-std": {
+        "applicable": true,
+        "followed": false,
+        "locations": [
+          {
+            "path": "Cargo.toml"
+          }
+        ]
+      },
+      "under-another-name": {
+        "applicable": true,
+        "followed": false,
+        "locations": [
+          {
+            "path": "Cargo.toml"
+          }
+        ]
+      },
+      "through-another-package": {
+        "applicable": true,
+        "followed": null
+      },
+      "no-lock-file": {
+        "applicable": true,
+        "followed": null
+      },
+      "nothing-asynchronous": {
+        "applicable": false
+      }
+    }
+  }
+}

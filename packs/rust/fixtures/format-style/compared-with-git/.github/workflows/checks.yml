@@ -1,0 +1,9 @@
+name: checks
+on: push
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo fmt --all
+      - run: git diff --exit-code

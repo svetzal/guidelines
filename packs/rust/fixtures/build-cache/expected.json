@@ -1,0 +1,29 @@
+{
+  "check_config": {},
+  "validators": {
+    "cache-rust-ci-artifacts": {
+      "by-hand": {
+        "applicable": true,
+        "followed": null
+      },
+      "of-something-else": {
+        "applicable": true,
+        "followed": false,
+        "locations": [
+          {
+            "line": 4,
+            "path": ".github/workflows/checks.yml"
+          }
+        ]
+      },
+      "without-the-target-folder": {
+        "applicable": true,
+        "followed": null
+      },
+      "in-one-job-of-two": {
+        "applicable": true,
+        "followed": null
+      }
+    }
+  }
+}

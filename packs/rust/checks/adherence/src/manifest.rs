@@ -5,7 +5,7 @@ use std::sync::LazyLock;
 
 use toml::{Table, Value};
 
-use crate::folder;
+use crate::folder::{self, HERE};
 use crate::refusal::Refusal;
 
 /// The tables that a dependency can be in.
@@ -50,15 +50,95 @@ impl Manifests {
             .any(|other| self.needs(other, name))
     }
 
+    /// The folder of each manifest that describes a crate.
+    pub fn packages(&self) -> impl Iterator<Item = &str> {
+        let packages = self
+            .0
+            .iter()
+            .filter(|(_, table)| table.contains_key("package"));
+        packages.map(|(folder, _)| folder.as_str())
+    }
+
+    /// The real name of each package that a package depends on, of every kind.
+    pub fn packages_needed_by<'n>(&'n self, package: &'n str) -> impl Iterator<Item = &'n str> {
+        self.of(package)
+            .every_dependency()
+            .map(move |(_, alias, detail)| self.dependency_name(package, alias, detail))
+    }
+
+    /// A key of `[package]`, such as `edition`. An inherited one has its value in the
+    /// `[workspace.package]` around it.
+    pub fn package_key<'n>(&'n self, package: &'n str, key: &str) -> Option<&'n Value> {
+        let own = self.of(package).table.get("package")?.get(key)?;
+        if own.get("workspace").is_none() {
+            return Some(own);
+        }
+        self.in_shared_table(package, "package", key)
+    }
+
+    /// The entry of `[workspace.dependencies]` that a package inherits.
+    pub fn shared_dependency<'n>(&'n self, package: &'n str, alias: &str) -> Option<&'n Value> {
+        self.in_shared_table(package, "dependencies", alias)
+    }
+
+    fn in_shared_table<'n>(
+        &'n self,
+        package: &'n str,
+        table: &str,
+        key: &str,
+    ) -> Option<&'n Value> {
+        folder::with_parents(package)
+            .find_map(|holder| self.0.get(holder)?.get("workspace")?.get(table)?.get(key))
+    }
+
+    /// The crates of the workspace in this folder: its own package, the ones it lists, and
+    /// those that one of them has as a dependency with a path, as Cargo sees it.
+    pub fn in_workspace<'n>(&'n self, listed: &'n [String]) -> Result<Vec<String>, Refusal> {
+        let excluded = self.of(HERE).excluded()?;
+        let is_excluded = |folder: &str| {
+            excluded.iter().any(|outer| {
+                let outer = folder::plain(outer);
+                folder == outer || folder::within(folder, &outer).is_some()
+            })
+        };
+        let has_package = |folder: &&str| self.of(folder).has_package();
+        let start = std::iter::once(HERE).chain(listed.iter().map(String::as_str));
+        let mut waiting: Vec<String> = start.filter(has_package).map(str::to_string).collect();
+        let mut found = BTreeSet::new();
+        while let Some(package) = waiting.pop() {
+            for (_, alias, detail) in self.of(&package).every_dependency() {
+                let own = detail.get("path").map(|path| (package.as_str(), path));
+                let shared = || {
+                    let path = self.shared_dependency(&package, alias)?.get("path")?;
+                    detail.get("workspace").map(|_| (HERE, path))
+                };
+                let Some((from, path)) = own.or_else(shared) else {
+                    continue;
+                };
+                let folder = path.as_str().and_then(|path| folder::resolve(from, path));
+                waiting.extend(folder.filter(|folder| {
+                    !found.contains(folder) && !is_excluded(folder) && self.of(folder).has_package()
+                }));
+            }
+            found.insert(package);
+        }
+        Ok(found.into_iter().collect())
+    }
+
     fn needs(&self, package: &str, name: &str) -> bool {
         self.of(package)
             .every_dependency()
-            .any(|(alias, detail)| self.dependency_name(package, alias, detail) == name)
+            .any(|(_, alias, detail)| self.dependency_name(package, alias, detail) == name)
     }
 
     /// The name of the package behind a dependency. An inherited one can have its real
     /// name in the workspace.
-    fn dependency_name<'n>(&'n self, package: &str, alias: &'n str, detail: &'n Value) -> &'n str {
+    pub fn dependency_name<'n>(
+        &'n self,
+        package: &str,
+        alias: &'n str,
+        detail: &'n Value,
+    ) -> &'n str {
         let real_name = |detail: &'n Value| detail.get("package").and_then(Value::as_str);
         let inherited = || {
             detail.get("workspace")?;
@@ -130,17 +210,48 @@ impl<'m> Manifest<'m> {
             .filter_map(|target| target.get("path")?.as_str())
     }
 
-    /// Every dependency by the name it has here, with those for tests, for a build script
-    /// and for one platform.
-    fn every_dependency(&self) -> impl Iterator<Item = (&'m str, &'m Value)> {
+    /// Every dependency by the table and the name it has here, with those for tests, for a
+    /// build script and for one platform.
+    pub fn every_dependency(&self) -> impl Iterator<Item = (&'static str, &'m str, &'m Value)> {
         let platforms = self.table.get("target").and_then(Value::as_table);
         let platforms = platforms.into_iter().flat_map(Table::values);
         std::iter::once(self.table)
             .chain(platforms.filter_map(Value::as_table))
-            .flat_map(|holder| DEPENDENCIES.iter().filter_map(|key| holder.get(*key)))
-            .filter_map(Value::as_table)
-            .flat_map(Table::iter)
-            .map(|(name, detail)| (name.as_str(), detail))
+            .flat_map(|holder| {
+                let table = |kind| Some((kind, holder.get(kind)?.as_table()?));
+                DEPENDENCIES.into_iter().filter_map(table)
+            })
+            .flat_map(|(kind, table)| {
+                let entry = move |(name, detail): (&'m String, _)| (kind, name.as_str(), detail);
+                table.iter().map(entry)
+            })
+    }
+
+    /// Does it depend on a package that is not in a folder beside it?
+    pub fn has_external_dependencies(&self, manifests: &Manifests) -> bool {
+        self.every_dependency().any(|(_, alias, detail)| {
+            let detail = match detail.get("workspace") {
+                Some(_) => manifests
+                    .shared_dependency(self.folder, alias)
+                    .unwrap_or(detail),
+                None => detail,
+            };
+            detail.get("path").is_none()
+        })
+    }
+
+    /// Its `[features]`, with what each one switches on.
+    pub fn features(&self) -> impl Iterator<Item = (&'m str, Vec<&'m str>)> {
+        let table = self.table.get("features").and_then(Value::as_table);
+        table.into_iter().flatten().map(|(name, needs)| {
+            let needs = needs.as_array().into_iter().flatten();
+            (name.as_str(), needs.filter_map(Value::as_str).collect())
+        })
+    }
+
+    /// The `resolver` of its `[workspace]`.
+    pub fn resolver(&self) -> Option<&'m str> {
+        self.table.get("workspace")?.get("resolver")?.as_str()
     }
 
     /// The names of the packages it depends on, whatever it calls them.

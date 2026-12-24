@@ -11,7 +11,10 @@ capability = "Applications build reproducibly while libraries remain compatible 
 threat = "A single dependency-pinning policy either makes applications drift or overconstrains library consumers."
 expectation = "The same ecosystem produces deployable binaries and reusable libraries with different resolution needs."
 strategy = "Commit Cargo.lock for binaries and applications while expressing library dependencies as compatible SemVer ranges."
-evidence = [{ type = "manifest_review", description = "Lockfile policy and dependency requirements match whether the package is deployed or consumed as a library.", required = true }]
+evidence = [
+  { type = "manifest_review", description = "Lockfile policy and dependency requirements match whether the package is deployed or consumed as a library.", required = true },
+  { type = "static-check", language = "rust", run = "packs/rust/checks/use-lockfiles-and-semver-ranges-by-artifact.sh", description = "A program has a Cargo.lock that git does not ignore, and a published library asks for no exact version of a package that is not its own.", required = true },
+]
 tradeoff = "Mixed workspaces require nuanced policy and may surprise contributors expecting one universal lockfile rule."
 scope = { project = "guidelines", paths = ["plugins/rust-ecosystem/agents/rust-craftsperson.md"] }
 sources = [{ type = "document", ref = "plugins/rust-ecosystem/agents/rust-craftsperson.md#workspace-and-dependency-management", summary = "Distinguishes lockfile use for applications from SemVer ranges for libraries.", confidence = 1.0 }]

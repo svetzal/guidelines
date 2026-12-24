@@ -1,0 +1,5 @@
+name: checks
+on: push
+jobs:
+  checks:
+    uses: parcels/shared/.github/workflows/rust.yml@v1

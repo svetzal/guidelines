@@ -23,6 +23,9 @@ pub struct Workspace {
     pub manifests: Manifests,
     /// The folders of the crates that the workspace lists, in order.
     pub members: Vec<String>,
+    /// The folders of all its crates, as Cargo sees it. The one in the folder of the
+    /// workspace itself is among them, and those that only a path leads to.
+    in_workspace: Vec<String>,
 }
 
 impl Workspace {
@@ -64,11 +67,29 @@ impl Workspace {
             .collect();
         let mut members = Vec::from_iter(listed);
         members.sort_by(|one, other| one.split('/').cmp(other.split('/')));
+        let mut in_workspace = manifests.in_workspace(&members)?;
+        if in_workspace.is_empty() {
+            // Without a `Cargo.toml` for all of it, each crate stands by itself.
+            in_workspace = manifests.packages().map(str::to_string).collect();
+        }
         Ok(Self {
             modules,
             manifests,
             members,
+            in_workspace,
         })
+    }
+
+    /// The folder of each crate of the workspace. A crate that is only in a folder below it
+    /// is not one of them.
+    pub fn packages(&self) -> impl Iterator<Item = &str> {
+        self.in_workspace.iter().map(String::as_str)
+    }
+
+    /// The edition of a crate. Cargo takes the first one when the crate names none.
+    pub fn edition<'w>(&'w self, package: &'w str) -> &'w str {
+        let named = self.manifests.package_key(package, "edition");
+        named.and_then(toml::Value::as_str).unwrap_or("2015")
     }
 
     /// The files that ship.

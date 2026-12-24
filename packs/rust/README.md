@@ -32,6 +32,7 @@ packs/rust/
     src/build_suite.rs   the tests in `tests/` that run by default, and what they reach
     src/reasons.rs, src/prints.rs        what messages say: stated reasons, diagnostic
                                          prints, and named fields
+    src/gates/           what the gates of a project run: workflows, gate lists and tasks
     src/checks/          the checks, one file for each intent
   fixtures/<set>/        what the validators are proven on
 ```
@@ -65,8 +66,8 @@ A file that does not parse gives no facts. It is named in
 `signals.files_that_cannot_be_parsed` and in the evidence, and the check goes on without
 it. Its text still counts for the checks that search the text. Such a project is never
 shown to hold an intent, so `followed` is null where it would be true. When no file parses
-there is no verdict. `centralize-curated-lint-policy` reads no Rust source, so this does
-not touch it.
+there is no verdict. `centralize-curated-lint-policy` and the checks on files and gates
+do not judge Rust source, so this does not touch them.
 
 ### What counts as test code
 
@@ -255,6 +256,88 @@ cargo test --locked --manifest-path packs/rust/checks/adherence/Cargo.toml
 RUSTDOCFLAGS="-D warnings" cargo doc --locked --no-deps --manifest-path packs/rust/checks/adherence/Cargo.toml
 ```
 
+## The checks on files and gates
+
+Eleven checks read no Rust syntax to find a fault. They read the `Cargo.toml` files, the
+`Cargo.lock`, the settings of rustfmt and of the toolchain, and what the gates run. All of
+them are about files as they are now. None knows what a change did.
+
+| Check | What refutes the intent |
+| --- | --- |
+| `audit-dependencies-and-policy` | No gate runs `cargo audit`, or `cargo deny check` with its parts on bans, licenses and sources. A timetable counts as a gate. |
+| `avoid-new-async-std-usage` | A package here depends on `async-std`. The check cannot tell since when, and its evidence says so. |
+| `cache-rust-ci-artifacts` | A workflow compiles the code for a change, and no job has a cache. |
+| `centralize-workspace-dependencies` | Two crates of the workspace use a dependency, and one of them states its version. |
+| `enforce-zero-curated-warnings` | No gate runs Clippy, or no run of it has warnings denied, or sees the tests, or sees a feature that is off by default. |
+| `preserve-edition-and-resolver` | Every package has edition 2024, and the workspace resolves with an older resolver than 3. |
+| `preserve-msrv` | No gate compiles with the declared `rust-version`, or `rust-toolchain.toml` puts another in its place. |
+| `prevent-formatting-edition-churn` | No gate runs `cargo fmt --check`, or `style_edition` is not the edition of any package. |
+| `run-complete-default-quality-gate` | A command of the default gate is in no gate, and no Markdown file or gate file writes about it. |
+| `run-doctests-alongside-nextest` | The gates run `cargo nextest` for a library, and no command runs its doctests. |
+| `use-lockfiles-and-semver-ranges-by-artifact` | A program has no `Cargo.lock` or git ignores it, or a published library asks for one exact version of a package that is not its own. |
+
+Only `centralize-workspace-dependencies` and `avoid-new-async-std-usage` can answer `true`,
+because the files say all that these two intents ask. The others answer `null` when they find
+no fault: a file says that a gate runs a command, and not that the command passes.
+
+### How the gates are read
+
+`src/gates/` is one model of what the gates run, and every check asks it. It reads:
+
+- `.github/workflows/*.yml` and `*.yaml`: each step, each combination of a matrix, and
+  reusable workflows and actions that are in the same project
+- the commands in `.hone-gates.json`
+- what those start: aliases of cargo, plain recipes of a Makefile or a justfile, scripts of a
+  `package.json`, and a program of the workspace that `cargo run` starts, as far as its source
+  shows which commands it can start
+- actions that are known to run a command, such as the one for `cargo deny`
+
+A command in a comment, after `echo`, in a step with `if: false`, or in a workflow that only a
+person starts is not a gate. A command whose failure stops nothing, such as one with
+`|| true` or `continue-on-error`, does not count either, and the evidence says why. A command
+under another condition is a question in `to_judge`.
+
+**What cannot be followed is never a fault.** A script file, a reusable workflow of another
+repository, an action that nobody here knows, a task file that decides something while it
+runs, YAML with anchors or tags, or another CI system can each run any command. When a
+command is not found and one of these is there, the answer is `null`, and `to_judge` says
+which. The answer is the same when the folder has no gates at all, as for a project in a part
+of a repository that has its gates at the top: a check reads only the folder it is given.
+
+**What the checks do not see:**
+
+- Which crates a command is about. `--exclude`, `-p` and the folder that a command runs in are
+  not compared with the crates of the project.
+- Filters on paths and branches. A workflow that runs only for some files counts.
+- Whether a merge waits for the gate, and whether anybody looks at a list in
+  `.hone-gates.json`.
+- Settings that a step writes to `GITHUB_ENV`.
+- Whether a reason to leave out a command is a good one. Text that names the command makes it
+  a question for a person.
+
+### Where Clippy is enough
+
+`document-every-unsafe-contract` has no check here. Its record names the Clippy rule
+`undocumented_unsafe_blocks`. The rule wants a comment, and a person judges what it says.
+
+The rules of rustc are not named in the records yet, because `assay` reads only the settings
+of Clippy. `missing_unsafe_on_extern`, `unsafe_attr_outside_unsafe` and
+`unsafe_op_in_unsafe_fn` are right for `follow-rust-2024-unsafe-rules`.
+
+These rules look right for an intent, and are not:
+
+| Rule | Why not |
+| --- | --- |
+| `missing_safety_doc` | It looks at public unsafe functions, and not at the place of a call or at `extern` blocks. |
+| `unsafe_code` | It refuses unsafe code that is needed and well wrapped. |
+| `multiple_unsafe_ops_per_block` | It fires on one block with one good comment. |
+| `not_unsafe_ptr_arg_deref` | It finds a small part of the ways to leak unsafe code, and Clippy denies it without being asked. |
+| `await_holding_lock` | It is about a guard that is held over an `await`, and not about work that blocks. |
+| `large_futures` | It is about the size of a future. No intent asks for that. |
+| `map_err_ignore` | It also fires when a cause is left out on purpose, such as a poisoned lock. |
+| `clone_on_ref_ptr`, `needless_pass_by_value`, `redundant_clone` | They are about style and speed, and not about who owns the data. |
+| `exhaustive_enums` | It wants `non_exhaustive` on each public enum. The intent asks to keep promises, and not to make fewer. |
+
 ## Two rules that read messages
 
 ### A reason why the code cannot fail
@@ -339,6 +422,19 @@ context-mixer benchmark exercise. The others each pin one behaviour of the check
   says why the code cannot fail. In `fail/`, the messages name the failure, are
   empty, or are held somewhere else. What Clippy refuses is there too, and is not
   among the findings.
+- `gates/`: how the gates of one small library are read. In `complete/`, they run
+  everything. In `narrow/`, only the tests. In `only-mentioned/`, commands in a comment, after
+  `echo`, in a step that is off, and ones whose failure stops nothing. In
+  `a-script-out-of-sight/` and `a-workflow-from-elsewhere/`, gates that cannot be followed. In
+  `tasks/`, a Makefile and an alias of cargo that can. In `a-gate-file/`, a
+  `.hone-gates.json`.
+- `denied-warnings/`: the ways to deny warnings, and the runs of Clippy that see only a part.
+- `oldest-rust/`: the ways a gate can use the declared Rust version, and a
+  `rust-toolchain.toml` that puts another in its place.
+- `workspace-versions/`, `edition-resolver/`, `format-style/`, `lock-files/` and
+  `async-runtime/`: what the manifests, the lock file and the settings of rustfmt say.
+- `build-cache/` and `doctests-beside-nextest/`: caches of something else or of a part, and
+  test commands that leave the doctests out.
 - `unparsed/`: in `some/`, a file that does not parse next to one with a
   fault. In `gateway/`, a crate that would hold the intent if every file could be read. In
   `none/`, no file parses, so there is no verdict.

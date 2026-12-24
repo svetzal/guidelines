@@ -1,0 +1,11 @@
+name: checks
+on: 
+  schedule:
+    - cron: "0 6 * * *"
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo audit
+      - run: cargo deny check

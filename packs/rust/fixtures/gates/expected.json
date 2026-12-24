@@ -1,0 +1,274 @@
+{
+  "check_config": {},
+  "validators": {
+    "audit-dependencies-and-policy": {
+      "complete": {
+        "applicable": true,
+        "followed": null
+      },
+      "narrow": {
+        "applicable": true,
+        "followed": false,
+        "locations": [
+          {
+            "path": ".github/workflows/checks.yml"
+          }
+        ]
+      },
+      "only-mentioned": {
+        "applicable": true,
+        "followed": false,
+        "locations": [
+          {
+            "path": ".github/workflows/checks.yml"
+          }
+        ]
+      },
+      "a-script-out-of-sight": {
+        "applicable": true,
+        "followed": null
+      },
+      "a-workflow-from-elsewhere": {
+        "applicable": true,
+        "followed": null
+      },
+      "tasks": {
+        "applicable": true,
+        "followed": false,
+        "locations": [
+          {
+            "path": ".github/workflows/checks.yml"
+          }
+        ]
+      },
+      "a-gate-file": {
+        "applicable": true,
+        "followed": null
+      },
+      "on-a-timetable": {
+        "applicable": true,
+        "followed": null
+      },
+      "part-of-the-policy": {
+        "applicable": true,
+        "followed": false,
+        "locations": [
+          {
+            "path": ".github/workflows/checks.yml"
+          }
+        ]
+      },
+      "no-dependencies": {
+        "applicable": false
+      },
+      "no-gates": {
+        "applicable": true,
+        "followed": null
+      }
+    },
+    "enforce-zero-curated-warnings": {
+      "complete": {
+        "applicable": true,
+        "followed": null
+      },
+      "narrow": {
+        "applicable": true,
+        "followed": false,
+        "locations": [
+          {
+            "path": ".github/workflows/checks.yml"
+          }
+        ]
+      },
+      "only-mentioned": {
+        "applicable": true,
+        "followed": false,
+        "locations": [
+          {
+            "line": 15,
+            "path": ".github/workflows/checks.yml"
+          }
+        ]
+      },
+      "a-script-out-of-sight": {
+        "applicable": true,
+        "followed": null
+      },
+      "a-workflow-from-elsewhere": {
+        "applicable": true,
+        "followed": null
+      },
+      "tasks": {
+        "applicable": true,
+        "followed": null
+      },
+      "a-gate-file": {
+        "applicable": true,
+        "followed": null
+      },
+      "no-gates": {
+        "applicable": true,
+        "followed": null
+      }
+    },
+    "prevent-formatting-edition-churn": {
+      "complete": {
+        "applicable": true,
+        "followed": null
+      },
+      "narrow": {
+        "applicable": true,
+        "followed": false,
+        "locations": [
+          {
+            "path": ".github/workflows/checks.yml"
+          }
+        ]
+      },
+      "only-mentioned": {
+        "applicable": true,
+        "followed": false,
+        "locations": [
+          {
+            "line": 16,
+            "path": ".github/workflows/checks.yml"
+          }
+        ]
+      },
+      "a-script-out-of-sight": {
+        "applicable": true,
+        "followed": null
+      },
+      "tasks": {
+        "applicable": true,
+        "followed": null
+      },
+      "a-gate-file": {
+        "applicable": true,
+        "followed": null
+      },
+      "no-gates": {
+        "applicable": true,
+        "followed": null
+      }
+    },
+    "run-complete-default-quality-gate": {
+      "complete": {
+        "applicable": true,
+        "followed": null
+      },
+      "narrow": {
+        "applicable": true,
+        "followed": false,
+        "locations": [
+          {
+            "path": ".github/workflows/checks.yml"
+          }
+        ]
+      },
+      "only-mentioned": {
+        "applicable": true,
+        "followed": false,
+        "locations": [
+          {
+            "path": ".github/workflows/checks.yml"
+          }
+        ]
+      },
+      "a-script-out-of-sight": {
+        "applicable": true,
+        "followed": null
+      },
+      "a-workflow-from-elsewhere": {
+        "applicable": true,
+        "followed": null
+      },
+      "tasks": {
+        "applicable": true,
+        "followed": false,
+        "locations": [
+          {
+            "path": ".github/workflows/checks.yml"
+          }
+        ]
+      },
+      "a-gate-file": {
+        "applicable": true,
+        "followed": false,
+        "locations": [
+          {
+            "path": ".hone-gates.json"
+          }
+        ]
+      },
+      "a-reason-given": {
+        "applicable": true,
+        "followed": null
+      },
+      "no-gates": {
+        "applicable": true,
+        "followed": null
+      }
+    },
+    "run-doctests-alongside-nextest": {
+      "complete": {
+        "applicable": true,
+        "followed": null
+      },
+      "narrow": {
+        "applicable": true,
+        "followed": false,
+        "locations": [
+          {
+            "path": ".github/workflows/checks.yml"
+          }
+        ]
+      },
+      "only-mentioned": {
+        "applicable": false
+      },
+      "a-script-out-of-sight": {
+        "applicable": true,
+        "followed": null
+      },
+      "a-reason-given": {
+        "applicable": false
+      }
+    },
+    "cache-rust-ci-artifacts": {
+      "complete": {
+        "applicable": true,
+        "followed": null
+      },
+      "narrow": {
+        "applicable": true,
+        "followed": false,
+        "locations": [
+          {
+            "line": 4,
+            "path": ".github/workflows/checks.yml"
+          }
+        ]
+      },
+      "a-reason-given": {
+        "applicable": true,
+        "followed": null
+      },
+      "a-workflow-from-elsewhere": {
+        "applicable": true,
+        "followed": null
+      },
+      "no-dependencies": {
+        "applicable": true,
+        "followed": null
+      },
+      "on-a-timetable": {
+        "applicable": false
+      },
+      "no-gates": {
+        "applicable": true,
+        "followed": null
+      }
+    }
+  }
+}

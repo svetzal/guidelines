@@ -1,0 +1,23 @@
+{
+  "check_config": {},
+  "validators": {
+    "run-doctests-alongside-nextest": {
+      "run-by-cargo-test": {
+        "applicable": true,
+        "followed": null
+      },
+      "left-out-by-a-choice-of-targets": {
+        "applicable": true,
+        "followed": false,
+        "locations": [
+          {
+            "path": ".github/workflows/checks.yml"
+          }
+        ]
+      },
+      "a-program": {
+        "applicable": false
+      }
+    }
+  }
+}

@@ -1,0 +1,6 @@
+[workspace]
+members = ["rates", "store"]
+resolver = "3"
+
+[workspace.dependencies]
+serde = "1"

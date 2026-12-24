@@ -1,0 +1,37 @@
+{
+  "check_config": {},
+  "validators": {
+    "prevent-formatting-edition-churn": {
+      "the-same": {
+        "applicable": true,
+        "followed": null
+      },
+      "an-older-one": {
+        "applicable": true,
+        "followed": false,
+        "locations": [
+          {
+            "path": "rustfmt.toml"
+          }
+        ]
+      },
+      "an-edition-that-cargo-overrules": {
+        "applicable": true,
+        "followed": null
+      },
+      "compared-with-git": {
+        "applicable": true,
+        "followed": null
+      },
+      "applied-and-not-checked": {
+        "applicable": true,
+        "followed": false,
+        "locations": [
+          {
+            "path": ".github/workflows/checks.yml"
+          }
+        ]
+      }
+    }
+  }
+}

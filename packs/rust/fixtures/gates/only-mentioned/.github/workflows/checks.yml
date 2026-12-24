@@ -1,0 +1,17 @@
+name: checks
+on: push
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # - run: cargo audit
+      - run: echo "cargo audit and cargo deny check run elsewhere"
+      - run: |
+          # cargo clippy --all-targets -- -D warnings
+          cargo test
+      - run: cargo deny check
+        if: false
+      - run: cargo clippy --all-targets -- -D warnings || true
+      - run: cargo fmt --all --check
+        continue-on-error: true

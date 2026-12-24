@@ -1,0 +1,38 @@
+{
+  "check_config": {},
+  "validators": {
+    "centralize-workspace-dependencies": {
+      "written-once": {
+        "applicable": true,
+        "followed": true
+      },
+      "written-twice": {
+        "applicable": true,
+        "followed": false,
+        "locations": [
+          {
+            "path": "rates/Cargo.toml"
+          },
+          {
+            "path": "store/Cargo.toml"
+          }
+        ]
+      },
+      "one-goes-its-own-way": {
+        "applicable": true,
+        "followed": false,
+        "locations": [
+          {
+            "path": "store/Cargo.toml"
+          }
+        ]
+      },
+      "nothing-shared": {
+        "applicable": false
+      },
+      "one-crate": {
+        "applicable": false
+      }
+    }
+  }
+}

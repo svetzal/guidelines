@@ -1,0 +1,53 @@
+{
+  "check_config": {},
+  "validators": {
+    "use-lockfiles-and-semver-ranges-by-artifact": {
+      "a-program": {
+        "applicable": true,
+        "followed": null
+      },
+      "a-program-without-one": {
+        "applicable": true,
+        "followed": false,
+        "locations": [
+          {
+            "path": "Cargo.toml"
+          }
+        ]
+      },
+      "a-program-that-ignores-it": {
+        "applicable": true,
+        "followed": false,
+        "locations": [
+          {
+            "path": ".gitignore"
+          }
+        ]
+      },
+      "a-library-with-ranges": {
+        "applicable": true,
+        "followed": null
+      },
+      "a-library-with-one-exact-version": {
+        "applicable": true,
+        "followed": false,
+        "locations": [
+          {
+            "path": "Cargo.toml"
+          }
+        ]
+      },
+      "a-library-tied-to-its-own-macros": {
+        "applicable": true,
+        "followed": null
+      },
+      "a-library-with-a-program": {
+        "applicable": true,
+        "followed": null
+      },
+      "a-library-that-stays-at-home": {
+        "applicable": false
+      }
+    }
+  }
+}

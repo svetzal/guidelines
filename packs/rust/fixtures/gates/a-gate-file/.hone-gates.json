@@ -1,0 +1,29 @@
+{
+  "gates": [
+    {
+      "name": "format",
+      "command": "cargo fmt --all --check",
+      "required": true
+    },
+    {
+      "name": "lint",
+      "command": "cargo clippy --all-targets -- -D warnings",
+      "required": true
+    },
+    {
+      "name": "test",
+      "command": "cargo test",
+      "required": true
+    },
+    {
+      "name": "audit",
+      "command": "cargo audit",
+      "required": true
+    },
+    {
+      "name": "policy",
+      "command": "cargo deny check",
+      "required": true
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "check_config": {},
+  "validators": {
+    "preserve-msrv": {
+      "in-a-matrix": {
+        "applicable": true,
+        "followed": null
+      },
+      "never": {
+        "applicable": true,
+        "followed": false,
+        "locations": [
+          {
+            "path": ".github/workflows/checks.yml"
+          }
+        ]
+      },
+      "overruled-by-the-toolchain-file": {
+        "applicable": true,
+        "followed": false,
+        "locations": [
+          {
+            "line": 9,
+            "path": ".github/workflows/checks.yml"
+          }
+        ]
+      },
+      "named-in-the-command": {
+        "applicable": true,
+        "followed": null
+      },
+      "built-and-not-tested": {
+        "applicable": true,
+        "followed": null
+      },
+      "worked-out-when-it-runs": {
+        "applicable": true,
+        "followed": null
+      },
+      "not-declared": {
+        "applicable": true,
+        "followed": null
+      }
+    }
+  }
+}

@@ -64,14 +64,40 @@ impl Listing {
                     if entry.name != "target" && entry.name != ".git" {
                         let is_own = is_own
                             && entry.kind == EntryKind::Folder
-                            && !entry.name.starts_with('.')
-                            && !NOT_THE_PROJECTS_OWN.contains(&entry.name.as_str());
+                            && is_the_projects_own(&entry.name);
                         self.add(tree, root, &path, is_own);
                     }
                 }
             }
         }
     }
+}
+
+/// The files of the project itself with a name that fits, wherever they are below it.
+pub fn own_files(
+    tree: &dyn SourceTree,
+    root: &Path,
+    fits: impl Fn(&str) -> bool,
+) -> BTreeSet<String> {
+    let mut found = BTreeSet::new();
+    let mut waiting = vec![HERE.to_string()];
+    while let Some(folder) = waiting.pop() {
+        for entry in tree.entries(&below(root, &folder)) {
+            let path = folder::join(&folder, &entry.name);
+            match entry.kind {
+                EntryKind::File if fits(&entry.name) => {
+                    found.insert(path);
+                }
+                EntryKind::Folder if is_the_projects_own(&entry.name) => waiting.push(path),
+                EntryKind::File | EntryKind::Folder | EntryKind::LinkToFolder => {}
+            }
+        }
+    }
+    found
+}
+
+fn is_the_projects_own(folder: &str) -> bool {
+    !folder.starts_with('.') && !NOT_THE_PROJECTS_OWN.contains(&folder)
 }
 
 /// The path of a folder or a file of the workspace.

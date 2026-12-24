@@ -36,6 +36,24 @@ impl SourceTree for Memory {
     }
 }
 
+const WORKFLOW: &str = "\
+on: push
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets -- -D warnings
+      - run: cargo nextest run
+      - run: cargo test --doc
+      - run: cargo doc --no-deps
+      - run: cargo llvm-cov
+      - run: cargo audit
+      - run: cargo deny check
+";
+
 /// A project that holds each intent, or shows no fault.
 fn project() -> Memory {
     use EntryKind::{File, Folder};
@@ -44,12 +62,15 @@ fn project() -> Memory {
             (
                 "/p",
                 vec![
+                    (".github", Folder),
                     ("Cargo.toml", File),
                     ("Makefile", File),
                     ("src", Folder),
                     ("tests", Folder),
                 ],
             ),
+            ("/p/.github", vec![("workflows", Folder)]),
+            ("/p/.github/workflows", vec![("ci.yml", File)]),
             ("/p/src", vec![("lib.rs", File), ("disk.rs", File)]),
             ("/p/tests", vec![("rates.rs", File)]),
         ]),
@@ -59,6 +80,7 @@ fn project() -> Memory {
                 "[package]\nname = \"rates\"\n[dependencies]\ntracing = \"1\"\n\
                  [lints.clippy]\npanic = \"deny\"",
             ),
+            ("/p/.github/workflows/ci.yml", WORKFLOW),
             ("/p/Makefile", "docs:\n\tcargo doc --no-deps\n"),
             (
                 "/p/src/lib.rs",
@@ -140,6 +162,40 @@ fn each_intent_has_a_check_that_reads_the_whole_project() {
         assert!(
             document.contains(&format!("], \"followed\": {followed}, \"locations\": ")),
             "{intent}: {document}"
+        );
+    }
+}
+
+#[test]
+fn a_gate_that_runs_everything_shows_no_fault() {
+    for intent in [
+        "audit-dependencies-and-policy",
+        "cache-rust-ci-artifacts",
+        "enforce-zero-curated-warnings",
+        "preserve-edition-and-resolver",
+        "preserve-msrv",
+        "prevent-formatting-edition-churn",
+        "run-complete-default-quality-gate",
+        "run-doctests-alongside-nextest",
+        "use-lockfiles-and-semver-ranges-by-artifact",
+    ] {
+        let document = answer(&format!("craftsperson/rust/{intent}")).unwrap();
+        for part in ["{\"applicable\": true, ", "], \"followed\": null, "] {
+            assert!(document.contains(part), "{intent}: {document}");
+        }
+    }
+}
+
+#[test]
+fn what_a_single_crate_without_async_code_has_no_need_of_does_not_apply() {
+    for intent in [
+        "avoid-new-async-std-usage",
+        "centralize-workspace-dependencies",
+    ] {
+        let document = answer(&format!("craftsperson/rust/{intent}")).unwrap();
+        assert!(
+            document.starts_with("{\"applicable\": false, "),
+            "{document}"
         );
     }
 }

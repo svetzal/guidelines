@@ -1,0 +1,37 @@
+{
+  "check_config": {},
+  "validators": {
+    "preserve-edition-and-resolver": {
+      "one-crate": {
+        "applicable": true,
+        "followed": null
+      },
+      "named": {
+        "applicable": true,
+        "followed": null
+      },
+      "not-named": {
+        "applicable": true,
+        "followed": false,
+        "locations": [
+          {
+            "path": "Cargo.toml"
+          }
+        ]
+      },
+      "an-older-one": {
+        "applicable": true,
+        "followed": false,
+        "locations": [
+          {
+            "path": "Cargo.toml"
+          }
+        ]
+      },
+      "two-editions": {
+        "applicable": true,
+        "followed": null
+      }
+    }
+  }
+}

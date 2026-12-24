@@ -4,6 +4,7 @@ use std::collections::BTreeMap;
 use std::io;
 use std::path::{Path, PathBuf};
 
+use crate::gates::Gates;
 use crate::module::Module;
 use crate::refusal::Refusal;
 use crate::tree::{Entry, EntryKind, SourceTree};
@@ -70,4 +71,31 @@ pub fn krate(files: &[(&str, &str)]) -> Workspace {
 /// The one module of a crate that has only this file.
 pub fn module(path: &str, source: &str) -> Module {
     krate(&[(path, source)]).modules.remove(0)
+}
+
+/// A workspace that has only this `Cargo.toml`.
+pub fn workspace_of(manifest: &str) -> Workspace {
+    read(&[("Cargo.toml", manifest)]).unwrap()
+}
+
+/// The gates of a project whose gate list has these commands.
+pub fn gates(commands: &[&str]) -> Gates {
+    let gate = |command: &&str| serde_json::json!({"command": command});
+    let gates: Vec<serde_json::Value> = commands.iter().map(gate).collect();
+    let list = serde_json::json!({"gates": gates}).to_string();
+    gates_in(&[(".hone-gates.json", &list)])
+}
+
+/// The gates of a project with one workflow of one job. `on` is the top of the workflow.
+pub fn gated(on: &str, steps: &str) -> Gates {
+    let steps: Vec<String> = steps.lines().map(|line| format!("      {line}")).collect();
+    let steps = steps.join("\n");
+    let workflow = format!("{on}\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n{steps}\n");
+    gates_in(&[(".github/workflows/ci.yml", &workflow)])
+}
+
+fn gates_in(files: &[(&str, &str)]) -> Gates {
+    let tree = Written::new(files);
+    let workspace = Workspace::read(&tree, Path::new(ROOT)).unwrap();
+    Gates::read(&tree, Path::new(ROOT), &workspace).unwrap()
 }

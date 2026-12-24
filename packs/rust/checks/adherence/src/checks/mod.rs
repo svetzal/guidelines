@@ -4,16 +4,28 @@
 //! answers that it is not applicable when nothing in the workspace raises its question,
 //! and leaves it unproven when something does and no fault was found.
 
+mod answer;
+pub mod async_std;
+pub mod ci_cache;
+pub mod dependency_audit;
+pub mod doctests;
+pub mod edition_resolver;
 pub mod failures_named;
+pub mod formatting;
 pub mod functional_core;
 pub mod gateway_traits;
 pub mod lint_policy;
+pub mod lock_file;
+pub mod oldest_rust;
 pub mod public_docs;
+pub mod quality_gate;
 pub mod result_errors;
+pub mod shared_versions;
 pub mod test_fakes;
 pub mod test_layers;
 pub mod tests_assert;
 pub mod tracing;
+pub mod zero_warnings;
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -22,6 +34,7 @@ use serde_json::{json, Value};
 
 use crate::config::Config;
 use crate::facts::MacroCall;
+use crate::gates::{text_of, Gates};
 use crate::module::Module;
 use crate::refusal::Refusal;
 use crate::tree::SourceTree;
@@ -36,16 +49,81 @@ pub fn judge(
     config: &Config,
 ) -> Result<Verdict, Refusal> {
     let workspace = Workspace::read(tree, root)?;
-    if intent == LINT_POLICY {
-        // It reads no Rust, so a file that does not parse takes nothing from its answer.
-        return lint_policy::check(&workspace);
+    // These rest on manifests and gates, so a Rust file that does not parse takes nothing
+    // from their answer.
+    if let Some(verdict) = verdict_on_files(intent, &workspace, tree, root)? {
+        return Ok(verdict);
     }
     let unread = workspace.unread()?;
     let verdict = verdict(intent, &workspace, tree, root, config)?;
     Ok(verdict.with_unread_files(&unread))
 }
 
-const LINT_POLICY: &str = "craftsperson/rust/centralize-curated-lint-policy";
+fn verdict_on_files(
+    intent: &str,
+    workspace: &Workspace,
+    tree: &dyn SourceTree,
+    root: &Path,
+) -> Result<Option<Verdict>, Refusal> {
+    let gates = || Gates::read(tree, root, workspace);
+    let text = |path| text_of(tree, root, path);
+    let first = |paths: [&'static str; 2]| -> Result<Option<(&'static str, String)>, Refusal> {
+        for path in paths {
+            if let Some(text) = text(path)? {
+                return Ok(Some((path, text)));
+            }
+        }
+        Ok(None)
+    };
+    Ok(Some(match intent {
+        "craftsperson/rust/audit-dependencies-and-policy" => {
+            dependency_audit::check(workspace, &gates()?)
+        }
+        "craftsperson/rust/avoid-new-async-std-usage" => {
+            let lock = match text("Cargo.lock")? {
+                Some(lock) => Some(table("Cargo.lock", &lock)?),
+                None => None,
+            };
+            async_std::check(workspace, lock.as_ref())
+        }
+        "craftsperson/rust/cache-rust-ci-artifacts" => ci_cache::check(workspace, &gates()?),
+        "craftsperson/rust/centralize-curated-lint-policy" => lint_policy::check(workspace)?,
+        "craftsperson/rust/centralize-workspace-dependencies" => shared_versions::check(workspace),
+        "craftsperson/rust/enforce-zero-curated-warnings" => {
+            zero_warnings::check(workspace, &gates()?)
+        }
+        "craftsperson/rust/preserve-edition-and-resolver" => edition_resolver::check(workspace),
+        "craftsperson/rust/preserve-msrv" => {
+            let file = first(["rust-toolchain", "rust-toolchain.toml"])?;
+            let pinned = file.and_then(|(_, text)| oldest_rust::channel(&text));
+            oldest_rust::check(workspace, &gates()?, pinned.as_deref())
+        }
+        "craftsperson/rust/prevent-formatting-edition-churn" => {
+            let settings = match first([".rustfmt.toml", "rustfmt.toml"])? {
+                Some((path, text)) => Some((path.to_string(), table(path, &text)?)),
+                None => None,
+            };
+            formatting::check(workspace, &gates()?, settings.as_ref())
+        }
+        "craftsperson/rust/run-complete-default-quality-gate" => {
+            let gates = gates()?;
+            quality_gate::check(workspace, &gates, &quality_gate::prose(tree, root, &gates)?)
+        }
+        "craftsperson/rust/run-doctests-alongside-nextest" => doctests::check(workspace, &gates()?),
+        "craftsperson/rust/use-lockfiles-and-semver-ranges-by-artifact" => {
+            let has_lock = text("Cargo.lock")?.is_some();
+            lock_file::check(workspace, has_lock, text(".gitignore")?.as_deref())
+        }
+        _ => return Ok(None),
+    }))
+}
+
+/// The content of a file that has to be TOML.
+fn table(path: &str, text: &str) -> Result<toml::Table, Refusal> {
+    text.parse().map_err(|fault: toml::de::Error| {
+        Refusal::Unreadable(path.to_string(), fault.message().to_string())
+    })
+}
 
 fn verdict(
     intent: &str,

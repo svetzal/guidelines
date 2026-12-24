@@ -37,6 +37,23 @@ pub fn within<'p>(path: &'p str, folder: &str) -> Option<&'p str> {
     path.strip_prefix(folder)?.strip_prefix('/')
 }
 
+/// The folder that a relative path leads to from another one. `None` when it leaves the
+/// workspace.
+pub fn resolve(from: &str, path: &str) -> Option<String> {
+    if path.starts_with('/') {
+        return None;
+    }
+    let mut found: Vec<&str> = parts(from).collect();
+    for part in parts(path) {
+        if part == ".." {
+            found.pop()?;
+        } else {
+            found.push(part);
+        }
+    }
+    Some(plain(&found.join("/")))
+}
+
 /// How many folders deep a folder is.
 pub fn depth(folder: &str) -> usize {
     parts(folder).count()
@@ -53,7 +70,7 @@ pub fn with_parents(folder: &str) -> impl Iterator<Item = &str> {
 
 #[cfg(test)]
 mod tests {
-    use super::{depth, plain, with_parents, within};
+    use super::{depth, plain, resolve, with_parents, within};
 
     #[test]
     fn a_path_has_one_plain_form() {
@@ -68,6 +85,14 @@ mod tests {
         assert_eq!(within("a/b/c.rs", "a/b"), Some("c.rs"));
         assert_eq!(within("ab/c.rs", "a"), None);
         assert_eq!(within("a", "a"), None);
+    }
+
+    #[test]
+    fn a_relative_path_is_followed_inside_the_workspace_only() {
+        assert_eq!(resolve("a/b", "../c").as_deref(), Some("a/c"));
+        assert_eq!(resolve("a", "..").as_deref(), Some("."));
+        assert_eq!(resolve(".", "../c"), None);
+        assert_eq!(resolve("a", "/c"), None);
     }
 
     #[test]

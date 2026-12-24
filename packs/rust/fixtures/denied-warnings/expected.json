@@ -1,0 +1,49 @@
+{
+  "check_config": {},
+  "validators": {
+    "enforce-zero-curated-warnings": {
+      "in-the-environment": {
+        "applicable": true,
+        "followed": null
+      },
+      "in-the-manifest": {
+        "applicable": true,
+        "followed": null
+      },
+      "only-shown": {
+        "applicable": true,
+        "followed": false,
+        "locations": [
+          {
+            "line": 8,
+            "path": ".github/workflows/checks.yml"
+          }
+        ]
+      },
+      "without-the-tests": {
+        "applicable": true,
+        "followed": false,
+        "locations": [
+          {
+            "line": 8,
+            "path": ".github/workflows/checks.yml"
+          }
+        ]
+      },
+      "without-a-feature": {
+        "applicable": true,
+        "followed": false,
+        "locations": [
+          {
+            "line": 8,
+            "path": ".github/workflows/checks.yml"
+          }
+        ]
+      },
+      "in-two-parts": {
+        "applicable": true,
+        "followed": null
+      }
+    }
+  }
+}
