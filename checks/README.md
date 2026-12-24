@@ -42,7 +42,6 @@ the other languages have only `intents/` so far. This folder has what the packs 
 ```
 checks/
   README.md              this file
-  calibrate.py           the calibration gate for all of them (see below)
 ```
 
 An entry point is an executable file directly in the `checks/` folder of its pack, and a
@@ -290,13 +289,14 @@ line and writes nothing to stdout:
 The gate:
 
 ```bash
-python3 checks/calibrate.py
+assay calibrate --catalogue .
 ```
 
-runs every validator over every fixture arm through the same argv the verifier
-uses, asserts the expected verdict, runs each twice and requires byte-identical
-stdout, prints a table, and exits nonzero on any mismatch. The table shows a `null`
-verdict as `unproven`. The gate also fails a `null` verdict that has no evidence or
+is a command of Alloy, so a check is tried by the code that runs it for real. It runs
+every validator over every fixture arm, asserts the expected verdict, runs each twice
+and requires byte-identical stdout, prints what is wrong, and exits nonzero on any
+mismatch. `--json` gives every row. It reads the files on disk, committed or not. The
+gate also fails a `null` verdict that has no evidence or
 has a location, and a validator that has no fixtures or whose fixtures do not
 expect both a good arm and a refuted one. A validator change is not done until calibration is green.
 
@@ -334,4 +334,4 @@ other fixtures.
    the pack of the language when the intent is general.
 4. Add or extend a fixture set so the validator has a good arm and a refuted one,
    and record both in `expected.json`.
-5. `python3 checks/calibrate.py` until green.
+5. `assay calibrate --catalogue .` until green.

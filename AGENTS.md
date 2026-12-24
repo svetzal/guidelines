@@ -129,9 +129,10 @@ gate runs all of them the way the verifier would, twice, requiring identical
 output:
 
 ```bash
-python3 checks/calibrate.py
+assay calibrate --catalogue .
 ```
 
 A validator change — a new check, a corrected one, a changed helper — is not
-done until calibration is green. Add the fixture that demonstrates the
+done until calibration is green. While you work, `--language rust` or a name such as
+`rust/test-observable-behavior` tries fewer. Add the fixture that demonstrates the
 correction in the same commit.

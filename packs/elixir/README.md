@@ -65,7 +65,7 @@ parser, and work on the syntax tree with three things worked out: full module na
 - Each run compiles the modules that its check needs, in memory. It writes nothing to disk.
 - They are written for Elixir 1.14 or newer, and have been run with 1.14, 1.17, 1.19 and
   1.20. With an older one there is no verdict, and the first line of stderr says so. Without
-  an `elixir` command, that line comes from `env`. `calibrate.py` then shows it in each
+  an `elixir` command, that line comes from `env`. `assay calibrate` then shows it in each
   Elixir and Phoenix row and fails.
 - The text of a syntax error comes from the parser, and so does its line. Another version
   of Elixir can say it in another way.
