@@ -13,7 +13,7 @@ description: >
 license: MIT
 compatibility: Requires macOS on Apple Silicon, uv, ffmpeg, and 70 GB of disk for the model (105 GB with references)
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
   author: Stacey Vetzal
 ---
 
@@ -85,6 +85,7 @@ The first run with references downloads a second model to `minimax-h3-ref2va-mlx
 - A dropped connection is tried again. A stopped download carries on from where it was with the next run.
 - After that, nothing uses the network or leaves the Mac.
 - To keep a model elsewhere, create a folder and pass it with `--model` on every command. The two models need a folder each. A folder that does not exist, or that holds other files, is refused.
+- To keep the files on an external drive, move the `models` folder of `~/.local/share/make-video` there and put a link to it in its place. While the drive is not attached, every command stops, says so and downloads nothing. Ask the user to attach it. Do not remove the link or pass another folder to get round it: that would download everything again.
 - To free the space, delete `~/.local/share/make-video`. It holds nothing of the user's.
 
 ## Workflow

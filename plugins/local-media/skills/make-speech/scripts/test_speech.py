@@ -18,6 +18,7 @@ from speech import (
     check_voices,
     choose_seeds,
     compare_words,
+    drive_of,
     failure_reason,
     file_stem,
     folder_of,
@@ -309,3 +310,9 @@ def test_a_failed_download_says_why():
     assert failure_reason(log) == "Connection refused"
     assert failure_reason("Traceback\nOSError: disk full\nHint: x") == "OSError: disk full"
     assert failure_reason("") == "no reason given"
+
+
+def test_the_drive_of_a_folder_is_known():
+    assert drive_of(Path("/Volumes/Big Disk/models/one")) == "Big Disk"
+    assert drive_of(Path("/Users/ann/Volumes/models")) is None
+    assert drive_of(Path("/Volumes")) is None

@@ -1,5 +1,7 @@
 """Run with: uv run --no-project --with pytest pytest -p no:cacheprovider test_picture.py"""
 
+from pathlib import Path
+
 import pytest
 
 from picture import (
@@ -7,6 +9,7 @@ from picture import (
     SIZES,
     PictureError,
     choose_seeds,
+    drive_of,
     failure_reason,
     file_stem,
     fit_within,
@@ -90,3 +93,9 @@ def test_a_failed_download_says_why():
     assert failure_reason(log) == "Connection refused"
     assert failure_reason("Traceback\nOSError: disk full\nHint: x") == "OSError: disk full"
     assert failure_reason("") == "no reason given"
+
+
+def test_the_drive_of_a_folder_is_known():
+    assert drive_of(Path("/Volumes/Big Disk/models/one")) == "Big Disk"
+    assert drive_of(Path("/Users/ann/Volumes/models")) is None
+    assert drive_of(Path("/Volumes")) is None

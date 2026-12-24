@@ -5,6 +5,7 @@ import json
 import struct
 import zipfile
 from io import BytesIO
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -33,6 +34,7 @@ from shape import (
     check_faces,
     check_room,
     choose_seeds,
+    drive_of,
     failure_reason,
     file_stem,
     holds_another_model,
@@ -421,3 +423,9 @@ def test_the_reason_is_the_last_error_in_the_log():
 def test_the_model_files_are_told_apart():
     assert len({file.name for file in MODEL.files}) == len(MODEL.files)
     assert all(len(file.sha256) == 64 and file.url.endswith(file.name) for file in MODEL.files)
+
+
+def test_the_drive_of_a_folder_is_known():
+    assert drive_of(Path("/Volumes/Big Disk/models/one")) == "Big Disk"
+    assert drive_of(Path("/Users/ann/Volumes/models")) is None
+    assert drive_of(Path("/Volumes")) is None

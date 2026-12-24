@@ -11,7 +11,7 @@ description: >
 license: MIT
 compatibility: Requires macOS on Apple Silicon, uv, ffmpeg, and 2.8 GB of disk for the models
 metadata:
-  version: "1.0.1"
+  version: "1.1.0"
   author: Stacey Vetzal
 ---
 
@@ -60,6 +60,7 @@ The first `make` downloads the models from Hugging Face to `~/.local/share/trans
 - Tell the user the size before the first run. `check` never downloads. It says how much is missing.
 - The files come from one fixed version. A stopped download carries on with the next run.
 - To keep them elsewhere, create a folder and pass it with `--models` every time.
+- To keep the files on an external drive, move the `models` folder of `~/.local/share/transcribe` there and put a link to it in its place. While the drive is not attached, every command stops, says so and downloads nothing. Ask the user to attach it. Do not remove the link or pass another folder to get round it: that would download everything again.
 
 ## Workflow
 

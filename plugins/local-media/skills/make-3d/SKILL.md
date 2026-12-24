@@ -12,7 +12,7 @@ description: >
 license: MIT
 compatibility: Requires macOS 14 or later on Apple Silicon, uv, and 10 GB of disk for the model
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
   author: Stacey Vetzal
 ---
 
@@ -57,6 +57,7 @@ The first run downloads the model (9.6 GB) from Hugging Face to `~/.local/share/
 - A dropped connection is tried again. A stopped download carries on from where it was with the next run.
 - After that, nothing uses the network or leaves the Mac.
 - To keep the model elsewhere, create a folder and pass it with `--model` on every command. A folder that does not exist, or that holds other files, is refused.
+- To keep the files on an external drive, move the `models` folder of `~/.local/share/make-3d` there and put a link to it in its place. While the drive is not attached, every command stops, says so and downloads nothing. Ask the user to attach it. Do not remove the link or pass another folder to get round it: that would download everything again.
 - To free the space, delete `~/.local/share/make-3d`. It holds nothing of the user's.
 
 ## Workflow

@@ -412,7 +412,27 @@ def sizes_in(folder: Path, files, ending: str = "") -> dict[str, int]:
     return {name: path.stat().st_size for name, path in paths.items() if path.is_file()}
 
 
+def drive_of(path: Path) -> str | None:
+    """The name of the external drive that a path is on, if it is on one."""
+    return path.parts[2] if path.parts[:2] == ("/", "Volumes") and len(path.parts) > 2 else None
+
+
+def check_attached(folder: Path):
+    """The models may be behind a link to an external drive. Without it, stop: a download must not take their place."""
+    place = folder.resolve()
+    drive = drive_of(place)
+    if drive and not Path("/Volumes", drive).is_dir():
+        raise ShapeError(
+            f'The model files are on the drive "{drive}", which is not attached. Attach it and run this again. '
+            "Nothing was downloaded."
+        )
+    for link in (folder, *folder.parents):
+        if link.is_symlink() and not link.exists():
+            raise ShapeError(f"{link} is a link to {link.readlink()}, which is not there. Nothing was downloaded.")
+
+
 def missing(folder: Path, files) -> list[Remote]:
+    check_attached(folder)
     sizes = sizes_in(folder, files)
     return [file for file in files if sizes.get(file.name) != file.size]
 

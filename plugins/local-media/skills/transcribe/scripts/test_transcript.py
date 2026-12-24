@@ -2,6 +2,7 @@
 
 import json
 from itertools import pairwise
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -27,6 +28,7 @@ from transcript import (
     cut_runs,
     damage,
     doubt,
+    drive_of,
     file_stem,
     hear_well,
     holds_another_model,
@@ -473,3 +475,9 @@ def test_the_model_files_are_told_apart():
     for pack in PACKS:
         assert len({file.name for file in pack.files}) == len(pack.files)
         assert all(len(file.sha256) == 64 and file.url.endswith(file.name) for file in pack.files)
+
+
+def test_the_drive_of_a_folder_is_known():
+    assert drive_of(Path("/Volumes/Big Disk/models/one")) == "Big Disk"
+    assert drive_of(Path("/Users/ann/Volumes/models")) is None
+    assert drive_of(Path("/Volumes")) is None

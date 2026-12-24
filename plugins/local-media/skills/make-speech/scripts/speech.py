@@ -411,7 +411,27 @@ def folder_of(models: Path, model: Model) -> Path:
     return (TRANSCRIBE_MODELS if models == MODELS and model == LISTENER else models) / model.folder
 
 
+def drive_of(path: Path) -> str | None:
+    """The name of the external drive that a path is on, if it is on one."""
+    return path.parts[2] if path.parts[:2] == ("/", "Volumes") and len(path.parts) > 2 else None
+
+
+def check_attached(folder: Path):
+    """The models may be behind a link to an external drive. Without it, stop: a download must not take their place."""
+    place = folder.resolve()
+    drive = drive_of(place)
+    if drive and not Path("/Volumes", drive).is_dir():
+        raise SpeechError(
+            f'The model files are on the drive "{drive}", which is not attached. Attach it and run this again. '
+            "Nothing was downloaded."
+        )
+    for link in (folder, *folder.parents):
+        if link.is_symlink() and not link.exists():
+            raise SpeechError(f"{link} is a link to {link.readlink()}, which is not there. Nothing was downloaded.")
+
+
 def missing_files(folder: Path, model: Model) -> list[str]:
+    check_attached(folder_of(folder, model))
     paths = {name: folder_of(folder, model) / name for name in model.files}
     return [name for name, path in paths.items() if not path.is_file() or not path.stat().st_size]
 
