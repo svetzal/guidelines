@@ -38,7 +38,7 @@ The first run that needs them downloads the model files (10.9 GB) from Hugging F
 - The files come from one fixed version, so results do not change when the makers update a model.
 - A stopped download continues with the next run. Files that were finished are kept, and an unfinished one starts again.
 - After that, nothing uses the network or leaves the Mac.
-- To keep the files elsewhere create a folder and pass it with `--models` on every command. A folder that does not exist, or that holds only other files, is refused, so a typing error cannot start a download.
+- To keep the files elsewhere, create a folder and pass it with `--models` on every command. A folder that does not exist, or that holds only other files, is refused, so a typing error cannot start a download.
 - To keep the files on an external drive, move the `models` folder of `~/.local/share/make-music` there and put a link to it in its place. While the drive is not attached, every command stops, says so and downloads nothing. Ask the user to attach it. Do not remove the link or pass another folder to get round it: that would download everything again.
 - To free the space, delete the folder. It holds nothing of the user's.
 - ACE Music's own tools keep the same files in `~/.local/share/acemusic/models`. To use that copy, pass it with `--models`, or move it if those tools are gone.
