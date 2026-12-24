@@ -1,7 +1,7 @@
 {
   "name": "local-media",
-  "version": "1.6.0",
-  "description": "Images, video, 3D models, music and speech made on an Apple Silicon Mac with local MLX models, and transcripts of recordings",
+  "version": "1.7.0",
+  "description": "Images, video, 3D models, music, sound effects and speech made on an Apple Silicon Mac with local MLX models, and transcripts of recordings",
   "author": {
     "name": "Stacey Vetzal",
     "email": "stacey@vetzal.com"
@@ -14,6 +14,7 @@
     "video-generation",
     "3d-generation",
     "music-generation",
+    "sound-effects",
     "text-to-speech",
     "speech-to-text",
     "local-models"
