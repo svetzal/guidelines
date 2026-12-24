@@ -11,7 +11,10 @@ capability = "LiveView can patch streamed items by stable identity without dupli
 threat = "A missing stream container mode or item ID disconnects server stream operations from rendered elements."
 expectation = "Items will be inserted, updated, deleted, and reordered incrementally."
 strategy = "Use a uniquely identified phx-update=stream parent and render each @streams item with the provided DOM ID, avoiding deprecated append and prepend modes."
-evidence = [{ type = "liveview_test", description = "Insert, update, and delete tests patch exactly the intended item and templates contain the required stream parent and item IDs.", required = true }]
+evidence = [
+  { type = "liveview_test", description = "Insert, update, and delete tests patch exactly the intended item and templates contain the required stream parent and item IDs.", required = true },
+  { type = "static-check", language = "phoenix", run = "packs/elixir/checks/preserve-stream-dom-contract.exs", description = "In each template that the check can read, a stream is drawn in an element with an id and `phx-update=stream`, each item has the id that the stream gives it, and nothing uses `append` or `prepend`.", required = true },
+]
 tradeoff = "Markup structure and IDs become constrained by LiveView's stream protocol."
 scope = { project = "guidelines", paths = ["plugins/elixir-ecosystem/agents/elixir-phoenix-craftsperson.md"] }
 sources = [{ type = "document", ref = "plugins/elixir-ecosystem/agents/elixir-phoenix-craftsperson.md#liveview-streams", summary = "Defines the required stream parent and item markup and rejects deprecated append and prepend update modes.", confidence = 1.0 }]

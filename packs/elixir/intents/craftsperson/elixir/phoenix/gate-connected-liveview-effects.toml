@@ -11,7 +11,10 @@ capability = "Subscriptions, timers, messages, and expensive loads run once in t
 threat = "Disconnected rendering duplicates effects, performs wasted work, or starts processes that cannot communicate with a live socket."
 expectation = "LiveViews will mount first over HTTP and again over WebSocket under variable client connectivity."
 strategy = "Check connected?/1 before PubSub subscription, timers, self-messages, and expensive connected-phase loads."
-evidence = [{ type = "trace_test", description = "Mount traces show no connected-only effect during static render and exactly one effect after WebSocket connection.", required = true }]
+evidence = [
+  { type = "trace_test", description = "Mount traces show no connected-only effect during static render and exactly one effect after WebSocket connection.", required = true },
+  { type = "static-check", language = "phoenix", run = "packs/elixir/checks/gate-connected-liveview-effects.exs", description = "No `mount/3` or `on_mount/4`, and no function of the project that it calls, subscribes, starts a timer or sends itself a message without asking `connected?` first. Expensive loads are for a person to judge.", required = true },
+]
 tradeoff = "The first render may show placeholder data and mount logic gains a phase branch."
 scope = { project = "guidelines", paths = ["plugins/elixir-ecosystem/agents/elixir-phoenix-craftsperson.md"] }
 sources = [{ type = "document", ref = "plugins/elixir-ecosystem/agents/elixir-phoenix-craftsperson.md#two-phase-rendering", summary = "Requires connected? guards around subscriptions, timers, self-messages, and expensive loads.", confidence = 1.0 }]

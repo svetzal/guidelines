@@ -1,0 +1,83 @@
+{
+  "check_config": {},
+  "validators": {
+    "start-test-processes-under-supervision": {
+      "pass": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          "no test visibly starts a process by hand beside the 1 that ExUnit owns",
+          "1 call(s) start a process by hand in a test of its start or its end, at test/shop/basket_test.exs:12. Look whether `start_supervised` can do it.",
+          "Only runs in random order show whether a process or a name stays behind."
+        ],
+        "to_judge": [
+          {
+            "locations": [
+              {
+                "line": 12,
+                "path": "test/shop/basket_test.exs"
+              }
+            ],
+            "text": "1 call(s) start a process by hand in a test of its start or its end. Look whether `start_supervised` can do it."
+          }
+        ]
+      },
+      "fail": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "2 call(s) in tests start a process that ExUnit does not own, at test/shop/basket_test.exs:6, test/shop/basket_test.exs:11"
+        ],
+        "locations": [
+          {
+            "line": 6,
+            "path": "test/shop/basket_test.exs"
+          },
+          {
+            "line": 11,
+            "path": "test/shop/basket_test.exs"
+          }
+        ]
+      },
+      "no-processes": {
+        "applicable": false,
+        "evidence": [
+          "no test visibly starts a process"
+        ]
+      }
+    },
+    "let-fast-tests-use-the-sandboxed-database": {
+      "pass": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          "no test code visibly puts a stand-in in the place of a repository",
+          "A check cannot tell how fast the tests are, or whether they keep every other effect out."
+        ]
+      },
+      "fail": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "2 call(s) in tests put a stand-in in the place of the repository, at test/test_helper.exs:2, test/shop/basket_test.exs:16"
+        ],
+        "locations": [
+          {
+            "line": 2,
+            "path": "test/test_helper.exs"
+          },
+          {
+            "line": 16,
+            "path": "test/shop/basket_test.exs"
+          }
+        ]
+      },
+      "no-processes": {
+        "applicable": false,
+        "evidence": [
+          "the project has no Ecto repository"
+        ]
+      }
+    }
+  }
+}

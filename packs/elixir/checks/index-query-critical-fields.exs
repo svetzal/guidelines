@@ -10,5 +10,5 @@ Code.require_file("lib/start.ex", __DIR__)
 Adherence.Start.run(
   "craftsperson/elixir/phoenix/index-query-critical-fields",
   Adherence.ForeignKeys,
-  ~w(foreign_keys migrations)
+  ~w(foreign_keys migrations repositories)
 )

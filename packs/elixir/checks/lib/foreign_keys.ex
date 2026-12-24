@@ -7,7 +7,7 @@ defmodule Adherence.ForeignKeys do
 
   @behaviour Adherence.Runner
 
-  alias Adherence.{Migrations, Node, SourceModule, Verdict}
+  alias Adherence.{Migrations, Node, Repositories, SourceModule, Verdict}
 
   @impl true
   def check(workspace, _config) do
@@ -18,7 +18,7 @@ defmodule Adherence.ForeignKeys do
       keys == %{} ->
         Verdict.not_applicable(%{foreign_keys: 0}, ["no migration adds a foreign key"])
 
-      mysql?(workspace) ->
+      Repositories.adapter?(workspace, "Ecto.Adapters.MyXQL") ->
         Verdict.not_applicable(%{foreign_keys: map_size(keys)}, [
           "the project uses MySQL, which makes an index for each foreign key"
         ])
@@ -26,14 +26,6 @@ defmodule Adherence.ForeignKeys do
       true ->
         judge(steps, keys)
     end
-  end
-
-  defp mysql?(workspace) do
-    Enum.any?(workspace.modules, fn module ->
-      Enum.any?(module.code, fn {node, _around} ->
-        node.value == "Ecto.Adapters.MyXQL"
-      end)
-    end)
   end
 
   # `%{{table, column} => finding}` for those that are still there at the end.
@@ -74,7 +66,7 @@ defmodule Adherence.ForeignKeys do
     indexed = indexed(steps)
     primary = primary(steps)
     partial = for {_module, {:partial, table, [first | _]}} <- steps, do: {table, first}
-    texts = texts(steps)
+    texts = Migrations.texts(steps)
     lacking = Enum.reject(keys, fn {key, _finding} -> key in indexed or key in primary end)
 
     {doubtful, bare} =
@@ -169,21 +161,6 @@ defmodule Adherence.ForeignKeys do
     end)
     |> Enum.uniq_by(&elem(&1, 0))
     |> MapSet.new()
-  end
-
-  # Where the code works a name out or is SQL, all the names around it, which can be those
-  # of an index.
-  defp texts(steps) do
-    modules =
-      for {module, {:unknown, _node}} <- steps, uniq: true, do: module
-
-    for module <- modules do
-      module.code
-      |> Enum.flat_map(fn {node, _around} ->
-        if node.kind in [:atom, :string, :sigil], do: [node.value || ""], else: []
-      end)
-      |> Enum.join("\n")
-    end
   end
 
   defp named?(text, table, column) do

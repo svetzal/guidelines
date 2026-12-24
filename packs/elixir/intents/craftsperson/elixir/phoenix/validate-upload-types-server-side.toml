@@ -11,7 +11,10 @@ capability = "Only permitted file formats reach application storage and processi
 threat = "Attackers falsify client MIME metadata or extension checks to upload dangerous content."
 expectation = "File-upload endpoints will receive untrusted data from modified or non-browser clients."
 strategy = "Validate the actual file type on the server and never trust client-declared MIME information."
-evidence = [{ type = "security_test", description = "A file with an allowed client MIME label but disallowed server-detected content is rejected before storage or processing.", required = true }]
+evidence = [
+  { type = "security_test", description = "A file with an allowed client MIME label but disallowed server-detected content is rejected before storage or processing.", required = true },
+  { type = "static-check", language = "phoenix", run = "packs/elixir/checks/validate-upload-types-server-side.exs", description = "No code decides by the `client_type` or `content_type` of an upload alone. Uploads whose contents nothing visibly looks at are for a person to judge.", required = true },
+]
 tradeoff = "Content inspection adds CPU, dependencies, and false-rejection risk for ambiguous formats."
 scope = { project = "guidelines", paths = ["plugins/elixir-ecosystem/agents/elixir-phoenix-craftsperson.md"] }
 sources = [{ type = "document", ref = "plugins/elixir-ecosystem/agents/elixir-phoenix-craftsperson.md#file-uploads", summary = "Mandates server-side file-type validation and distrust of client MIME types.", confidence = 1.0 }]

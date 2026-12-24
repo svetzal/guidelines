@@ -1,0 +1,426 @@
+{
+  "check_config": {},
+  "validators": {
+    "render-collections-with-comprehensions": {
+      "pass": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          "none of the 5 template(s) read goes through a collection with `Enum.each`",
+          "Only a test shows that each item is drawn once."
+        ]
+      },
+      "fail": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "1 loop(s) in templates give back `:ok` and draw nothing, at lib/shop_web/live/order_live.ex:16"
+        ],
+        "locations": [
+          {
+            "line": 16,
+            "path": "lib/shop_web/live/order_live.ex"
+          }
+        ]
+      },
+      "unread": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          "none of the 1 template(s) read goes through a collection with `Enum.each`",
+          "1 template(s) cannot be read by this check, and it says nothing about them, at lib/shop_web/live/order_live.ex:7. Look at them yourself.",
+          "Only a test shows that each item is drawn once."
+        ],
+        "to_judge": [
+          {
+            "locations": [
+              {
+                "line": 7,
+                "path": "lib/shop_web/live/order_live.ex"
+              }
+            ],
+            "text": "1 template(s) cannot be read by this check, and it says nothing about them. Look at them yourself."
+          }
+        ]
+      },
+      "no-pages": {
+        "applicable": false,
+        "evidence": [
+          "the project has no HEEx template"
+        ]
+      }
+    },
+    "normalize-forms-with-to-form": {
+      "pass": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          "none of the 2 form(s) in the templates is visibly made of a changeset",
+          "Only a test shows that a form keeps what a person typed, and shows its errors."
+        ]
+      },
+      "fail": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "1 place(s) in templates read a changeset, and not a form that `to_form/2` makes, at lib/shop_web/live/order_live.ex:6"
+        ],
+        "locations": [
+          {
+            "line": 6,
+            "path": "lib/shop_web/live/order_live.ex"
+          }
+        ]
+      },
+      "unread": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          "no template that can be read has a form",
+          "1 template(s) cannot be read by this check, and it says nothing about them, at lib/shop_web/live/order_live.ex:7. Look at them yourself.",
+          "Whether the intent applies here depends on what a person finds in them."
+        ],
+        "to_judge": [
+          {
+            "locations": [
+              {
+                "line": 7,
+                "path": "lib/shop_web/live/order_live.ex"
+              }
+            ],
+            "text": "1 template(s) cannot be read by this check, and it says nothing about them. Look at them yourself."
+          }
+        ]
+      },
+      "no-pages": {
+        "applicable": false,
+        "evidence": [
+          "no template that can be read has a form"
+        ]
+      }
+    },
+    "preserve-stream-dom-contract": {
+      "pass": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          "each of the 2 stream(s) in the templates has a container and an id for each item",
+          "1 stream(s) are drawn inside a component, or at the top of one, at lib/shop_web/components/core_components.ex:17. Look whether the element around the items has an id and `phx-update=\"stream\"`.",
+          "Only a test in LiveView shows that one item changes and the others stay."
+        ],
+        "to_judge": [
+          {
+            "locations": [
+              {
+                "line": 17,
+                "path": "lib/shop_web/components/core_components.ex"
+              }
+            ],
+            "text": "1 stream(s) are drawn inside a component, or at the top of one. Look whether the element around the items has an id and `phx-update=\"stream\"`."
+          }
+        ]
+      },
+      "fail": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "1 element(s) have `phx-update=\"append\"` or `\"prepend\"`, which streams replace, at lib/shop_web/live/order_live.ex:15",
+          "1 element(s) have `phx-update=\"stream\"` and no id, at lib/shop_web/live/order_live.ex:12",
+          "1 stream(s) are drawn in an element without `phx-update=\"stream\"`, at lib/shop_web/live/order_live.ex:10",
+          "1 stream(s) are drawn without the id that the stream gives each item, at lib/shop_web/live/order_live.ex:10"
+        ],
+        "locations": [
+          {
+            "line": 15,
+            "path": "lib/shop_web/live/order_live.ex"
+          },
+          {
+            "line": 12,
+            "path": "lib/shop_web/live/order_live.ex"
+          },
+          {
+            "line": 10,
+            "path": "lib/shop_web/live/order_live.ex"
+          }
+        ]
+      },
+      "unread": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          "no template that can be read draws a stream",
+          "1 template(s) cannot be read by this check, and it says nothing about them, at lib/shop_web/live/order_live.ex:7. Look at them yourself.",
+          "Whether the intent applies here depends on what a person finds in them."
+        ],
+        "to_judge": [
+          {
+            "locations": [
+              {
+                "line": 7,
+                "path": "lib/shop_web/live/order_live.ex"
+              }
+            ],
+            "text": "1 template(s) cannot be read by this check, and it says nothing about them. Look at them yourself."
+          }
+        ]
+      },
+      "no-pages": {
+        "applicable": false,
+        "evidence": [
+          "no template that can be read draws a stream"
+        ]
+      }
+    },
+    "make-hook-dom-ownership-explicit": {
+      "pass": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          "each of the 4 element(s) with a hook has an id",
+          "1 element(s) get contents from their hook and have no `phx-update=\"ignore\"`, at lib/shop_web/live/order_live.ex:26. Look whether a patch of LiveView takes the contents away.",
+          "A check cannot tell what a package that a hook starts does with the element."
+        ],
+        "to_judge": [
+          {
+            "locations": [
+              {
+                "line": 26,
+                "path": "lib/shop_web/live/order_live.ex"
+              }
+            ],
+            "text": "1 element(s) get contents from their hook and have no `phx-update=\"ignore\"`. Look whether a patch of LiveView takes the contents away."
+          }
+        ]
+      },
+      "fail": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "1 element(s) with a hook have no id, at lib/shop_web/live/order_live.ex:7"
+        ],
+        "locations": [
+          {
+            "line": 7,
+            "path": "lib/shop_web/live/order_live.ex"
+          }
+        ]
+      },
+      "unread": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          "no template that can be read has a hook",
+          "1 template(s) cannot be read by this check, and it says nothing about them, at lib/shop_web/live/order_live.ex:7. Look at them yourself.",
+          "Whether the intent applies here depends on what a person finds in them."
+        ],
+        "to_judge": [
+          {
+            "locations": [
+              {
+                "line": 7,
+                "path": "lib/shop_web/live/order_live.ex"
+              }
+            ],
+            "text": "1 template(s) cannot be read by this check, and it says nothing about them. Look at them yourself."
+          }
+        ]
+      },
+      "no-pages": {
+        "applicable": false,
+        "evidence": [
+          "no template that can be read has a hook"
+        ]
+      }
+    },
+    "isolate-liveview-javascript-in-hooks": {
+      "pass": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          "no template of the 1 LiveView module(s) has a raw `<script>`",
+          "1 `<script>` tag(s) are in the page of a controller, at lib/shop_web/controllers/page_html/home.html.heex:2. LiveView does not patch it. Look whether the code can go in `app.js`.",
+          "Only a browser shows that a hook works after a patch."
+        ],
+        "to_judge": [
+          {
+            "locations": [
+              {
+                "line": 2,
+                "path": "lib/shop_web/controllers/page_html/home.html.heex"
+              }
+            ],
+            "text": "1 `<script>` tag(s) are in the page of a controller. LiveView does not patch it. Look whether the code can go in `app.js`."
+          }
+        ]
+      },
+      "fail": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "1 `<script>` tag(s) are in the template of a LiveView, and not in a hook, at lib/shop_web/live/order_live.ex:22"
+        ],
+        "locations": [
+          {
+            "line": 22,
+            "path": "lib/shop_web/live/order_live.ex"
+          }
+        ]
+      },
+      "unread": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          "no template of the 2 LiveView module(s) has a raw `<script>`",
+          "1 template(s) cannot be read by this check, and it says nothing about them, at lib/shop_web/live/order_live.ex:7. Look at them yourself.",
+          "Only a browser shows that a hook works after a patch."
+        ],
+        "to_judge": [
+          {
+            "locations": [
+              {
+                "line": 7,
+                "path": "lib/shop_web/live/order_live.ex"
+              }
+            ],
+            "text": "1 template(s) cannot be read by this check, and it says nothing about them. Look at them yourself."
+          }
+        ]
+      },
+      "no-pages": {
+        "applicable": false,
+        "evidence": [
+          "the project has no LiveView"
+        ]
+      }
+    },
+    "bundle-assets-through-app-entrypoints": {
+      "pass": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          "no page of the 5 template(s) read loads a script or a style sheet from another server, or has a script of its own",
+          "1 script(s) come from a service that serves its own, at lib/shop_web/components/layouts/root.html.heex:7. Look whether the service asks for that.",
+          "Only a build shows that the bundles have all that the pages use."
+        ],
+        "to_judge": [
+          {
+            "locations": [
+              {
+                "line": 7,
+                "path": "lib/shop_web/components/layouts/root.html.heex"
+              }
+            ],
+            "text": "1 script(s) come from a service that serves its own. Look whether the service asks for that."
+          }
+        ]
+      },
+      "fail": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "2 script(s) or style sheet(s) come from another server, and not from the bundle, at lib/shop_web/components/layouts/root.html.heex:5, lib/shop_web/components/layouts/root.html.heex:4",
+          "1 inline script(s) are in a page, and not in `app.js`, at lib/shop_web/components/layouts/root.html.heex:7"
+        ],
+        "locations": [
+          {
+            "line": 5,
+            "path": "lib/shop_web/components/layouts/root.html.heex"
+          },
+          {
+            "line": 4,
+            "path": "lib/shop_web/components/layouts/root.html.heex"
+          },
+          {
+            "line": 7,
+            "path": "lib/shop_web/components/layouts/root.html.heex"
+          }
+        ]
+      },
+      "unread": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          "no page of the 1 template(s) read loads a script or a style sheet from another server, or has a script of its own",
+          "1 template(s) cannot be read by this check, and it says nothing about them, at lib/shop_web/live/order_live.ex:7. Look at them yourself.",
+          "Only a build shows that the bundles have all that the pages use."
+        ],
+        "to_judge": [
+          {
+            "locations": [
+              {
+                "line": 7,
+                "path": "lib/shop_web/live/order_live.ex"
+              }
+            ],
+            "text": "1 template(s) cannot be read by this check, and it says nothing about them. Look at them yourself."
+          }
+        ]
+      },
+      "no-pages": {
+        "applicable": false,
+        "evidence": [
+          "the project has no HEEx template"
+        ]
+      }
+    },
+    "give-interactive-elements-stable-dom-ids": {
+      "pass": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          "each of the 2 form(s) of LiveView has an id, and no template visibly uses an id twice",
+          "Only the whole page shows whether two components use one id, or whether another element needs one."
+        ]
+      },
+      "fail": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "1 form(s) of LiveView have no id, at lib/shop_web/live/order_live.ex:6",
+          "1 element(s) in a loop have a fixed id, so each item gets the same one, at lib/shop_web/live/order_live.ex:19",
+          "1 element(s) have the id of another one in the same template, at lib/shop_web/live/order_live.ex:21"
+        ],
+        "locations": [
+          {
+            "line": 6,
+            "path": "lib/shop_web/live/order_live.ex"
+          },
+          {
+            "line": 19,
+            "path": "lib/shop_web/live/order_live.ex"
+          },
+          {
+            "line": 21,
+            "path": "lib/shop_web/live/order_live.ex"
+          }
+        ]
+      },
+      "unread": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          "no template that can be read has a form of LiveView or an id",
+          "1 template(s) cannot be read by this check, and it says nothing about them, at lib/shop_web/live/order_live.ex:7. Look at them yourself.",
+          "Whether the intent applies here depends on what a person finds in them."
+        ],
+        "to_judge": [
+          {
+            "locations": [
+              {
+                "line": 7,
+                "path": "lib/shop_web/live/order_live.ex"
+              }
+            ],
+            "text": "1 template(s) cannot be read by this check, and it says nothing about them. Look at them yourself."
+          }
+        ]
+      },
+      "no-pages": {
+        "applicable": false,
+        "evidence": [
+          "no template that can be read has a form of LiveView or an id"
+        ]
+      }
+    }
+  }
+}

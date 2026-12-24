@@ -1,0 +1,70 @@
+{
+  "check_config": {},
+  "validators": {
+    "gate-connected-liveview-effects": {
+      "pass": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          "none of the 1 mount(s) visibly starts a subscription, a timer or a message before the socket is connected",
+          "A check cannot tell which loads are expensive enough to wait for the socket."
+        ]
+      },
+      "fail": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "3 subscription(s), timer(s) or message(s) start in a mount that does not ask `connected?` first, at lib/shop_web/live/order_live.ex:6, lib/shop_web/live/order_live.ex:7, lib/shop_web/live/order_live.ex:12"
+        ],
+        "locations": [
+          {
+            "line": 6,
+            "path": "lib/shop_web/live/order_live.ex"
+          },
+          {
+            "line": 7,
+            "path": "lib/shop_web/live/order_live.ex"
+          },
+          {
+            "line": 12,
+            "path": "lib/shop_web/live/order_live.ex"
+          }
+        ]
+      },
+      "no-live-views": {
+        "applicable": false,
+        "evidence": [
+          "no LiveView has a `mount/3` or an `on_mount/4`"
+        ]
+      }
+    },
+    "minimize-livecomponent-boundaries": {
+      "pass": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          "each of the 1 LiveComponent(s) has a state, an update or an event of its own",
+          "Whether that needs a component of its own is for a reader to judge."
+        ]
+      },
+      "fail": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "1 LiveComponent(s) only draw: they have no state, no update and no event of their own, at lib/shop_web/live/price_component.ex"
+        ],
+        "locations": [
+          {
+            "path": "lib/shop_web/live/price_component.ex"
+          }
+        ]
+      },
+      "no-live-views": {
+        "applicable": false,
+        "evidence": [
+          "the project has no LiveComponent"
+        ]
+      }
+    }
+  }
+}

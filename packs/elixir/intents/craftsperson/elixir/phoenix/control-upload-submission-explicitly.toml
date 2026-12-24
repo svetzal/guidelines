@@ -11,7 +11,10 @@ capability = "The server knows when an upload is complete and can coordinate it 
 threat = "Automatic uploads race form submission or persist files before the surrounding operation is accepted."
 expectation = "Forms will combine upload progress, validation errors, cancellation, and retry behavior."
 strategy = "Use manual LiveView uploads rather than auto_upload tied implicitly to form submission."
-evidence = [{ type = "integration_test", description = "Upload tests prove a file is consumed only by the explicit submit path and failed form validation does not orphan a committed upload.", required = true }]
+evidence = [
+  { type = "integration_test", description = "Upload tests prove a file is consumed only by the explicit submit path and failed form validation does not orphan a committed upload.", required = true },
+  { type = "static-check", language = "phoenix", run = "packs/elixir/checks/control-upload-submission-explicitly.exs", description = "No `allow_upload` with `auto_upload: true` has a `progress` function that stores the file. Another `auto_upload: true` is for a person to judge.", required = true },
+]
 tradeoff = "Manual upload flows require more event handling and progress-state management."
 scope = { project = "guidelines", paths = ["plugins/elixir-ecosystem/agents/elixir-phoenix-craftsperson.md"] }
 sources = [{ type = "document", ref = "plugins/elixir-ecosystem/agents/elixir-phoenix-craftsperson.md#file-uploads", summary = "Requires manual uploads and rejects auto_upload with form submission.", confidence = 1.0 }]

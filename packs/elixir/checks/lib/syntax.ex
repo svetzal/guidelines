@@ -37,11 +37,14 @@ defmodule Adherence.Syntax do
     end
   end
 
-  @doc "Reads the text of a file, as `read/2` does. The path is only for messages."
-  def read_text(source, path, first_id) do
-    with {:ok, quoted} <- parse(source, path) do
+  @doc """
+  Reads the text of a file, as `read/2` does. The path is only for messages, and `line` is
+  the line of the file that the text starts at.
+  """
+  def read_text(source, path, first_id, line \\ 1) do
+    with {:ok, quoted} <- parse(source, path, line) do
       {node, _next_id} =
-        quoted |> node_of(%{module: nil, aliases: %{}, line: 1}) |> number(first_id)
+        quoted |> node_of(%{module: nil, aliases: %{}, line: line}) |> number(first_id)
 
       {:ok, node}
     else
@@ -51,11 +54,12 @@ defmodule Adherence.Syntax do
     :too_many_names -> :too_many_names
   end
 
-  defp parse(source, path) do
+  defp parse(source, path, line) do
     room = :erlang.system_info(:atom_limit) - @atoms_left
 
     Code.string_to_quoted(source,
       file: path,
+      line: line,
       emit_warnings: false,
       warnings: false,
       static_atoms_encoder: fn name, _meta -> atom(name, room) end
@@ -167,6 +171,8 @@ defmodule Adherence.Syntax do
     full = "#{full_name(protocol, env)}.#{implemented_for(rest, env)}"
     node(:defmodule, env, full, nodes(rest, %{env | module: full}))
   end
+
+  defp form_of(:@, [{:doc, _, [false]}], env), do: node(:other, env, "@doc false")
 
   defp form_of(:@, [{name, _, [value]}], env) do
     if name in @not_code,

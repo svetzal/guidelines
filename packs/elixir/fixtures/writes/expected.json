@@ -1,0 +1,172 @@
+{
+  "check_config": {},
+  "validators": {
+    "enforce-validation-at-app-and-db-layers": {
+      "pass": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          "each constraint that the changesets of 2 schema(s) name is in the migrations, or leaves a doubt that is named here",
+          "1 unique index(es) have no `unique_constraint` in the code, so a second record raises an exception, at priv/repo/migrations/20260101000000_create_products.exs:26. Decide whether a person can cause that, and should get a message.",
+          "A check cannot tell which other rules of the project the database should keep."
+        ],
+        "to_judge": [
+          {
+            "locations": [
+              {
+                "line": 26,
+                "path": "priv/repo/migrations/20260101000000_create_products.exs"
+              }
+            ],
+            "text": "1 unique index(es) have no `unique_constraint` in the code, so a second record raises an exception. Decide whether a person can cause that, and should get a message."
+          }
+        ]
+      },
+      "fail": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "1 constraint(s) in a changeset have no counterpart in the migrations, so they never turn an error into a message, at lib/shop/product.ex:16",
+          "1 call(s) of `unsafe_validate_unique` have no `unique_constraint` for the same fields, so two writes at the same time both pass, at lib/shop/product.ex:23"
+        ],
+        "locations": [
+          {
+            "line": 16,
+            "path": "lib/shop/product.ex"
+          },
+          {
+            "line": 23,
+            "path": "lib/shop/product.ex"
+          }
+        ]
+      },
+      "no-data": {
+        "applicable": false,
+        "evidence": [
+          "no schema is of a table that a migration here makes"
+        ]
+      }
+    },
+    "make-multi-step-writes-atomic": {
+      "pass": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          "no transaction of the 2 here visibly commits after a write in it failed",
+          "1 function(s) make more than one write, one after the other, and no transaction is visible, at lib/shop/catalogue.ex:31. Decide whether the first may stay when a later one fails.",
+          "A check cannot tell which writes belong together."
+        ],
+        "to_judge": [
+          {
+            "locations": [
+              {
+                "line": 31,
+                "path": "lib/shop/catalogue.ex"
+              }
+            ],
+            "text": "1 function(s) make more than one write, one after the other, and no transaction is visible. Decide whether the first may stay when a later one fails."
+          }
+        ]
+      },
+      "fail": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "1 write(s) in a transaction drop their answer, so the rest is committed when one fails, at lib/shop/catalogue.ex:17",
+          "1 transaction(s) return an error of a later write and never roll back, so the writes before it are committed, at lib/shop/catalogue.ex:7"
+        ],
+        "locations": [
+          {
+            "line": 17,
+            "path": "lib/shop/catalogue.ex"
+          },
+          {
+            "line": 7,
+            "path": "lib/shop/catalogue.ex"
+          }
+        ]
+      },
+      "no-data": {
+        "applicable": false,
+        "evidence": [
+          "the running system writes nothing with Ecto"
+        ]
+      }
+    },
+    "use-changesets-for-persistence": {
+      "pass": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          "none of the 4 insert(s) and update(s) visibly stores a map from outside without a `cast`",
+          "A check cannot tell whether a changeset has every rule that its fields need."
+        ]
+      },
+      "fail": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "1 call(s) give the repository a map, and not a changeset, at lib/shop/catalogue.ex:35",
+          "1 call(s) store a whole map from outside that no `cast` and no validation has seen, at lib/shop/catalogue.ex:31"
+        ],
+        "locations": [
+          {
+            "line": 35,
+            "path": "lib/shop/catalogue.ex"
+          },
+          {
+            "line": 31,
+            "path": "lib/shop/catalogue.ex"
+          }
+        ]
+      },
+      "no-data": {
+        "applicable": false,
+        "evidence": [
+          "the running system inserts and updates nothing with Ecto"
+        ]
+      }
+    },
+    "encode-upsert-conflicts-in-database": {
+      "pass": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          "no code here visibly looks for a record and inserts it without a unique index that stops a second one",
+          "1 insert(s) have `on_conflict` without a `conflict_target`, so a conflict with any index counts, at lib/shop/catalogue.ex:38. Look whether one of them would hide a mistake.",
+          "A check cannot tell which inserts can come twice."
+        ],
+        "to_judge": [
+          {
+            "locations": [
+              {
+                "line": 38,
+                "path": "lib/shop/catalogue.ex"
+              }
+            ],
+            "text": "1 insert(s) have `on_conflict` without a `conflict_target`, so a conflict with any index counts. Look whether one of them would hide a mistake."
+          }
+        ]
+      },
+      "fail": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "1 place(s) look for a record and insert one when there is none, and no unique index stops a second one, at lib/shop/catalogue.ex:23"
+        ],
+        "locations": [
+          {
+            "line": 23,
+            "path": "lib/shop/catalogue.ex"
+          }
+        ]
+      },
+      "no-data": {
+        "applicable": false,
+        "evidence": [
+          "the running system inserts nothing with Ecto"
+        ]
+      }
+    }
+  }
+}

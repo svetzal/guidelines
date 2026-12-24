@@ -11,7 +11,10 @@ capability = "JavaScript-managed DOM remains stable when LiveView patches surrou
 threat = "Server patches overwrite hook mutations or remount the wrong node."
 expectation = "Hooks will integrate third-party widgets and locally managed DOM state."
 strategy = "Give every hook a unique ID and mark self-managed DOM with phx-update=ignore."
-evidence = [{ type = "browser_test", description = "A server patch leaves hook-owned DOM intact and the hook remains attached to the uniquely identified element.", required = true }]
+evidence = [
+  { type = "browser_test", description = "A server patch leaves hook-owned DOM intact and the hook remains attached to the uniquely identified element.", required = true },
+  { type = "static-check", language = "phoenix", run = "packs/elixir/checks/make-hook-dom-ownership-explicit.exs", description = "In each template that the check can read, an element with `phx-hook` has an id. A hook that writes contents in an element without `phx-update=ignore` is for a person to judge.", required = true },
+]
 tradeoff = "Ignored subtrees do not receive normal server-rendered updates and require explicit synchronization."
 scope = { project = "guidelines", paths = ["plugins/elixir-ecosystem/agents/elixir-phoenix-craftsperson.md"] }
 sources = [{ type = "document", ref = "plugins/elixir-ecosystem/agents/elixir-phoenix-craftsperson.md#hook-requirements", summary = "Requires unique IDs for hooks and phx-update ignore where JavaScript manages the DOM.", confidence = 1.0 }]

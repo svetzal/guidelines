@@ -12,7 +12,10 @@ threat = "Catch-all files hide ownership, while rigid file splitting separates t
 threat_case_of = ["comprehensibility/place"]
 expectation = "The codebase will grow enough that module discovery matters, but some helpers will remain meaningful only beside one primary module."
 strategy = "Mirror primary module names in file paths and normally keep one primary module per file, allowing only small tightly scoped helper modules when cohesion improves."
-evidence = [{ type = "structure_review", description = "Primary modules resolve predictably from their names and any secondary module has a documented, tightly scoped relationship to the primary module.", required = true }]
+evidence = [
+  { type = "structure_review", description = "Primary modules resolve predictably from their names and any secondary module has a documented, tightly scoped relationship to the primary module.", required = true },
+  { type = "static-check", language = "elixir", run = "packs/elixir/checks/keep-module-files-navigable.exs", description = "Each file in `lib` has the name of a module in it. Files that also have a module with an unrelated name are for a person to judge.", required = true },
+]
 tradeoff = "The exception requires subjective judgment and weakens a mechanically enforceable one-module-per-file rule."
 scope = { project = "guidelines", paths = ["plugins/elixir-ecosystem/agents/elixir-craftsperson.md"] }
 sources = [{ type = "document", ref = "plugins/elixir-ecosystem/agents/elixir-craftsperson.md#common-mistakes", summary = "Treats one module per file as a navigability convention and allows tightly scoped helper modules when they improve cohesion.", confidence = 1.0 }]

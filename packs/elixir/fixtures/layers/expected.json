@@ -1,0 +1,152 @@
+{
+  "check_config": {},
+  "validators": {
+    "preserve-inward-web-dependency-direction": {
+      "pass": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          "none of the 7 module(s) of the core names a module of the web layer",
+          "A check cannot tell whether the web layer holds rules that belong in the core."
+        ]
+      },
+      "fail": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "2 line(s) of the core name a module of the web layer, at lib/shop/orders.ex:3, lib/shop/orders.ex:8"
+        ],
+        "locations": [
+          {
+            "line": 3,
+            "path": "lib/shop/orders.ex"
+          },
+          {
+            "line": 8,
+            "path": "lib/shop/orders.ex"
+          }
+        ]
+      },
+      "no-pages": {
+        "applicable": false,
+        "evidence": [
+          "the project has no `..Web` namespace next to a core"
+        ]
+      }
+    },
+    "use-current-phoenix-navigation-apis": {
+      "pass": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          "no code and no template of the web layer uses `live_redirect`, `live_patch`, `push_redirect` or `Phoenix.View`",
+          "Only tests show that each link goes where it should."
+        ]
+      },
+      "fail": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "1 call(s) of `live_redirect`, `live_patch` or `push_redirect`, which `<.link>`, `push_navigate` and `push_patch` replace, at lib/shop_web/order_live.ex:6",
+          "1 place(s) use `Phoenix.View`, which function components replace, at lib/shop_web/order_view.ex:2"
+        ],
+        "locations": [
+          {
+            "line": 6,
+            "path": "lib/shop_web/order_live.ex"
+          },
+          {
+            "line": 2,
+            "path": "lib/shop_web/order_view.ex"
+          }
+        ]
+      },
+      "no-pages": {
+        "applicable": false,
+        "evidence": [
+          "no module belongs to a web layer"
+        ]
+      }
+    },
+    "use-current-heex-component-apis": {
+      "pass": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          "each of the 1 template(s) read is HEEx, and none has a form of Phoenix.HTML",
+          "Only a build shows that the templates compile with this version of Phoenix."
+        ]
+      },
+      "fail": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "1 template(s) are written in `~E` or `~L`, and not in `~H`, at lib/shop_web/order_live.ex:10",
+          "1 call(s) of `form_for` or `inputs_for` of Phoenix.HTML, which `<.form>` and `<.inputs_for>` replace, at lib/shop_web/order_view.ex:5"
+        ],
+        "locations": [
+          {
+            "line": 10,
+            "path": "lib/shop_web/order_live.ex"
+          },
+          {
+            "line": 5,
+            "path": "lib/shop_web/order_view.ex"
+          }
+        ]
+      },
+      "no-pages": {
+        "applicable": false,
+        "evidence": [
+          "no template belongs to a web layer"
+        ]
+      }
+    },
+    "put-gateways-at-boundaries-beyond-the-database": {
+      "pass": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          "neither the web layer nor a module that asks the database sends a request to another system itself",
+          "1 request(s) to another system are in a module without a behaviour, at lib/shop/rates.ex:3. Look whether a test can put something else in its place.",
+          "A check does not see each way out, such as a file store, a mail server or a package that sends requests."
+        ],
+        "to_judge": [
+          {
+            "locations": [
+              {
+                "line": 3,
+                "path": "lib/shop/rates.ex"
+              }
+            ],
+            "text": "1 request(s) to another system are in a module without a behaviour. Look whether a test can put something else in its place."
+          }
+        ]
+      },
+      "fail": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "1 request(s) to another system are sent by the web layer itself, at lib/shop_web/order_live.ex:5",
+          "1 request(s) to another system are sent by a module that also asks the database, and that has no behaviour, at lib/shop/orders.ex:7"
+        ],
+        "locations": [
+          {
+            "line": 5,
+            "path": "lib/shop_web/order_live.ex"
+          },
+          {
+            "line": 7,
+            "path": "lib/shop/orders.ex"
+          }
+        ]
+      },
+      "no-pages": {
+        "applicable": false,
+        "evidence": [
+          "no code sends a request with a client for HTTP"
+        ]
+      }
+    }
+  }
+}

@@ -11,7 +11,10 @@ capability = "Live navigation remains supported as Phoenix removes legacy helper
 threat = "Deprecated live_redirect, live_patch, or Phoenix.View usage breaks on framework upgrades."
 expectation = "Phoenix applications will continue moving from legacy view and navigation APIs to function components."
 strategy = "Use link navigate/patch components and push_navigate/push_patch, and avoid Phoenix.View."
-evidence = [{ type = "static_check", description = "The web layer contains no live_redirect, live_patch, or Phoenix.View references and navigation tests pass through current APIs.", required = true }]
+evidence = [
+  { type = "static_check", description = "The web layer contains no live_redirect, live_patch, or Phoenix.View references and navigation tests pass through current APIs.", required = true },
+  { type = "static-check", language = "phoenix", run = "packs/elixir/checks/use-current-phoenix-navigation-apis.exs", description = "No code or template calls `live_redirect`, `live_patch` or `push_redirect`, or uses `Phoenix.View`.", required = true },
+]
 tradeoff = "Older Phoenix applications may need compatibility work before adopting the current APIs."
 scope = { project = "guidelines", paths = ["plugins/elixir-ecosystem/agents/elixir-phoenix-craftsperson.md"] }
 sources = [{ type = "document", ref = "plugins/elixir-ecosystem/agents/elixir-phoenix-craftsperson.md#router-and-scoping", summary = "Forbids deprecated navigation helpers and Phoenix.View in favor of current component and LiveView APIs.", confidence = 1.0 }]

@@ -1,0 +1,73 @@
+{
+  "check_config": {},
+  "validators": {
+    "keep-module-files-navigable": {
+      "pass": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          "each of the 2 file(s) in `lib` has the name of a module in it",
+          "1 file(s) also have a module that is not named under the main one, at lib/shop/basket.ex. Look whether it deserves a file of its own.",
+          "A check cannot tell whether a helper belongs beside the module that uses it."
+        ],
+        "to_judge": [
+          {
+            "locations": [
+              {
+                "path": "lib/shop/basket.ex"
+              }
+            ],
+            "text": "1 file(s) also have a module that is not named under the main one. Look whether it deserves a file of its own."
+          }
+        ]
+      },
+      "fail": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "1 file(s) have a name that none of their modules has, at lib/shop/helpers.ex"
+        ],
+        "locations": [
+          {
+            "path": "lib/shop/helpers.ex"
+          }
+        ]
+      },
+      "no-modules": {
+        "applicable": false,
+        "evidence": [
+          "there is no module in `lib`"
+        ]
+      }
+    },
+    "organize-module-apis-for-discovery": {
+      "pass": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          "in each of the 2 module(s) with both, the public functions come first",
+          "A check cannot tell whether functions that belong together are beside each other."
+        ]
+      },
+      "fail": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "1 module(s) have a public function after a private one, at lib/shop/helpers.ex:6"
+        ],
+        "locations": [
+          {
+            "line": 6,
+            "path": "lib/shop/helpers.ex"
+          }
+        ]
+      },
+      "no-modules": {
+        "applicable": false,
+        "evidence": [
+          "no module has public and private functions"
+        ]
+      }
+    }
+  }
+}

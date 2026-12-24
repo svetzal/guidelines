@@ -1,0 +1,184 @@
+{
+  "check_config": {},
+  "validators": {
+    "avoid-process-dictionary-state": {
+      "pass": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          "no code of the 3 module(s) puts a value of its own in the process dictionary without a word about it",
+          "1 call(s) put a value in the process dictionary, with a comment beside them, at lib/shop/tracing.ex:3. Look whether the comment names a framework that asks for it.",
+          "Tests and mix tasks are not looked at."
+        ],
+        "to_judge": [
+          {
+            "locations": [
+              {
+                "line": 3,
+                "path": "lib/shop/tracing.ex"
+              }
+            ],
+            "text": "1 call(s) put a value in the process dictionary, with a comment beside them. Look whether the comment names a framework that asks for it."
+          }
+        ]
+      },
+      "fail": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "1 call(s) put a value in the process dictionary, at lib/shop/locale.ex:2"
+        ],
+        "locations": [
+          {
+            "line": 2,
+            "path": "lib/shop/locale.ex"
+          }
+        ]
+      },
+      "no-modules": {
+        "applicable": false,
+        "evidence": [
+          "the project has no running system"
+        ]
+      }
+    },
+    "build-lists-by-prepending": {
+      "pass": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          "none of the 2 loop(s) with an accumulator visibly adds to the end of a list",
+          "Only a test with more and more items shows how the time grows."
+        ]
+      },
+      "fail": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "3 place(s) in a loop add to the end of the list that the loop builds, at lib/shop/report.ex:3, lib/shop/report.ex:8, lib/shop/report.ex:13"
+        ],
+        "locations": [
+          {
+            "line": 3,
+            "path": "lib/shop/report.ex"
+          },
+          {
+            "line": 8,
+            "path": "lib/shop/report.ex"
+          },
+          {
+            "line": 13,
+            "path": "lib/shop/report.ex"
+          }
+        ]
+      },
+      "no-modules": {
+        "applicable": false,
+        "evidence": [
+          "the project has no running system"
+        ]
+      }
+    },
+    "bound-concurrent-enumeration": {
+      "pass": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          "each of the 3 stream(s) of tasks has a time limit, and no code visibly starts a task for each item of any collection",
+          "1 stream(s) of tasks do not say `max_concurrency`, so the number of cores decides, at lib/shop/prices.ex:32. Look whether that is right for what the tasks use.",
+          "1 place(s) start a task for each item of a range, a part, or what a caller gives, at lib/shop/prices.ex:28. Look how many that can be.",
+          "Only a test under load shows whether the limits are right."
+        ],
+        "to_judge": [
+          {
+            "locations": [
+              {
+                "line": 32,
+                "path": "lib/shop/prices.ex"
+              }
+            ],
+            "text": "1 stream(s) of tasks do not say `max_concurrency`, so the number of cores decides. Look whether that is right for what the tasks use."
+          },
+          {
+            "locations": [
+              {
+                "line": 28,
+                "path": "lib/shop/prices.ex"
+              }
+            ],
+            "text": "1 place(s) start a task for each item of a range, a part, or what a caller gives. Look how many that can be."
+          }
+        ]
+      },
+      "fail": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "1 place(s) start a task for each item of a collection at once, with no limit, at lib/shop/prices.ex:5",
+          "1 stream(s) of tasks have `timeout: :infinity`, at lib/shop/prices.ex:11"
+        ],
+        "locations": [
+          {
+            "line": 5,
+            "path": "lib/shop/prices.ex"
+          },
+          {
+            "line": 11,
+            "path": "lib/shop/prices.ex"
+          }
+        ]
+      },
+      "no-modules": {
+        "applicable": false,
+        "evidence": [
+          "no code starts a task for each item"
+        ]
+      }
+    },
+    "isolate-batch-task-failures": {
+      "pass": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          "no code waits for the failure of a task that would end the caller first",
+          "2 stream(s) of tasks are linked to the caller, at lib/shop/prices.ex:5, lib/shop/prices.ex:32. Look whether one failure should end the whole batch and the caller.",
+          "Only a test with a task that raises shows what is left."
+        ],
+        "to_judge": [
+          {
+            "locations": [
+              {
+                "line": 5,
+                "path": "lib/shop/prices.ex"
+              },
+              {
+                "line": 32,
+                "path": "lib/shop/prices.ex"
+              }
+            ],
+            "text": "2 stream(s) of tasks are linked to the caller. Look whether one failure should end the whole batch and the caller."
+          }
+        ]
+      },
+      "fail": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "1 linked stream(s) have code for `{:exit, reason}`, which never comes: the caller ends with the task, at lib/shop/prices.ex:18"
+        ],
+        "locations": [
+          {
+            "line": 18,
+            "path": "lib/shop/prices.ex"
+          }
+        ]
+      },
+      "no-modules": {
+        "applicable": false,
+        "evidence": [
+          "no code runs a stream of tasks"
+        ]
+      }
+    }
+  }
+}

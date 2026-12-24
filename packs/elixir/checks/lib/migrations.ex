@@ -24,6 +24,9 @@ defmodule Adherence.Migrations do
     * `{:column, table, name, node}` for each column of it, and `{:remove, table, name}`
     * `{:index, table, columns, name}`, `{:partial, table, columns}` for one of some rows,
       and `{:drop_index, name}`
+    * `{:unique, table, columns, name, node}` next to one of these, for a unique index
+    * `{:constraint, table, name}` for one that `create constraint` makes, and
+      `{:unknown_constraint, node}` when the code works its name out
     * `{:drop, table}`, `{:rename_table, old, new}` and `{:rename, table, old, new}`
     * `{:unknown, node}` for a table or an index with a name that the code works out, and
       for SQL
@@ -52,7 +55,12 @@ defmodule Adherence.Migrations do
         table(name(name), prefix(options), kind != "alter", node)
 
       %Node{kind: :call, value: value} = index when value in @indexes ->
-        [index(index, :index)]
+        [index(index, :index) | unique(index)]
+
+      %Node{kind: :call, value: "constraint", children: [table, name | _]} ->
+        if name(table) && name(name),
+          do: [{:constraint, name(table), name(name)}],
+          else: [{:unknown_constraint, node}]
 
       _other ->
         []
@@ -147,10 +155,50 @@ defmodule Adherence.Migrations do
 
   defp index(node, _kind), do: {:unknown, node}
 
+  # A unique index of some of the rows counts too: a write can break it.
+  defp unique(%Node{children: [table, columns | options]} = node) do
+    names = for column <- items(columns), do: name(column)
+
+    if name(table) != nil and nil not in names and
+         (node.value == "unique_index" or option(options, "unique") == "true"),
+       do: [{:unique, name(table), names, own_name(name(table), names, options), node}],
+       else: []
+  end
+
+  defp unique(%Node{}), do: []
+
+  defp option(options, name) do
+    Enum.find_value(options, fn node ->
+      case List.keyfind(Node.keywords(node), name, 0) do
+        {^name, value} -> name(value)
+        nil -> nil
+      end
+    end)
+  end
+
   # Its name in the database, which Ecto makes of the table and the columns.
   defp own_name(table, columns, options) do
-    given = Enum.find_value(options, &List.keyfind(Node.keywords(&1), "name", 0))
-    (given && name(elem(given, 1))) || Enum.join([table | columns] ++ ["index"], "_")
+    option(options, "name") ||
+      Enum.map_join([table | columns] ++ ["index"], "_", fn part ->
+        part |> to_string() |> String.replace(~r/\W/, "_") |> String.trim_trailing("_")
+      end)
+  end
+
+  @doc """
+  For each migration that has SQL or works a name out, all the names in it, which can be
+  those of an index or a constraint. `kinds` are the steps that count.
+  """
+  def texts(steps, kinds \\ [:unknown]) do
+    modules =
+      for {module, {kind, _node}} <- steps, kind in kinds, uniq: true, do: module
+
+    for module <- modules do
+      module.code
+      |> Enum.flat_map(fn {node, _around} ->
+        if node.kind in [:atom, :string, :sigil], do: [node.value || ""], else: []
+      end)
+      |> Enum.join("\n")
+    end
   end
 
   defp items(%Node{kind: :list, children: items}), do: items

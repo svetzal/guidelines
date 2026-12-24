@@ -11,7 +11,10 @@ capability = "LiveView patches, JavaScript hooks, and browser tests can address 
 threat = "Missing or duplicate identifiers make selectors brittle and cause stateful DOM behavior to attach to the wrong node."
 expectation = "Interfaces will gain repeated forms, streamed items, hooks, and interaction tests."
 strategy = "Assign explicit unique DOM IDs to forms, hooks, stream containers and items, and other key interactive elements."
-evidence = [{ type = "dom_test", description = "Rendered pages contain unique IDs for every interactive contract and LiveView tests select those IDs successfully.", required = true }]
+evidence = [
+  { type = "dom_test", description = "Rendered pages contain unique IDs for every interactive contract and LiveView tests select those IDs successfully.", required = true },
+  { type = "static-check", language = "phoenix", run = "packs/elixir/checks/give-interactive-elements-stable-dom-ids.exs", description = "In each template that the check can read, a form with `phx-submit` or `phx-change` has an id, no loop repeats a fixed id, and no two elements that are always there have the same one.", required = true },
+]
 tradeoff = "ID naming becomes a maintained public testing contract and requires coordination across reusable components."
 scope = { project = "guidelines", paths = ["plugins/elixir-ecosystem/agents/elixir-phoenix-craftsperson.md"] }
 sources = [{ type = "document", ref = "plugins/elixir-ecosystem/agents/elixir-phoenix-craftsperson.md#form-building", summary = "Repeatedly requires unique IDs on forms, hooks, streams, and key elements for testing and LiveView behavior.", confidence = 1.0 }]

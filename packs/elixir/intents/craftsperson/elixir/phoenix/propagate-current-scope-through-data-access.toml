@@ -11,7 +11,10 @@ capability = "Every user-scoped query and UI render is anchored to the authentic
 threat = "Passing bare user IDs or relying on @current_user allows queries and templates to bypass tenant or permission context."
 expectation = "Request scope will expand beyond a user to organizations and permissions."
 strategy = "Pass current_scope as the first context argument, filter through current_scope.user, and expose @current_scope.user to templates."
-evidence = [{ type = "security_test", description = "Cross-user tests prove context functions cannot read or mutate records outside current_scope and templates contain no @current_user access.", required = true }]
+evidence = [
+  { type = "security_test", description = "Cross-user tests prove context functions cannot read or mutate records outside current_scope and templates contain no @current_user access.", required = true },
+  { type = "static-check", language = "phoenix", run = "packs/elixir/checks/propagate-current-scope-through-data-access.exs", description = "No template reads `@current_user`, and no call from the web layer to a function that asks the database gives it only the id of the user.", required = true },
+]
 tradeoff = "Scope parameters propagate through many APIs and make context calls more verbose."
 scope = { project = "guidelines", paths = ["plugins/elixir-ecosystem/agents/elixir-phoenix-craftsperson.md"] }
 sources = [{ type = "document", ref = "plugins/elixir-ecosystem/agents/elixir-phoenix-craftsperson.md#authentication-with-phxgenauth", summary = "Mandates current_scope as the context boundary and source for query filtering and template user access.", confidence = 1.0 }]

@@ -3,24 +3,7 @@ defmodule Adherence.Web do
 
   @behaviour Adherence.Runner
 
-  alias Adherence.{Names, Node, SourceModule, Verdict, Workspace}
-
-  @web_parts ~w(
-    Phoenix.Channel Phoenix.Component Phoenix.Controller Phoenix.Endpoint
-    Phoenix.LiveComponent Phoenix.LiveView Phoenix.Router Phoenix.Socket Phoenix.View
-    Plug.Builder Plug.Router
-  )
-
-  @repositories ~w(AshPostgres.Repo AshSqlite.Repo Ecto.Repo)
-
-  # What a repository does with data. The rest, such as `config/0` or
-  # `put_dynamic_repo/1`, sets it up.
-  @data_functions ~w(
-    aggregate all all_by delete delete! delete_all exists? explain get get! get_by get_by!
-    insert insert! insert_all insert_or_update insert_or_update! one one! preload query query!
-    query_many query_many! reload reload! stream transact transaction update update!
-    update_all
-  )
+  alias Adherence.{Layers, Names, Node, Repositories, SourceModule, Verdict, Workspace}
 
   @sql_functions for name <- ~w(query query! query_many query_many! stream),
                      do: "Ecto.Adapters.SQL.#{name}"
@@ -37,8 +20,8 @@ defmodule Adherence.Web do
 
   @impl true
   def check(workspace, _config) do
-    repositories = repositories(workspace)
-    modules = workspace |> Workspace.running_modules() |> Enum.filter(&web?/1)
+    repositories = Repositories.names(workspace)
+    modules = workspace |> Workspace.running_modules() |> Enum.filter(&Layers.web?/1)
     signals = %{repositories: repositories, web_modules: length(modules)}
 
     cond do
@@ -84,34 +67,13 @@ defmodule Adherence.Web do
     end
   end
 
-  # The names of the modules that `use Ecto.Repo`.
-  defp repositories(workspace) do
-    for(module <- workspace.modules, SourceModule.uses?(module, @repositories), do: module.name)
-    |> Enum.uniq()
-    |> Enum.sort()
-  end
-
-  # Does it answer requests or draw pages? One of these says so: what the module uses,
-  # itself or through the project's own `use ShopWeb, :live_view`, that it is a plug, or
-  # that it lives under `ShopWeb`.
-  defp web?(module) do
-    SourceModule.uses?(module, @web_parts) or plug?(module) or in_web_namespace?(module.name)
-  end
-
-  defp plug?(module) do
-    Enum.any?(module.code, fn {node, _around} ->
-      match?(%Node{kind: :define, value: "behaviour", children: [%Node{value: "Plug"}]}, node)
-    end)
-  end
-
-  defp in_web_namespace?(name) do
-    namespace = Names.root(name) || name
-    namespace != "Web" and String.ends_with?(namespace, "Web")
-  end
-
   # `{:repository_call | :query, finding}` for each way to the database.
   defp database_access(modules, repositories) do
-    data = for repository <- repositories, name <- @data_functions, do: "#{repository}.#{name}"
+    data =
+      for repository <- repositories,
+          name <- Repositories.data_functions(),
+          do: "#{repository}.#{name}"
+
     wanted = Names.wanted(data ++ @sql_functions)
 
     for module <- modules,

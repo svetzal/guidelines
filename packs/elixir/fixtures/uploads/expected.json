@@ -1,0 +1,75 @@
+{
+  "check_config": {},
+  "validators": {
+    "validate-upload-types-server-side": {
+      "pass": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          "no decision here visibly rests on the type that a client names alone",
+          "A check cannot tell whether the look at the contents comes before the file is stored or used."
+        ]
+      },
+      "fail": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "1 decision(s) about a file rest on the type that the client names, and no code looks at what is in one, at lib/shop_web/logo_controller.ex:6"
+        ],
+        "locations": [
+          {
+            "line": 6,
+            "path": "lib/shop_web/logo_controller.ex"
+          }
+        ]
+      },
+      "no-uploads": {
+        "applicable": false,
+        "evidence": [
+          "no code takes a file from a client"
+        ]
+      }
+    },
+    "control-upload-submission-explicitly": {
+      "pass": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          "none of the 2 upload(s) visibly keeps a file before the form is submitted",
+          "1 upload(s) have `auto_upload: true`, at lib/shop_web/logo_live.ex:6. Look whether the person has to see the file before the submit, and what happens to it without one.",
+          "A check cannot tell whether a form that is not accepted leaves a file behind."
+        ],
+        "to_judge": [
+          {
+            "locations": [
+              {
+                "line": 6,
+                "path": "lib/shop_web/logo_live.ex"
+              }
+            ],
+            "text": "1 upload(s) have `auto_upload: true`. Look whether the person has to see the file before the submit, and what happens to it without one."
+          }
+        ]
+      },
+      "fail": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "1 upload(s) send a file as soon as it is chosen and keep it in the `progress` function, before the form is submitted, at lib/shop_web/photo_live.ex:6"
+        ],
+        "locations": [
+          {
+            "line": 6,
+            "path": "lib/shop_web/photo_live.ex"
+          }
+        ]
+      },
+      "no-uploads": {
+        "applicable": false,
+        "evidence": [
+          "no LiveView allows an upload"
+        ]
+      }
+    }
+  }
+}

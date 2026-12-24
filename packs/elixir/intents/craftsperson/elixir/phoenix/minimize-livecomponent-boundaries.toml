@@ -11,7 +11,10 @@ capability = "LiveView state and event flow remain understandable from a small n
 threat = "Unnecessary stateful components fragment assigns, event routing, and update semantics."
 expectation = "UI decomposition pressure will encourage component extraction before independent state or lifecycle is needed."
 strategy = "Prefer function components or the parent LiveView and introduce a LiveComponent only for a strong, specific stateful need."
-evidence = [{ type = "architecture_review", description = "Each LiveComponent documents the independent state, lifecycle, or event-ownership need that a function component cannot satisfy.", required = true }]
+evidence = [
+  { type = "architecture_review", description = "Each LiveComponent documents the independent state, lifecycle, or event-ownership need that a function component cannot satisfy.", required = true },
+  { type = "static-check", language = "phoenix", run = "packs/elixir/checks/minimize-livecomponent-boundaries.exs", description = "Each LiveComponent has a `mount`, an `update`, a `handle_event` or a `handle_async` of its own. Whether that needs a LiveComponent is for a person to judge.", required = true },
+]
 tradeoff = "Parent LiveViews or function-component interfaces may become larger before a stateful boundary is justified."
 scope = { project = "guidelines", paths = ["plugins/elixir-ecosystem/agents/elixir-phoenix-craftsperson.md"] }
 sources = [{ type = "document", ref = "plugins/elixir-ecosystem/agents/elixir-phoenix-craftsperson.md#liveview-naming-and-routes", summary = "Advises avoiding LiveComponents unless there is a strong, specific need.", confidence = 1.0 }]

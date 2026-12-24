@@ -10,5 +10,5 @@ Code.require_file("lib/start.ex", __DIR__)
 Adherence.Start.run(
   "craftsperson/elixir/phoenix/keep-ecto-queries-in-contexts",
   Adherence.Web,
-  ~w(web)
+  ~w(layers repositories web)
 )

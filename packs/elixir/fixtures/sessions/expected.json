@@ -1,0 +1,68 @@
+{
+  "check_config": {},
+  "validators": {
+    "reuse-auth-live-sessions": {
+      "pass": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          "each of the 3 route(s) to a LiveView that needs a person to sign in is in a live_session with an `on_mount`, and no two of the 2 live_session(s) say the same",
+          "A check cannot tell whether a hook of `on_mount` asks for as much as the plug."
+        ]
+      },
+      "fail": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "1 live_session(s) have the options and the pipelines of an earlier one, so their routes belong in that one, at lib/shop_web/router.ex:21"
+        ],
+        "locations": [
+          {
+            "line": 21,
+            "path": "lib/shop_web/router.ex"
+          }
+        ]
+      },
+      "no-pages": {
+        "applicable": false,
+        "evidence": [
+          "no router has a route to a LiveView"
+        ]
+      }
+    },
+    "propagate-current-scope-through-data-access": {
+      "pass": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          "no template reads `@current_user`, and no call that asks the database has only the id of the user who asks",
+          "Only tests show that each query filters by the scope."
+        ]
+      },
+      "fail": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "1 place(s) in templates read `@current_user`, and not `@current_scope.user`, at lib/shop_web/live/order_live.ex:11",
+          "1 call(s) of the web layer give a function that asks the database the id of the user, and not the scope, at lib/shop_web/live/order_live.ex:15"
+        ],
+        "locations": [
+          {
+            "line": 11,
+            "path": "lib/shop_web/live/order_live.ex"
+          },
+          {
+            "line": 15,
+            "path": "lib/shop_web/live/order_live.ex"
+          }
+        ]
+      },
+      "no-pages": {
+        "applicable": false,
+        "evidence": [
+          "no code of the web layer knows a `current_scope` or a `current_user`"
+        ]
+      }
+    }
+  }
+}

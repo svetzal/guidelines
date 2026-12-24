@@ -14,6 +14,7 @@ strategy = "Let the fast tests of contexts, controllers and LiveViews use the ap
 evidence = [
   { type = "test_strategy_review", description = "Tests of code that uses the repository run against the sandboxed test database, not against a mock of the repository. Tests of pure decisions use no database. No fast test reaches the network, another service, the real clock or randomness.", required = true },
   { type = "review", description = "Repeated runs of the fast tests, in any order, give the same result and leave no rows behind.", required = true },
+  { type = "static-check", language = "phoenix", run = "packs/elixir/checks/let-fast-tests-use-the-sandboxed-database.exs", description = "No test code puts a stand-in in the place of an Ecto repository, with Mox, Mimic, Mock, Patch or meck.", required = true },
 ]
 tradeoff = "The fast tests need a running, migrated database, and each inserted row adds time, so setup that builds many records makes the suite slow."
 scope = { project = "guidelines", paths = ["plugins/elixir-ecosystem/agents/elixir-phoenix-craftsperson.md"] }

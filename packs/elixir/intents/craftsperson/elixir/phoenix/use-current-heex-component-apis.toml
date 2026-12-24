@@ -11,7 +11,10 @@ capability = "Templates remain compilable and supported across current Phoenix r
 threat = "Legacy EEx and Phoenix.HTML form helpers disappear or behave differently as Phoenix evolves."
 expectation = "Phoenix will continue consolidating rendering around HEEx and Phoenix.Component."
 strategy = "Use ~H or .html.heex templates and Phoenix.Component form helpers, avoiding ~E and Phoenix.HTML form_for or inputs_for."
-evidence = [{ type = "static_check", description = "Template code contains no ~E, Phoenix.HTML.form_for, or Phoenix.HTML.inputs_for usage and compiles under the supported Phoenix version.", required = true }]
+evidence = [
+  { type = "static_check", description = "Template code contains no ~E, Phoenix.HTML.form_for, or Phoenix.HTML.inputs_for usage and compiles under the supported Phoenix version.", required = true },
+  { type = "static-check", language = "phoenix", run = "packs/elixir/checks/use-current-heex-component-apis.exs", description = "No code has a `~E` or `~L` sigil or a `.leex` file, and none calls `form_for` or the `inputs_for` of Phoenix.HTML.", required = true },
+]
 tradeoff = "Legacy applications must migrate templates and helper calls before benefiting from current component behavior."
 scope = { project = "guidelines", paths = ["plugins/elixir-ecosystem/agents/elixir-phoenix-craftsperson.md"] }
 sources = [{ type = "document", ref = "plugins/elixir-ecosystem/agents/elixir-phoenix-craftsperson.md#template-syntax", summary = "Requires HEEx and imported Phoenix.Component form helpers while forbidding legacy sigils and helpers.", confidence = 1.0 }]

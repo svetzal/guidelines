@@ -54,6 +54,32 @@ packs/elixir/
     tailwind_sources.ex  the check on where Tailwind 4 looks for classes
     comments.ex          the comments in Elixir code
     documents.ex         the lines of Markdown files that name something
+    judgement.ex         the verdict of a check that only finds faults
+    layers.ex            which modules belong to the web layer
+    repositories.ex      the Ecto repositories, and the calls to them
+    schemas.ex           the Ecto schemas, with their tables and keys
+    templates.ex         the reader of HEEx templates
+    template_scripts.ex  the `<script>` tags in them
+    constraints.ex, atomic_writes.ex, persisted.ex, upserts.ex
+                         the checks on what is written to the database
+    upload_types.ex, upload_submission.ex
+                         the checks on when and why an upload is kept
+    live_sessions.ex, scoped_access.ex
+                         the checks on who asks
+    inward.ex, outside_calls.ex, old_navigation.ex, old_templates.ex
+                         the checks on the layers, and on what Phoenix replaced
+    template_loops.ex, template_forms.ex, template_streams.ex, template_ids.ex,
+    hook_elements.ex, script_hooks.ex, bundled_assets.ex
+                         the checks on templates
+    connected_effects.ex, live_components.ex
+                         the checks on LiveViews and their components
+    process_state.ex, test_processes.ex, repository_doubles.ex
+                         the checks on the process dictionary, and on what tests start
+                         and replace
+    task_batches.ex, batch_failures.ex, list_appends.ex
+                         the checks on work for each item of a collection
+    module_files.ex, module_order.ex
+                         the checks on where modules and functions are
     paths.ex             paths in a repository
     mix_file.ex          what a `mix.exs` says: settings, aliases, dependencies
     requirements.ex      the check on requirements without an upper end
@@ -96,6 +122,8 @@ parser, and work on the syntax tree with three things worked out: full module na
 - Each run compiles the modules that its check needs, in memory. It writes nothing to disk.
 - They are written for Elixir 1.14 or newer. All have been run with 1.18, 1.19 and 1.20,
   and the checks on tests, tasks, evaluations, atoms and changesets with 1.14 and 1.17 too.
+  The others use only functions that the documentation of Elixir gives as 1.14 or older.
+  No run with 1.14 or 1.17 has proven them yet.
   With an older one there is no verdict, and the first line of stderr says so. Without an
   `elixir` command, that line comes from `env`. `assay calibrate` then shows it in each
   Elixir and Phoenix row and fails.
@@ -125,7 +153,24 @@ system is each `.ex` file outside `bench`, `config`, `examples`, `priv`, `rel`,
 
 What a project's own `use ShopWeb, :controller` or `use Shop.DataCase` brings in is read
 from the `quote` blocks of that module. What the `use` of a package brings in is known
-only for the packages named in the code. HEEx and EEx templates are read only for `@apply`.
+only for the packages named in the code.
+
+### How the Elixir checks read templates
+
+Elixir can split EEx into text and code, and knows nothing of HEEx. `templates.ex` is a
+small reader of our own for it. It takes the `~H` sigils of the running system and its
+`.heex` files, without `priv`. It gives the tags with their attributes, `{..}` and
+`<%= .. %>`, and hands the code in them to the parser of Elixir. It draws nothing, and it
+does not know what a component draws.
+
+A template that it does not understand to the end is named in
+`signals.templates_that_cannot_be_read` and in a question, and no check finds a fault in it.
+Reasons are a tag without an end or with the wrong one, a block that ends inside another
+tag, and code that does not parse. When none of the templates that it can read raises the
+question of an intent, and it cannot read some, the answer is `null` and not "does not
+apply". In 26,000 tags of real projects there was no such template.
+
+`~E`, `~L` and `.eex` are not read. `phoenix/use-current-heex-component-apis` finds them.
 
 ### How the Elixir checks read gates
 
@@ -266,6 +311,110 @@ the evidence for a reader.
   can be the index. With MySQL the check does not apply, because MySQL makes these indexes.
   It does not know which other columns the queries filter by.
 
+These are on what is written to the database:
+
+- `phoenix/enforce-validation-at-app-and-db-layers`: a constraint in the changeset of a table
+  that the migrations here create, when no migration makes one of that name, and an
+  `unsafe_validate_unique` without a `unique_constraint` on the same fields. Listed when the
+  migrations have SQL or worked-out names for the table, and so is a unique index that no
+  changeset names.
+  It does not see a rule that both layers lack.
+- `phoenix/make-multi-step-writes-atomic`: in a transaction, an insert, update or delete whose
+  answer nobody reads, or a `with` of two or more writes that returns the error and rolls
+  nothing back. `Repo.transact` rolls back by itself. A function that makes more than one
+  write without a visible transaction is listed: the check cannot tell which belong together.
+- `phoenix/use-changesets-for-persistence`: a map given to `Repo.insert` or `Repo.update`, and
+  a whole map from outside in `change/2`, in a struct or in `insert_all`, without a `cast`.
+  Single fields with a value from outside are listed, because the code around them can check
+  each. So is a struct that the code fills in itself.
+- `phoenix/encode-upsert-conflicts-in-database`: a look with `get_by` and an insert when
+  there is nothing, on columns without a unique index. With an index it is listed, and so is an
+  `on_conflict` without a `conflict_target`.
+
+These are on uploads, sign-in and the layers:
+
+- `phoenix/validate-upload-types-server-side`: a decision on `client_type` or `content_type`,
+  while no code looks at what is in a file. An upload without a visible look is listed.
+- `phoenix/control-upload-submission-explicitly`: `auto_upload: true` with a `progress` function
+  that keeps the file. Another `auto_upload: true` is listed.
+- `phoenix/reuse-auth-live-sessions`: two `live_session` blocks with one name, or with the same
+  options behind the same pipelines, and a live route behind a plug that asks people to sign
+  in, without an `on_mount`. The check knows such a plug by a name such as
+  `require_authenticated_user`. A plug that is a module of the project is not known.
+- `phoenix/propagate-current-scope-through-data-access`: `@current_user` in a template, except
+  where a component declares it with `attr`, and a call from the web layer that has only the
+  id of the user, to a function that asks the database.
+  It does not see whether the query then filters by the scope.
+- `phoenix/preserve-inward-web-dependency-direction`: a line of the core that names a module of
+  a `..Web` namespace. The application module starts both layers, and may.
+- `phoenix/put-gateways-at-boundaries-beyond-the-database`: a request with Req, Finch, Tesla,
+  HTTPoison, ExAws, hackney, Mint, gun or httpc in the web layer, or in a module that also asks
+  the database. A module with a `@behaviour` or a `@callback`, or that uses an adapter, is a
+  gateway. A module that asks its own address, as a smoke test does, is only listed, and so is
+  any other module without a behaviour.
+  It does not see files, mail or a package that sends requests.
+- `phoenix/use-current-phoenix-navigation-apis`: `live_redirect`, `live_patch`, `push_redirect`
+  and `Phoenix.View`.
+- `phoenix/use-current-heex-component-apis`: `~E`, `~L`, `.leex`, and `form_for` and `inputs_for`
+  of Phoenix.HTML. A page in `.html.eex` is listed.
+
+These read templates:
+
+- `phoenix/render-collections-with-comprehensions`: `Enum.each`, `Stream.each` or `Stream.run` in a
+  template.
+- `phoenix/normalize-forms-with-to-form`: `@changeset`, or an assign with `_changeset` at its end.
+  `mix phx.gen.html` writes this in the pages of controllers, and that is a fault too.
+- `phoenix/preserve-stream-dom-contract`: `phx-update="append"` or `"prepend"`, a container without
+  an id or without `phx-update="stream"`, and an item without the id of the stream. Where the
+  container is a component, or in another template, it is listed.
+- `phoenix/make-hook-dom-ownership-explicit`: a tag with `phx-hook` and no id. LiveView refuses it
+  in the browser only. An element whose hook in `assets` or beside the template writes its
+  contents is listed, when it has no `phx-update` and the hook has no `updated`.
+  What a package does with the element is not seen.
+- `phoenix/isolate-liveview-javascript-in-hooks`: a `<script>` without `:type` in the template of a
+  LiveView or a LiveComponent. JSON and import maps are no scripts. In a component, or in the
+  page of a controller, it is listed.
+- `phoenix/bundle-assets-through-app-entrypoints`: a script or a style sheet from another server,
+  web fonts included, and an inline script in a template with an `<html>` tag. Services that
+  have to serve their own script, such as Stripe, are listed, and so is the script of `phx.new`
+  that sets the theme.
+- `phoenix/give-interactive-elements-stable-dom-ids`: a form with `phx-submit` or `phx-change` and no
+  id, a fixed id in a loop, and an id that two elements of one template have when both are always
+  drawn. An element that passes on `{@rest}` can get its id from there.
+  It does not say which other elements need an id.
+
+These are on LiveViews, processes and lists:
+
+- `phoenix/gate-connected-liveview-effects`: a subscription, a timer or a message to itself in
+  `mount/3` or `on_mount/4`, or in a function that these call, when nothing before it asks
+  `connected?`. It does not know which loads are expensive.
+- `phoenix/minimize-livecomponent-boundaries`: a LiveComponent without `mount`, `update`,
+  `update_many`, `handle_event` or `handle_async`. It does not judge the others.
+- `phoenix/let-fast-tests-use-the-sandboxed-database`: a repository, or `Ecto.Repo`, that Mox,
+  Hammox, Mimic, Mock, Patch, Rewire or meck replaces. It does not see other effects in fast tests.
+- `avoid-process-dictionary-state`: `Process.put` or `:erlang.put` in the running system. Keys such
+  as `:"$callers"` belong to OTP. One with a comment beside it is listed.
+- `start-test-processes-under-supervision`: `start_link` of an agent, a server or a supervisor in
+  test code, or of a module of the project that is one. A stand-in that is a process can start
+  itself. A test that monitors, stops or kills the process, that traps exits, or that is in a
+  `describe` about `start_link`, is listed.
+- `build-lists-by-prepending`: `list ++ [item]` on the accumulator of a loop, on a field of it, or
+  in a `Map.update` of it, and on what a function gives itself with the rest of a list. A loop
+  over a list that the code writes out is left out. So are a loop that ends itself at a length,
+  and what `{:halt, ..}` ends it with. One append outside a loop is no fault.
+- `bound-concurrent-enumeration`: `Task.async` for each item of a collection, and an `async_stream`
+  with `timeout: :infinity` without a comment. A range, a part, and a collection that the caller
+  gives are listed, and so is a stream without `max_concurrency`.
+- `isolate-batch-task-failures`: code for `{:exit, reason}` in a function with a linked
+  `Task.async_stream`, without `on_timeout` and without trapping exits. That answer never comes.
+  Each other linked stream is listed.
+- `keep-module-files-navigable`: a file in `lib` with a name that no module in it has. How words are
+  joined does not matter. What the compiler of protocol buffers writes is left out. A file with
+  a second module that is not named under the first is listed.
+- `organize-module-apis-for-discovery`: a module in which a public function begins after a private
+  one, one finding for each module. Functions with `@impl` or `@doc false` do not count. The
+  code that `phx.new` writes has this, so a new project starts with some findings.
+
 The checks of gates look for these commands. Each also lists the other Mix projects of the
 workspace that no gate does this for.
 
@@ -341,23 +490,14 @@ projects, and are not named:
 
 ### What has no check yet
 
-The syntax shows part of these, and a check on it can be written:
+These were candidates for a check on the syntax, and a check would not help:
 
-- A process or a list: `avoid-process-dictionary-state`,
-  `start-test-processes-under-supervision`, `build-lists-by-prepending`,
-  `bound-concurrent-enumeration`, `isolate-batch-task-failures`
-- The names of old functions: `phoenix/use-current-phoenix-navigation-apis`,
-  `phoenix/use-current-heex-component-apis`
-- The layers of a project: `phoenix/preserve-inward-web-dependency-direction`,
-  `phoenix/put-gateways-at-boundaries-beyond-the-database`,
-  `phoenix/enforce-validation-at-app-and-db-layers`,
-  `phoenix/make-multi-step-writes-atomic`, `phoenix/validate-upload-types-server-side`
-
-These need a reader for HEEx first: `phoenix/render-collections-with-comprehensions`,
-`phoenix/normalize-forms-with-to-form`, `phoenix/preserve-stream-dom-contract`,
-`phoenix/make-hook-dom-ownership-explicit`,
-`phoenix/isolate-liveview-javascript-in-hooks` and
-`phoenix/bundle-assets-through-app-entrypoints`.
+- `account-for-async-stream-overprocessing`: code such as `Enum.take` after an `async_stream` is
+  wrong only when an item too many matters. A check could only ask.
+- `phoenix/preserve-router-scope-aliases`: a route with the namespace two times names a module that
+  does not exist. The first request or test of the route shows that.
+- `phoenix/reuse-application-ui-components`: a raw `<button>` or `<input>` is often right, and
+  projects have them by the dozen. A check could only give a long list.
 
 The compiler or Phoenix itself refuses most of what
 `access-lists-with-list-aware-operations`, `phoenix/obey-liveview-callback-contracts` and
@@ -410,3 +550,25 @@ Each set pins one behaviour of the checks.
 - `tables/`: in `pass/`, schemas and foreign keys with renames, a join table and an index in
   SQL. In `fail/`, one schema without timestamps, a key that is second in its index, and one
   whose index a later migration drops. `no-tables/` has none.
+- `writes/`: in `pass/`, constraints that the migrations have, a rollback, an `Ecto.Multi` and an
+  upsert, next to the doubts. In `fail/`, one fault of each kind. `no-data/` has no database.
+- `uploads/`: in `pass/`, the first bytes decide, and the file is kept on submit. In `fail/`, the
+  type of the client decides, and `progress` keeps the file. `no-uploads/` has none.
+- `sessions/`: in `pass/`, a live_session for each way to sign in, and the scope as argument. In
+  `fail/`, two that say the same, a route that only a plug protects, and `@current_user`.
+  `no-pages/` has no web layer, here and in the next two.
+- `layers/`: in `pass/`, a gateway with a behaviour, and an application that starts both layers. In
+  `fail/`, a core that calls the endpoint, requests in the wrong places, and an older Phoenix.
+- `pages/`: in `pass/`, what sound templates do, with the doubts. In `fail/`, a fault for each
+  check on templates. In `unread/`, a template that does not end, with faults that no check may
+  report.
+- `live-views/`: in `pass/`, effects behind `connected?` and a component with an event. In `fail/`,
+  effects in the mount and in a function that it calls. `no-live-views/` has none.
+- `batches/`: in `pass/`, streams with limits, and appends that cannot grow. In `fail/`, tasks
+  without a limit, an `:exit` that never comes, lists built at the end and a value in the process
+  dictionary. `no-modules/` has only a test, here and in `module-layout/`.
+- `test-processes/`: in `pass/`, `start_supervised!`, a stand-in that starts itself, and a mock of a
+  gateway. In `fail/`, `start_link` by hand and stand-ins for the repository. `no-processes/` has
+  neither.
+- `module-layout/`: in `pass/`, a helper under its module, and a callback after a private function.
+  In `fail/`, a file of helpers with a public function at its end.

@@ -160,6 +160,16 @@ defmodule Adherence.Origins do
   defp value(%Node{kind: kind, children: items}, state) when kind in [:map, :struct],
     do: pairs(items, state)
 
+  # `[name: name, note: note]`
+  defp value(%Node{kind: :list, children: [_ | _] = items} = node, state) do
+    if length(Node.keywords(node)) == length(items) do
+      pairs(items, state)
+    else
+      {origins, state} = values(items, state)
+      {Origin.join(origins), state}
+    end
+  end
+
   # Attributes, captures and literals, which have nothing in them to follow.
   defp value(%Node{kind: kind}, state)
        when kind in [:atom, :string, :number, :attribute, :module, :capture, :other],
