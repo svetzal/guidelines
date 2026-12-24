@@ -22,7 +22,9 @@ packs/typescript/
     protocol.ts          the arguments, the settings and the document of one run
     verdict.ts           the shapes of the answers that a check can give
     tree.ts              the files of a project, and the file that an import loads
-    source-text.ts       tells code, strings, regular expressions and comments apart
+    tokens.ts            splits code into tokens, JSX included, and says where it is in doubt
+    source-text.ts       the code, strings, comments and imports of a file, from its tokens
+    syntax.ts            the calls, types, imports and functions of a file, from its tokens
     test-files.ts        which files are tests, and which of those are browser tests
     packages.ts          what each package.json says about the tests
     patterns.ts          the globs and regular expressions that find tests
@@ -44,14 +46,21 @@ packs/typescript/
     gate-executables.ts  the checks on compiled programs, with executables.ts
     suppressions.ts      the comments that hide problems of Biome and the compiler
     bun-capabilities.ts  the check on what Bun has itself
-    fake-tree.ts, fake-repository.ts
-                         a project and a repository in memory, for the specs
+    code-verdict.ts      picks the code to read, and makes a verdict from what is in it
+    module-mocks.ts      the check on tests that replace a module
+    claimed-data.ts      the check on decoded JSON that is given a type
+    abstract-classes.ts  the checks on abstract classes
+    subprocesses.ts      the checks on programs that the code starts
+    http-status.ts       the check on `fetch`
+    react.ts             the checks on contexts, components and hooks
+    fake-tree.ts, fake-repository.ts, check-cases.ts
+                         a project and a repository in memory, and a table of cases, for the specs
     *_spec.ts            the specs, each beside its module
   fixtures/<set>/        what the validators are proven on
 ```
 
-`colocate-tests-with-modules.sh` validates two intents, because the one for Bun asks the
-same as the one for TypeScript.
+`colocate-tests-with-modules.sh` and `validate-untrusted-boundaries.sh` validate two intents
+each, because the one for Bun asks the same as the one for TypeScript.
 
 ## How the checks run
 
@@ -93,8 +102,23 @@ A test file is TypeScript or JavaScript with a name such as `pricing.test.ts`,
 is one when it calls `describe`, `it`, `suite` or `test` at the start of a line. The rest there
 is help for tests. A declaration file such as `pricing.d.ts` is neither a test nor a module.
 
-There is no parser. The checks tell comments and strings from code, and no more. So they
-can miss what is written in an unusual way.
+### How the checks read code
+
+There is no parser. `tokens.ts` splits a file into words, strings, templates, regular
+expressions, JSX and signs, and joins the two ends of each bracket. `syntax.ts` finds calls,
+types, imports and functions in that. So the checks do not take a comment, a string or the
+text of an element for code. They can miss what is written in an unusual way.
+
+A `/` can divide or start a regular expression, and a `<` can compare, start a type or start
+JSX. What comes before it decides, and for `<` the extension of the file too. Now and then that
+is not certain, as in `x = a ? b : { c } / 2 / y`. And some files do not add up, because
+a bracket, string or element is not closed. Then a check of code reports **nothing** from that
+file. It names the file, the line and the reason, and asks a reader to look there. It does
+so only for a file that holds what the check looks for.
+
+The checks of code read what the project runs. Apart from the one on module mocks, they
+leave out tests, folders that help tests, such as `test-support` and `testing`, the settings of
+tools, stories, and files with `.min.` in their name.
 
 The checks of gates also read files **above the workspace**, up to the folder with `.git`,
 because the gates of one app are often at the root of its repository. They read there only
@@ -268,6 +292,86 @@ Neither is a fault when a paragraph of a document names the package together wit
 reader is asked whether that is a good reason. The lists of packages are in
 `bun-capabilities.ts`. They need a look when Bun gets something new.
 
+### `inject-boundary-dependencies`
+
+A test that replaces a module of the project is a fault: `vi.mock`, `vi.doMock`, `jest.mock`
+and the like, `mock.module` of `bun:test` and `node:test`, with a path that starts with `./`,
+`../`, `/`, `~`, `#` or `@/`. For a package or a module of Node.js the check asks a reader.
+A test of a gateway can need that, and any other test cannot. It asks for `{ spy: true }` too,
+which keeps the code of the module.
+
+### `validate-untrusted-boundaries`
+
+Decoded JSON with a type that nothing has looked at is a fault. That is `JSON.parse(text)`,
+`await response.json()` or `await Bun.file(path).json()` with `as Config` or `<Config>`, or in
+`const config: Config = ..`. `unknown` claims nothing, and `any` is for the rule
+`noExplicitAny` of Biome. JSON that the same file made with `JSON.stringify` is only copied.
+
+The check asks a reader when:
+
+- the type leaves much open, such as `Record<string, unknown>` and `Partial<Config>`
+- the code looks at the value after that, with `typeof`, `in`, `isConfig(..)` and the like
+- the type is a text or a number, or the text comes from a `package.json`
+
+It does not see a claim that is made further on, one in a JSDoc comment, or one that a function
+makes with its own result type, such as `return JSON.parse(text);`.
+
+### `use-interfaces-for-contracts` and `compose-through-interfaces`
+
+For the first, an abstract class with only abstract members is a fault, because an interface
+says the same. When it has code too, the check asks a reader. It also asks when the project
+uses Angular or NestJS, which find things by their class.
+
+The second is for command-line tools on Bun, and rules out every abstract class in code that
+runs in production. The check asks about an abstract class for errors, and about a class that
+extends another one of the project.
+
+### `bound-subprocess-lifetime` and `check-subprocess-exit-status`
+
+They look at `Bun.spawn`, `Bun.spawnSync` and the functions of `node:child_process`, also
+under another name or behind `promisify`. They do not look at `Bun.$`, at packages such as
+`execa`, or at a gateway that is handed over.
+
+A call without `timeout` or `signal` is a fault when its options are all to be seen. The check
+asks a reader when they are not, when the file has a timer or a `kill`, when other code gets
+the process, when a person has the terminal, and for code in folders such as `scripts/`.
+
+For the status, a fault is a result of which only the output is used, a call that nothing takes
+the result of, and `await child.exited;` without a look at the number. `execSync`, `execFileSync`
+and what `promisify` makes throw for a bad status, so they are fine. The check does not
+see whether that error is caught and forgotten.
+
+### `check-http-failures-before-decoding`
+
+`fetch` and then `.json()` without a look at `ok` or `status` is a fault. `deps.fetch`,
+`fetchFn` and `fetchImpl` count too. A response that goes to another function counts as looked
+at. The check asks a reader when the look comes after the JSON is decoded, when the code finds
+the failure in the body, such as `data.error`, and when the body is taken as text.
+
+### `guard-required-react-context`
+
+A context that starts with a claim is a fault: `createContext({} as Session)`, `null as any`,
+`null!`. So is `useContext(Session)!`, and `useContext(Session) as Value` for a context that can
+be empty. The check asks a reader about a context that starts with an object of its own, and
+about one that can be empty and is read where nothing throws.
+
+### `type-component-props-explicitly`
+
+A component is a function with a capital letter, at the top of a `.tsx` file, with JSX in it.
+Props without a type, or with `any`, are a fault. A type on the constant, on `memo<..>` or on
+`forwardRef<..>` is enough, and so is one that has no name of its own.
+
+### `type-custom-hook-results-explicitly`
+
+An exported hook that gives a result and does not declare its type is a fault. The check asks
+a reader about a hook that only its own file uses, and about one that gives just what
+another hook gives. A hook without a result needs no type.
+
+## Why these are no rules of a linter
+
+Biome has no stable rule for any of the last eleven. `useExplicitType` asks for a type on every
+function, and `noUnsafeTypeAssertion` refuses every assertion. Both are in `nursery`.
+
 ## What has no check, and why
 
 `monitor-outdated-dependencies` asks that a report of outdated packages is reviewed as a part
@@ -301,3 +405,14 @@ Each set pins one behaviour of the checks.
   no gate starts in `unstarted/`, and nothing compiled in `none/`.
 - `bun-capabilities/`: `pass/`, packages that Bun makes needless in `replaceable/`, the same with
   a written reason in `explained/`, and neither packages nor tests in `none/`.
+- `module-mocks/`: fakes that are handed over in `pass/`, with a gateway that replaces a
+  module of Node.js. Modules of the project in `replaced/`. No test in `none/`.
+- `claimed-data/`: schemas and copies in `pass/`, claims in `claimed/`, a file that the check
+  cannot read in `unreadable/`, and no JSON in `none/`.
+- `abstract-classes/`: an interface in `pass/`, abstract classes in `abstract/`, a family of
+  errors in `errors/`, and no class in `none/`.
+- `subprocesses/`: limits and status in `pass/`, neither in `careless/`, and nothing started in
+  `none/`.
+- `http-status/`: `pass/`, no look at the status in `unseen/`, and no request in `none/`.
+- `react/`: `pass/`, with an apostrophe and code in the text of an element. Claims and
+  missing types in `loose/`. No React in `none/`.

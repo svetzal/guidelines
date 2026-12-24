@@ -1,0 +1,55 @@
+{
+  "check_config": {},
+  "validators": {
+    "use-interfaces-for-contracts": {
+      "pass": {
+        "applicable": true,
+        "followed": null
+      },
+      "abstract": {
+        "applicable": true,
+        "followed": false,
+        "locations": [
+          {
+            "path": "src/store.ts",
+            "line": 1
+          }
+        ]
+      },
+      "errors": {
+        "applicable": true,
+        "followed": null
+      },
+      "none": {
+        "applicable": false
+      }
+    },
+    "compose-through-interfaces": {
+      "pass": {
+        "applicable": true,
+        "followed": null
+      },
+      "abstract": {
+        "applicable": true,
+        "followed": false,
+        "locations": [
+          {
+            "path": "src/report.ts",
+            "line": 1
+          },
+          {
+            "path": "src/store.ts",
+            "line": 1
+          }
+        ]
+      },
+      "errors": {
+        "applicable": true,
+        "followed": null
+      },
+      "none": {
+        "applicable": false
+      }
+    }
+  }
+}

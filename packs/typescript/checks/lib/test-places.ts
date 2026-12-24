@@ -1,7 +1,15 @@
 import { posix } from "node:path";
 import { type Packages, packagesOf } from "./packages.ts";
 import { importsOf } from "./source-text.ts";
-import { browserTests, isSource, stemOf, type TestFile, testFiles } from "./test-files.ts";
+import {
+  browserTests,
+  isConfig,
+  isSource,
+  isTestHelp,
+  stemOf,
+  type TestFile,
+  testFiles,
+} from "./test-files.ts";
 import { folderOf, foldersUpFrom, resolveImport, type Tree } from "./tree.ts";
 import {
   count,
@@ -42,10 +50,8 @@ type Project = {
 };
 
 const COMPONENT = /\.(?:astro|svelte|vue)$/;
-const CONFIG = /\.config\.\w+$/;
 const ASSERTIONS =
   /^(?:(?:node:)?(?:assert|test)(?:\/.*)?|bun:test|vitest|chai|expect|@jest\/globals)$/;
-const TEST_FOLDERS = new Set(["__tests__", "e2e", "spec", "specs", "test", "tests"]);
 
 /**
  * craftsperson/typescript/colocate-tests-with-modules and
@@ -131,16 +137,9 @@ function bareNote(bare: readonly string[]): string[] {
 function modulesOf(tree: Tree, tests: readonly TestFile[]): string[] {
   const testPaths = new Set(tests.map((test) => test.path));
   return tree.files.filter(
-    (path) =>
-      (isSource(path) || COMPONENT.test(path)) && !CONFIG.test(path) && !testPaths.has(path),
+    (path) => (isSource(path) || COMPONENT.test(path)) && !isConfig(path) && !testPaths.has(path),
   );
 }
-
-/** Whether a module is in a folder of tests, so that it is there to help them. */
-const isTestHelp = (path: string): boolean =>
-  folderOf(path)
-    .split("/")
-    .some((folder) => TEST_FOLDERS.has(folder));
 
 function projectOf(tree: Tree, modules: readonly string[]): Project {
   return {
@@ -180,7 +179,7 @@ function placeOf(project: Project, test: TestFile): Placement {
 
 /** Such a module is a contract that tests share, and not what they test. */
 const holdsAssertions = (tree: Tree, module: string): boolean =>
-  importsOf(tree.read(module)).some(({ specifier }) => ASSERTIONS.test(specifier));
+  importsOf(tree.read(module), module).some(({ specifier }) => ASSERTIONS.test(specifier));
 
 /** `gateway.integration` can be a spec of `gateway.integration.ts`, or of `gateway.ts`. */
 function namesOf(subject: string): string[] {
@@ -206,7 +205,7 @@ function loads(
   packageName: string | undefined,
 ): boolean {
   const above = new Set(foldersUpFrom(folderOf(module)));
-  return importsOf(project.tree.read(spec)).some(({ specifier }) => {
+  return importsOf(project.tree.read(spec), spec).some(({ specifier }) => {
     const file = resolveImport(project.files, spec, specifier);
     if (file !== undefined)
       return file === module || (stemOf(file) === "index" && above.has(folderOf(file)));

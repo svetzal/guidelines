@@ -111,7 +111,7 @@ function factsOf(tree: Tree): Facts {
   const isBrowserTest = browserTests(tree);
   const tests = testFiles(tree).filter(({ path }) => !isBrowserTest(path));
   const inTests = tests.flatMap(({ path }) => {
-    const names = importsOf(tree.read(path)).flatMap(
+    const names = importsOf(tree.read(path), path).flatMap(
       ({ specifier }) => OTHER_TESTING.exec(specifier)?.[1] ?? [],
     );
     return [...new Set(names)].map((name) => ({ where: path, name }));
@@ -129,7 +129,7 @@ function factsOf(tree: Tree): Facts {
     testing: [...inTests, ...inScripts],
     testsForNode: tests
       .filter(({ path }) =>
-        importsOf(tree.read(path)).some(({ specifier }) => OF_NODE.test(specifier)),
+        importsOf(tree.read(path), path).some(({ specifier }) => OF_NODE.test(specifier)),
       )
       .map(({ path }) => ({ where: path, name: path })),
   };

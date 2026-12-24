@@ -35,7 +35,7 @@ function inSources(
   isFault: (text: string, before: string | undefined) => boolean,
 ): Place[] {
   return tree.files.filter(isSource).flatMap((path) => {
-    const comments = commentsOf(tree.read(path));
+    const comments = commentsOf(tree.read(path), path);
     return comments
       .filter(({ text, line }, at) => {
         const above = comments[at - 1];

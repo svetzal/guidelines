@@ -11,7 +11,10 @@ capability = "Only data proven to satisfy domain constraints enters the typed co
 threat = "Type assertions assign trusted static types to malformed parsed or external data without runtime proof."
 expectation = "Configuration and other inputs will arrive from users and external systems outside TypeScript's guarantees."
 strategy = "Parse boundary data with an explicit runtime schema such as Zod and derive the internal TypeScript type from that schema."
-evidence = [{ type = "test", description = "Boundary tests accept valid fixtures and reject missing, mistyped, empty, and extra-invalid values through the runtime schema before core functions are called.", required = true }]
+evidence = [
+  { type = "test", description = "Boundary tests accept valid fixtures and reject missing, mistyped, empty, and extra-invalid values through the runtime schema before core functions are called.", required = true },
+  { type = "static-check", language = "bun-cli", run = "packs/typescript/checks/validate-untrusted-boundaries.sh", description = "No code gives decoded JSON a type that nothing has looked at, as `JSON.parse(text) as Config` and `(await file.json()) as Config` do. A schema or a type guard gives it.", required = true },
+]
 tradeoff = "Runtime schemas add a dependency or validation layer, duplicate some constraints in executable form, and consume startup time."
 scope = { project = "guidelines", paths = ["plugins/typescript-ecosystem/agents/typescript-bun-cli-craftsperson.md"] }
 sources = [{ type = "document", ref = "plugins/typescript-ecosystem/agents/typescript-bun-cli-craftsperson.md#type-system-patterns", summary = "Rejects type assertions for parsed input and prescribes Zod validation at configuration boundaries.", confidence = 1.0 }]

@@ -1,0 +1,51 @@
+{
+  "check_config": {},
+  "validators": {
+    "bound-subprocess-lifetime": {
+      "pass": {
+        "applicable": true,
+        "followed": null
+      },
+      "careless": {
+        "applicable": true,
+        "followed": false,
+        "locations": [
+          {
+            "path": "src/git.ts",
+            "line": 3
+          },
+          {
+            "path": "src/git.ts",
+            "line": 6
+          }
+        ]
+      },
+      "none": {
+        "applicable": false
+      }
+    },
+    "check-subprocess-exit-status": {
+      "pass": {
+        "applicable": true,
+        "followed": null
+      },
+      "careless": {
+        "applicable": true,
+        "followed": false,
+        "locations": [
+          {
+            "path": "src/git.ts",
+            "line": 3
+          },
+          {
+            "path": "src/git.ts",
+            "line": 6
+          }
+        ]
+      },
+      "none": {
+        "applicable": false
+      }
+    }
+  }
+}

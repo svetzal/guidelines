@@ -1,0 +1,70 @@
+{
+  "check_config": {},
+  "validators": {
+    "guard-required-react-context": {
+      "pass": {
+        "applicable": true,
+        "followed": null
+      },
+      "loose": {
+        "applicable": true,
+        "followed": false,
+        "locations": [
+          {
+            "path": "src/session.tsx",
+            "line": 5
+          },
+          {
+            "path": "src/session.tsx",
+            "line": 8
+          }
+        ]
+      },
+      "none": {
+        "applicable": false
+      }
+    },
+    "type-component-props-explicitly": {
+      "pass": {
+        "applicable": true,
+        "followed": null
+      },
+      "loose": {
+        "applicable": true,
+        "followed": false,
+        "locations": [
+          {
+            "path": "src/session.tsx",
+            "line": 15
+          },
+          {
+            "path": "src/session.tsx",
+            "line": 19
+          }
+        ]
+      },
+      "none": {
+        "applicable": false
+      }
+    },
+    "type-custom-hook-results-explicitly": {
+      "pass": {
+        "applicable": true,
+        "followed": null
+      },
+      "loose": {
+        "applicable": true,
+        "followed": false,
+        "locations": [
+          {
+            "path": "src/session.tsx",
+            "line": 10
+          }
+        ]
+      },
+      "none": {
+        "applicable": false
+      }
+    }
+  }
+}

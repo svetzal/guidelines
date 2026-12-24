@@ -12,7 +12,10 @@ threat = "Hard-coded or module-mocked dependencies hide coupling and make isolat
 threat_case_of = ["comprehensibility/dependence"]
 expectation = "Services will require deterministic tests and may acquire alternate adapters"
 strategy = "Pass typed gateway collaborators into consumers instead of replacing imported modules"
-evidence = [{ type = "test", description = "A consumer test supplies a contract-compatible fake directly and exercises behavior without module mocking", required = true }]
+evidence = [
+  { type = "test", description = "A consumer test supplies a contract-compatible fake directly and exercises behavior without module mocking", required = true },
+  { type = "static-check", language = "typescript", run = "packs/typescript/checks/inject-boundary-dependencies.sh", description = "No test replaces a module of the project with `vi.mock`, `jest.mock` or `mock.module`. The code under test is handed a fake instead.", required = true },
+]
 tradeoff = "Dependency injection adds constructor or function parameters and composition-root wiring"
 scope = { project = "guidelines", paths = ["plugins/typescript-ecosystem/agents/typescript-craftsperson.md"] }
 sources = [{ type = "document", ref = "plugins/typescript-ecosystem/agents/typescript-craftsperson.md#testing-patterns", summary = "The mocking-at-boundaries example explicitly prefers dependency injection over module mocking.", confidence = 1.0 }]

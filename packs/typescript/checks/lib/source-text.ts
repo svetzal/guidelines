@@ -1,7 +1,8 @@
+import { canHoldJsx, type Token, tokenize } from "./tokens.ts";
+
 /**
- * Splits TypeScript or JavaScript into code, strings and regular expressions, and drops
- * the comments. It is no parser: it knows only enough to tell a comment from the `/*` in
- * the string "src/*.ts".
+ * What a check needs that looks at the text of a file and not at its syntax: its code, its
+ * strings, its comments and its imports.
  */
 
 export type Piece =
@@ -18,59 +19,46 @@ export type Import = {
   readonly specifier: string;
 };
 
-const TOKEN = new RegExp(
-  [
-    String.raw`\/\/[^\n]*`,
-    String.raw`\/\*[\s\S]*?(?:\*\/|$)`,
-    String.raw`"(?:[^"\\\n]+|\\[\s\S])*"?`,
-    String.raw`'(?:[^'\\\n]+|\\[\s\S])*'?`,
-    "`(?:[^`\\\\]+|\\\\[\\s\\S])*`?",
-    "[^\"'`/]+",
-    String.raw`\/`,
-  ].join("|"),
-  "y",
-);
-const REGEX = /\/((?:\\.|\[(?:\\.|[^\]\\\n])*\]|[^/\\\n[])+)\/([a-z]*)/y;
-
-/** A `/` after one of these starts a regular expression, and after anything else divides. */
-const BEFORE_REGEX = /(?:^|[(,=:[!&|?{;]|=>|\breturn)\s*$/;
-
-export function pieces(source: string, onComment?: (text: string, at: number) => void): Piece[] {
+/** The path says whether `<` can start JSX. */
+export function pieces(source: string, path = ""): Piece[] {
+  const { tokens, comments } = tokenize(source, canHoldJsx(path));
   const found: Piece[] = [];
-  let at = 0;
-  let code = "";
-  const add = (piece: Piece): void => {
-    if (code !== "") found.push({ kind: "code", text: code });
-    code = "";
-    found.push(piece);
+  let from = 0;
+  const addCode = (to: number): void => {
+    const inside = comments.filter(({ at }) => at >= from && at < to);
+    let text = "";
+    for (const comment of inside) {
+      text += `${source.slice(from, comment.at)} `;
+      from = comment.at + comment.text.length;
+    }
+    text += source.slice(from, to);
+    if (text !== "") found.push({ kind: "code", text });
   };
-  while (at < source.length) {
-    const token = matchAt(TOKEN, source, at)?.[0] ?? source.charAt(at);
-    const regex = token === "/" && BEFORE_REGEX.test(code) ? matchAt(REGEX, source, at) : null;
-    at += regex?.[0].length ?? token.length;
-    if (regex) add({ kind: "regex", text: regex[1] ?? "", flags: regex[2] ?? "" });
-    else if (/^["'`]/.test(token)) add(stringPiece(token));
-    else if (/^\/[/*]/.test(token)) onComment?.(token, at - token.length);
-    if (!regex && !/^["'`]/.test(token)) code += /^\/[/*]/.test(token) ? " " : token;
+  for (let index = 0; index < tokens.length; index++) {
+    const token = tokens[index];
+    if (token === undefined || !/^(?:string|template|regex)$/.test(token.kind)) continue;
+    addCode(token.at);
+    if (token.partner > index) index = token.partner;
+    from = tokens[index]?.end ?? token.end;
+    found.push(pieceOf(token, source.slice(token.at, from)));
   }
-  return code === "" ? found : [...found, { kind: "code", text: code }];
+  addCode(source.length);
+  return found;
 }
 
 /** A comment, with its marks, and the line where it starts. */
 export type Comment = { readonly text: string; readonly line: number };
 
-export function commentsOf(source: string): Comment[] {
-  const found: Comment[] = [];
-  pieces(source, (text, at) => {
-    found.push({ text, line: source.slice(0, at).split("\n").length });
-  });
-  return found;
-}
+export const commentsOf = (source: string, path = ""): Comment[] =>
+  tokenize(source, canHoldJsx(path)).comments.map(({ text, at }) => ({
+    text,
+    line: source.slice(0, at).split("\n").length,
+  }));
 
 /** The imports of a file: `import`, `export .. from`, `import()`, `require()` and mocks. */
-export function importsOf(source: string): Import[] {
+export function importsOf(source: string, path = ""): Import[] {
   let before = "";
-  return pieces(source).flatMap((piece) => {
+  return pieces(source, path).flatMap((piece) => {
     const opening = /\b(?:from|import|(?:import|require|mock)\s*\()\s*$/.test(before);
     const clause = /\b(?:import|export)\b(?!.*\b(?:import|export)\b).*\bfrom\s*$/s.exec(before);
     before = piece.kind === "code" ? piece.text : "";
@@ -81,21 +69,28 @@ export function importsOf(source: string): Import[] {
 }
 
 /** The code with every string and regular expression made empty. */
-export function codeOnly(source: string): string {
-  return pieces(source)
+export function codeOnly(source: string, path = ""): string {
+  return pieces(source, path)
     .map((piece) => (piece.kind === "code" ? piece.text : '""'))
     .join("");
 }
 
-function matchAt(pattern: RegExp, source: string, at: number): RegExpExecArray | null {
-  pattern.lastIndex = at;
-  return pattern.exec(source);
+function pieceOf({ kind }: Token, text: string): Piece {
+  if (kind === "regex") {
+    const end = text.lastIndexOf("/");
+    return { kind, text: text.slice(1, end), flags: text.slice(end + 1) };
+  }
+  const isTemplate = kind === "template" && text.includes("${");
+  return isTemplate
+    ? { kind, text: withoutQuotes(text) }
+    : { kind: "string", text: stringValue(text) };
 }
 
-function stringPiece(token: string): Piece {
-  const quote = token.charAt(0);
-  const end = token.length > 1 && token.endsWith(quote) ? -1 : undefined;
-  const text = token.slice(1, end);
-  if (quote === "`" && text.includes("${")) return { kind: "template", text };
-  return { kind: "string", text: text.replace(/\\([\s\S])/g, "$1") };
+/** What a string says, without its quotes and escapes. */
+export const stringValue = (text: string): string =>
+  withoutQuotes(text).replace(/\\([\s\S])/g, "$1");
+
+function withoutQuotes(text: string): string {
+  const isClosed = text.length > 1 && text.endsWith(text.charAt(0));
+  return text.slice(1, isClosed ? -1 : undefined);
 }

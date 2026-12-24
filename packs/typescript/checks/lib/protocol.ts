@@ -1,10 +1,16 @@
+import { checkComposition, checkContracts } from "./abstract-classes.ts";
 import { checkBunCapabilities } from "./bun-capabilities.ts";
+import { checkClaimedData } from "./claimed-data.ts";
 import { checkAudit } from "./gate-audit.ts";
 import { checkBunCoverage, checkCoverage } from "./gate-coverage.ts";
 import { checkPlatforms, checkSmokeTest } from "./gate-executables.ts";
 import { checkFormatting, checkLintAndFormat, checkLintWarnings } from "./gate-lint.ts";
 import { checkTypes } from "./gate-types.ts";
 import type { Project } from "./gate-verdict.ts";
+import { checkHttpStatus } from "./http-status.ts";
+import { checkModuleMocks } from "./module-mocks.ts";
+import { checkContexts, checkHooks, checkProps } from "./react.ts";
+import { checkExitStatus, checkLifetimes } from "./subprocesses.ts";
 import { checkTestNames } from "./test-names.ts";
 import { checkTestPlaces } from "./test-places.ts";
 import type { Tree } from "./tree.ts";
@@ -29,14 +35,24 @@ export type Request = {
 const CHECKS: ReadonlyMap<string, Check> = new Map<string, Check>([
   ["apply-consistent-formatting", checkFormatting],
   ["audit-known-dependency-vulnerabilities", checkAudit],
+  ["bound-subprocess-lifetime", checkLifetimes],
+  ["check-http-failures-before-decoding", checkHttpStatus],
+  ["check-subprocess-exit-status", checkExitStatus],
+  ["compose-through-interfaces", checkComposition],
   ["enforce-coverage-threshold", checkCoverage],
   ["gate-on-clean-lint-and-format", checkLintAndFormat],
   ["gate-on-clean-typecheck", checkTypes],
   ["gate-regressions-with-coverage", checkBunCoverage],
+  ["guard-required-react-context", checkContexts],
+  ["inject-boundary-dependencies", checkModuleMocks],
   ["preserve-cross-platform-execution", checkPlatforms],
   ["require-zero-lint-warnings", checkLintWarnings],
   ["reuse-bun-runtime-capabilities", checkBunCapabilities],
   ["smoke-test-compiled-executable", checkSmokeTest],
+  ["type-component-props-explicitly", checkProps],
+  ["type-custom-hook-results-explicitly", checkHooks],
+  ["use-interfaces-for-contracts", checkContracts],
+  ["validate-untrusted-boundaries", checkClaimedData],
   ["name-tests-as-specifications", checkTestNames],
   ["colocate-tests-with-modules", checkTestPlaces],
 ]);

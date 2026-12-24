@@ -12,7 +12,10 @@ threat = "A permissive default masks missing provider composition and lets null 
 threat_case_of = ["comprehensibility/failure"]
 expectation = "Components will be mounted in tests and application trees with varying provider structure"
 strategy = "Create required context with a null default and expose a hook that throws immediately outside its provider"
-evidence = [{ type = "test", description = "The consumer hook returns the typed context under its provider and throws a clear provider-specific error without one", required = true }]
+evidence = [
+  { type = "test", description = "The consumer hook returns the typed context under its provider and throws a clear provider-specific error without one", required = true },
+  { type = "static-check", language = "typescript", run = "packs/typescript/checks/guard-required-react-context.sh", description = "No context starts with a value that is only claimed to have its type, such as `{} as Session` or `null!`, and none that can be empty is read with `!` or `as`.", required = true },
+]
 tradeoff = "The guard turns a missing provider into a runtime exception and adds a wrapper hook"
 scope = { project = "guidelines", paths = ["plugins/typescript-ecosystem/agents/typescript-craftsperson.md"] }
 sources = [{ type = "document", ref = "plugins/typescript-ecosystem/agents/typescript-craftsperson.md#react-patterns", summary = "The context example uses a nullable default and a useAuth guard that throws outside AuthProvider.", confidence = 1.0 }]

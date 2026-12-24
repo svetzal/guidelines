@@ -1,0 +1,28 @@
+{
+  "check_config": {},
+  "validators": {
+    "inject-boundary-dependencies": {
+      "pass": {
+        "applicable": true,
+        "followed": null
+      },
+      "replaced": {
+        "applicable": true,
+        "followed": false,
+        "locations": [
+          {
+            "path": "src/total_spec.ts",
+            "line": 4
+          },
+          {
+            "path": "test/bun_spec.ts",
+            "line": 3
+          }
+        ]
+      },
+      "none": {
+        "applicable": false
+      }
+    }
+  }
+}

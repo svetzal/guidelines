@@ -1,0 +1,36 @@
+{
+  "check_config": {},
+  "validators": {
+    "validate-untrusted-boundaries": {
+      "pass": {
+        "applicable": true,
+        "followed": null
+      },
+      "claimed": {
+        "applicable": true,
+        "followed": false,
+        "locations": [
+          {
+            "path": "src/config.ts",
+            "line": 3
+          },
+          {
+            "path": "src/config.ts",
+            "line": 6
+          },
+          {
+            "path": "src/rates.ts",
+            "line": 4
+          }
+        ]
+      },
+      "unreadable": {
+        "applicable": true,
+        "followed": null
+      },
+      "none": {
+        "applicable": false
+      }
+    }
+  }
+}

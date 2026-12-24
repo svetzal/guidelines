@@ -1,0 +1,28 @@
+{
+  "check_config": {},
+  "validators": {
+    "check-http-failures-before-decoding": {
+      "pass": {
+        "applicable": true,
+        "followed": null
+      },
+      "unseen": {
+        "applicable": true,
+        "followed": false,
+        "locations": [
+          {
+            "path": "src/rates.ts",
+            "line": 3
+          },
+          {
+            "path": "src/rates.ts",
+            "line": 8
+          }
+        ]
+      },
+      "none": {
+        "applicable": false
+      }
+    }
+  }
+}
