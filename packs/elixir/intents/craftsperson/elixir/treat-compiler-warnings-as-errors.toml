@@ -11,7 +11,10 @@ capability = "The test build remains free of compiler-detected ambiguity and dep
 threat = "Warnings accumulate as tolerated debt until upgrades turn them into failures or conceal new defects."
 expectation = "Compiler diagnostics will evolve as Elixir, OTP, and dependencies change."
 strategy = "Compile the test environment with warnings-as-errors before declaring work complete."
-evidence = [{ type = "gate", description = "MIX_ENV=test mix compile --warnings-as-errors exits successfully from a clean build.", required = true }]
+evidence = [
+  { type = "gate", description = "MIX_ENV=test mix compile --warnings-as-errors exits successfully from a clean build.", required = true },
+  { type = "static-check", language = "elixir", run = "packs/elixir/checks/treat-compiler-warnings-as-errors.exs", description = "A command of `.hone-gates.json` or of a workflow of GitHub runs `mix compile --warnings-as-errors`, or compiles with `warnings_as_errors: true` in `elixirc_options`, and stops when it fails. The option of `mix test` with that name is only about the test files.", required = true },
+]
 tradeoff = "Dependency or toolchain warning changes can block delivery before application behavior is affected."
 scope = { project = "guidelines", paths = ["plugins/elixir-ecosystem/agents/elixir-craftsperson.md"] }
 sources = [{ type = "document", ref = "plugins/elixir-ecosystem/agents/elixir-craftsperson.md#quality-assurance-process", summary = "Requires compilation in the test environment with warnings promoted to errors.", confidence = 1.0 }]

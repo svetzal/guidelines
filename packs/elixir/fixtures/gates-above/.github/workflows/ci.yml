@@ -1,0 +1,11 @@
+name: CI
+on: [push]
+jobs:
+  storefront:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: storefront
+    steps:
+      - uses: actions/checkout@v4
+      - run: mix compile --warnings-as-errors

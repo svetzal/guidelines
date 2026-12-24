@@ -1,0 +1,10 @@
+name: CI
+on: [push]
+jobs:
+  style:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/check
+  checks:
+    uses: ./.github/workflows/checks.yml

@@ -11,7 +11,10 @@ capability = "Source formatting stays deterministic and does not consume review 
 threat = { claim = "comprehensibility/style-drift-hides-changes" }
 expectation = "Many contributors and automated tools will edit the same Elixir code."
 strategy = "Gate completion on mix format --check-formatted under the pinned toolchain."
-evidence = [{ type = "gate", description = "mix format --check-formatted exits successfully in CI for the complete source tree.", required = true }]
+evidence = [
+  { type = "gate", description = "mix format --check-formatted exits successfully in CI for the complete source tree.", required = true },
+  { type = "static-check", language = "elixir", run = "packs/elixir/checks/require-clean-formatting.exs", description = "A command of `.hone-gates.json` or of a workflow of GitHub runs `mix format --check-formatted` for the whole project and stops when it fails. Aliases, scripts and actions of the repository are followed to it. `mix format` alone rewrites the files and passes.", required = true },
+]
 tradeoff = "Contributors must accept formatter output and toolchain-sensitive reformatting may block otherwise correct work."
 scope = { project = "guidelines", paths = ["plugins/elixir-ecosystem/agents/elixir-craftsperson.md"] }
 sources = [{ type = "document", ref = "plugins/elixir-ecosystem/agents/elixir-craftsperson.md#quality-assurance-process", summary = "Makes the formatter check the first mandatory completion gate.", confidence = 1.0 }]

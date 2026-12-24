@@ -1,0 +1,87 @@
+{
+  "check_config": {},
+  "validators": {
+    "require-clean-formatting": {
+      "storefront": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          ".hone-gates.json:3 runs `mix format --check-formatted`",
+          "A check cannot tell whether the last run of the gate passed, or which files `.formatter.exs` leaves out."
+        ]
+      },
+      "warehouse": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "no gate runs `mix format --check-formatted`"
+        ],
+        "locations": [
+          {
+            "path": "mix.exs"
+          }
+        ]
+      }
+    },
+    "treat-compiler-warnings-as-errors": {
+      "storefront": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          ".github/workflows/ci.yml:11 runs `mix compile --warnings-as-errors`",
+          "it compiles for dev, and not for test",
+          "1 command(s) refuse warnings, and none compiles for the test environment, at mix.exs. Code that only the tests have, such as `test/support`, is not compiled then.",
+          "A check cannot tell whether the last run of the gate passed."
+        ],
+        "to_judge": [
+          {
+            "locations": [
+              {
+                "path": "mix.exs"
+              }
+            ],
+            "text": "1 command(s) refuse warnings, and none compiles for the test environment. Code that only the tests have, such as `test/support`, is not compiled then."
+          }
+        ]
+      },
+      "warehouse": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "no gate runs `mix compile --warnings-as-errors`"
+        ],
+        "locations": [
+          {
+            "path": "mix.exs"
+          }
+        ]
+      }
+    },
+    "run-static-type-analysis": {
+      "storefront": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "no gate runs `mix dialyzer`; .hone-gates.json:4 runs `mix dialyzer`, but the gate is not required"
+        ],
+        "locations": [
+          {
+            "path": "mix.exs"
+          }
+        ]
+      },
+      "warehouse": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "no gate runs `mix dialyzer`"
+        ],
+        "locations": [
+          {
+            "path": "mix.exs"
+          }
+        ]
+      }
+    }
+  }
+}

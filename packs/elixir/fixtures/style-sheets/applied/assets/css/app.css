@@ -1,0 +1,7 @@
+@import "tailwindcss" source(none);
+@source "../js";
+@config "../tailwind.config.js";
+
+.price {
+  @apply font-bold text-lg;
+}

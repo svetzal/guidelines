@@ -1,0 +1,59 @@
+{
+  "check_config": {},
+  "validators": {
+    "preserve-default-web-security-middleware": {
+      "pass": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          "no pipeline for pages visibly lacks the check of CSRF tokens or the secure headers",
+          "3 pipeline(s) lack one of them, and a comment stands with it, or another pipeline goes with it that has it, at lib/shop_web/router.ex:16, lib/shop_web/router.ex:20, lib/shop_web/router.ex:20. Look whether that is enough.",
+          "A check cannot tell whether a change of the headers, such as a policy for content, has a good reason."
+        ],
+        "to_judge": [
+          {
+            "locations": [
+              {
+                "line": 16,
+                "path": "lib/shop_web/router.ex"
+              },
+              {
+                "line": 20,
+                "path": "lib/shop_web/router.ex"
+              },
+              {
+                "line": 20,
+                "path": "lib/shop_web/router.ex"
+              }
+            ],
+            "text": "3 pipeline(s) lack one of them, and a comment stands with it, or another pipeline goes with it that has it. Look whether that is enough."
+          }
+        ]
+      },
+      "fail": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "lib/shop_web/router.ex:4: the pipeline :browser serves pages without `protect_from_forgery`",
+          "lib/shop_web/router.ex:11: the pipeline :public serves pages without `put_secure_browser_headers`"
+        ],
+        "locations": [
+          {
+            "line": 4,
+            "path": "lib/shop_web/router.ex"
+          },
+          {
+            "line": 11,
+            "path": "lib/shop_web/router.ex"
+          }
+        ]
+      },
+      "api-only": {
+        "applicable": false,
+        "evidence": [
+          "no router has a pipeline that serves pages"
+        ]
+      }
+    }
+  }
+}

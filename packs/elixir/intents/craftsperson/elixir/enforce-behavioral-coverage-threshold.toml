@@ -11,7 +11,10 @@ capability = "Important behavior retains executable regression protection as the
 threat = "Untested paths accumulate behind a passing happy-path suite."
 expectation = "Feature growth will add edge cases and alternate execution flows faster than reviewers can remember them."
 strategy = "Run the full ExUnit suite with coverage above the project threshold while treating line coverage as a signal rather than proof."
-evidence = [{ type = "gate", description = "mix test --cover passes above the configured threshold and representative edge cases assert outcomes, not merely executed lines.", required = true }]
+evidence = [
+  { type = "gate", description = "mix test --cover passes above the configured threshold and representative edge cases assert outcomes, not merely executed lines.", required = true },
+  { type = "static-check", language = "elixir", run = "packs/elixir/checks/enforce-behavioral-coverage-threshold.exs", description = "A command of `.hone-gates.json` or of a workflow of GitHub measures the coverage of the whole suite, with `mix test --cover`, `mix test.coverage` or ExCoveralls, and the settings make coverage below a threshold a failure.", required = true },
+]
 tradeoff = "Coverage gates add runtime and can incentivize low-value tests if the metric is treated as the goal."
 scope = { project = "guidelines", paths = ["plugins/elixir-ecosystem/agents/elixir-craftsperson.md"] }
 sources = [{ type = "document", ref = "plugins/elixir-ecosystem/agents/elixir-craftsperson.md#quality-assurance-process", summary = "Mandates mix test --cover above threshold while warning that coverage alone does not prove flow assertions.", confidence = 1.0 }]

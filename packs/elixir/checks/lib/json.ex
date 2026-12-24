@@ -112,18 +112,21 @@ defmodule Adherence.Json do
   defp pairs("\"" <> text, read) do
     {key, rest} = string(text, [])
 
-    with ":" <> rest <- skip_blanks(rest),
-         {value, rest} = rest |> skip_blanks() |> value(),
-         read = Map.put(read, key, value),
-         "," <> rest <- skip_blanks(rest) do
-      rest |> skip_blanks() |> pairs(read)
-    else
-      "}" <> rest -> {Map.put(read, key, nil), rest}
-      rest -> unexpected(rest)
+    case skip_blanks(rest) do
+      ":" <> rest ->
+        {value, rest} = rest |> skip_blanks() |> value()
+        more_pairs(skip_blanks(rest), Map.put(read, key, value))
+
+      rest ->
+        unexpected(rest)
     end
   end
 
   defp pairs(text, _read), do: unexpected(text)
+
+  defp more_pairs("," <> rest, read), do: rest |> skip_blanks() |> pairs(read)
+  defp more_pairs("}" <> rest, read), do: {read, rest}
+  defp more_pairs(rest, _read), do: unexpected(rest)
 
   defp string("\"" <> rest, read), do: {read |> Enum.reverse() |> List.to_string(), rest}
   defp string("\\" <> rest, read), do: unescape(rest, read)

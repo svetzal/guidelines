@@ -1,0 +1,6 @@
+name: Check
+runs:
+  using: composite
+  steps:
+    - run: ./scripts/in-toolchain mix do format --check-formatted + credo --strict
+      shell: bash

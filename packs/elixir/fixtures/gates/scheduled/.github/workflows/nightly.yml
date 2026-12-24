@@ -1,0 +1,12 @@
+name: Nightly
+on:
+  schedule:
+    - cron: "0 5 * * *"
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: mix deps.audit
+      - run: mix hex.audit
+      - run: mix format --check-formatted

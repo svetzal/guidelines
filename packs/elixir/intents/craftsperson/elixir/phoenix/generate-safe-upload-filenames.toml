@@ -11,7 +11,10 @@ capability = "Uploaded files can be stored without collisions or user-controlled
 threat = "Client filenames collide, overwrite content, or encode path traversal."
 expectation = "Many untrusted users will upload files with arbitrary and repeated names."
 strategy = "Generate storage filenames with Ecto.UUID rather than using client-provided names."
-evidence = [{ type = "security_test", description = "Repeated and traversal-shaped client filenames produce distinct UUID-based storage paths confined to the upload directory.", required = true }]
+evidence = [
+  { type = "security_test", description = "Repeated and traversal-shaped client filenames produce distinct UUID-based storage paths confined to the upload directory.", required = true },
+  { type = "static-check", language = "phoenix", run = "packs/elixir/checks/generate-safe-upload-filenames.exs", description = "No function puts the name that a client gave a file, `client_name` in LiveView or `filename` in `Plug.Upload`, in the path that the file is stored under. Its extension can be used.", required = true },
+]
 tradeoff = "Original names require separate metadata and stored files are not human-identifiable by filename."
 scope = { project = "guidelines", paths = ["plugins/elixir-ecosystem/agents/elixir-phoenix-craftsperson.md"] }
 sources = [{ type = "document", ref = "plugins/elixir-ecosystem/agents/elixir-phoenix-craftsperson.md#file-uploads", summary = "Requires UUID filenames to prevent collision and path traversal.", confidence = 1.0 }]

@@ -1,0 +1,105 @@
+{
+  "check_config": {},
+  "validators": {
+    "keep-custom-css-explicit": {
+      "raw": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          "none of the 1 style sheet(s) uses `@apply`",
+          "A check cannot tell whether a rule of its own is easy to read, or needed next to the classes of Tailwind."
+        ]
+      },
+      "applied": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "1 rule(s) put classes of Tailwind together with `@apply`"
+        ],
+        "locations": [
+          {
+            "line": 6,
+            "path": "assets/css/app.css"
+          }
+        ]
+      },
+      "no-styles": {
+        "applicable": false,
+        "evidence": [
+          "the project has no style sheet of its own"
+        ]
+      }
+    },
+    "preserve-tailwind-v4-source-discovery": {
+      "raw": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          "the @source directives name folders that are there, and cover each folder of the web layer that has templates",
+          "Only a build shows whether the style sheet has the classes that the templates use."
+        ]
+      },
+      "applied": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "assets/css/app.css:2 names ../js, which is not there",
+          "assets/css/app.css:3 takes its settings from ../tailwind.config.js, as Tailwind 3 did",
+          "assets/css/app.css:1 has no `@source` for the templates in lib/shop_web",
+          "assets/tailwind.config.js has settings of Tailwind 3 next to the style sheet of Tailwind 4"
+        ],
+        "locations": [
+          {
+            "line": 2,
+            "path": "assets/css/app.css"
+          },
+          {
+            "line": 3,
+            "path": "assets/css/app.css"
+          },
+          {
+            "line": 1,
+            "path": "assets/css/app.css"
+          },
+          {
+            "path": "assets/tailwind.config.js"
+          }
+        ]
+      },
+      "everywhere": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          "the @source directives name folders that are there, and cover each folder of the web layer that has templates",
+          "1 import(s) of Tailwind 4 leave out `source(none)`, so it looks for classes in every file from where the build starts, at assets/css/app.css:1. Look whether that is wanted.",
+          "Only a build shows whether the style sheet has the classes that the templates use."
+        ],
+        "to_judge": [
+          {
+            "locations": [
+              {
+                "line": 1,
+                "path": "assets/css/app.css"
+              }
+            ],
+            "text": "1 import(s) of Tailwind 4 leave out `source(none)`, so it looks for classes in every file from where the build starts. Look whether that is wanted."
+          }
+        ]
+      },
+      "two-projects": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          "the @source directives name folders that are there, and cover each folder of the web layer that has templates",
+          "Only a build shows whether the style sheet has the classes that the templates use."
+        ]
+      },
+      "no-styles": {
+        "applicable": false,
+        "evidence": [
+          "no style sheet has the import of Tailwind 4"
+        ]
+      }
+    }
+  }
+}

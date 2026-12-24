@@ -19,6 +19,10 @@ defmodule Adherence.Verdict do
     }
   end
 
+  @doc "The verdict when what the check reads is all that the intent asks, and is there."
+  def held(signals, evidence),
+    do: %{applicable: true, followed: true, signals: signals, evidence: evidence, locations: []}
+
   @doc "The verdict when nothing in the workspace raises the question of the intent."
   def not_applicable(signals, evidence) do
     %{applicable: false, followed: false, signals: signals, evidence: evidence, locations: []}

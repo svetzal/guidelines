@@ -9,7 +9,8 @@ defmodule Adherence.Workspace do
 
   # `modules` are in the order of the files and of the source. Where two have one name,
   # `by_name` has the first. `unread` has the files that do not parse, with the reason.
-  @enforce_keys [:modules, :by_name, :unread]
+  # `root` is the folder of the project.
+  @enforce_keys [:root, :modules, :by_name, :unread]
   defstruct @enforce_keys
 
   @type t :: %__MODULE__{}
@@ -26,7 +27,7 @@ defmodule Adherence.Workspace do
   def read(root) do
     case SourceFiles.find(root) do
       [] -> {:error, "There is no Elixir source file here."}
-      files -> files |> trees() |> new()
+      files -> files |> trees() |> new(root)
     end
   end
 
@@ -51,7 +52,7 @@ defmodule Adherence.Workspace do
   defp reraised({:raised, error, stacktrace}), do: reraise(error, stacktrace)
   defp reraised(result), do: result
 
-  defp new(read) do
+  defp new(read, root) do
     unread = for {file, {:error, error}} <- read, do: {file, error}
 
     cond do
@@ -65,7 +66,7 @@ defmodule Adherence.Workspace do
         modules = for {file, {:ok, tree}} <- read, module <- modules(tree, file), do: module
         templates = by_name(modules)
         modules = Enum.map(modules, &with_scope(&1, templates))
-        {:ok, %Workspace{modules: modules, by_name: by_name(modules), unread: unread}}
+        {:ok, %Workspace{root: root, modules: modules, by_name: by_name(modules), unread: unread}}
     end
   end
 

@@ -1,0 +1,76 @@
+{
+  "check_config": {},
+  "validators": {
+    "enforce-behavioral-coverage-threshold": {
+      "default-threshold": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          "default-threshold/.hone-gates.json:1 runs `mix test --cover --seed 0`",
+          "the threshold is 90",
+          "A check cannot tell whether the last run of the gate passed, whether the threshold and the modules that are left out are sound, or whether the tests assert what matters."
+        ]
+      },
+      "coveralls": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          "coveralls/.hone-gates.json:1 runs `mix coveralls`",
+          "the threshold is 80",
+          "A check cannot tell whether the last run of the gate passed, whether the threshold and the modules that are left out are sound, or whether the tests assert what matters."
+        ]
+      },
+      "coveralls-without-minimum": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "coveralls-without-minimum/.hone-gates.json:1 runs `mix coveralls`, and no `minimum_coverage` in `coveralls.json` makes low coverage a failure"
+        ],
+        "locations": [
+          {
+            "line": 1,
+            "path": ".hone-gates.json"
+          }
+        ]
+      },
+      "switched-off": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "switched-off/.hone-gates.json:1 runs `mix test --cover`, and the settings in mix.exs switch the threshold off"
+        ],
+        "locations": [
+          {
+            "line": 1,
+            "path": ".hone-gates.json"
+          }
+        ]
+      },
+      "own-tool": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          "own-tool/.hone-gates.json:1 runs `mix test --cover`",
+          "1 setting(s) for coverage do not show a threshold, at mix.exs. Look whether low coverage fails the run.",
+          "A check cannot tell whether the last run of the gate passed, whether the threshold and the modules that are left out are sound, or whether the tests assert what matters."
+        ],
+        "to_judge": [
+          {
+            "locations": [
+              {
+                "path": "mix.exs"
+              }
+            ],
+            "text": "1 setting(s) for coverage do not show a threshold. Look whether low coverage fails the run."
+          }
+        ]
+      },
+      "no-tests": {
+        "applicable": false,
+        "evidence": [
+          "the project has no tests"
+        ]
+      }
+    }
+  }
+}

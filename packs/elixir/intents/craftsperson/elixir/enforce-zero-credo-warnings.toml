@@ -11,7 +11,10 @@ capability = "The codebase maintains a consistent, statically checked quality ba
 threat = "Suppressed or tolerated lint findings normalize patterns that reduce clarity or conceal defects."
 expectation = "The codebase and Credo rule set will grow, increasing pressure to waive inconvenient findings."
 strategy = "Run mix credo --strict, resolve every warning, and permit suppression only when necessary and documented."
-evidence = [{ type = "gate", description = "mix credo --strict reports zero warnings and any disable directive carries a specific rationale.", required = true }]
+evidence = [
+  { type = "gate", description = "mix credo --strict reports zero warnings and any disable directive carries a specific rationale.", required = true },
+  { type = "static-check", language = "elixir", run = "packs/elixir/checks/enforce-zero-credo-warnings.exs", description = "A command of `.hone-gates.json` or of a workflow of GitHub runs `mix credo --strict`, or `mix credo` with `strict: true` in `.credo.exs`, with every rule, and stops when it fails. Each `credo:disable` comment has a comment with the reason near it.", required = true },
+]
 tradeoff = "Strict lint compliance can consume time on low-impact findings and occasionally require documented exceptions."
 scope = { project = "guidelines", paths = ["plugins/elixir-ecosystem/agents/elixir-craftsperson.md"] }
 sources = [{ type = "document", ref = "plugins/elixir-ecosystem/agents/elixir-craftsperson.md#quality-assurance-process", summary = "Declares zero strict Credo warnings mandatory and strongly limits suppressions.", confidence = 1.0 }]

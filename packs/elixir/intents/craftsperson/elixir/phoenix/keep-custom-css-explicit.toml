@@ -12,7 +12,10 @@ threat = "Tailwind @apply hides utility expansion behind build-time indirection 
 threat_case_of = ["comprehensibility/dependence"]
 expectation = "Polished components will need custom CSS alongside Tailwind utilities as the design evolves."
 strategy = "Write raw CSS declarations for custom rules instead of composing Tailwind utilities with @apply."
-evidence = [{ type = "static_check", description = "Application CSS contains no @apply directives and custom rules expose their declarations directly.", required = true }]
+evidence = [
+  { type = "static_check", description = "Application CSS contains no @apply directives and custom rules expose their declarations directly.", required = true },
+  { type = "static-check", language = "phoenix", run = "packs/elixir/checks/keep-custom-css-explicit.exs", description = "No style sheet or template of the project uses `@apply`.", required = true },
+]
 tradeoff = "Raw declarations duplicate values already represented by utilities and can drift from Tailwind design tokens."
 scope = { project = "guidelines", paths = ["plugins/elixir-ecosystem/agents/elixir-phoenix-craftsperson.md"] }
 sources = [{ type = "document", ref = "plugins/elixir-ecosystem/agents/elixir-phoenix-craftsperson.md#tailwind-css", summary = "Forbids @apply when writing raw CSS; the explicitness rationale is inferred.", confidence = 0.9 }]

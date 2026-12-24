@@ -15,7 +15,9 @@ defmodule Adherence.Sinks do
   `taken` gives the position of the argument that such a call runs or keeps, `:all` when
   that is every one, or nil for any other call. `words` has the `name` of the signals,
   what the calls `do`, the `fault` of one that takes a value from outside, and the
-  `doubt` about one that takes a value of unknown origin, with what to `ask` of it.
+  `doubt` about one that takes a value of unknown origin, with what to `ask` of it. With
+  `own?`, a function of where a value came in, those that the project may have written
+  itself count as unknown. `questions` are more of them, as for `Adherence.Verdict`.
   """
   def check(workspace, taken, words) do
     calls =
@@ -30,9 +32,15 @@ defmodule Adherence.Sinks do
 
     calls
     |> Enum.map(&sort(&1, given))
+    |> Enum.map(&own(&1, words[:own?]))
     |> Enum.group_by(&elem(&1, 0), &elem(&1, 1))
     |> judge(words)
   end
+
+  defp own({:outside, %{from: from} = finding}, own?) when own? != nil,
+    do: {if(own?.(from), do: :unknown, else: :outside), finding}
+
+  defp own(sorted, _own?), do: sorted
 
   defp judge(sorted, words) do
     [outside, checked, unknown, compile_time, in_tools] =
@@ -55,7 +63,7 @@ defmodule Adherence.Sinks do
         signals,
         looked_at(fixed + length(checked) + length(unknown), words.do),
         "A check cannot see what a package does with the text it is given.",
-        [{unknown, words.doubt, words.ask}]
+        [{unknown, words.doubt, words.ask} | Map.get(words, :questions, [])]
       )
     else
       evidence = ["#{length(outside)} call(s) #{words.fault}" | ways_in(outside)]

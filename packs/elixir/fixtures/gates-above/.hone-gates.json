@@ -1,0 +1,6 @@
+{
+  "gates": [
+    { "name": "format", "command": "cd storefront && mix format --check-formatted", "required": true },
+    { "name": "types", "command": "cd storefront && mix dialyzer", "required": false }
+  ]
+}

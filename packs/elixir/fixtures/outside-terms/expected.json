@@ -1,0 +1,60 @@
+{
+  "check_config": {},
+  "validators": {
+    "decode-untrusted-data-without-execution": {
+      "quiet": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          "3 call(s) decode Erlang terms, and none visibly takes just any value from outside",
+          "2 call(s) decode Erlang terms whose origin the code does not show, at lib/shop/cache.ex:2, lib/shop/cache.ex:4. Look whether somebody else can write them, and use `Plug.Crypto.non_executable_binary_to_term/2` or a format such as JSON when they can.",
+          "1 call(s) decode terms with `:safe`, which lets functions through, at lib/shop_web/cart_controller.ex:10. Look whether somebody else can write what they decode.",
+          "A check cannot see what a package does with the text it is given."
+        ],
+        "to_judge": [
+          {
+            "locations": [
+              {
+                "line": 2,
+                "path": "lib/shop/cache.ex"
+              },
+              {
+                "line": 4,
+                "path": "lib/shop/cache.ex"
+              }
+            ],
+            "text": "2 call(s) decode Erlang terms whose origin the code does not show. Look whether somebody else can write them, and use `Plug.Crypto.non_executable_binary_to_term/2` or a format such as JSON when they can."
+          },
+          {
+            "locations": [
+              {
+                "line": 10,
+                "path": "lib/shop_web/cart_controller.ex"
+              }
+            ],
+            "text": "1 call(s) decode terms with `:safe`, which lets functions through. Look whether somebody else can write what they decode."
+          }
+        ]
+      },
+      "fail": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "2 call(s) decode data from outside the project as Erlang terms",
+          "lib/shop_web/cart_controller.ex:6 gets it from the parameters of the request at lib/shop_web/cart_controller.ex:4",
+          "lib/shop_web/cart_controller.ex:10 gets it from conn.cookies at lib/shop_web/cart_controller.ex:10"
+        ],
+        "locations": [
+          {
+            "line": 6,
+            "path": "lib/shop_web/cart_controller.ex"
+          },
+          {
+            "line": 10,
+            "path": "lib/shop_web/cart_controller.ex"
+          }
+        ]
+      }
+    }
+  }
+}

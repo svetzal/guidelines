@@ -1,0 +1,10 @@
+@import "tailwindcss" source(none);
+@source "../css";
+@source "../js";
+@source "../../lib/shop_web";
+@source "../../deps/phoenix_live_dashboard/lib";
+
+/* No @apply here: a rule says what it does. */
+.price {
+  font-variant-numeric: tabular-nums;
+}

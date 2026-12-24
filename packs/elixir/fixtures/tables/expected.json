@@ -1,0 +1,101 @@
+{
+  "check_config": {},
+  "validators": {
+    "timestamp-persisted-schemas": {
+      "pass": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          "each of the 4 schema(s) has timestamps, or leaves a doubt that is named here",
+          "1 schema(s) have only one of `inserted_at` and `updated_at`, at lib/shop/token.ex:4. Decide whether such a record never changes.",
+          "1 schema(s) have none, for a table that no migration here makes, at lib/shop/rate.ex:5. Look whether the project owns the table.",
+          "A check cannot tell whether every write goes through Ecto, which fills them in."
+        ],
+        "to_judge": [
+          {
+            "locations": [
+              {
+                "line": 4,
+                "path": "lib/shop/token.ex"
+              }
+            ],
+            "text": "1 schema(s) have only one of `inserted_at` and `updated_at`. Decide whether such a record never changes."
+          },
+          {
+            "locations": [
+              {
+                "line": 5,
+                "path": "lib/shop/rate.ex"
+              }
+            ],
+            "text": "1 schema(s) have none, for a table that no migration here makes. Look whether the project owns the table."
+          }
+        ]
+      },
+      "fail": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "lib/shop/order.ex:4: the schema of orders has no timestamps"
+        ],
+        "locations": [
+          {
+            "line": 4,
+            "path": "lib/shop/order.ex"
+          }
+        ]
+      },
+      "no-tables": {
+        "applicable": false,
+        "evidence": [
+          "no module has an Ecto schema of a table"
+        ]
+      }
+    },
+    "index-query-critical-fields": {
+      "pass": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          "each of the 5 foreign key(s) that the migrations add has an index that starts with it, or leaves a doubt that is named here",
+          "1 foreign key(s) have an index for some rows, or one that the code works out, at priv/repo/migrations/20260103000000_add_sellers.exs:6. Look whether a query for the key can use it.",
+          "A check cannot tell which other fields the queries filter by, or whether the database uses an index."
+        ],
+        "to_judge": [
+          {
+            "locations": [
+              {
+                "line": 6,
+                "path": "priv/repo/migrations/20260103000000_add_sellers.exs"
+              }
+            ],
+            "text": "1 foreign key(s) have an index for some rows, or one that the code works out. Look whether a query for the key can use it."
+          }
+        ]
+      },
+      "fail": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "2 foreign key(s) have no index that starts with them: events.order_id, events.parent_id"
+        ],
+        "locations": [
+          {
+            "line": 12,
+            "path": "priv/repo/migrations/20260101000000_create_orders.exs"
+          },
+          {
+            "line": 18,
+            "path": "priv/repo/migrations/20260101000000_create_orders.exs"
+          }
+        ]
+      },
+      "no-tables": {
+        "applicable": false,
+        "evidence": [
+          "no migration adds a foreign key"
+        ]
+      }
+    }
+  }
+}

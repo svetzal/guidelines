@@ -1,0 +1,54 @@
+{
+  "check_config": {},
+  "validators": {
+    "generate-safe-upload-filenames": {
+      "pass": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          "none of the 2 function(s) that read the name of a client puts it in a path as it came",
+          "1 path(s) are made of a name that some function changed first, at lib/shop_web/photo_live.ex:19. Look whether two files can get the same name, and use one from `Ecto.UUID.generate/0` when they can.",
+          "A check cannot tell what a function of the project or a package does with a name that it is given, or whether the files stay in one folder."
+        ],
+        "to_judge": [
+          {
+            "locations": [
+              {
+                "line": 19,
+                "path": "lib/shop_web/photo_live.ex"
+              }
+            ],
+            "text": "1 path(s) are made of a name that some function changed first. Look whether two files can get the same name, and use one from `Ecto.UUID.generate/0` when they can."
+          }
+        ]
+      },
+      "fail": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "3 call(s) put the name that a client gave a file in the path it is stored under"
+        ],
+        "locations": [
+          {
+            "line": 6,
+            "path": "lib/shop_web/photo_controller.ex"
+          },
+          {
+            "line": 11,
+            "path": "lib/shop_web/photo_controller.ex"
+          },
+          {
+            "line": 6,
+            "path": "lib/shop_web/photo_live.ex"
+          }
+        ]
+      },
+      "no-uploads": {
+        "applicable": false,
+        "evidence": [
+          "no code reads the name that a client gave a file"
+        ]
+      }
+    }
+  }
+}

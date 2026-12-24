@@ -11,7 +11,10 @@ capability = "Production dependency resolution remains reproducible and upgrades
 threat = "Loose constraints admit unplanned dependency changes that alter behavior or compatibility."
 expectation = "Packages will publish new releases independently of application deployments."
 strategy = "Use intentional production version constraints in mix.exs and update them through explicit dependency changes."
-evidence = [{ type = "manifest_review", description = "Every production dependency has an intentional bounded constraint and clean resolution reproduces the reviewed lockfile.", required = true }]
+evidence = [
+  { type = "manifest_review", description = "Every production dependency has an intentional bounded constraint and clean resolution reproduces the reviewed lockfile.", required = true },
+  { type = "static-check", language = "elixir", run = "packs/elixir/checks/pin-production-dependency-versions.exs", description = "Each dependency of the running system in `mix.exs` has a requirement with an upper end, such as `~> 1.2`, and an application keeps its `mix.lock` in git.", required = true },
+]
 tradeoff = "Pinned requirements require ongoing upgrade work and can delay compatible fixes until constraints are changed."
 scope = { project = "guidelines", paths = ["plugins/elixir-ecosystem/agents/elixir-craftsperson.md"] }
 sources = [{ type = "document", ref = "plugins/elixir-ecosystem/agents/elixir-craftsperson.md#dependency-management", summary = "Directs production applications to pin dependency versions in mix.exs.", confidence = 1.0 }]

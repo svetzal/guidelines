@@ -1,29 +1,35 @@
 defmodule Adherence.SourceFiles do
-  @moduledoc "Which files of a folder are the project's own Elixir code."
+  @moduledoc "Which files of a folder are the project's own code."
 
   # Code that is not the project's own, or that a tool wrote.
   @skipped ~w(_build deps fixtures node_modules target testdata third_party vendor)
 
   @doc """
-  Every Elixir file of the project's own, sorted by path.
+  Every file of the project's own with one of these extensions, sorted by path. Without
+  them, that is every Elixir file.
 
   Each has its `path` in the workspace, the `source` to read it from, and `parts`: its
   path split up, from the nearest folder with a `mix.exs`.
   """
-  def find(root), do: root |> folder(Path.basename(root), [], []) |> Enum.sort_by(& &1.path)
+  def find(root, extensions \\ [".ex", ".exs"]) do
+    root |> folder(Path.basename(root), [], [], extensions) |> Enum.sort_by(& &1.path)
+  end
 
   # `path` and `parts` have the last name first.
-  defp folder(folder, name, path, parts) do
+  defp folder(folder, name, path, parts, extensions) do
     entries = entries(folder, name)
     parts = if {"mix.exs", :file} in entries, do: [], else: parts
 
     Enum.flat_map(entries, fn
       {name, :folder} ->
         inner = Path.join(folder, name)
-        if repository?(inner), do: [], else: folder(inner, name, [name | path], [name | parts])
+
+        if repository?(inner),
+          do: [],
+          else: folder(inner, name, [name | path], [name | parts], extensions)
 
       {name, :file} ->
-        if source?(name), do: [file(folder, name, path, parts)], else: []
+        if String.ends_with?(name, extensions), do: [file(folder, name, path, parts)], else: []
     end)
   end
 
@@ -67,6 +73,4 @@ defmodule Adherence.SourceFiles do
   defp skipped?(_holder, name), do: name in @skipped
 
   defp repository?(folder), do: File.exists?(Path.join(folder, ".git"))
-
-  defp source?(name), do: String.ends_with?(name, [".ex", ".exs"])
 end

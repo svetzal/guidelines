@@ -1,0 +1,752 @@
+{
+  "check_config": {},
+  "validators": {
+    "require-clean-formatting": {
+      "whole": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          ".hone-gates.json:3 runs `mix ci`, which runs `mix format --check-formatted`",
+          ".github/workflows/ci.yml:17 runs `mix ci`, which runs `mix format --check-formatted`",
+          "A check cannot tell whether the last run of the gate passed, or which files `.formatter.exs` leaves out."
+        ]
+      },
+      "hollow": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "no gate runs `mix format --check-formatted`",
+          ".github/workflows/ci.yml:12 runs `mix format`: that rewrites the files and passes"
+        ],
+        "locations": [
+          {
+            "line": 12,
+            "path": ".github/workflows/ci.yml"
+          }
+        ]
+      },
+      "no-gates": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "no gate runs `mix format --check-formatted`",
+          "there is no .hone-gates.json and no workflow of GitHub, here or in the repository around it"
+        ],
+        "locations": [
+          {
+            "path": "mix.exs"
+          }
+        ]
+      },
+      "unfollowed": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          "no gate runs `mix format --check-formatted`",
+          "This check cannot follow all that the gates start, so it cannot tell whether that does what is asked: `make check` (.github/workflows/ci.yml:8)",
+          "1 command(s) or file(s) of the gates cannot be followed, at .github/workflows/ci.yml:8. Look whether one of them does what is asked.",
+          "A check cannot tell whether the last run of the gate passed, or which files `.formatter.exs` leaves out."
+        ],
+        "to_judge": [
+          {
+            "locations": [
+              {
+                "line": 8,
+                "path": ".github/workflows/ci.yml"
+              }
+            ],
+            "text": "1 command(s) or file(s) of the gates cannot be followed. Look whether one of them does what is asked."
+          }
+        ]
+      },
+      "indirect": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          ".github/workflows/ci.yml:8 runs `./scripts/in-toolchain mix do format --check-formatted + credo --strict`, which runs `exec mise exec -- mix do format --check-formatted + credo --strict`",
+          "A check cannot tell whether the last run of the gate passed, or which files `.formatter.exs` leaves out."
+        ]
+      },
+      "scheduled": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "no gate runs `mix format --check-formatted`; .github/workflows/nightly.yml:12 runs `mix format --check-formatted`, but its workflow starts only on a schedule or by hand"
+        ],
+        "locations": [
+          {
+            "line": 12,
+            "path": ".github/workflows/nightly.yml"
+          }
+        ]
+      }
+    },
+    "treat-compiler-warnings-as-errors": {
+      "whole": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          ".hone-gates.json:3 runs `mix ci`, which runs `mix compile --warnings-as-errors`",
+          ".github/workflows/ci.yml:17 runs `mix ci`, which runs `mix compile --warnings-as-errors`",
+          "A check cannot tell whether the last run of the gate passed."
+        ]
+      },
+      "hollow": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "no gate runs `mix compile --warnings-as-errors`",
+          ".github/workflows/ci.yml:13 runs `mix compile --warning-as-errors`: Mix passes over an option that it does not know, and the right one is `--warnings-as-errors`"
+        ],
+        "locations": [
+          {
+            "line": 13,
+            "path": ".github/workflows/ci.yml"
+          }
+        ]
+      },
+      "no-gates": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "no gate runs `mix compile --warnings-as-errors`",
+          "there is no .hone-gates.json and no workflow of GitHub, here or in the repository around it"
+        ],
+        "locations": [
+          {
+            "path": "mix.exs"
+          }
+        ]
+      },
+      "unfollowed": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          "no gate runs `mix compile --warnings-as-errors`",
+          "This check cannot follow all that the gates start, so it cannot tell whether that does what is asked: `make check` (.github/workflows/ci.yml:8)",
+          "1 command(s) or file(s) of the gates cannot be followed, at .github/workflows/ci.yml:8. Look whether one of them does what is asked.",
+          "A check cannot tell whether the last run of the gate passed."
+        ],
+        "to_judge": [
+          {
+            "locations": [
+              {
+                "line": 8,
+                "path": ".github/workflows/ci.yml"
+              }
+            ],
+            "text": "1 command(s) or file(s) of the gates cannot be followed. Look whether one of them does what is asked."
+          }
+        ]
+      },
+      "indirect": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          ".github/workflows/checks.yml:10 runs `./scripts/in-toolchain mix compile --warnings-as-errors`, which runs `exec mise exec -- mix compile --warnings-as-errors`, but another workflow or event starts it",
+          ".github/workflows/checks.yml:10 runs `./scripts/in-toolchain mix compile --warnings-as-errors`, which runs `exec mise exec -- mix compile --warnings-as-errors`",
+          "A check cannot tell whether the last run of the gate passed."
+        ]
+      }
+    },
+    "enforce-zero-credo-warnings": {
+      "whole": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          ".hone-gates.json:3 runs `mix ci`, which runs `mix credo --strict`",
+          ".github/workflows/ci.yml:17 runs `mix ci`, which runs `mix credo --strict`",
+          "A check cannot tell whether the last run of the gate passed, which rules and files `.credo.exs` leaves out, or whether a reason is a good one."
+        ]
+      },
+      "hollow": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "1 comment(s) switch Credo off and give no reason",
+          "no gate stops for every finding of `mix credo --strict`",
+          ".github/workflows/ci.yml:14 runs `mix credo`: without `--strict` it passes over findings of low priority"
+        ],
+        "locations": [
+          {
+            "line": 2,
+            "path": "lib/shop/stock.ex"
+          },
+          {
+            "line": 14,
+            "path": ".github/workflows/ci.yml"
+          }
+        ]
+      },
+      "no-gates": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "no gate stops for every finding of `mix credo --strict`",
+          "there is no .hone-gates.json and no workflow of GitHub, here or in the repository around it"
+        ],
+        "locations": [
+          {
+            "path": "mix.exs"
+          }
+        ]
+      },
+      "unfollowed": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          "no gate stops for every finding of `mix credo --strict`",
+          "This check cannot follow all that the gates start, so it cannot tell whether that does what is asked: `make check` (.github/workflows/ci.yml:8)",
+          "1 command(s) or file(s) of the gates cannot be followed, at .github/workflows/ci.yml:8. Look whether one of them does what is asked.",
+          "A check cannot tell whether the last run of the gate passed, which rules and files `.credo.exs` leaves out, or whether a reason is a good one."
+        ],
+        "to_judge": [
+          {
+            "locations": [
+              {
+                "line": 8,
+                "path": ".github/workflows/ci.yml"
+              }
+            ],
+            "text": "1 command(s) or file(s) of the gates cannot be followed. Look whether one of them does what is asked."
+          }
+        ]
+      },
+      "indirect": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          ".github/workflows/ci.yml:8 runs `./scripts/in-toolchain mix do format --check-formatted + credo --strict`, which runs `exec mise exec -- mix do format --check-formatted + credo --strict`",
+          "A check cannot tell whether the last run of the gate passed, which rules and files `.credo.exs` leaves out, or whether a reason is a good one."
+        ]
+      }
+    },
+    "run-static-type-analysis": {
+      "whole": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          ".github/workflows/ci.yml:38 runs `mix dialyzer`",
+          "A check cannot tell whether the last run of the gate passed, or whether each warning that the settings leave out has a reason."
+        ]
+      },
+      "hollow": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "no gate runs `mix dialyzer`; .github/workflows/ci.yml:18 runs `mix dialyzer`, but `continue-on-error` hides its failure"
+        ],
+        "locations": [
+          {
+            "line": 18,
+            "path": ".github/workflows/ci.yml"
+          }
+        ]
+      },
+      "no-gates": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "no gate runs `mix dialyzer`",
+          "there is no .hone-gates.json and no workflow of GitHub, here or in the repository around it"
+        ],
+        "locations": [
+          {
+            "path": "mix.exs"
+          }
+        ]
+      },
+      "unfollowed": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          "no gate runs `mix dialyzer`",
+          "This check cannot follow all that the gates start, so it cannot tell whether that does what is asked: `make check` (.github/workflows/ci.yml:8)",
+          "1 command(s) or file(s) of the gates cannot be followed, at .github/workflows/ci.yml:8. Look whether one of them does what is asked.",
+          "A check cannot tell whether the last run of the gate passed, or whether each warning that the settings leave out has a reason."
+        ],
+        "to_judge": [
+          {
+            "locations": [
+              {
+                "line": 8,
+                "path": ".github/workflows/ci.yml"
+              }
+            ],
+            "text": "1 command(s) or file(s) of the gates cannot be followed. Look whether one of them does what is asked."
+          }
+        ]
+      }
+    },
+    "keep-documentation-aligned": {
+      "whole": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          ".hone-gates.json:4 runs `mix docs --warnings-as-errors`",
+          "A check cannot tell whether the guides, `@doc` and `@moduledoc` say what the code does now."
+        ]
+      },
+      "hollow": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "no gate runs `mix docs`"
+        ],
+        "locations": [
+          {
+            "path": "mix.exs"
+          }
+        ]
+      },
+      "no-gates": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "no gate runs `mix docs`",
+          "there is no .hone-gates.json and no workflow of GitHub, here or in the repository around it"
+        ],
+        "locations": [
+          {
+            "path": "mix.exs"
+          }
+        ]
+      },
+      "unfollowed": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          "no gate runs `mix docs`",
+          "This check cannot follow all that the gates start, so it cannot tell whether that does what is asked: `make check` (.github/workflows/ci.yml:8)",
+          "1 command(s) or file(s) of the gates cannot be followed, at .github/workflows/ci.yml:8. Look whether one of them does what is asked.",
+          "A check cannot tell whether the guides, `@doc` and `@moduledoc` say what the code does now."
+        ],
+        "to_judge": [
+          {
+            "locations": [
+              {
+                "line": 8,
+                "path": ".github/workflows/ci.yml"
+              }
+            ],
+            "text": "1 command(s) or file(s) of the gates cannot be followed. Look whether one of them does what is asked."
+          }
+        ]
+      },
+      "scheduled": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "no gate runs `mix docs`; .github/workflows/release.yml:8 runs `mix docs`, but its workflow starts only by hand"
+        ],
+        "locations": [
+          {
+            "line": 8,
+            "path": ".github/workflows/release.yml"
+          }
+        ]
+      }
+    },
+    "audit-dependency-vulnerabilities": {
+      "whole": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          ".github/workflows/ci.yml:20 runs `mix deps.audit`",
+          "A check cannot tell what the audit finds today, or whether each finding was dealt with."
+        ]
+      },
+      "hollow": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "nothing that runs by itself stops for a finding of `mix deps.audit`; .github/workflows/ci.yml:16 runs `mix deps.audit`, but what follows `||` hides its failure"
+        ],
+        "locations": [
+          {
+            "line": 16,
+            "path": ".github/workflows/ci.yml"
+          }
+        ]
+      },
+      "no-gates": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "nothing that runs by itself stops for a finding of `mix deps.audit`",
+          "there is no .hone-gates.json and no workflow of GitHub, here or in the repository around it"
+        ],
+        "locations": [
+          {
+            "path": "mix.exs"
+          }
+        ]
+      },
+      "unfollowed": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          "nothing that runs by itself stops for a finding of `mix deps.audit`",
+          "This check cannot follow all that the gates start, so it cannot tell whether that does what is asked: `make check` (.github/workflows/ci.yml:8)",
+          "1 command(s) or file(s) of the gates cannot be followed, at .github/workflows/ci.yml:8. Look whether one of them does what is asked.",
+          "A check cannot tell what the audit finds today, or whether each finding was dealt with."
+        ],
+        "to_judge": [
+          {
+            "locations": [
+              {
+                "line": 8,
+                "path": ".github/workflows/ci.yml"
+              }
+            ],
+            "text": "1 command(s) or file(s) of the gates cannot be followed. Look whether one of them does what is asked."
+          }
+        ]
+      },
+      "scheduled": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          ".github/workflows/nightly.yml:10 runs `mix deps.audit`",
+          "A check cannot tell what the audit finds today, or whether each finding was dealt with."
+        ]
+      }
+    },
+    "track-dependency-lifecycle-risk": {
+      "whole": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          ".github/workflows/ci.yml:21 runs `mix hex.audit`",
+          "A check cannot tell whether anybody looks at the retired and outdated packages, and decides about each."
+        ]
+      },
+      "hollow": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "no gate or workflow runs `mix hex.audit`, and no alias or document names it"
+        ],
+        "locations": [
+          {
+            "path": "mix.exs"
+          }
+        ]
+      },
+      "no-gates": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "no gate or workflow runs `mix hex.audit`, and no alias or document names it",
+          "there is no .hone-gates.json and no workflow of GitHub, here or in the repository around it"
+        ],
+        "locations": [
+          {
+            "path": "mix.exs"
+          }
+        ]
+      },
+      "unfollowed": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          "no gate or workflow runs `mix hex.audit`, and no alias or document names it",
+          "This check cannot follow all that the gates start, so it cannot tell whether that does what is asked: `make check` (.github/workflows/ci.yml:8)",
+          "1 command(s) or file(s) of the gates cannot be followed, at .github/workflows/ci.yml:8. Look whether one of them does what is asked.",
+          "A check cannot tell whether anybody looks at the retired and outdated packages, and decides about each."
+        ],
+        "to_judge": [
+          {
+            "locations": [
+              {
+                "line": 8,
+                "path": ".github/workflows/ci.yml"
+              }
+            ],
+            "text": "1 command(s) or file(s) of the gates cannot be followed. Look whether one of them does what is asked."
+          }
+        ]
+      },
+      "scheduled": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          ".github/workflows/nightly.yml:11 runs `mix hex.audit`",
+          "A check cannot tell whether anybody looks at the retired and outdated packages, and decides about each."
+        ]
+      }
+    },
+    "enforce-behavioral-coverage-threshold": {
+      "whole": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          ".hone-gates.json:3 runs `mix ci`, which runs `mix test --cover`",
+          ".github/workflows/ci.yml:17 runs `mix ci`, which runs `mix test --cover`",
+          "the threshold is 85",
+          "A check cannot tell whether the last run of the gate passed, whether the threshold and the modules that are left out are sound, or whether the tests assert what matters."
+        ]
+      },
+      "hollow": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "no gate measures the coverage of the whole suite",
+          ".github/workflows/ci.yml:15 runs `mix test --cover --only unit`: it runs only a part of the tests",
+          "the threshold is 85"
+        ],
+        "locations": [
+          {
+            "line": 15,
+            "path": ".github/workflows/ci.yml"
+          }
+        ]
+      },
+      "no-gates": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "no gate measures the coverage of the whole suite",
+          "there is no .hone-gates.json and no workflow of GitHub, here or in the repository around it",
+          "the threshold is 90"
+        ],
+        "locations": [
+          {
+            "path": "mix.exs"
+          }
+        ]
+      },
+      "unfollowed": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          "no gate measures the coverage of the whole suite",
+          "This check cannot follow all that the gates start, so it cannot tell whether that does what is asked: `make check` (.github/workflows/ci.yml:8)",
+          "the threshold is 90",
+          "1 command(s) or file(s) of the gates cannot be followed, at .github/workflows/ci.yml:8. Look whether one of them does what is asked.",
+          "A check cannot tell whether the last run of the gate passed, whether the threshold and the modules that are left out are sound, or whether the tests assert what matters."
+        ],
+        "to_judge": [
+          {
+            "locations": [
+              {
+                "line": 8,
+                "path": ".github/workflows/ci.yml"
+              }
+            ],
+            "text": "1 command(s) or file(s) of the gates cannot be followed. Look whether one of them does what is asked."
+          }
+        ]
+      }
+    },
+    "scan-phoenix-security-statically": {
+      "whole": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          ".github/workflows/ci.yml:22 runs `mix sobelow --config`",
+          "1 place(s) leave findings of Sobelow out, at .sobelow-conf. Look whether each one has a low severity or a written reason.",
+          "A check cannot tell whether the last run of the gate passed, or whether each finding that is left out was looked at."
+        ],
+        "to_judge": [
+          {
+            "locations": [
+              {
+                "path": ".sobelow-conf"
+              }
+            ],
+            "text": "1 place(s) leave findings of Sobelow out. Look whether each one has a low severity or a written reason."
+          }
+        ]
+      },
+      "hollow": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "no gate stops for a finding of `mix sobelow --config`",
+          ".github/workflows/ci.yml:17 runs `mix sobelow --config`: without `exit` in .sobelow-conf it passes with findings"
+        ],
+        "locations": [
+          {
+            "line": 17,
+            "path": ".github/workflows/ci.yml"
+          }
+        ]
+      },
+      "no-gates": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "no gate stops for a finding of `mix sobelow --config`",
+          "there is no .hone-gates.json and no workflow of GitHub, here or in the repository around it"
+        ],
+        "locations": [
+          {
+            "path": "mix.exs"
+          }
+        ]
+      },
+      "unfollowed": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          "no gate stops for a finding of `mix sobelow --config`",
+          "This check cannot follow all that the gates start, so it cannot tell whether that does what is asked: `make check` (.github/workflows/ci.yml:8)",
+          "1 command(s) or file(s) of the gates cannot be followed, at .github/workflows/ci.yml:8. Look whether one of them does what is asked.",
+          "A check cannot tell whether the last run of the gate passed, or whether each finding that is left out was looked at."
+        ],
+        "to_judge": [
+          {
+            "locations": [
+              {
+                "line": 8,
+                "path": ".github/workflows/ci.yml"
+              }
+            ],
+            "text": "1 command(s) or file(s) of the gates cannot be followed. Look whether one of them does what is asked."
+          }
+        ]
+      }
+    },
+    "cache-dialyzer-project-plt": {
+      "whole": {
+        "applicable": true,
+        "followed": true,
+        "evidence": [
+          "the PLT is in priv/plts, git leaves that out, and each job that runs `mix dialyzer` has a cache for it with a key from `mix.lock`"
+        ]
+      },
+      "hollow": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "mix.exs sets no place for the PLT of the project, so Dialyxir puts it in `_build` and not in priv/plts",
+          "no .gitignore leaves priv/plts out",
+          "the job test in .github/workflows/ci.yml runs `mix dialyzer` and has no cache for priv/plts"
+        ],
+        "locations": [
+          {
+            "path": "mix.exs"
+          },
+          {
+            "line": 18,
+            "path": ".github/workflows/ci.yml"
+          }
+        ]
+      },
+      "no-gates": {
+        "applicable": false,
+        "evidence": [
+          "no job of a workflow that this check can follow runs `mix dialyzer`"
+        ]
+      }
+    },
+    "pin-elixir-otp-in-ci": {
+      "whole": {
+        "applicable": true,
+        "followed": true,
+        "evidence": [
+          "each of the 2 job(s) that run Mix names one release of Elixir and of OTP, and .tool-versions names the same"
+        ]
+      },
+      "hollow": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          ".github/workflows/ci.yml:8: Elixir 1.18 is not one release",
+          ".github/workflows/ci.yml:8: OTP 27 is not one release"
+        ],
+        "locations": [
+          {
+            "line": 8,
+            "path": ".github/workflows/ci.yml"
+          }
+        ]
+      },
+      "no-gates": {
+        "applicable": false,
+        "evidence": [
+          "no workflow of GitHub runs Mix for this project"
+        ]
+      },
+      "unfollowed": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          "no job that this check can follow runs Mix",
+          "1 part(s) of the CI cannot be followed, at .github/workflows/ci.yml:8. Look which versions they name.",
+          "A check cannot tell which Elixir and OTP the rest of the CI has."
+        ],
+        "to_judge": [
+          {
+            "locations": [
+              {
+                "line": 8,
+                "path": ".github/workflows/ci.yml"
+              }
+            ],
+            "text": "1 part(s) of the CI cannot be followed. Look which versions they name."
+          }
+        ]
+      }
+    },
+    "preserve-elixir-1-14-compatibility": {
+      "whole": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          ".github/workflows/ci.yml:17 runs `mix ci`, which runs `mix compile --warnings-as-errors`",
+          ".github/workflows/ci.yml:17 runs `mix ci`, which runs `mix test --cover`",
+          "mix.exs:8 accepts Elixir ~> 1.18, and that job has Elixir 1.18",
+          "A check cannot tell whether that run passes, or whether somebody approved the oldest version."
+        ]
+      },
+      "hollow": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "mix.exs:8 accepts Elixir ~> 1.15, and the workflows run only 1.18"
+        ],
+        "locations": [
+          {
+            "path": "mix.exs"
+          }
+        ]
+      },
+      "no-gates": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "mix.exs declares no version of Elixir",
+          "there is no .hone-gates.json and no workflow of GitHub, here or in the repository around it"
+        ],
+        "locations": [
+          {
+            "path": "mix.exs"
+          }
+        ]
+      },
+      "unfollowed": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          "mix.exs:8 accepts Elixir ~> 1.18, and no workflow runs `mix compile` or `mix test` with Elixir 1.18",
+          "This check cannot follow all that the gates start, so it cannot tell whether that does what is asked: `make check` (.github/workflows/ci.yml:8)",
+          "1 command(s) or file(s) of the gates cannot be followed, at .github/workflows/ci.yml:8. Look whether one of them does what is asked.",
+          "A check cannot tell whether that run passes, or whether somebody approved the oldest version."
+        ],
+        "to_judge": [
+          {
+            "locations": [
+              {
+                "line": 8,
+                "path": ".github/workflows/ci.yml"
+              }
+            ],
+            "text": "1 command(s) or file(s) of the gates cannot be followed. Look whether one of them does what is asked."
+          }
+        ]
+      }
+    }
+  }
+}

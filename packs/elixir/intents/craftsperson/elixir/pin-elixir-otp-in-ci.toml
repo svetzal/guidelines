@@ -11,7 +11,10 @@ capability = "Builds, tests, and formatting remain reproducible across developer
 threat = "Unpinned Elixir or OTP upgrades silently change formatter output, compiler behavior, or runtime semantics."
 expectation = "Elixir and Erlang/OTP will continue releasing independently of application changes."
 strategy = "Pin the exact Elixir and project-compatible OTP versions in CI."
-evidence = [{ type = "manifest", description = "CI configuration declares exact Elixir and OTP versions that agree with the project toolchain.", required = true }]
+evidence = [
+  { type = "manifest", description = "CI configuration declares exact Elixir and OTP versions that agree with the project toolchain.", required = true },
+  { type = "static-check", language = "elixir", run = "packs/elixir/checks/pin-elixir-otp-in-ci.exs", description = "Each job of a workflow of GitHub that runs Mix names one release of Elixir and one of OTP, in `erlef/setup-beam`, in its image or in a file such as `.tool-versions`. They are the ones that the version file of the project names, when it has one.", required = true },
+]
 tradeoff = "Pinned toolchains require deliberate maintenance and can delay useful runtime fixes."
 scope = { project = "guidelines", paths = ["plugins/elixir-ecosystem/agents/elixir-craftsperson.md"] }
 sources = [{ type = "document", ref = "plugins/elixir-ecosystem/agents/elixir-craftsperson.md#supported-versions-invariant", summary = "Requires exact Elixir and OTP pins in CI because formatter output can vary by version.", confidence = 1.0 }]

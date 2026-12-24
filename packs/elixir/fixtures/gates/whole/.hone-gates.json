@@ -1,0 +1,6 @@
+{
+  "gates": [
+    { "name": "all", "command": "mix ci", "required": true },
+    { "name": "docs", "command": "mix docs --warnings-as-errors" }
+  ]
+}

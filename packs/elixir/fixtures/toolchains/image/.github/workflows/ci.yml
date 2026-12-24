@@ -1,0 +1,9 @@
+name: CI
+on: [push]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    container: hexpm/elixir:1.18.4-erlang-27.3.4-debian-bookworm-20260610-slim
+    steps:
+      - uses: actions/checkout@v4
+      - run: mix test

@@ -1,0 +1,10 @@
+name: Checks
+on: workflow_call
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    env:
+      MIX_ENV: test
+    steps:
+      - uses: actions/checkout@v4
+      - run: ./scripts/in-toolchain mix compile --warnings-as-errors

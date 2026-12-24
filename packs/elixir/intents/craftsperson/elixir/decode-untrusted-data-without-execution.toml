@@ -11,7 +11,10 @@ capability = "Serialized data from untrusted sources can be inspected without in
 threat = "Unsafe term deserialization executes payload-controlled behavior or exhausts runtime resources."
 expectation = "Integrations and uploads may supply binary formats not produced by the application."
 strategy = "Avoid executable term formats for untrusted data and use non-executable safe decoding helpers when decoding is unavoidable."
-evidence = [{ type = "security_test", description = "Malicious serialized payloads are rejected or decoded as inert data, and no untrusted path calls unsafe binary_to_term.", required = true }]
+evidence = [
+  { type = "security_test", description = "Malicious serialized payloads are rejected or decoded as inert data, and no untrusted path calls unsafe binary_to_term.", required = true },
+  { type = "static-check", language = "elixir", run = "packs/elixir/checks/decode-untrusted-data-without-execution.exs", description = "Data from a request, a message or another system never reaches `:erlang.binary_to_term/1`. Use `Plug.Crypto.non_executable_binary_to_term/2`, or a format such as JSON.", required = true },
+]
 tradeoff = "Safe formats and decoders may lose Erlang term fidelity or require explicit schema translation."
 scope = { project = "guidelines", paths = ["plugins/elixir-ecosystem/agents/elixir-craftsperson.md"] }
 sources = [{ type = "document", ref = "plugins/elixir-ecosystem/agents/elixir-craftsperson.md#untrusted-code-and-data-non-negotiable", summary = "Forbids executable deserialization of untrusted terms and directs safe decoding when unavoidable.", confidence = 1.0 }]

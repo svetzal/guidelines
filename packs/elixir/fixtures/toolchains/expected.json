@@ -1,0 +1,163 @@
+{
+  "check_config": {},
+  "validators": {
+    "pin-elixir-otp-in-ci": {
+      "exact": {
+        "applicable": true,
+        "followed": true,
+        "evidence": [
+          "each of the 1 job(s) that run Mix names one release of Elixir and of OTP, and .tool-versions names the same"
+        ]
+      },
+      "floating": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          ".github/workflows/ci.yml:8: Elixir 1.18.x is not one release",
+          ".github/workflows/ci.yml:8: OTP 27 is not one release"
+        ],
+        "locations": [
+          {
+            "line": 8,
+            "path": ".github/workflows/ci.yml"
+          }
+        ]
+      },
+      "disagrees": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          ".github/workflows/ci.yml:8: it has Elixir 1.17.3, and the project names 1.18.4-otp-27"
+        ],
+        "locations": [
+          {
+            "line": 8,
+            "path": ".github/workflows/ci.yml"
+          }
+        ]
+      },
+      "image": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          "each of the 1 job(s) that run Mix names one release of Elixir and of OTP",
+          "No file such as .tool-versions says what the project itself uses, so a check cannot tell whether they agree."
+        ]
+      },
+      "matrix": {
+        "applicable": true,
+        "followed": true,
+        "evidence": [
+          "each of the 1 job(s) that run Mix names one release of Elixir and of OTP, and .tool-versions names the same"
+        ]
+      },
+      "worked-out": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          "no job names a version that can change by itself",
+          "1 job(s) leave a doubt: .github/workflows/ci.yml:10: it works out the version of Elixir; .github/workflows/ci.yml:10: it works out the version of OTP, at .github/workflows/ci.yml:10. Look which release each one gets.",
+          "A check cannot tell what the image of a runner holds."
+        ],
+        "to_judge": [
+          {
+            "locations": [
+              {
+                "line": 10,
+                "path": ".github/workflows/ci.yml"
+              }
+            ],
+            "text": "1 job(s) leave a doubt: .github/workflows/ci.yml:10: it works out the version of Elixir; .github/workflows/ci.yml:10: it works out the version of OTP. Look which release each one gets."
+          }
+        ]
+      },
+      "piped": {
+        "applicable": true,
+        "followed": true,
+        "evidence": [
+          "each of the 1 job(s) that run Mix names one release of Elixir and of OTP, and .tool-versions names the same"
+        ]
+      },
+      "no-ci": {
+        "applicable": false,
+        "evidence": [
+          "no workflow of GitHub runs Mix for this project"
+        ]
+      }
+    },
+    "preserve-elixir-1-14-compatibility": {
+      "exact": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          ".github/workflows/ci.yml:13 runs `mix test`",
+          "mix.exs:8 accepts Elixir ~> 1.18, and that job has Elixir 1.18",
+          "A check cannot tell whether that run passes, or whether somebody approved the oldest version."
+        ]
+      },
+      "floating": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "mix.exs:8 accepts Elixir ~> 1.15, and the workflows run only 1.18.x"
+        ],
+        "locations": [
+          {
+            "path": "mix.exs"
+          }
+        ]
+      },
+      "matrix": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          ".github/workflows/ci.yml:20 runs `mix test`",
+          "mix.exs:8 accepts Elixir >= 1.15.0 and < 2.0.0, and that job has Elixir 1.15",
+          "A check cannot tell whether that run passes, or whether somebody approved the oldest version."
+        ]
+      },
+      "worked-out": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          ".github/workflows/ci.yml:14 runs `mix test`",
+          "mix.exs:8 accepts Elixir ~> 1.18, and a check cannot tell which Elixir that job has",
+          "1 command(s) run with an Elixir that the files do not name, at .github/workflows/ci.yml:14. Look whether it is the oldest one that mix.exs accepts.",
+          "A check cannot tell whether that run passes, or whether somebody approved the oldest version."
+        ],
+        "to_judge": [
+          {
+            "locations": [
+              {
+                "line": 14,
+                "path": ".github/workflows/ci.yml"
+              }
+            ],
+            "text": "1 command(s) run with an Elixir that the files do not name. Look whether it is the oldest one that mix.exs accepts."
+          }
+        ]
+      },
+      "piped": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          "mix.exs:8 accepts Elixir ~> 1.18, and no workflow runs `mix compile` or `mix test` with Elixir 1.18",
+          "This check cannot follow all that the gates start, so it cannot tell whether that does what is asked: `python3 -` (.github/workflows/ci.yml:15)",
+          "1 command(s) or file(s) of the gates cannot be followed, at .github/workflows/ci.yml:15. Look whether one of them does what is asked.",
+          "A check cannot tell whether that run passes, or whether somebody approved the oldest version."
+        ],
+        "to_judge": [
+          {
+            "locations": [
+              {
+                "line": 15,
+                "path": ".github/workflows/ci.yml"
+              }
+            ],
+            "text": "1 command(s) or file(s) of the gates cannot be followed. Look whether one of them does what is asked."
+          }
+        ]
+      }
+    }
+  }
+}

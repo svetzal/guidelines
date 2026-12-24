@@ -1,0 +1,176 @@
+{
+  "check_config": {},
+  "validators": {
+    "pin-production-dependency-versions": {
+      "bounded": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          "each of the 6 requirement(s) that mix.exs writes out has an upper end",
+          "A check cannot tell whether a requirement was chosen on purpose, or whether each change of the lock file was reviewed."
+        ]
+      },
+      "open": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "mix.exs:15: the requirement of postgrex accepts every later release",
+          "mix.exs:16: the requirement of jason accepts every later release",
+          "there is no mix.lock, so a clean build takes the newest releases"
+        ],
+        "locations": [
+          {
+            "line": 15,
+            "path": "mix.exs"
+          },
+          {
+            "line": 16,
+            "path": "mix.exs"
+          },
+          {
+            "path": "mix.exs"
+          }
+        ]
+      },
+      "package": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          "each of the 3 requirement(s) that mix.exs writes out has an upper end",
+          "1 dependency(s) come from git without a tag or a commit, at mix.exs:16. Decide whether the lock file alone says enough about them.",
+          "1 project(s) keep no mix.lock in git, at mix.exs. Decide whether it is a package for others, which needs none.",
+          "A check cannot tell whether a requirement was chosen on purpose, or whether each change of the lock file was reviewed."
+        ],
+        "to_judge": [
+          {
+            "locations": [
+              {
+                "line": 16,
+                "path": "mix.exs"
+              }
+            ],
+            "text": "1 dependency(s) come from git without a tag or a commit. Decide whether the lock file alone says enough about them."
+          },
+          {
+            "locations": [
+              {
+                "path": "mix.exs"
+              }
+            ],
+            "text": "1 project(s) keep no mix.lock in git. Decide whether it is a package for others, which needs none."
+          }
+        ]
+      },
+      "none": {
+        "applicable": false,
+        "evidence": [
+          "mix.exs names no dependency of the running system from outside"
+        ]
+      }
+    },
+    "minimize-date-time-dependencies": {
+      "bounded": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          "mix.exs names no package for dates and times that nothing explains",
+          "1 package(s) for dates have a comment or a document that names them, at mix.exs:23. Look whether it gives something to parse that the standard library cannot.",
+          "This check knows only the common packages for dates: calecto, calendar, chronos, good_times, timex, timex_ecto, date_time_parser, datix."
+        ],
+        "to_judge": [
+          {
+            "locations": [
+              {
+                "line": 23,
+                "path": "mix.exs"
+              }
+            ],
+            "text": "1 package(s) for dates have a comment or a document that names them. Look whether it gives something to parse that the standard library cannot."
+          }
+        ]
+      },
+      "open": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "mix.exs:17 depends on timex, which does what `Date`, `Time` and `DateTime` do, and nothing in the project says why"
+        ],
+        "locations": [
+          {
+            "line": 17,
+            "path": "mix.exs"
+          }
+        ]
+      },
+      "package": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          "mix.exs names no package for dates and times that nothing explains",
+          "1 package(s) parse dates, at mix.exs:17. Look whether a document says what the standard library cannot parse.",
+          "This check knows only the common packages for dates: calecto, calendar, chronos, good_times, timex, timex_ecto, date_time_parser, datix."
+        ],
+        "to_judge": [
+          {
+            "locations": [
+              {
+                "line": 17,
+                "path": "mix.exs"
+              }
+            ],
+            "text": "1 package(s) parse dates. Look whether a document says what the standard library cannot parse."
+          }
+        ]
+      }
+    },
+    "deploy-with-mix-releases": {
+      "bounded": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          "no dependency on Distillery is left without a word on why",
+          "A check cannot tell how the application is deployed, or whether a clean build of the release boots."
+        ]
+      },
+      "open": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "mix.exs depends on Distillery, and `mix release` of Mix itself does that work"
+        ],
+        "locations": [
+          {
+            "line": 18,
+            "path": "mix.exs"
+          }
+        ]
+      },
+      "package": {
+        "applicable": false,
+        "evidence": [
+          "no module uses Application, so nothing here is deployed"
+        ]
+      },
+      "legacy": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          "no dependency on Distillery is left without a word on why",
+          "1 dependency(s) on Distillery have a comment, at mix.exs:15. Look whether it says that the application is a legacy one.",
+          "A check cannot tell how the application is deployed, or whether a clean build of the release boots."
+        ],
+        "to_judge": [
+          {
+            "locations": [
+              {
+                "line": 15,
+                "path": "mix.exs"
+              }
+            ],
+            "text": "1 dependency(s) on Distillery have a comment. Look whether it says that the application is a legacy one."
+          }
+        ]
+      }
+    }
+  }
+}

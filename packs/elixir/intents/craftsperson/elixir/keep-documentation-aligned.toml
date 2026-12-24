@@ -11,7 +11,10 @@ capability = "Users and maintainers can rely on guides and API documentation as 
 threat = "Implementation changes leave examples, module docs, and public contracts describing obsolete behavior."
 expectation = "APIs and workflows will evolve while documentation is maintained separately from executable code."
 strategy = "Update guides, @doc, and @moduledoc with implementation changes and compile documentation with mix docs."
-evidence = [{ type = "gate", description = "mix docs succeeds and changed APIs have current examples and module or function documentation.", required = true }]
+evidence = [
+  { type = "gate", description = "mix docs succeeds and changed APIs have current examples and module or function documentation.", required = true },
+  { type = "static-check", language = "elixir", run = "packs/elixir/checks/keep-documentation-aligned.exs", description = "A command of `.hone-gates.json` or of a workflow of GitHub runs `mix docs` and stops when it fails. Whether the text says what the code does is for a person to judge.", required = true },
+]
 tradeoff = "Every behavior change carries documentation work and documentation builds add another gate."
 scope = { project = "guidelines", paths = ["plugins/elixir-ecosystem/agents/elixir-craftsperson.md"] }
 sources = [{ type = "document", ref = "plugins/elixir-ecosystem/agents/elixir-craftsperson.md#quality-assurance-process", summary = "Requires guide review, synchronized API docs, current examples, and a successful mix docs build.", confidence = 1.0 }]

@@ -31,15 +31,21 @@ defmodule Adherence.Syntax do
   or parsed, or `:too_many_names`.
   """
   def read(path, first_id) do
-    with {:ok, source} <- File.read(path),
-         {:ok, quoted} <- parse(source, path) do
+    case File.read(path) do
+      {:ok, source} -> read_text(source, path, first_id)
+      {:error, reason} -> {:error, {"cannot be read: #{inspect(reason)}", nil}}
+    end
+  end
+
+  @doc "Reads the text of a file, as `read/2` does. The path is only for messages."
+  def read_text(source, path, first_id) do
+    with {:ok, quoted} <- parse(source, path) do
       {node, _next_id} =
         quoted |> node_of(%{module: nil, aliases: %{}, line: 1}) |> number(first_id)
 
       {:ok, node}
     else
       {:error, {meta, message, token}} -> {:error, {describe(message, token), line_in(meta)}}
-      {:error, reason} -> {:error, {"cannot be read: #{inspect(reason)}", nil}}
     end
   catch
     :too_many_names -> :too_many_names

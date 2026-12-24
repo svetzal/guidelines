@@ -1,0 +1,73 @@
+{
+  "check_config": {},
+  "validators": {
+    "cache-dialyzer-project-plt": {
+      "kept": {
+        "applicable": true,
+        "followed": true,
+        "evidence": [
+          "the PLT is in priv/plts, git leaves that out, and each job that runs `mix dialyzer` has a cache for it with a key from `mix.lock`"
+        ]
+      },
+      "fixed-key": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "the key of the cache in .github/workflows/ci.yml does not change with `mix.lock`"
+        ],
+        "locations": [
+          {
+            "line": 8,
+            "path": ".github/workflows/ci.yml"
+          }
+        ]
+      },
+      "build-folder": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "mix.exs sets no place for the PLT of the project, so Dialyxir puts it in `_build` and not in priv/plts",
+          "no .gitignore leaves priv/plts out",
+          "the job types in .github/workflows/ci.yml runs `mix dialyzer` and has no cache for priv/plts"
+        ],
+        "locations": [
+          {
+            "line": 8,
+            "path": "mix.exs"
+          },
+          {
+            "path": ".gitignore"
+          },
+          {
+            "line": 12,
+            "path": ".github/workflows/ci.yml"
+          }
+        ]
+      },
+      "worked-out": {
+        "applicable": true,
+        "followed": null,
+        "evidence": [
+          "mix.exs works out where the PLT is; the job types works out the key of its cache",
+          "2 setting(s) of the PLT or its cache are worked out, at mix.exs:8, .github/workflows/ci.yml:8. Look whether they keep priv/plts.",
+          "The rest of what the intent asks is there."
+        ],
+        "to_judge": [
+          {
+            "locations": [
+              {
+                "line": 8,
+                "path": "mix.exs"
+              },
+              {
+                "line": 8,
+                "path": ".github/workflows/ci.yml"
+              }
+            ],
+            "text": "2 setting(s) of the PLT or its cache are worked out. Look whether they keep priv/plts."
+          }
+        ]
+      }
+    }
+  }
+}
