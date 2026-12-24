@@ -1,9 +1,9 @@
 id = "guidelines.intent.use-structured-tracing"
 title = "Use structured tracing for observability"
 category = "reliability"
-tags = ["rust", "formatting", "persistence", "error-handling", "data-integrity", "transactions"]
+tags = ["rust", "observability", "tracing", "error-handling"]
 relations = [
-  { type = "specializes", target = "craftsperson/protect-persistent-data-integrity" },
+  { type = "specializes", target = "craftsperson/preserve-error-context" },
 ]
 status = "hypothesized"
 confidence = 0.97
