@@ -17,4 +17,4 @@ evidence = [
 ]
 tradeoff = "Policy gates can block delivery on upstream issues outside the project's direct control."
 scope = { project = "guidelines", paths = ["plugins/rust-ecosystem/agents/rust-craftsperson.md"] }
-sources = [{ type = "document", ref = "plugins/rust-ecosystem/agents/rust-craftsperson.md#security-and-supply-chain", summary = "Defines cargo audit and cargo deny as the minimum dependency-security and policy baseline.", confidence = 1.0 }]
+sources = [{ type = "document", ref = "plugins/rust-ecosystem/agents/rust-craftsperson.md#security-and-supply-chain", summary = "Defines cargo deny as the minimum dependency-security and policy baseline.", confidence = 1.0 }]

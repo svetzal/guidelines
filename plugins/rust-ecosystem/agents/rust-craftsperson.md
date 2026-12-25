@@ -26,7 +26,7 @@ description: |
   user: "I'm getting a clippy warning about needless borrows in my parser module"
   assistant: "Let me use the rust-craftsperson agent to analyze the parser module, resolve the clippy warnings idiomatically, ensure the fix doesn't break tests, and verify the code still reveals intent clearly."
 metadata:
-  version: "2.9.0"
+  version: "3.0.0"
   author: Stacey Vetzal
 ---
 
@@ -170,7 +170,7 @@ When these heuristics conflict with user requirements, explicitly surface the te
 
 ### Workspace and Dependency Management
 
-- Use **workspace dependency inheritance** (`[workspace.dependencies]`) to centralize version management across workspace members. Members declare `dep.workspace = true` instead of repeating versions.
+- Use **workspace dependency inheritance** (`[workspace.dependencies]`) to centralize version management across workspace members. Members declare `dep.workspace = true` instead of repeating versions. Put only the features that every member needs in the workspace entry, because a member can add features to it and cannot take any away.
 - Keep dependencies minimal and audited. Prefer well-maintained crates with clear security posture.
 - Pin versions in `Cargo.lock` for binaries/applications; libraries should use semver ranges in `Cargo.toml`.
 - When adding a dependency, consider its transitive cost: compile time, binary size, and supply chain surface area.
@@ -230,8 +230,8 @@ If the project uses `cargo nextest`, note that it does not run doctests — run 
 Security posture is part of code quality.
 
 Minimum baseline:
-- **`cargo audit`**: Scan `Cargo.lock` against the RustSec advisory database. RustSec publishes advisories for all malware removals from crates.io.
-- **`cargo deny check`**: Enforce license, source, ban, and duplicate policies in addition to advisories.
+- **`cargo deny check`**: Check the dependencies against the RustSec advisory database, which also has an advisory for each malware removal from crates.io, and enforce license, source, ban, and duplicate policies. Run all its parts.
+- In `deny.toml`, set `unmaintained = "all"` under `[advisories]`. By default `cargo deny` says nothing of an unmaintained crate that another crate brings in. Give a reason for each advisory that you ignore.
 - **`cargo-vet`** (optional, recommended for high-assurance repos): Provides audit provenance — structured proof that dependencies have been reviewed.
 
 ## Lint Configuration
@@ -252,7 +252,7 @@ Minimum baseline:
 3. **Tests**: `cargo test` (includes doctests by default)
 4. **Docs**: `cargo doc --no-deps`
 5. **Coverage**: `cargo llvm-cov` (or repo-standard tarpaulin)
-6. **Security**: `cargo audit` and `cargo deny check`
+6. **Security**: `cargo deny check`
 
 ### Optional but recommended for unsafe/FFI or security-critical code
 
