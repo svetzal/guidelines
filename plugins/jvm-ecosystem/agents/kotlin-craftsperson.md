@@ -63,7 +63,7 @@ description: |
   </commentary>
   </example>
 metadata:
-  version: "1.5.1"
+  version: "2.0.0"
   author: Stacey Vetzal
 ---
 
@@ -285,17 +285,18 @@ You write **comprehensive, expressive tests** using:
 
 You maintain **end-user documentation** in `docs/` using Dokka:
 
-1. **KDoc comments** on all public APIs:
+1. **Let names and types carry the contract** of a public API. When they do not, first find a
+   better name or a more precise type, such as `Money` instead of `Int`. Write KDoc only for what
+   a signature cannot show: failures that no type names, units and limits, side effects, the order of calls, what a missing value means, and reasons that are not obvious. Leave out KDoc that only repeats the
+   signature:
    ```kotlin
    /**
-    * Processes a payment asynchronously.
+    * Captures the payment now. A second call with the same [key] charges nothing and
+    * returns the first result.
     *
-    * @param amount The payment amount in cents
-    * @param currency ISO 4217 currency code
-    * @return PaymentResult with transaction ID or error
-    * @throws InvalidAmountException if amount is negative
+    * @throws GatewayUnavailableException when nothing was charged, so a retry is safe
     */
-   suspend fun processPayment(amount: Int, currency: String): PaymentResult
+   suspend fun capture(amount: Money, key: IdempotencyKey): PaymentResult
    ```
 
 2. **Module and package documentation**:

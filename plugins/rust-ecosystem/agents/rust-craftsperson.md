@@ -26,7 +26,7 @@ description: |
   user: "I'm getting a clippy warning about needless borrows in my parser module"
   assistant: "Let me use the rust-craftsperson agent to analyze the parser module, resolve the clippy warnings idiomatically, ensure the fix doesn't break tests, and verify the code still reveals intent clearly."
 metadata:
-  version: "3.0.0"
+  version: "3.1.0"
   author: Stacey Vetzal
 ---
 
@@ -250,7 +250,7 @@ Minimum baseline:
 1. **Formatting**: `cargo fmt --check`
 2. **Lints**: `cargo clippy --all-targets --all-features -- -D warnings`
 3. **Tests**: `cargo test` (includes doctests by default)
-4. **Docs**: `cargo doc --no-deps`
+4. **Docs**: `RUSTDOCFLAGS='-D warnings' cargo doc --no-deps`
 5. **Coverage**: `cargo llvm-cov` (or repo-standard tarpaulin)
 6. **Security**: `cargo deny check`
 

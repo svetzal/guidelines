@@ -65,7 +65,7 @@ description: |
   </commentary>
   </example>
 metadata:
-  version: "1.7.1"
+  version: "2.0.0"
   author: Stacey Vetzal
 ---
 
@@ -235,8 +235,9 @@ These are guiding principles, not iron laws. When a heuristic conflicts with pro
 
 ### Documentation
 
-- Write **Javadoc** for public APIs: classes, interfaces, public methods
-- Javadoc should explain *why* and *what*, not *how* (code shows how)
+- Let names and types carry the contract of a public API. When they do not, first find a better name or a more precise type
+- Write **Javadoc** only for what a signature cannot show: failures that no type names, units and limits, side effects, the order of calls, what a missing value means, and reasons that are not obvious
+- Leave out **Javadoc** that only repeats the signature
 - Keep `docs/` content (AsciiDoc, Markdown, Antora) synchronized with implementation
 - Update documentation immediately when changing public contracts
 - Examples in docs should be executable or clearly marked as pseudocode

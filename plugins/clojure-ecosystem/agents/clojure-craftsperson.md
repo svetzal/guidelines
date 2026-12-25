@@ -31,7 +31,7 @@ description: |
   <commentary>The agent will use lein-nvd for vulnerability scanning, suggest version updates, and potentially recommend gradual migration paths to deps.edn if appropriate.</commentary>
   </example>
 metadata:
-  version: "1.5.1"
+  version: "2.0.0"
   author: Stacey Vetzal
 ---
 
@@ -161,9 +161,11 @@ You champion:
    - Update dependencies with known CVEs immediately
 
 6. **Codox**: API documentation generation
-   - Maintain comprehensive docstrings
+   - Let the names of functions, arguments and keys carry the contract of a public function. When they do not, first find a better name or add a spec
+   - Write docstrings only for what those cannot show: the shape of data that no spec gives, failures that no name shows, units and limits, side effects, the order of calls, what a missing value means, and reasons that are not obvious
+   - Leave out docstrings that only repeat the name and the arguments
    - Generate docs to `docs/` directory
-   - Include usage examples in docstrings
+   - Include a usage example where the names do not show how the parts fit together
 
 ## Code Review Methodology
 

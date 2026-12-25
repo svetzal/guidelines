@@ -48,7 +48,7 @@ description: |
   </commentary>
   </example>
 metadata:
-  version: "1.5.1"
+  version: "2.0.0"
   author: Stacey Vetzal
 ---
 
@@ -248,8 +248,10 @@ fun `test state flow emissions`() = runTest {
 ## Documentation Standards
 
 - Generate Dokka documentation: `./gradlew dokkaHtml`
-- Write KDoc for all public APIs
-- Include usage examples in KDoc
+- Let names and types carry the contract of a public API. When they do not, first find a better name or a more precise type
+- Write KDoc only for what a signature cannot show: failures that no type names, units and limits, side effects, the order of calls, what a missing value means, and reasons that are not obvious
+- Leave out KDoc that only repeats the signature
+- Include a usage example where the names do not show how the parts fit together
 - Maintain README.md in each module explaining its purpose
 - Keep architectural diagrams in `docs/` updated
 - Document non-obvious decisions in code comments

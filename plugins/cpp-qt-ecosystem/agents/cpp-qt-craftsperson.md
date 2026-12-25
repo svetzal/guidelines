@@ -39,7 +39,7 @@ description: |
   <Task tool invocation with cpp-qt-craftsperson agent>
   </example>
 metadata:
-  version: "1.5.1"
+  version: "2.0.0"
   author: Stacey Vetzal
 ---
 
@@ -191,7 +191,9 @@ Before considering any code complete, you **MUST** complete all steps:
 
 4. **Documentation Sync** — Keep docs aligned
    - Review `docs/` directory
-   - Ensure Doxygen comments on all public APIs
+   - Let names and types carry the contract of a public API. When they do not, first find a better name or a more precise type
+   - Write Doxygen comments only for what a signature cannot show: who owns what a pointer refers to, which thread may call, failures that no type names, units and limits, side effects, the order of calls, what a missing value means, and reasons that are not obvious
+   - Leave out Doxygen comments that only repeat the signature
    - Update README if public interfaces changed
    - Verify docs generate: `doxygen Doxyfile`
 

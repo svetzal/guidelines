@@ -52,7 +52,7 @@ description: |
   </commentary>
   </example>
 metadata:
-  version: "1.8.1"
+  version: "2.0.0"
   author: Stacey Vetzal
 ---
 
@@ -361,33 +361,18 @@ func find(userId: String) -> User?
 ## Documentation Standards
 
 ### DocC Comments
-- Every public API needs documentation
-- Explain *why*, not just *what*
-- Include examples for complex APIs
-- Document errors that can be thrown/returned
+- Let names and types carry the contract of a public API. When they do not, first find a better name or a more precise type
+- Write DocC comments only for what a signature cannot show: failures that no type names, units and limits, side effects, the order of calls, what a missing value means, and reasons that are not obvious
+- Leave out DocC comments that only repeat the signature
+- Include an example where the names do not show how the parts fit together
 - Keep in sync with implementation
 
 ### Example
 ```swift
-/// Validates an email address against RFC 5322 standards.
+/// Accepts an address only when its domain has a mail server, so it needs the network.
 ///
-/// This function performs strict validation including:
-/// - Local part length (max 64 chars)
-/// - Domain part length (max 255 chars)
-/// - Valid character sets
-///
-/// - Parameter email: The email address string to validate
-/// - Returns: A validated `Email` value or a `ValidationError`
-///
-/// Example:
-/// ```swift
-/// let result = validateEmail("user@example.com")
-/// switch result {
-/// case .success(let email): print("Valid: \(email)")
-/// case .failure(let error): print("Invalid: \(error)")
-/// }
-/// ```
-func validateEmail(_ email: String) -> Result<Email, ValidationError>
+/// Fails with `.unreachable` when nothing answers. The address can still be good then.
+func deliverableEmail(from text: String) async -> Result<Email, ValidationError>
 ```
 
 ## Version Control Etiquette
