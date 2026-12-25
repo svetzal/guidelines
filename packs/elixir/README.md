@@ -231,8 +231,15 @@ the evidence for a reader.
   `{:error, _}`, `refute match?({:ok, _}, ..)`, `assert_raise RuntimeError` without a
   message, a `catch_error` whose result nobody reads, and `refute changeset.valid?` in a
   test that reads no error of the changeset. It is not a fault when the test looks at the
-  error elsewhere, or when the error comes from the file system, a socket or a parser
-  and not from the project. An `ArgumentError` without a message is listed only.
+  error elsewhere, or when the error comes from the file system, a socket or a known
+  parser such as `Jason` or `Date`, and not from the project. An `ArgumentError` without a
+  message is listed only.
+  `{:error, _}` or `refute match?({:ok, _}, ..)` around a call of a function named `parse` or
+  `parse_..` is listed only too, because "it is refused" is often all there is to say of a
+  parser. The call can also be bound to a variable first, when the test binds that variable
+  only once. A reader is asked whether the parser can refuse the text for more than
+  one reason. If it can, the test should say which one. The check goes by the name alone, so
+  `validate`, `cast` or `delete` stays a fault.
   It does not see `{:error, %Ecto.Changeset{}}`, which says which kind of error it is
   and not which field, or a failure that no test covers.
 - `synchronize-tests-with-process-signals`: `Process.sleep`, `:timer.sleep` or a
@@ -508,7 +515,8 @@ Each set pins one behaviour of the checks.
 - `test-outcomes/`: the ways an ExUnit test can fail, in `pass/`. In
   `fail/`, tests that run the code and cannot fail.
 - `named-failures/`: the ways an ExUnit test can say which failure it
-  expects, in `pass/`. In `fail/`, the ways it can accept any.
+  expects, in `pass/`, next to parsers that only refuse, which is a question. In `fail/`,
+  the ways it can accept any, also of a guard on who may do what.
 - `process-signals/`: in `pass/`, tests that wait for a signal, next to
   a slow stub and a loop that waits for a port. In `fail/`, sleeps and loops, in tests
   and in their helpers. In `no-processes/`, nothing to wait for.

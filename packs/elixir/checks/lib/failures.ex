@@ -32,20 +32,28 @@ defmodule Adherence.Failures do
     end
   end
 
-  defp judge(tests, {vague, refusals}) do
+  defp judge(tests, sorted) do
+    [vague, refused_texts, refusals] =
+      for group <- [:any_failure, :parser_refusal, :argument_error],
+          do: Map.get(sorted, group, [])
+
     signals = %{
       tests: tests,
       failures_not_named: vague,
+      parser_refusals_without_reason: refused_texts,
       argument_errors_without_message: refusals
     }
 
     if vague == [] do
       Verdict.no_fault(
         signals,
-        "none of the #{tests} test(s) accepts just any failure",
+        looked_at(tests, refused_texts),
         "A check cannot tell which edge cases and failures matter here, or whether a test " <>
           "covers them.",
         [
+          {refused_texts, "assertion(s) expect a parser to refuse a text and do not say why",
+           "Whether the parser can refuse the text for more than one reason is for a reader " <>
+             "to judge. If it can, the test should say which one."},
           {refusals, "assertion(s) expect an ArgumentError and do not say what its message is",
            "Whether another mistake could raise one too is for a reader to judge."}
         ]
@@ -59,17 +67,24 @@ defmodule Adherence.Failures do
     end
   end
 
-  # `{faults, argument errors}`: assertions that a failure of any kind satisfies.
+  defp looked_at(tests, []), do: "none of the #{tests} test(s) accepts just any failure"
+
+  defp looked_at(tests, _refused_texts),
+    do: "apart from what parsers refuse, " <> looked_at(tests, [])
+
+  # Assertions that a failure of any kind satisfies, by what a reader has to do with them:
   #
-  # An `ArgumentError` without its message is in the second list. It says that the code
-  # refused what it was given, which can be all there is to say.
+  #   * `:any_failure`: a fault
+  #   * `:parser_refusal`: a parser refused its text. That is often the whole outcome.
+  #   * `:argument_error`: an `ArgumentError` without its message. It says that the code
+  #     refused what it was given, which can be all there is to say.
   defp vague_failures(workspace) do
     found =
       for {module, holder, {node, _around} = place} <- candidates(workspace),
-          claim = vague_claim(holder, place) || refusal(place),
-          do: %{where: SourceModule.where(module, node), claim: claim}
+          {group, claim} <- List.wrap(vague_claim(holder, place) || refusal(place)),
+          do: {group, %{where: SourceModule.where(module, node), claim: claim}}
 
-    Enum.split_with(found, &(&1.claim != "assert_raise ArgumentError"))
+    Enum.group_by(found, &elem(&1, 0), &elem(&1, 1))
   end
 
   # `{module, test or function that holds it, place}` for each call in test code.
@@ -86,10 +101,12 @@ defmodule Adherence.Failures do
 
   defp test?(holder), do: Node.call?(holder, Tests.macros())
 
-  defp refusal(place),
-    do: if(raised_type(place) == "ArgumentError", do: "assert_raise ArgumentError")
+  defp refusal(place) do
+    if raised_type(place) == "ArgumentError",
+      do: {:argument_error, "assert_raise ArgumentError"}
+  end
 
-  # What the assertion at this place says, when any failure would satisfy it.
+  # `{group, what the assertion at this place says}`, when any failure would satisfy it.
   defp vague_claim(holder, {node, _around} = place),
     do: if(in_read_capture?(place), do: nil, else: claim(node, holder, place))
 
@@ -104,14 +121,14 @@ defmodule Adherence.Failures do
   end
 
   defp claim(%Node{value: value}, _holder, place) when value in @catches,
-    do: if(not_looked_at?(place), do: value)
+    do: if(not_looked_at?(place), do: {:any_failure, value})
 
   defp claim(%Node{}, holder, place) do
     type = raised_type(place)
 
     # A test that raises the error itself does so to see that it comes through.
     if type in @catch_all_errors and not Node.any?(holder, &Node.call?(&1, ["raise"])),
-      do: "assert_raise #{type}"
+      do: {:any_failure, "assert_raise #{type}"}
   end
 
   # `assert capture_log(fn -> assert {:error, _} = run() end) =~ "refused"`: the log says
@@ -129,7 +146,7 @@ defmodule Adherence.Failures do
   defp vague_match(holder, %Node{kind: :call, value: value, children: [pattern, result]})
        when value in ["=", "match?"] do
     if accepts_any?(pattern, "error", holder) and not says_enough?(result, holder),
-      do: "{:error, _}"
+      do: {group(result, holder), "{:error, _}"}
   end
 
   defp vague_match(_holder, %Node{}), do: nil
@@ -137,10 +154,41 @@ defmodule Adherence.Failures do
   # `refute match?({:ok, _}, f())`
   defp vague_refusal(holder, %Node{kind: :call, value: "match?", children: [pattern, result]}) do
     if accepts_any?(pattern, "ok", holder) and not says_enough?(result, holder),
-      do: "refute match?({:ok, _}, ..)"
+      do: {group(result, holder), "refute match?({:ok, _}, ..)"}
   end
 
   defp vague_refusal(_holder, %Node{}), do: nil
+
+  defp group(result, holder) do
+    if result |> origin(holder) |> parser_call?(), do: :parser_refusal, else: :any_failure
+  end
+
+  # The call behind `result = Quantity.parse(text)`, when the test binds the variable once.
+  defp origin(%Node{kind: :var, value: name} = variable, holder) do
+    bound =
+      for %Node{kind: :call, value: "=", children: [%Node{kind: :var, value: ^name}, value]} <-
+            Node.walk(holder),
+          do: value
+
+    case bound do
+      [value] -> value
+      _none_or_more -> variable
+    end
+  end
+
+  defp origin(%Node{} = result, _holder), do: result
+
+  # `Quantity.parse(text)` or `parse_quantity(text)`. By its name only: a function such as
+  # `validate`, `cast` or `delete` can refuse for reasons that a test has to tell apart.
+  # `order.parse_result` reads a field, and has nothing but the value before the dot.
+  defp parser_call?(%Node{kind: :call, value: "." <> _name, children: [_holder]}), do: false
+
+  defp parser_call?(%Node{kind: :call} = node) do
+    name = Node.base_name(node)
+    name == "parse" or String.starts_with?(name, "parse_")
+  end
+
+  defp parser_call?(%Node{}), do: false
 
   # Is this `{:error, _}`, with nothing said or used of what comes with the tag?
   defp accepts_any?(%Node{kind: :tuple, children: [first | [_ | _] = rest]}, tag, holder),
@@ -183,8 +231,9 @@ defmodule Adherence.Failures do
   defp false_claim(%Node{}), do: nil
 
   # `refute changeset.valid?`, in a test that names nothing about the errors.
-  defp invalid_without_why(holder, %Node{kind: :call, value: ".valid?", children: [_changeset]}),
-    do: if(not Node.any?(holder, &names_an_error?/1), do: "refute changeset.valid?")
+  defp invalid_without_why(holder, %Node{kind: :call, value: ".valid?", children: [_changeset]}) do
+    if not Node.any?(holder, &names_an_error?/1), do: {:any_failure, "refute changeset.valid?"}
+  end
 
   defp invalid_without_why(_holder, _claim), do: nil
 

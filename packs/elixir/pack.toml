@@ -12,5 +12,5 @@ required = true
 intent = "craftsperson/cover-edge-cases-and-failure-paths"
 type = "static-check"
 run = "packs/elixir/checks/cover-edge-cases-and-failure-paths.exs"
-description = "A test of a failure says which failure it expects: `assert {:error, :not_found} = ..`, or `assert_raise` with the project's own exception or with the message. `assert {:error, _} = ..` accepts any failure."
+description = "A test of a failure says which failure it expects: `assert {:error, :not_found} = ..`, or `assert_raise` with the project's own exception or with the message. `assert {:error, _} = ..` accepts any failure. Around a call of `parse` or `parse_..` it is a question for a person: can the parser refuse the text for more than one reason?"
 required = true

@@ -6,11 +6,57 @@
         "applicable": true,
         "followed": null,
         "evidence": [
-          "none of the 12 test(s) accepts just any failure",
+          "apart from what parsers refuse, none of the 19 test(s) accepts just any failure",
+          "10 assertion(s) expect a parser to refuse a text and do not say why, at test/quantity_test.exs:10, test/quantity_test.exs:11, test/quantity_test.exs:12, test/quantity_test.exs:13, test/quantity_test.exs:17 and 5 more. Whether the parser can refuse the text for more than one reason is for a reader to judge. If it can, the test should say which one.",
           "1 assertion(s) expect an ArgumentError and do not say what its message is, at test/order_test.exs:42. Whether another mistake could raise one too is for a reader to judge.",
           "A check cannot tell which edge cases and failures matter here, or whether a test covers them."
         ],
         "to_judge": [
+          {
+            "locations": [
+              {
+                "line": 10,
+                "path": "test/quantity_test.exs"
+              },
+              {
+                "line": 11,
+                "path": "test/quantity_test.exs"
+              },
+              {
+                "line": 12,
+                "path": "test/quantity_test.exs"
+              },
+              {
+                "line": 13,
+                "path": "test/quantity_test.exs"
+              },
+              {
+                "line": 17,
+                "path": "test/quantity_test.exs"
+              },
+              {
+                "line": 18,
+                "path": "test/quantity_test.exs"
+              },
+              {
+                "line": 22,
+                "path": "test/quantity_test.exs"
+              },
+              {
+                "line": 35,
+                "path": "test/quantity_test.exs"
+              },
+              {
+                "line": 36,
+                "path": "test/quantity_test.exs"
+              },
+              {
+                "line": 37,
+                "path": "test/quantity_test.exs"
+              }
+            ],
+            "text": "10 assertion(s) expect a parser to refuse a text and do not say why. Whether the parser can refuse the text for more than one reason is for a reader to judge. If it can, the test should say which one."
+          },
           {
             "locations": [
               {
@@ -26,7 +72,7 @@
         "applicable": true,
         "followed": false,
         "evidence": [
-          "10 assertion(s) accept any failure: the test does not say which failure it expects"
+          "23 assertion(s) accept any failure: the test does not say which failure it expects"
         ],
         "locations": [
           {
@@ -68,6 +114,58 @@
           {
             "path": "test/order_test.exs",
             "line": 35
+          },
+          {
+            "path": "test/orders_test.exs",
+            "line": 9
+          },
+          {
+            "path": "test/orders_test.exs",
+            "line": 10
+          },
+          {
+            "path": "test/orders_test.exs",
+            "line": 14
+          },
+          {
+            "path": "test/orders_test.exs",
+            "line": 18
+          },
+          {
+            "path": "test/orders_test.exs",
+            "line": 22
+          },
+          {
+            "path": "test/orders_test.exs",
+            "line": 27
+          },
+          {
+            "path": "test/orders_test.exs",
+            "line": 32
+          },
+          {
+            "path": "test/orders_test.exs",
+            "line": 33
+          },
+          {
+            "path": "test/orders_test.exs",
+            "line": 34
+          },
+          {
+            "path": "test/orders_test.exs",
+            "line": 39
+          },
+          {
+            "path": "test/orders_test.exs",
+            "line": 41
+          },
+          {
+            "path": "test/orders_test.exs",
+            "line": 45
+          },
+          {
+            "path": "test/orders_test.exs",
+            "line": 46
           }
         ]
       }
