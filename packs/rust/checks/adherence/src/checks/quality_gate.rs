@@ -4,7 +4,7 @@
 use serde_json::json;
 
 use super::answer::Answer;
-use super::prose::{mentions, Prose};
+use super::prose::{Prose, mentions};
 use super::zero_warnings::denies_warnings;
 use crate::gates::{Cargo, Gates, Run};
 use crate::libraries::libraries;
@@ -104,7 +104,7 @@ pub fn check(workspace: &Workspace, gates: &Gates, prose: &[Prose]) -> Verdict {
 mod tests {
     use serde_json::json;
 
-    use super::{check, Prose};
+    use super::{Prose, check};
     use crate::testing::{gates, read};
     use crate::verdict::Place;
 

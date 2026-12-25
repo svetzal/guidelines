@@ -4,9 +4,9 @@ use std::collections::HashSet;
 
 use serde_json::json;
 
-use super::{places, signals, Finding};
+use super::{Finding, places, signals};
 use crate::assertions::asserting_functions;
-use crate::functions::{test_functions, Function};
+use crate::functions::{Function, test_functions};
 use crate::verdict::Verdict;
 use crate::workspace::Workspace;
 

@@ -6,7 +6,7 @@ use serde_json::json;
 use toml::Value;
 
 use super::answer::Answer;
-use super::prose::{reasons, Prose};
+use super::prose::{Prose, reasons};
 use crate::verdict::{Place, Verdict};
 use crate::workspace::Workspace;
 
@@ -50,8 +50,7 @@ pub fn check(
                 })
         });
         if needed.any(|name| RUNTIMES.iter().any(|(known, _)| *known == name)) {
-            let evidence =
-                "an async runtime comes in with a feature, for one platform, or without \
+            let evidence = "an async runtime comes in with a feature, for one platform, or without \
                             the part that runs tasks. A check cannot tell which code runs on it.";
             return Verdict::unproven(signals, vec![evidence.to_string()]);
         }

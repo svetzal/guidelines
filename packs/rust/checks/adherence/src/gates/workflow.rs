@@ -2,9 +2,9 @@
 
 use std::collections::BTreeMap;
 
+use super::When;
 use super::shell::Force;
 use super::yaml::{Node, Value};
-use super::When;
 
 /// Values by the name that an expression has for them, such as `matrix.rust`.
 pub type Names = BTreeMap<String, String>;
@@ -180,10 +180,10 @@ pub fn env(node: &Node, names: &Names) -> Names {
 
 #[cfg(test)]
 mod tests {
-    use super::{combinations, fill, force, when, Names};
+    use super::{Names, combinations, fill, force, when};
+    use crate::gates::When;
     use crate::gates::shell::Force;
     use crate::gates::yaml::parse;
-    use crate::gates::When;
 
     #[test]
     fn a_workflow_runs_for_the_most_telling_of_its_events() {

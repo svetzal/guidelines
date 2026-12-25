@@ -242,7 +242,11 @@ mod tests {
         ] {
             let verdict = judged(steps, None);
             assert_eq!(verdict["followed"], json!(null), "{steps}");
-            assert_eq!(verdict["to_judge"].as_array().map(Vec::len), Some(1), "{steps}");
+            assert_eq!(
+                verdict["to_judge"].as_array().map(Vec::len),
+                Some(1),
+                "{steps}"
+            );
         }
     }
 

@@ -8,7 +8,7 @@
 use std::collections::HashMap;
 
 use crate::facts::{Call, Home, Item, Kind, Origin};
-use crate::functions::{enclosing_path, Function};
+use crate::functions::{Function, enclosing_path};
 use crate::imports::without_generics;
 use crate::module::Module;
 use crate::scopes::{Reading, Scopes, Target};

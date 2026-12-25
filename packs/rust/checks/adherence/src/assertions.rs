@@ -10,7 +10,7 @@ use regex::Regex;
 
 use crate::facts::Call;
 use crate::functions::{
-    base_type, could_assert, enclosing_path, production_functions, test_functions, Function,
+    Function, base_type, could_assert, enclosing_path, production_functions, test_functions,
 };
 use crate::imports::without_generics;
 use crate::module::Module;

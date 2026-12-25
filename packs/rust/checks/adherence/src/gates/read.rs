@@ -6,9 +6,9 @@ use std::sync::LazyLock;
 use regex::Regex;
 use toml::Table;
 
-use super::shell::{commands, Force, Shell};
+use super::shell::{Force, Shell, commands};
 use super::tasks::Tasks;
-use super::workflow::{combinations, env, fill, force, when, Names};
+use super::workflow::{Names, combinations, env, fill, force, when};
 use super::yaml::{self, Node};
 use super::{Action, Cargo, Gates, Job, Run, Setting, When};
 use crate::crates::own_files;
@@ -1226,7 +1226,7 @@ mod tests {
 
     use crate::gates::{Gates, Run};
     use crate::repository::Repository;
-    use crate::testing::{Written, ROOT};
+    use crate::testing::{ROOT, Written};
     use crate::workspace::Workspace;
 
     const PACKAGE: (&str, &str) = ("Cargo.toml", "[package]\nname = \"subject\"");

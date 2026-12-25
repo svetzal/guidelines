@@ -3,17 +3,17 @@
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 use super::paths;
-use crate::build_suite::{is_harmless, BuildSuite, OutsideTest, Reached};
+use crate::build_suite::{BuildSuite, OutsideTest, Reached, is_harmless};
 use crate::facts::Doctest;
-use crate::functions::{test_functions, Function};
+use crate::functions::{Function, test_functions};
 use crate::imports::Imports;
 use crate::libraries::libraries;
 use crate::module::Module;
-use crate::public_api::{public_functions, PublicFunction};
-use crate::reach::{reached_by_path, Reach};
+use crate::public_api::{PublicFunction, public_functions};
+use crate::reach::{Reach, reached_by_path};
 use crate::verdict::{Place, Verdict};
 use crate::workspace::Workspace;
 

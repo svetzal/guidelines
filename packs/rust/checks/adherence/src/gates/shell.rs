@@ -642,7 +642,7 @@ fn is_nothing(item: &Item) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use super::{commands, Force, Shell};
+    use super::{Force, Shell, commands};
 
     const STOPS: Shell = Shell {
         stops: true,
@@ -669,8 +669,7 @@ mod tests {
 
     #[test]
     fn a_command_is_not_its_mention() {
-        let script =
-            "# cargo audit\necho \"cargo audit\" # cargo audit\ncat > x <<'EOF'\ncargo audit\n\
+        let script = "# cargo audit\necho \"cargo audit\" # cargo audit\ncat > x <<'EOF'\ncargo audit\n\
                       EOF\ncargo \\\n  deny check 2>&1 >log\n";
         assert_eq!(
             said(script, STOPS),

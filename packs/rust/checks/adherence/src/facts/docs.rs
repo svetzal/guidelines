@@ -169,7 +169,7 @@ fn is_compiled(info: &str) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use super::{doctest, has_doctest, is_hidden, Doctest};
+    use super::{Doctest, doctest, has_doctest, is_hidden};
 
     fn attributes(source: &str) -> Vec<syn::Attribute> {
         let source = format!("{source}\nfn subject() {{}}");

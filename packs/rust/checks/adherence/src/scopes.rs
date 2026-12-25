@@ -263,7 +263,7 @@ impl<'w> Scope<'w> {
     }
 
     /// The imports directly in it.
-    fn imports(&self, reading: Reading) -> impl Iterator<Item = &'w Use> {
+    fn imports(&self, reading: Reading) -> impl Iterator<Item = &'w Use> + use<'w> {
         let home = self.home;
         let uses = self.file.facts.uses.iter();
         uses.filter(move |import| {

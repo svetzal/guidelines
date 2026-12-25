@@ -208,7 +208,7 @@ impl<'m> Manifest<'m> {
     }
 
     /// The files that its `[[test]]` entries say a test target starts in.
-    pub fn test_paths(&self) -> impl Iterator<Item = &'m str> {
+    pub fn test_paths(&self) -> impl Iterator<Item = &'m str> + use<'m> {
         let targets = self.table.get("test").and_then(Value::as_array);
         targets
             .into_iter()
@@ -218,7 +218,9 @@ impl<'m> Manifest<'m> {
 
     /// Every dependency by the table and the name it has here, with those for tests, for a
     /// build script and for one platform.
-    pub fn every_dependency(&self) -> impl Iterator<Item = (&'static str, &'m str, &'m Value)> {
+    pub fn every_dependency(
+        &self,
+    ) -> impl Iterator<Item = (&'static str, &'m str, &'m Value)> + use<'m> {
         let platforms = self.table.get("target").and_then(Value::as_table);
         let platforms = platforms.into_iter().flat_map(Table::values);
         std::iter::once(self.table)
@@ -234,7 +236,9 @@ impl<'m> Manifest<'m> {
     }
 
     /// The dependencies of its code that it has on every platform, by the name they have here.
-    pub fn dependencies_on_every_platform(&self) -> impl Iterator<Item = (&'m str, &'m Value)> {
+    pub fn dependencies_on_every_platform(
+        &self,
+    ) -> impl Iterator<Item = (&'m str, &'m Value)> + use<'m> {
         let table = self.table.get("dependencies").and_then(Value::as_table);
         let entries = table.into_iter().flatten();
         entries.map(|(name, detail)| (name.as_str(), detail))
@@ -254,7 +258,7 @@ impl<'m> Manifest<'m> {
     }
 
     /// Its `[features]`, with what each one switches on.
-    pub fn features(&self) -> impl Iterator<Item = (&'m str, Vec<&'m str>)> {
+    pub fn features(&self) -> impl Iterator<Item = (&'m str, Vec<&'m str>)> + use<'m> {
         let table = self.table.get("features").and_then(Value::as_table);
         table.into_iter().flatten().map(|(name, needs)| {
             let needs = needs.as_array().into_iter().flatten();
@@ -392,7 +396,7 @@ pub fn packages_of_programs(
 mod tests {
     use std::collections::BTreeSet;
 
-    use super::{packages_of_programs, Manifests};
+    use super::{Manifests, packages_of_programs};
     use crate::refusal::Refusal;
 
     fn manifests(texts: &[(&str, &str)]) -> Manifests {

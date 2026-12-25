@@ -1,7 +1,7 @@
 //! What a `deny.toml` says about advisories.
 
-use toml::de::{DeTable, DeValue};
 use toml::Spanned;
+use toml::de::{DeTable, DeValue};
 
 /// The names that `cargo deny` looks for in a folder, in its order. It takes the first that
 /// it finds in the folder of the `Cargo.toml`, and then in each one above it.

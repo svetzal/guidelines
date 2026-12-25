@@ -7,7 +7,7 @@ use regex::Regex;
 
 use crate::facts::{Call, Kind};
 use crate::module::Module;
-use crate::reach::{is_io_call, reached_by_path, Reach};
+use crate::reach::{Reach, is_io_call, reached_by_path};
 use crate::words::fixed;
 
 static GENERICS: LazyLock<Regex> = LazyLock::new(|| fixed(r"(::)?<[^<>]*>"));
@@ -157,7 +157,7 @@ impl Names<'_> {
 
 #[cfg(test)]
 mod tests {
-    use super::{without_generics, Imports};
+    use super::{Imports, without_generics};
     use crate::reach::Reach;
     use crate::testing::krate;
 

@@ -107,7 +107,7 @@ mod tests {
     use std::path::Path;
 
     use super::Repository;
-    use crate::testing::{Written, ROOT};
+    use crate::testing::{ROOT, Written};
 
     fn around(git: &str, workspace: &str) -> (String, String, bool) {
         let tree = Written::new(&[(git, ""), ("a/fixtures/b/Cargo.toml", "")]);

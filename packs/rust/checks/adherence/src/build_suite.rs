@@ -5,7 +5,7 @@ use std::collections::{HashMap, HashSet, VecDeque};
 
 use crate::facts::Call;
 use crate::folder;
-use crate::functions::{test_functions, Function};
+use crate::functions::{Function, test_functions};
 use crate::helpers::Helpers;
 use crate::imports::Imports;
 use crate::module::Module;

@@ -356,7 +356,7 @@ fn text(node: &impl ToTokens) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::{asserted_errors, AssertedError};
+    use super::{AssertedError, asserted_errors};
 
     fn errors(body: &str) -> Vec<AssertedError> {
         asserted_errors(&syn::parse_str(&format!("{{ {body} }}")).unwrap(), "t")

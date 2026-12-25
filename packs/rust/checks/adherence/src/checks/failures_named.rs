@@ -5,9 +5,9 @@ use std::collections::BTreeSet;
 use serde_json::json;
 
 use super::low_level::shown;
-use super::{places, signals, Finding};
+use super::{Finding, places, signals};
 use crate::facts::{AssertedError, Kind};
-use crate::functions::{test_functions, Function};
+use crate::functions::{Function, test_functions};
 use crate::imports::without_generics;
 use crate::module::Module;
 use crate::verdict::Verdict;

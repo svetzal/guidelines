@@ -3,7 +3,7 @@
 use serde_json::json;
 
 use super::answer::Answer;
-use super::prose::{look_or_read, reasons, Prose};
+use super::prose::{Prose, look_or_read, reasons};
 use crate::gates::{Force, Gates, Run};
 use crate::verdict::{Place, Verdict};
 use crate::workspace::Workspace;

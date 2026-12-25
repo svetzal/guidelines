@@ -453,7 +453,7 @@ impl Flow<'_> {
 
 #[cfg(test)]
 mod tests {
-    use super::{parse, Node};
+    use super::{Node, parse};
 
     fn at<'n>(node: &'n Node, path: &[&str]) -> &'n Node {
         path.iter().fold(node, |node, key| match key.parse() {

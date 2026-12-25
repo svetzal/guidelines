@@ -8,7 +8,7 @@ use super::answer::Answer;
 use super::lock_file::is_published;
 use super::zero_warnings::off_by_default;
 use crate::gates::{Cargo, Gates, Run};
-use crate::libraries::{libraries, Library};
+use crate::libraries::{Library, libraries};
 use crate::verdict::{Place, Verdict};
 use crate::workspace::Workspace;
 

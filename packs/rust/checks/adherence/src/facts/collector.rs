@@ -5,7 +5,7 @@ use quote::ToTokens;
 use syn::spanned::Spanned;
 use syn::visit::Visit;
 
-use super::asserted::{asserted_errors, Arguments};
+use super::asserted::{Arguments, asserted_errors};
 use super::docs::{doctest, is_hidden};
 use super::modules::Modules;
 use super::origin::Origin;
@@ -620,7 +620,7 @@ fn join(scope: &[String], name: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::super::{FileFacts, Home, Item, Kind, Visibility};
-    use super::{file_facts, Modules};
+    use super::{Modules, file_facts};
 
     fn facts(source: &str) -> FileFacts {
         let file = syn::parse_file(source).unwrap();

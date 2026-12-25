@@ -106,7 +106,7 @@ pub fn reasons(prose: &[Prose], words: &[&str]) -> Vec<Place> {
 
 #[cfg(test)]
 mod tests {
-    use super::{reasons, Prose};
+    use super::{Prose, reasons};
     use crate::verdict::Place;
 
     #[test]

@@ -3,8 +3,8 @@
 
 use std::io;
 
-use serde_json::ser::{Formatter, Serializer};
 use serde_json::Value;
+use serde_json::ser::{Formatter, Serializer};
 
 /// One JSON document, without a newline at the end.
 pub fn document(value: &Value) -> Result<Vec<u8>, serde_json::Error> {

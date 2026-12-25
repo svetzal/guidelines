@@ -144,7 +144,7 @@ pub fn reached_by_path(path: &str) -> Option<Reach> {
 
 #[cfg(test)]
 mod tests {
-    use super::{is_io_import, reached_by_path, Reach};
+    use super::{Reach, is_io_import, reached_by_path};
 
     #[test]
     fn a_path_reaches_what_its_module_does() {

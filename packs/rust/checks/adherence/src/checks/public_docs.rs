@@ -6,13 +6,13 @@ use std::cmp::Reverse;
 use serde_json::json;
 use toml::{Table, Value};
 
-use super::answer::{places, Answer};
+use super::answer::{Answer, places};
 use super::zero_warnings::{
     build_denies_warnings, denied_lints, flags, is_denied, rustc_denies_warnings,
 };
 use crate::folder::HERE;
-use crate::gates::{is_dynamic, Gates, Run, Search};
-use crate::libraries::{libraries, Library};
+use crate::gates::{Gates, Run, Search, is_dynamic};
+use crate::libraries::{Library, libraries};
 use crate::verdict::{Place, Verdict};
 use crate::workspace::Workspace;
 
@@ -223,7 +223,7 @@ fn denies_broken_links(lints: &Table) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use serde_json::{json, Value};
+    use serde_json::{Value, json};
 
     use super::check;
     use crate::gates::Gates;
@@ -313,7 +313,10 @@ mod tests {
         for (lints, expected) in [
             ("[lints.rustdoc]\nall = \"deny\"", true),
             ("[lints.rustdoc]\nbroken_intra_doc_links = \"forbid\"", true),
-            ("[lints.rustdoc]\nbroken-intra-doc-links = { level = \"deny\" }", true),
+            (
+                "[lints.rustdoc]\nbroken-intra-doc-links = { level = \"deny\" }",
+                true,
+            ),
             ("[lints.rust]\nwarnings = \"deny\"", true),
             ("[lints.rustdoc]\nbare_urls = \"deny\"", false),
             ("[lints.rustdoc]\nall = \"warn\"", false),
@@ -329,7 +332,11 @@ mod tests {
             ),
         ] {
             let manifest = format!("{PLAIN}\n{lints}");
-            assert_eq!(followed(&manifest, "", "cargo doc"), json!(expected), "{lints}");
+            assert_eq!(
+                followed(&manifest, "", "cargo doc"),
+                json!(expected),
+                "{lints}"
+            );
         }
     }
 

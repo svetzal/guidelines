@@ -7,7 +7,7 @@
 
 use serde_json::json;
 
-use super::{macro_finding, places, shipped_macros, signals, Finding};
+use super::{Finding, macro_finding, places, shipped_macros, signals};
 use crate::facts::{Call, Kind, Visibility};
 use crate::module::Module;
 use crate::reasons::states_a_reason;

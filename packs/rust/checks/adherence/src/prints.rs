@@ -6,7 +6,7 @@ use regex::Regex;
 
 use crate::literals::{literal_text, with_empty_literals};
 use crate::reasons::PLACEHOLDER;
-use crate::words::{fixed, WORD};
+use crate::words::{WORD, fixed};
 
 /// The macros that print.
 pub const PRINT_MACROS: [&str; 5] = ["println", "print", "eprintln", "eprint", "dbg"];

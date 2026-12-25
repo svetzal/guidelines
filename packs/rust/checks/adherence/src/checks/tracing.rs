@@ -10,10 +10,10 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use serde_json::json;
 
-use super::{macro_finding, places, shipped_macros, signals, Finding};
+use super::{Finding, macro_finding, places, shipped_macros, signals};
 use crate::manifest::packages_of_programs;
 use crate::prints::{
-    has_named_fields, interpolates, is_diagnostic_print, speaks_to_cargo, PRINT_MACROS,
+    PRINT_MACROS, has_named_fields, interpolates, is_diagnostic_print, speaks_to_cargo,
 };
 use crate::refusal::Refusal;
 use crate::verdict::Verdict;

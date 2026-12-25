@@ -3,12 +3,12 @@
 
 use std::collections::BTreeSet;
 
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
-use super::answer::{places, Answer};
+use super::answer::{Answer, places};
 use super::deny_settings::{Advisories, NAMES};
 use crate::folder::{self, HERE};
-use crate::gates::{is_dynamic, Gates, Run, Search};
+use crate::gates::{Gates, Run, Search, is_dynamic};
 use crate::refusal::Refusal;
 use crate::repository::Repository;
 use crate::verdict::{Place, Verdict};
@@ -329,11 +329,11 @@ impl Settings {
 mod tests {
     use std::path::Path;
 
-    use serde_json::{json, Value};
+    use serde_json::{Value, json};
 
     use crate::checks::judge;
     use crate::config::Config;
-    use crate::testing::{workflow, Written, ROOT};
+    use crate::testing::{ROOT, Written, workflow};
 
     const NEEDS: (&str, &str) = (
         "Cargo.toml",

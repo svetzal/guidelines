@@ -1,6 +1,6 @@
 //! What a check answers.
 
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 /// A place in the workspace.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]

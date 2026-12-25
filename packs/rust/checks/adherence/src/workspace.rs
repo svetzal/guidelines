@@ -3,8 +3,8 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
-use crate::crates::{below, crate_folders, manifest_text, members, Listing};
-use crate::facts::{file_facts, resolve, FileFacts, Files, Modules};
+use crate::crates::{Listing, below, crate_folders, manifest_text, members};
+use crate::facts::{FileFacts, Files, Modules, file_facts, resolve};
 use crate::folder::{self, HERE};
 use crate::manifest::Manifests;
 use crate::module::{Module, Unread};

@@ -15,7 +15,7 @@ mod unsafety;
 pub use asserted::AssertedError;
 pub use collector::file_facts;
 pub use docs::Doctest;
-pub use modules::{resolve, Files, Modules};
+pub use modules::{Files, Modules, resolve};
 pub use origin::Origin;
 
 /// Everything one source file contributes.

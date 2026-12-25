@@ -3,8 +3,8 @@
 use serde_json::json;
 
 use super::answer::Answer;
-use super::low_level::{low_level, shown, LowLevel};
-use super::prose::{look_or_read, reasons, Prose};
+use super::low_level::{LowLevel, low_level, shown};
+use super::prose::{Prose, look_or_read, reasons};
 use crate::gates::{Gates, Run};
 use crate::verdict::{Place, Verdict};
 use crate::workspace::Workspace;

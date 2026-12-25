@@ -17,7 +17,7 @@ mod yaml;
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use toml::Table;
 
 pub use cargo::Cargo;

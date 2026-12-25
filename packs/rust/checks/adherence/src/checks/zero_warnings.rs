@@ -5,7 +5,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use serde_json::json;
 use toml::{Table, Value};
 
-use super::answer::{places, Answer};
+use super::answer::{Answer, places};
 use crate::gates::{Cargo, Gates, Run, Search};
 use crate::verdict::Verdict;
 use crate::workspace::Workspace;

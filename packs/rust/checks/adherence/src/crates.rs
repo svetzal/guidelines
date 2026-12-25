@@ -289,10 +289,10 @@ mod tests {
     use std::collections::BTreeSet;
     use std::path::Path;
 
-    use super::{crate_folders, members, Listing};
+    use super::{Listing, crate_folders, members};
     use crate::manifest::Manifests;
     use crate::refusal::Refusal;
-    use crate::testing::{Written, ROOT};
+    use crate::testing::{ROOT, Written};
 
     const CRATE: &str = "[package]";
 

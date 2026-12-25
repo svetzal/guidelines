@@ -6,7 +6,7 @@ use std::sync::LazyLock;
 use regex::Regex;
 use serde_json::json;
 
-use super::{places, signals, Finding};
+use super::{Finding, places, signals};
 use crate::facts::Kind;
 use crate::module::Module;
 use crate::verdict::Verdict;

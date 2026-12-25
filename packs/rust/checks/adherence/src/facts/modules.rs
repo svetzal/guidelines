@@ -365,11 +365,13 @@ mod tests {
 
     #[test]
     fn a_module_compiled_outside_tests_is_production() {
-        assert!(test_files(&[
-            ("src/lib.rs", "#[cfg(not(test))] mod real;"),
-            ("src/real.rs", ""),
-        ])
-        .is_empty());
+        assert!(
+            test_files(&[
+                ("src/lib.rs", "#[cfg(not(test))] mod real;"),
+                ("src/real.rs", ""),
+            ])
+            .is_empty()
+        );
     }
 
     #[test]
@@ -440,10 +442,12 @@ mod tests {
 
     #[test]
     fn files_that_load_each_other_do_not_loop() {
-        assert!(test_files(&[
-            ("src/a.rs", "#[path = \"b.rs\"] mod b;"),
-            ("src/b.rs", "#[path = \"a.rs\"] mod a;"),
-        ])
-        .is_empty());
+        assert!(
+            test_files(&[
+                ("src/a.rs", "#[path = \"b.rs\"] mod b;"),
+                ("src/b.rs", "#[path = \"a.rs\"] mod a;"),
+            ])
+            .is_empty()
+        );
     }
 }

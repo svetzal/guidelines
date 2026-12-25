@@ -5,7 +5,7 @@ use std::sync::LazyLock;
 use regex::Regex;
 
 use crate::literals::literal_text;
-use crate::words::{fixed, words, WORD};
+use crate::words::{WORD, fixed, words};
 
 pub(crate) static PLACEHOLDER: LazyLock<Regex> = LazyLock::new(|| fixed(r"\{[^{}]*\}"));
 
