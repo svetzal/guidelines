@@ -11,7 +11,11 @@ capability = "Spawned concurrent work finishes, fails, or is cancelled within an
 threat = "Unstructured tasks outlive their caller, leak failures, or remain orphaned during partial failure."
 expectation = "Async operations will fan out into several tasks that can succeed or fail independently."
 strategy = "Prefer asyncio.TaskGroup for structured concurrency and use gather only when its lifecycle and failure semantics are deliberately appropriate."
-evidence = [{ type = "async_trace", description = "On normal and exceptional parent exit, every child task has completed or been awaited through cancellation, with no orphan tasks or unobserved exceptions.", required = true }]
+evidence = [
+  { type = "async_trace", description = "On normal and exceptional parent exit, every child task has completed or been awaited through cancellation, with no orphan tasks or unobserved exceptions.", required = true },
+  { type = "lint", language = "uv", tool = "ruff", rules = ["RUF006"], description = "Ruff refuses a task of asyncio that is started and not kept, so that nothing can wait for it.", required = true },
+  { type = "static-check", language = "uv", run = "packs/python/checks/structured-concurrent-lifetimes.py", description = "No task is started with `create_task` or `ensure_future` and given a name that nothing waits for. No function starts two or more outside a task group and waits for them one at a time, because a failure of one leaves the others behind. A single task, and one that is kept on an object or returned, is a question. Tasks that `gather` or `wait` gets are sound.", required = true },
+]
 tradeoff = "Structured groups couple sibling task lifetimes and may cancel useful partial work after one failure."
 scope = { project = "guidelines", paths = ["plugins/python-ecosystem/agents/uv-python-craftsperson.md"] }
 sources = [{ type = "document", ref = "plugins/python-ecosystem/agents/uv-python-craftsperson.md#asyncawait-best-practices", summary = "Recommends gather for concurrent operations and TaskGroup for structured concurrency, with a TaskGroup example.", confidence = 1.0 }]

@@ -11,7 +11,10 @@ capability = "Each generated closure retains the value intended at its creation.
 threat = "Python's late-bound closures cause deferred calls to observe the loop's final variable value."
 expectation = "Callbacks and deferred transformations will be generated dynamically from iterables."
 strategy = "Capture changing loop values at definition time, such as through a default parameter."
-evidence = [{ type = "test", description = "Invoking closures generated across multiple loop values produces the distinct expected result for every creation value.", required = true }]
+evidence = [
+  { type = "test", description = "Invoking closures generated across multiple loop values produces the distinct expected result for every creation value.", required = true },
+  { type = "static-check", language = "python", run = "packs/python/checks/captured-closure-loop-values.py", description = "No function that is made in a loop or comprehension is kept while it reads a value that the loop changes: put in a list, in a dict or on an object, or given as a callback. One that is handed on and called later is a question.", required = true },
+]
 tradeoff = "Default-argument capture is non-obvious syntax and adds parameters that are implementation details."
 scope = { project = "guidelines", paths = ["plugins/python-ecosystem/agents/python-craftsperson.md"] }
 sources = [{ type = "document", ref = "plugins/python-ecosystem/agents/python-craftsperson.md#common-mistakes-to-avoid", summary = "The source demonstrates the late-binding closure bug and definition-time capture correction.", confidence = 1.0 }]

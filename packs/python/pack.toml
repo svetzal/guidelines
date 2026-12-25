@@ -1,0 +1,46 @@
+# The general intents that the Python pack checks. An intent of its own
+# language has its checks in its own record.
+
+[[checks]]
+intent = "craftsperson/test-observable-behavior"
+type = "static-check"
+run = "packs/python/checks/test-observable-behavior.py"
+description = "Every test asserts something, itself or through a helper in the code for tests, so an outcome can fail it and not only a crash."
+required = true
+
+[[checks]]
+intent = "craftsperson/cover-edge-cases-and-failure-paths"
+type = "lint"
+tool = "ruff"
+rules = ["B017"]
+description = "Ruff refuses a test that expects just any `Exception`, so a test of a failure says which one."
+required = true
+
+[[checks]]
+intent = "craftsperson/validate-untrusted-input-at-boundaries"
+type = "static-check"
+run = "packs/python/checks/validate-untrusted-input-at-boundaries.py"
+description = "No decoded JSON, YAML or TOML gets a type from `cast` or an annotation, or fills a dataclass or `model_construct`, none of which check it. Decoded data that is used with no model and no check is a question."
+required = true
+
+[[checks]]
+intent = "craftsperson/enforce-security-at-trust-boundaries"
+type = "lint"
+tool = "ruff"
+rules = ["S307", "S501"]
+description = "Ruff refuses `eval`, and a request that does not check the certificate."
+required = true
+
+[[checks]]
+intent = "craftsperson/enforce-security-at-trust-boundaries"
+type = "static-check"
+run = "packs/python/checks/enforce-security-at-trust-boundaries.py"
+description = "Production code does not run built text with `exec`, decode YAML with a loader that runs code, switch off the check of certificates in `ssl`, or let every origin send cookies. Shell commands and SQL that are put together, and `pickle`, are questions."
+required = true
+
+[[checks]]
+intent = "craftsperson/protect-persistent-data-integrity"
+type = "static-check"
+run = "packs/python/checks/protect-persistent-data-integrity.py"
+description = "When a schema for SQLite has references between tables, the code sets `PRAGMA foreign_keys`, without which SQLite does not look at them. Other stores and transactions are not looked at."
+required = true

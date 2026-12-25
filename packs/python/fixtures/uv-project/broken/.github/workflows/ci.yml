@@ -1,0 +1,17 @@
+name: ci
+on: [push]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.9"
+      - run: pip install -e ".[dev]" twine
+      - run: ruff check harbour --exit-zero
+      - run: ruff format harbour
+      - run: uvx pip-audit
+      - run: pytest || true
+      - run: python -m build
+      - run: twine upload dist/*

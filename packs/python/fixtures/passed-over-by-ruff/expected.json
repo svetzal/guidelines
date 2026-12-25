@@ -1,0 +1,69 @@
+{
+  "check_config": {},
+  "validators": {
+    "catch-only-intended-exceptions": {
+      "fail": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "1 `except` clause(s) name no exception, though they raise it again"
+        ]
+      },
+      "pass": {
+        "applicable": true,
+        "followed": null
+      }
+    },
+    "deterministic-resource-cleanup": {
+      "fail": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "1 resource(s) are opened with no `with` or `finally` that closes them: open"
+        ]
+      },
+      "pass": {
+        "applicable": false
+      }
+    },
+    "native-modern-type-syntax": {
+      "fail": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "1 legacy typing alias reference(s)"
+        ]
+      },
+      "pass": {
+        "applicable": true,
+        "followed": null
+      }
+    },
+    "no-shared-mutable-defaults": {
+      "fail": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "1 mutable default argument(s) that Ruff passes over"
+        ]
+      },
+      "pass": {
+        "applicable": true,
+        "followed": null
+      }
+    },
+    "specific-domain-errors": {
+      "fail": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "1 `except` clause(s) name no exception, though they raise it again"
+        ]
+      },
+      "pass": {
+        "applicable": true,
+        "followed": null
+      }
+    }
+  }
+}

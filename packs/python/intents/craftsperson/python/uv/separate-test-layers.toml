@@ -11,7 +11,10 @@ capability = "Developers and CI can select fast isolated feedback or broader int
 threat = "An undifferentiated suite becomes slow and makes external-environment requirements unpredictable."
 expectation = "The project will accumulate both pure behavior tests and checks that exercise real integrations."
 strategy = "Mark unit and integration tests with pytest markers while retaining clear ownership in colocated spec files."
-evidence = [{ type = "test_gate", description = "Pytest marker selection runs unit and integration layers independently, and integration tests declare their external prerequisites.", required = true }]
+evidence = [
+  { type = "test_gate", description = "Pytest marker selection runs unit and integration layers independently, and integration tests declare their external prerequisites.", required = true },
+  { type = "static-check", language = "uv", run = "packs/python/checks/unit-integration-test-separation.py", description = "Every test module that is called an integration test, by its name or folder, has a pytest marker of its own.", required = true },
+]
 tradeoff = "Markers require maintenance and misclassification can leave important tests out of routine runs."
 scope = { project = "guidelines", paths = ["plugins/python-ecosystem/agents/uv-python-craftsperson.md"] }
 sources = [{ type = "document", ref = "plugins/python-ecosystem/agents/uv-python-craftsperson.md#test-organization", summary = "Directs separation of fast isolated unit tests from integration tests through pytest markers.", confidence = 1.0 }]

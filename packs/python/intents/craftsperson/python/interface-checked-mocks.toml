@@ -13,7 +13,7 @@ expectation = "Gateway interfaces will change as integrations and requirements e
 strategy = "Construct mocks with `Mock(spec=ClassName)` and use `AsyncMock` for asynchronous collaborators."
 evidence = [
   { type = "test", description = "A test or review demonstrates that access to a nonexistent collaborator member fails, and all gateway doubles carry the corresponding class spec.", required = true },
-  { type = "static-check", language = "python", run = "packs/python/checks/interface-checked-mocks.py", description = "When the suite constructs test doubles, every `Mock` or `MagicMock` carries `spec`, `spec_set`, or `autospec`; a suite with no doubles is not applicable.", required = true },
+  { type = "static-check", language = "python", run = "packs/python/checks/interface-checked-mocks.py", description = "Every `Mock` and `MagicMock` in the tests names an interface with `spec`, and so does every `AsyncMock` that stands for an object: one of which a test sets or reads an attribute that is not of the mock itself. One that stands for a single async function needs none. One that shows neither is a question.", required = true },
 ]
 tradeoff = "Spec-constrained mocks require concrete interface definitions and more maintenance when interfaces change intentionally."
 scope = { project = "guidelines", paths = ["plugins/python-ecosystem/agents/python-craftsperson.md"] }

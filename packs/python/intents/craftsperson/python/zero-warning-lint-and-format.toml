@@ -12,7 +12,11 @@ threat = "Accumulated lint debt and style drift hide meaningful defects in routi
 threat_case_of = ["comprehensibility/signal"]
 expectation = "Many changes and contributors will otherwise normalize warnings and inconsistent formatting over time."
 strategy = "Format source with Ruff, require `ruff check src` to report zero warnings, and allow suppressions only when necessary and documented."
-evidence = [{ type = "gate", description = "`ruff format --check src` and `ruff check src` both exit successfully with no warnings or undocumented noqa suppressions.", required = true }]
+evidence = [
+  { type = "gate", description = "`ruff format --check src` and `ruff check src` both exit successfully with no warnings or undocumented noqa suppressions.", required = true },
+  { type = "lint", language = "python", tool = "ruff", rules = ["PGH004"], description = "Ruff refuses a `noqa` that names no rule.", required = true },
+  { type = "static-check", language = "python", run = "packs/python/checks/zero-warning-lint-and-format.py", description = "A gate runs `ruff check` and one runs `ruff format --check`, each stops for what it finds, and every `noqa` has a reason beside it.", required = true },
+]
 tradeoff = "A zero-warning policy can block delivery on low-risk style findings and requires maintenance as lint rules evolve."
 scope = { project = "guidelines", paths = ["plugins/python-ecosystem/agents/python-craftsperson.md"] }
 sources = [{ type = "document", ref = "plugins/python-ecosystem/agents/python-craftsperson.md#quality-assurance-process", summary = "The source mandates Ruff formatting and zero lint warnings and strongly limits noqa suppression.", confidence = 1.0 }]

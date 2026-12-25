@@ -11,7 +11,10 @@ capability = "Applications reproduce their deployed environment while libraries 
 threat = "Loose application versions create nonreproducible deploys, while exact library pins prevent compatible dependency resolution."
 expectation = "Applications control complete environments but libraries must coexist with dependencies selected by downstream consumers."
 strategy = "Pin dependency versions for applications and publish compatible version ranges for libraries."
-evidence = [{ type = "review", description = "Application manifests or locks resolve exact deployable versions, while library metadata declares bounded compatibility ranges rather than exact transitive pins.", required = true }]
+evidence = [
+  { type = "review", description = "Application manifests or locks resolve exact deployable versions, while library metadata declares bounded compatibility ranges rather than exact transitive pins.", required = true },
+  { type = "static-check", language = "python", run = "packs/python/checks/deployment-aware-version-constraints.py", description = "A program has a lock file or exact versions. A library that a gate publishes asks for a range of versions, and not for one version or for none.", required = true },
+]
 tradeoff = "Application pins require deliberate upgrades, and library ranges admit combinations the maintainer may not have tested."
 scope = { project = "guidelines", paths = ["plugins/python-ecosystem/agents/python-craftsperson.md"] }
 sources = [{ type = "document", ref = "plugins/python-ecosystem/agents/python-craftsperson.md#dependency-management", summary = "The source distinguishes pinned application dependencies from ranged library dependencies.", confidence = 1.0 }]

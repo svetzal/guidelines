@@ -1,0 +1,8 @@
+{
+  "gates": [
+    { "name": "lint", "command": "uv run ruff check --fix src", "required": true },
+    { "name": "format", "command": "uv run ruff format --check src", "required": false },
+    { "name": "tests", "command": "uv run pytest --cov=src", "required": true },
+    { "name": "build", "command": "uv build --wheel", "required": true }
+  ]
+}

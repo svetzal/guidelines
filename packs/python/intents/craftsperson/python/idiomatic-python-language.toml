@@ -12,7 +12,10 @@ threat = "Transliterated or lowest-common-denominator code obscures standard Pyt
 threat_case_of = ["comprehensibility/purpose"]
 expectation = "The codebase will evolve under contributors who depend on common Python idioms to understand and extend it quickly."
 strategy = "Use appropriate duck typing, comprehensions, generators, context managers, decorators, unpacking, and functional techniques without dogmatism."
-evidence = [{ type = "review", description = "Review finds no hand-built control flow or abstractions where a clearer standard Python idiom directly expresses the same behavior.", required = true }]
+evidence = [
+  { type = "review", description = "Review finds no hand-built control flow or abstractions where a clearer standard Python idiom directly expresses the same behavior.", required = true },
+  { type = "lint", language = "python", tool = "ruff", rules = ["C400", "C401", "C402", "C403", "C404", "C411", "C414", "C416", "C417", "SIM110", "SIM113", "SIM118"], description = "Ruff refuses some detours around an idiom: a comprehension or call that does nothing, and a loop that is `any`, `all` or `enumerate`. The rest of the intent is for a person.", required = true },
+]
 tradeoff = "Dense or less familiar idioms can reduce accessibility for novice Python contributors."
 scope = { project = "guidelines", paths = ["plugins/python-ecosystem/agents/python-craftsperson.md"] }
 sources = [{ type = "document", ref = "plugins/python-ecosystem/agents/python-craftsperson.md#core-identity--expertise", summary = "The source directs use of Python's strengths, idiomatic constructs, modern features, and pragmatic functional programming.", confidence = 0.98 }]

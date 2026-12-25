@@ -28,7 +28,7 @@
     "deterministic-resource-cleanup": {
       "pass": {
         "applicable": true,
-        "followed": true
+        "followed": null
       },
       "fail": {
         "applicable": false
@@ -37,7 +37,7 @@
     "graceful-async-timeouts-and-cancellation": {
       "pass": {
         "applicable": true,
-        "followed": true
+        "followed": null
       },
       "fail": {
         "applicable": false
@@ -55,16 +55,7 @@
     "isolated-async-tests": {
       "pass": {
         "applicable": true,
-        "followed": true
-      },
-      "fail": {
-        "applicable": false
-      }
-    },
-    "no-shared-mutable-defaults": {
-      "pass": {
-        "applicable": true,
-        "followed": true
+        "followed": null
       },
       "fail": {
         "applicable": false
@@ -73,7 +64,7 @@
     "nonblocking-async-io": {
       "pass": {
         "applicable": true,
-        "followed": true
+        "followed": null
       },
       "fail": {
         "applicable": false
@@ -82,7 +73,7 @@
     "parametrized-behavior-cases": {
       "pass": {
         "applicable": true,
-        "followed": true
+        "followed": null
       },
       "fail": {
         "applicable": false
@@ -91,7 +82,16 @@
     "structured-concurrent-lifetimes": {
       "pass": {
         "applicable": true,
-        "followed": true
+        "followed": null
+      },
+      "fail": {
+        "applicable": false
+      }
+    },
+    "no-shared-mutable-defaults": {
+      "pass": {
+        "applicable": true,
+        "followed": null
       },
       "fail": {
         "applicable": false

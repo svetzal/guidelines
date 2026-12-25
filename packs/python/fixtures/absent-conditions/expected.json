@@ -1,12 +1,18 @@
 {
   "check_config": {
-    "blocking_symbols": ["time.sleep"],
-    "bounded_operations": ["client.get"],
+    "blocking_symbols": [
+      "time.sleep"
+    ],
+    "bounded_operations": [
+      "client.get"
+    ],
     "business_rule_pattern": "\\b0\\.12\\b|\\b0\\.31\\b"
   },
   "validators": {
     "colocated-module-specifications": {
-      "absent": { "applicable": false },
+      "absent": {
+        "applicable": false
+      },
       "fail": {
         "applicable": true,
         "followed": false,
@@ -17,19 +23,29 @@
       }
     },
     "deterministic-resource-cleanup": {
-      "absent": { "applicable": false },
-      "open": { "applicable": true, "followed": null },
+      "absent": {
+        "applicable": false
+      },
+      "open": {
+        "applicable": true,
+        "followed": null
+      },
       "fail": {
         "applicable": true,
         "followed": false,
         "evidence": [
-          "1 resource(s) acquired outside a context manager"
+          "1 resource(s) are opened with no `with` or `finally` that closes them: httpx.AsyncClient"
         ]
       }
     },
     "functional-core-imperative-shell": {
-      "absent": { "applicable": false },
-      "open": { "applicable": true, "followed": null },
+      "absent": {
+        "applicable": false
+      },
+      "open": {
+        "applicable": true,
+        "followed": null
+      },
       "fail": {
         "applicable": true,
         "followed": false,
@@ -39,8 +55,13 @@
       }
     },
     "gateway-only-mocking": {
-      "absent": { "applicable": false },
-      "open": { "applicable": true, "followed": null },
+      "absent": {
+        "applicable": false
+      },
+      "open": {
+        "applicable": true,
+        "followed": null
+      },
       "fail": {
         "applicable": true,
         "followed": false,
@@ -51,19 +72,25 @@
       }
     },
     "graceful-async-timeouts-and-cancellation": {
-      "absent": { "applicable": false },
-      "open": { "applicable": true, "followed": null },
+      "absent": {
+        "applicable": false
+      },
+      "open": {
+        "applicable": true,
+        "followed": null
+      },
       "fail": {
         "applicable": true,
         "followed": false,
         "evidence": [
-          "1 bounded operation(s) run with no timeout in scope",
-          "1 handler(s) catch cancellation without re-raising"
+          "1 operation(s) can wait for ever: client.get"
         ]
       }
     },
     "immutable-domain-models": {
-      "absent": { "applicable": false },
+      "absent": {
+        "applicable": false
+      },
       "fail": {
         "applicable": true,
         "followed": false,
@@ -73,69 +100,84 @@
       }
     },
     "interface-checked-mocks": {
-      "absent": { "applicable": false },
-      "open": { "applicable": true, "followed": null }
+      "absent": {
+        "applicable": false
+      },
+      "open": {
+        "applicable": true,
+        "followed": null
+      }
     },
     "isolated-async-tests": {
-      "absent": { "applicable": false },
-      "open": { "applicable": true, "followed": null },
+      "absent": {
+        "applicable": false
+      },
+      "open": {
+        "applicable": true,
+        "followed": null
+      },
       "fail": {
         "applicable": true,
         "followed": false,
         "evidence": [
           "no asyncio_mode setting and no asyncio/anyio marker",
-          "no async test runner declared as a dependency",
-          "warnings are not treated as errors, so leaked tasks stay quiet"
+          "no async test runner declared as a dependency"
         ]
       }
     },
     "native-modern-type-syntax": {
-      "absent": { "applicable": false },
+      "absent": {
+        "applicable": false
+      },
       "fail": {
         "applicable": true,
         "followed": false,
         "evidence": [
-          "1 legacy typing alias reference(s)"
+          "from __future__ import annotations in 1 module(s)"
         ]
       }
     },
     "native-pytest-assertions": {
-      "absent": { "applicable": false },
-      "open": { "applicable": true, "followed": null },
+      "absent": {
+        "applicable": false
+      },
+      "open": {
+        "applicable": true,
+        "followed": null
+      },
       "fail": {
         "applicable": true,
         "followed": false,
         "evidence": [
-          "unittest imported in 1 test module(s)",
-          "6 TestCase-style assertion call(s)",
-          "no plain assert statements"
-        ]
-      }
-    },
-    "no-shared-mutable-defaults": {
-      "absent": { "applicable": false },
-      "fail": {
-        "applicable": true,
-        "followed": false,
-        "evidence": [
-          "1 mutable default argument(s)"
+          "1 test class(es) of unittest",
+          "6 TestCase-style assertion call(s)"
         ]
       }
     },
     "nonblocking-async-io": {
-      "absent": { "applicable": false },
-      "open": { "applicable": true, "followed": null },
+      "absent": {
+        "applicable": false
+      },
+      "open": {
+        "applicable": true,
+        "followed": null
+      },
       "fail": {
         "applicable": true,
         "followed": false,
         "evidence": [
-          "1 blocking call(s) inside async functions"
+          "1 blocking call(s) inside async functions: rest, which calls time.sleep"
         ]
       }
     },
     "parametrized-behavior-cases": {
-      "absent": { "applicable": false },
-      "open": { "applicable": true, "followed": null },
+      "absent": {
+        "applicable": false
+      },
+      "open": {
+        "applicable": true,
+        "followed": null
+      },
       "fail": {
         "applicable": true,
         "followed": false,
@@ -145,38 +187,58 @@
       }
     },
     "readable-bdd-specifications": {
-      "absent": { "applicable": false },
+      "absent": {
+        "applicable": false
+      },
       "fail": {
         "applicable": true,
         "followed": false,
         "evidence": [
-          "no Describe grouping classes",
-          "no should_* behaviour names"
+          "6 test(s) are not named `should_...`"
         ]
       }
     },
     "specific-domain-errors": {
-      "absent": { "applicable": false },
-      "open": { "applicable": true, "followed": null },
+      "absent": {
+        "applicable": false
+      },
+      "open": {
+        "applicable": true,
+        "followed": null
+      },
       "fail": {
         "applicable": true,
         "followed": false,
         "evidence": [
-          "1 bare except clause(s)",
-          "1 generic Exception raise(s)",
-          "no function documents the exceptions it raises"
+          "1 generic Exception raise(s)"
         ]
       }
     },
     "structured-concurrent-lifetimes": {
-      "absent": { "applicable": false },
-      "open": { "applicable": true, "followed": null },
+      "absent": {
+        "applicable": false
+      },
+      "open": {
+        "applicable": true,
+        "followed": null
+      },
       "fail": {
         "applicable": true,
         "followed": false,
         "evidence": [
-          "1 task(s) created outside any task group"
+          "1 task(s) are started outside a group, and nothing waits for them"
         ]
+      }
+    },
+    "no-shared-mutable-defaults": {
+      "absent": {
+        "applicable": false
+      },
+      "open": {
+        "applicable": false
+      },
+      "fail": {
+        "applicable": false
       }
     }
   }

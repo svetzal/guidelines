@@ -8,7 +8,7 @@
     "colocated-module-specifications": {
       "pass": {
         "applicable": true,
-        "followed": true
+        "followed": null
       },
       "fail": {
         "applicable": false
@@ -44,7 +44,7 @@
     "native-modern-type-syntax": {
       "pass": {
         "applicable": true,
-        "followed": true
+        "followed": null
       },
       "fail": {
         "applicable": false
@@ -62,7 +62,7 @@
     "readable-bdd-specifications": {
       "pass": {
         "applicable": true,
-        "followed": true
+        "followed": null
       },
       "fail": {
         "applicable": false
@@ -71,7 +71,7 @@
     "specific-domain-errors": {
       "pass": {
         "applicable": true,
-        "followed": true
+        "followed": null
       },
       "fail": {
         "applicable": false

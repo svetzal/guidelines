@@ -12,7 +12,11 @@ threat = "Generic exceptions erase failure meaning and force callers to catch un
 threat_case_of = ["comprehensibility/failure"]
 expectation = "Domain operations will gain multiple recoverable failure modes as requirements grow."
 strategy = "Raise specific custom exception classes for domain errors and document them in public docstrings."
-evidence = [{ type = "api_review", description = "Expected domain failures have dedicated exception types, documented raise conditions, and caller tests for relevant handling.", required = true }]
+evidence = [
+  { type = "api_review", description = "Expected domain failures have dedicated exception types, documented raise conditions, and caller tests for relevant handling.", required = true },
+  { type = "lint", language = "uv", tool = "ruff", rules = ["E722"], description = "Ruff refuses an `except` that names no exception.", required = true },
+  { type = "static-check", language = "uv", run = "packs/python/checks/specific-domain-errors.py", description = "Production code raises no plain `Exception`, and no `except` without a name raises again what it caught.", required = true },
+]
 tradeoff = "A domain exception hierarchy adds public API surface and must be maintained as failure semantics evolve."
 scope = { project = "guidelines", paths = ["plugins/python-ecosystem/agents/uv-python-craftsperson.md"] }
 sources = [{ type = "document", ref = "plugins/python-ecosystem/agents/uv-python-craftsperson.md#error-handling", summary = "Requires specific and custom exceptions for domain errors and documentation of exceptions.", confidence = 1.0 }]

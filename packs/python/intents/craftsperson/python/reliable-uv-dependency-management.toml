@@ -11,7 +11,10 @@ capability = "Contributors can resolve and install project dependencies consiste
 threat = "Mixed dependency tools and inconsistent resolution produce environment drift and slow feedback."
 expectation = "Dependencies and development environments will be recreated across contributors and automation."
 strategy = "Use uv as the project's dependency-management interface."
-evidence = [{ type = "gate", description = "A clean environment can install and run project checks using the committed uv project metadata and lock state without invoking a second resolver.", required = true }]
+evidence = [
+  { type = "gate", description = "A clean environment can install and run project checks using the committed uv project metadata and lock state without invoking a second resolver.", required = true },
+  { type = "static-check", language = "python", run = "packs/python/checks/reliable-uv-dependency-management.py", description = "There is a uv.lock, no lock file of another tool, and no gate that installs packages or makes environments without uv.", required = true },
+]
 tradeoff = "The project depends on an additional tool and contributors familiar with pip or Poetry must learn a different workflow."
 scope = { project = "guidelines", paths = ["plugins/python-ecosystem/agents/python-craftsperson.md"] }
 sources = [{ type = "document", ref = "plugins/python-ecosystem/agents/python-craftsperson.md#dependency-management", summary = "The source explicitly selects uv for fast, reliable dependency management.", confidence = 0.96 }]

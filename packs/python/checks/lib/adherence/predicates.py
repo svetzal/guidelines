@@ -1,49 +1,22 @@
 #!/usr/bin/env python3
-"""Reusable predicates for deciding whether code exhibits an intent.
+"""What several checks ask about code, and how a check gives its answer.
 
-Written after the second scenario, not the first. The fx-settlement checks were
-mostly "is this name present" and "is this symbol absent", and each one grew its
-own traversal. The concurrency scenario needs to ask a different kind of
-question — is this call *inside* that construct, does this argument have that
-shape — and answering it per-check would have produced eight more bespoke
-walks.
+- `matches_symbol`, `references`: is a symbol used at all
+- `ancestors`, `within`, `guarded_by_call`: is it used there
+- `decorator_names`, `keyword_map`, `class_shape`: what shape does this construct have
+- `tool_config`, `ini_section`, `pyproject`: what did the project declare, and where
+- `judged`, `unproven`, `not_applicable`, `question`: the verdict
 
-What generalizes is the question, not the answer. These are the question forms
-that recur:
-
-- `imported_roots`, `references`, `calls` — is a symbol used at all
-- `parents`, `within`, `enclosing_function` — is it used *there*
-- `decorator_names`, `keyword_map`, `defaults` — what shape does this construct have
-- `class_shape` — the several facts every class-level check wants
-- `tool_config` — what did the project declare, wherever it declared it
-
-Everything scenario-specific stays in the check that needs it. A constant like
-"the fee tier percentages" belongs to one exercise and must not settle here.
+What only one check asks stays with that check.
 """
 
 import ast
 import configparser
+import pathlib
 import re
 import tomllib
 
-SKIP_DIRECTORIES = {
-    ".git",
-    ".mypy_cache",
-    ".pytest_cache",
-    ".ruff_cache",
-    ".venv",
-    "__pycache__",
-    "build",
-    "dist",
-    "node_modules",
-    "venv",
-}
-
 TEST_DIRECTORY_NAMES = {"test", "tests"}
-
-MUTABLE_LITERAL_TYPES = (ast.List, ast.Dict, ast.Set, ast.ListComp, ast.DictComp, ast.SetComp)
-
-MUTABLE_FACTORIES = {"list", "dict", "set", "bytearray", "defaultdict", "Counter", "OrderedDict"}
 
 
 def unparse(node):
@@ -54,14 +27,23 @@ def unparse(node):
         return ""
 
 
+TASK_STARTERS = {
+    "asyncio.create_task",
+    "asyncio.ensure_future",
+    "create_task",
+    "ensure_future",
+    "loop.create_task",
+}
+
+
 class Module:
     """One parsed Python file plus the classification the checks need."""
 
-    def __init__(self, path, root):
-        self.path = path
-        self.parts = path.relative_to(root).parts
-        self.relative = path.relative_to(root).as_posix()
-        self.source = path.read_text(encoding="utf-8", errors="replace")
+    def __init__(self, relative, source):
+        self.path = pathlib.PurePosixPath(relative)
+        self.parts = self.path.parts
+        self.relative = relative
+        self.source = source
         self.parse_error = None
         self._parents = None
         try:
@@ -76,8 +58,8 @@ class Module:
 
     @property
     def in_test_directory(self):
-        # Deliberately the workspace-relative parts. An absolute path can pick
-        # up a "tests" component from wherever the run directory happens to be.
+        # The parts are those from the workspace on. An absolute path can pick up a
+        # "tests" component from wherever the run directory happens to be.
         return any(part in TEST_DIRECTORY_NAMES for part in self.parts)
 
     @property
@@ -138,16 +120,6 @@ def is_function(node):
     return isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
 
 
-def collect(root):
-    """Every Python module in a workspace, excluding tool and environment noise."""
-    modules = []
-    for path in sorted(root.rglob("*.py")):
-        if any(part in SKIP_DIRECTORIES for part in path.relative_to(root).parts):
-            continue
-        modules.append(Module(path, root))
-    return modules
-
-
 def call_name(node):
     """The dotted callee of a Call, e.g. `asyncio.wait_for` or `AsyncMock`."""
     if not isinstance(node, ast.Call):
@@ -163,7 +135,7 @@ def matches_symbol(dotted, wanted):
     target's last segment handles `from asyncio import timeout`, which is the
     author's business and not the intent's.
 
-    What it must never do is match any `.get` against `client.get` — a
+    What it must never do is match any `.get` against `client.get`: a
     dictionary lookup is not an HTTP request. So the last-segment rule applies
     only when the reference is a bare name with nothing qualifying it.
     """
@@ -177,18 +149,13 @@ def matches_symbol(dotted, wanted):
     return False
 
 
-def calls_to(module, wanted):
-    """Every call whose callee tail-matches one of `wanted`."""
-    return [node for node in module.calls() if matches_symbol(call_name(node), wanted)]
-
-
 def references(module, wanted):
     """Every name or attribute reference tail-matching one of `wanted`."""
     found = []
     for node in ast.walk(module.tree):
-        if isinstance(node, (ast.Name, ast.Attribute)):
-            if matches_symbol(unparse(node), wanted):
-                found.append(node)
+        is_name = isinstance(node, (ast.Name, ast.Attribute))
+        if is_name and matches_symbol(unparse(node), wanted):
+            found.append(node)
     return found
 
 
@@ -206,20 +173,6 @@ def ancestors(module, node):
 def within(module, node, types):
     """Is this node lexically inside one of these node types?"""
     return any(isinstance(item, types) for item in ancestors(module, node))
-
-
-def enclosing_function(module, node):
-    """The innermost function containing a node, or None at module scope."""
-    for item in ancestors(module, node):
-        if is_function(item):
-            return item
-    return None
-
-
-def in_async_context(module, node):
-    """Is this node inside an `async def`?"""
-    function = enclosing_function(module, node)
-    return isinstance(function, ast.AsyncFunctionDef)
 
 
 def guarded_by_call(module, node, wanted):
@@ -259,22 +212,6 @@ def keyword_map(node):
     return {keyword.arg: unparse(keyword.value) for keyword in node.keywords if keyword.arg}
 
 
-def defaults(node):
-    """Every default value expression on a function, positional and keyword-only."""
-    if not is_function(node):
-        return []
-    return [item for item in node.args.defaults + node.args.kw_defaults if item is not None]
-
-
-def is_mutable_default(node):
-    """Does this default expression allocate mutable state shared across calls?"""
-    if isinstance(node, MUTABLE_LITERAL_TYPES):
-        return True
-    if isinstance(node, ast.Call):
-        return call_name(node).split(".")[-1] in MUTABLE_FACTORIES
-    return False
-
-
 def class_shape(node):
     """The facts every class-level check wants, gathered once."""
     bases = set()
@@ -292,7 +229,7 @@ def class_shape(node):
     }
 
 
-def tool_config(root, tool):
+def tool_config(workspace, tool):
     """Merged configuration for a tool, from wherever a project declared it.
 
     `tool` names the pyproject table (`pytest.ini_options`) and the ini section
@@ -301,18 +238,11 @@ def tool_config(root, tool):
     """
     settings = {}
     table = tool.split(".")
-
-    pyproject = root / "pyproject.toml"
-    if pyproject.is_file():
-        try:
-            data = tomllib.loads(pyproject.read_text(encoding="utf-8"))
-        except tomllib.TOMLDecodeError:
-            data = {}
-        section = data.get("tool", {})
-        for key in table:
-            section = section.get(key, {}) if isinstance(section, dict) else {}
-        if isinstance(section, dict):
-            settings.update(section)
+    section = pyproject(workspace).get("tool", {})
+    for key in table:
+        section = section.get(key, {}) if isinstance(section, dict) else {}
+    if isinstance(section, dict):
+        settings.update(section)
 
     name = table[0]
     for filename, heading in (
@@ -320,18 +250,27 @@ def tool_config(root, tool):
         ("setup.cfg", f"tool:{name}"),
         ("tox.ini", name),
     ):
-        candidate = root / filename
-        if not candidate.is_file():
-            continue
-        parser = configparser.ConfigParser()
-        try:
-            parser.read(candidate, encoding="utf-8")
-        except configparser.Error:
-            continue
-        if parser.has_section(heading):
-            settings.update(dict(parser.items(heading)))
+        settings.update(ini_section(workspace, filename, heading))
 
     return settings
+
+
+def ini_section(workspace, filename, heading):
+    """The settings under a heading of an ini file, or none."""
+    parser = configparser.ConfigParser(interpolation=None)
+    try:
+        parser.read_string(workspace.read(filename) or "")
+    except configparser.Error:
+        return {}
+    return dict(parser.items(heading)) if parser.has_section(heading) else {}
+
+
+def pyproject(workspace):
+    """What pyproject.toml says, or nothing when there is none that can be read."""
+    try:
+        return tomllib.loads(workspace.read("pyproject.toml") or "")
+    except tomllib.TOMLDecodeError:
+        return {}
 
 
 class MissingSetting(Exception):
@@ -369,35 +308,8 @@ def as_patterns(value):
     return [str(item) for item in value]
 
 
-def declared_requires_python(root):
-    pyproject = root / "pyproject.toml"
-    if not pyproject.is_file():
-        return None
-    try:
-        data = tomllib.loads(pyproject.read_text(encoding="utf-8"))
-    except tomllib.TOMLDecodeError:
-        return None
-    return data.get("project", {}).get("requires-python")
-
-
-def declared_dependencies(root):
-    """Every dependency name a project declared, runtime and grouped."""
-    pyproject = root / "pyproject.toml"
-    if not pyproject.is_file():
-        return set()
-    try:
-        data = tomllib.loads(pyproject.read_text(encoding="utf-8"))
-    except tomllib.TOMLDecodeError:
-        return set()
-    raw = list(data.get("project", {}).get("dependencies", []))
-    for group in data.get("dependency-groups", {}).values():
-        raw.extend(item for item in group if isinstance(item, str))
-    for extra in data.get("project", {}).get("optional-dependencies", {}).values():
-        raw.extend(extra)
-    names = set()
-    for item in raw:
-        names.add(item.split("[")[0].split(">")[0].split("<")[0].split("=")[0].split(";")[0].strip())
-    return names
+def declared_requires_python(workspace):
+    return pyproject(workspace).get("project", {}).get("requires-python")
 
 
 def result(followed, signals, evidence, locations=None):
@@ -418,20 +330,44 @@ def result(followed, signals, evidence, locations=None):
     }
 
 
-def unproven(signals, evidence):
+def unproven(signals, evidence, questions=()):
     """The verdict of a check that looked for faults and found none.
 
     Such a check can refute an intent and cannot show that it is held, so
     `followed` is null rather than true. `evidence` says what was found and what
     a check cannot judge. There is no fault, so there is no location.
+
+    `questions` are places that only a person can settle, each made by `question`.
+    Only `evidence` is recorded, so it says the same in words.
     """
-    return {
+    verdict = {
         "applicable": True,
         "followed": None,
         "signals": signals,
-        "evidence": evidence,
+        "evidence": evidence + [asked["text"] for asked in questions],
         "locations": [],
     }
+    asked = [one for one in questions if one["locations"]]
+    if asked:
+        verdict["to_judge"] = asked
+    return verdict
+
+
+def question(text, locations):
+    """One thing for a person to settle, with the places to look at."""
+    return {"text": text, "locations": list(locations)}
+
+
+def judged(signals, faults, questions, nothing_wrong):
+    """The verdict of a check that looks for faults in code.
+
+    `faults` are pairs of a sentence and its locations. One of them refutes the intent.
+    `nothing_wrong` says what was looked at, and what a check cannot judge.
+    """
+    if faults:
+        places = [place for _, locations in faults for place in locations]
+        return result(False, signals, [text for text, _ in faults], places)
+    return unproven(signals, nothing_wrong, questions)
 
 
 def not_applicable(signals, evidence, locations=None):
@@ -466,11 +402,3 @@ def location(path, line=None):
     if line:
         record["line"] = int(line)
     return record
-
-
-def location_from_label(label):
-    """The location behind a `path:line` label such as `Module.label` builds."""
-    path, colon, line = label.rpartition(":")
-    if not colon:
-        return location(label)
-    return location(path, int(line) if line.isdigit() else None)

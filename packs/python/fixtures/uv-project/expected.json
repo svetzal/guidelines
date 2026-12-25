@@ -1,0 +1,1039 @@
+{
+  "check_config": {},
+  "validators": {
+    "build-standard-python-distributions": {
+      "bare": {
+        "applicable": false
+      },
+      "kept": {
+        "applicable": true,
+        "followed": null
+      },
+      "careless": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "`uv build` makes only one of the wheel and the source distribution; careless/.hone-gates.json:6 runs `uv build --wheel`"
+        ]
+      },
+      "broken": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "a gate builds the distributions with another tool than `uv build`: broken/.github/workflows/ci.yml:16 runs `python -m build`"
+        ]
+      }
+    },
+    "captured-closure-loop-values": {
+      "bare": {
+        "applicable": false
+      },
+      "kept": {
+        "applicable": true,
+        "followed": null
+      },
+      "careless": {
+        "applicable": false
+      },
+      "broken": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "1 function(s) are made in a loop and kept, and see only the last value of number"
+        ]
+      }
+    },
+    "catch-only-intended-exceptions": {
+      "bare": {
+        "applicable": false
+      },
+      "kept": {
+        "applicable": true,
+        "followed": null
+      },
+      "careless": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "1 clause(s) catch BaseException and do not raise it again, so they stop an exit or an interrupt"
+        ]
+      },
+      "broken": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "1 clause(s) catch every Exception and do nothing with it"
+        ]
+      }
+    },
+    "centralize-project-management-in-uv": {
+      "bare": {
+        "applicable": false
+      },
+      "kept": {
+        "applicable": true,
+        "followed": null
+      },
+      "broken": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "another tool than uv manages packages, environments or interpreters: broken/.github/workflows/ci.yml:11 runs `pip install -e .[dev] twine`; CONTRIBUTING.md:4 has `python -m venv .venv`; CONTRIBUTING.md:6 has `pip install -e .[dev]`"
+        ]
+      }
+    },
+    "classify-dependencies-by-role": {
+      "bare": {
+        "applicable": false
+      },
+      "kept": {
+        "applicable": true,
+        "followed": null
+      },
+      "broken": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "pytest: only for development, and in what the project needs to run",
+          "ruff: only for development, and in an extra, which is published. A dependency group is for these"
+        ]
+      }
+    },
+    "clean-up-test-tasks": {
+      "bare": {
+        "applicable": false
+      },
+      "kept": {
+        "applicable": true,
+        "followed": null
+      },
+      "unread": {
+        "applicable": false
+      },
+      "careless": {
+        "applicable": false
+      },
+      "broken": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "1 task(s) that a test starts are never awaited, so they can outlive it"
+        ]
+      }
+    },
+    "colocated-module-specifications": {
+      "bare": {
+        "applicable": false
+      },
+      "kept": {
+        "applicable": true,
+        "followed": null
+      },
+      "careless": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "pytest discovery is not configured for *_spec.py"
+        ]
+      },
+      "broken": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "2 test module(s) live in a separate tests directory",
+          "pytest discovery is not configured for *_spec.py"
+        ]
+      }
+    },
+    "commit-cross-platform-lockfile": {
+      "bare": {
+        "applicable": false
+      },
+      "kept": {
+        "applicable": true,
+        "followed": null
+      },
+      "careless": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "uv.lock was not made for this pyproject.toml: httpx has other versions there"
+        ]
+      },
+      "broken": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "there is no uv.lock here or in the repository above"
+        ]
+      }
+    },
+    "conventional-src-project-layout": {
+      "bare": {
+        "applicable": false
+      },
+      "kept": {
+        "applicable": true,
+        "followed": null
+      },
+      "broken": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "the package is in harbour at the top, and not in src/",
+          "there is no README beside pyproject.toml"
+        ]
+      }
+    },
+    "coverage-gated-tests": {
+      "bare": {
+        "applicable": false
+      },
+      "kept": {
+        "applicable": true,
+        "followed": null
+      },
+      "unread": {
+        "applicable": true,
+        "followed": null
+      },
+      "careless": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "the coverage is measured and there is no threshold, so no drop stops a gate; careless/.hone-gates.json:5 runs `uv run pytest --cov=src`"
+        ]
+      },
+      "broken": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "no gate runs pytest and measures the coverage"
+        ]
+      }
+    },
+    "dependency-vulnerability-audits": {
+      "bare": {
+        "applicable": false
+      },
+      "kept": {
+        "applicable": true,
+        "followed": null
+      },
+      "unread": {
+        "applicable": true,
+        "followed": null
+      },
+      "careless": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "no gate stops for a dependency with a known vulnerability"
+        ]
+      },
+      "broken": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "broken/.github/workflows/ci.yml:14 runs `uvx pip-audit`, and `uvx pip-audit` alone looks at the packages of its own environment, and not at those of the project: give it the locked requirements with `-r`"
+        ]
+      }
+    },
+    "deployment-aware-version-constraints": {
+      "bare": {
+        "applicable": false
+      },
+      "kept": {
+        "applicable": true,
+        "followed": null
+      },
+      "broken": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "a requirement has no versions: httpx. A library has to say which range of versions it works with."
+        ]
+      }
+    },
+    "deterministic-resource-cleanup": {
+      "bare": {
+        "applicable": false
+      },
+      "kept": {
+        "applicable": true,
+        "followed": null
+      },
+      "careless": {
+        "applicable": false
+      },
+      "broken": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "2 resource(s) are opened with no `with` or `finally` that closes them: httpx.AsyncClient, path.open"
+        ]
+      }
+    },
+    "eafp-failure-handling": {
+      "bare": {
+        "applicable": false
+      },
+      "kept": {
+        "applicable": true,
+        "followed": null
+      },
+      "careless": {
+        "applicable": false
+      },
+      "broken": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "1 time(s) the code asks whether a file is there and uses it in the next statement, where it can be gone by then"
+        ]
+      }
+    },
+    "enforce-security-at-trust-boundaries": {
+      "bare": {
+        "applicable": false
+      },
+      "kept": {
+        "applicable": true,
+        "followed": null
+      },
+      "broken": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "1 call(s) of exec run text that is not in the code",
+          "1 call(s) decode YAML with a loader that can run code"
+        ]
+      }
+    },
+    "enforce-zero-ruff-warnings": {
+      "bare": {
+        "applicable": false
+      },
+      "kept": {
+        "applicable": true,
+        "followed": null
+      },
+      "unread": {
+        "applicable": true,
+        "followed": null
+      },
+      "careless": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "no gate runs `ruff check` on the code and stops for what it finds; careless/.hone-gates.json:3 runs `uv run ruff check --fix src`, which repairs the files and passes"
+        ]
+      },
+      "broken": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "no gate runs `ruff check` on the code and stops for what it finds; broken/.github/workflows/ci.yml:12 runs `ruff check harbour --exit-zero`, which passes whatever it finds"
+        ]
+      }
+    },
+    "execute-project-tools-through-uv": {
+      "bare": {
+        "applicable": false
+      },
+      "kept": {
+        "applicable": true,
+        "followed": null
+      },
+      "broken": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "a tool of the project starts without `uv run`, from whatever environment is active: broken/.github/workflows/ci.yml:12 runs `ruff check harbour --exit-zero`; broken/.github/workflows/ci.yml:13 runs `ruff format harbour`; broken/.github/workflows/ci.yml:15 runs `pytest`; CONTRIBUTING.md:5 has `source .venv/bin/activate`; and 1 more"
+        ]
+      }
+    },
+    "gate-lint-suppressions": {
+      "bare": {
+        "applicable": false
+      },
+      "kept": {
+        "applicable": true,
+        "followed": null
+      },
+      "careless": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "1 `noqa` comment(s) have no reason in the comment or just above it"
+        ]
+      },
+      "broken": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "1 `noqa` comment(s) have no reason in the comment or just above it"
+        ]
+      }
+    },
+    "graceful-async-timeouts-and-cancellation": {
+      "bare": {
+        "applicable": false
+      },
+      "kept": {
+        "applicable": true,
+        "followed": null
+      },
+      "unread": {
+        "applicable": false
+      },
+      "careless": {
+        "applicable": false
+      },
+      "broken": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "1 operation(s) can wait for ever: httpx.AsyncClient",
+          "1 handler(s) end a cancellation without raising it again, so the caller never hears of it"
+        ]
+      }
+    },
+    "handle-task-cancellation": {
+      "bare": {
+        "applicable": false
+      },
+      "kept": {
+        "applicable": true,
+        "followed": null
+      },
+      "unread": {
+        "applicable": false
+      },
+      "careless": {
+        "applicable": false
+      },
+      "broken": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "1 handler(s) end a cancellation without raising it again, so the caller never hears of it"
+        ]
+      }
+    },
+    "immutable-domain-models": {
+      "bare": {
+        "applicable": false
+      },
+      "kept": {
+        "applicable": true,
+        "followed": true
+      },
+      "careless": {
+        "applicable": false
+      },
+      "broken": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "1 mutable domain model(s)"
+        ]
+      }
+    },
+    "initialize-projects-with-uv": {
+      "bare": {
+        "applicable": false
+      },
+      "kept": {
+        "applicable": true,
+        "followed": null
+      },
+      "careless": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "the project lacks what `uv init` makes: .gitignore"
+        ]
+      },
+      "broken": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "the project lacks what `uv init` makes: .python-version, .gitignore, README.md"
+        ]
+      }
+    },
+    "interface-checked-mocks": {
+      "bare": {
+        "applicable": false
+      },
+      "kept": {
+        "applicable": true,
+        "followed": true
+      },
+      "careless": {
+        "applicable": false
+      },
+      "broken": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "1 Mock construction(s) with no interface spec"
+        ]
+      }
+    },
+    "isolate-ephemeral-tools-with-uvx": {
+      "bare": {
+        "applicable": false
+      },
+      "kept": {
+        "applicable": true,
+        "followed": null
+      },
+      "broken": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "a standalone tool is installed before it runs, where `uvx` runs it by itself: broken/.github/workflows/ci.yml:11 runs `pip install -e .[dev] twine`"
+        ]
+      }
+    },
+    "isolated-async-tests": {
+      "bare": {
+        "applicable": false
+      },
+      "kept": {
+        "applicable": true,
+        "followed": null
+      },
+      "unread": {
+        "applicable": false
+      },
+      "careless": {
+        "applicable": false
+      },
+      "broken": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "no asyncio_mode setting and no asyncio/anyio marker",
+          "no async test runner declared as a dependency"
+        ]
+      }
+    },
+    "isolated-development-dependencies": {
+      "bare": {
+        "applicable": false
+      },
+      "kept": {
+        "applicable": true,
+        "followed": null
+      },
+      "broken": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "pytest: only for development, and in what the project needs to run"
+        ]
+      }
+    },
+    "native-modern-type-syntax": {
+      "bare": {
+        "applicable": false
+      },
+      "kept": {
+        "applicable": true,
+        "followed": null
+      },
+      "broken": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "from __future__ import annotations in 1 module(s)",
+          "2 legacy typing alias reference(s)"
+        ]
+      }
+    },
+    "native-pytest-assertions": {
+      "bare": {
+        "applicable": false
+      },
+      "kept": {
+        "applicable": true,
+        "followed": true
+      },
+      "broken": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "1 test class(es) of unittest",
+          "1 TestCase-style assertion call(s)"
+        ]
+      }
+    },
+    "nonblocking-async-io": {
+      "bare": {
+        "applicable": false
+      },
+      "kept": {
+        "applicable": true,
+        "followed": null
+      },
+      "unread": {
+        "applicable": false
+      },
+      "careless": {
+        "applicable": false
+      },
+      "broken": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "1 blocking call(s) inside async functions: rest, which calls time.sleep"
+        ]
+      }
+    },
+    "parametrized-behavior-cases": {
+      "bare": {
+        "applicable": false
+      },
+      "kept": {
+        "applicable": true,
+        "followed": null
+      },
+      "broken": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "5 tests differ only in their literal values: test_total_of_one and those like it"
+        ]
+      }
+    },
+    "pin-python-runtime": {
+      "bare": {
+        "applicable": false
+      },
+      "kept": {
+        "applicable": true,
+        "followed": null
+      },
+      "careless": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          ".python-version has 3.10, and pyproject.toml asks for >=3.11"
+        ]
+      },
+      "broken": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "there is no .python-version here or in the repository above, so nothing pins Python"
+        ]
+      }
+    },
+    "preserve-python-311-baseline": {
+      "bare": {
+        "applicable": false
+      },
+      "kept": {
+        "applicable": true,
+        "followed": null
+      },
+      "broken": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "requires-python is >=3.9, which lets in Python before 3.11",
+          "a workflow uses Python before 3.11: 3.9 (broken/.github/workflows/ci.yml:10)",
+          "2 place(s) are there only for Python before 3.11: `from __future__ import annotations`, a backport"
+        ]
+      }
+    },
+    "protect-persistent-data-integrity": {
+      "bare": {
+        "applicable": false
+      },
+      "kept": {
+        "applicable": true,
+        "followed": null
+      },
+      "careless": {
+        "applicable": false
+      },
+      "broken": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "1 schema(s) have references between tables, and nothing sets `PRAGMA foreign_keys = ON`, without which SQLite does not look at them"
+        ]
+      }
+    },
+    "readable-bdd-specifications": {
+      "bare": {
+        "applicable": false
+      },
+      "kept": {
+        "applicable": true,
+        "followed": null
+      },
+      "careless": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "pytest is not configured to collect Describe classes and should_ functions"
+        ]
+      },
+      "broken": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "9 test(s) are not named `should_...`"
+        ]
+      }
+    },
+    "reliable-uv-dependency-management": {
+      "bare": {
+        "applicable": false
+      },
+      "kept": {
+        "applicable": true,
+        "followed": null
+      },
+      "broken": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "there is no uv.lock, so uv has not resolved the dependencies",
+          "a gate manages packages or environments without uv: broken/.github/workflows/ci.yml:11 runs `pip install -e .[dev] twine`"
+        ]
+      }
+    },
+    "require-consistent-formatting": {
+      "bare": {
+        "applicable": false
+      },
+      "kept": {
+        "applicable": true,
+        "followed": null
+      },
+      "unread": {
+        "applicable": true,
+        "followed": null
+      },
+      "careless": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "no gate runs `ruff format --check` on the code; careless/.hone-gates.json:4 runs `uv run ruff format --check src`, but the gate is not required"
+        ]
+      },
+      "broken": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "no gate runs `ruff format --check` on the code; broken/.github/workflows/ci.yml:13 runs `ruff format harbour`, which repairs the files and passes"
+        ]
+      }
+    },
+    "require-passing-tests": {
+      "bare": {
+        "applicable": false
+      },
+      "kept": {
+        "applicable": true,
+        "followed": null
+      },
+      "unread": {
+        "applicable": true,
+        "followed": null
+      },
+      "broken": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "no gate runs the tests with pytest; broken/.github/workflows/ci.yml:15 runs `pytest`, but what follows `||` hides its failure"
+        ]
+      }
+    },
+    "reusable-pytest-fixtures": {
+      "bare": {
+        "applicable": false
+      },
+      "kept": {
+        "applicable": true,
+        "followed": null
+      },
+      "unread": {
+        "applicable": false
+      },
+      "careless": {
+        "applicable": false
+      },
+      "broken": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "the fixture `station` is the same in 2 files. A conftest.py in the folder above them can have it once"
+        ]
+      }
+    },
+    "scalable-collection-processing": {
+      "bare": {
+        "applicable": false
+      },
+      "kept": {
+        "applicable": true,
+        "followed": null
+      },
+      "careless": {
+        "applicable": false
+      },
+      "broken": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "1 comprehension(s) have more than 2 levels of `for`"
+        ]
+      }
+    },
+    "specific-domain-errors": {
+      "bare": {
+        "applicable": false
+      },
+      "kept": {
+        "applicable": true,
+        "followed": null
+      },
+      "broken": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "1 generic Exception raise(s)"
+        ]
+      }
+    },
+    "structured-concurrent-lifetimes": {
+      "bare": {
+        "applicable": false
+      },
+      "kept": {
+        "applicable": true,
+        "followed": null
+      },
+      "unread": {
+        "applicable": false
+      },
+      "careless": {
+        "applicable": false
+      },
+      "broken": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "1 task(s) are started outside a group, and nothing waits for them"
+        ]
+      }
+    },
+    "suppress-only-expected-exceptions": {
+      "bare": {
+        "applicable": false
+      },
+      "kept": {
+        "applicable": true,
+        "followed": null
+      },
+      "careless": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "1 `suppress` call(s) hide every Exception"
+        ]
+      },
+      "broken": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "1 `except` clause(s) only pass, where contextlib.suppress says so"
+        ]
+      }
+    },
+    "sync-environment-to-lockfile": {
+      "bare": {
+        "applicable": false
+      },
+      "kept": {
+        "applicable": true,
+        "followed": null
+      },
+      "broken": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "the environment of a gate is filled by a command that does not read uv.lock: broken/.github/workflows/ci.yml:11 runs `pip install -e .[dev] twine`"
+        ]
+      }
+    },
+    "synchronized-buildable-documentation": {
+      "bare": {
+        "applicable": false
+      },
+      "kept": {
+        "applicable": true,
+        "followed": null
+      },
+      "unread": {
+        "applicable": true,
+        "followed": null
+      },
+      "careless": {
+        "applicable": false
+      },
+      "broken": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "no gate runs `mkdocs build`"
+        ]
+      }
+    },
+    "test-observable-behavior": {
+      "bare": {
+        "applicable": false
+      },
+      "kept": {
+        "applicable": true,
+        "followed": null
+      },
+      "broken": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "1 of the 9 test(s) assert nothing, so only a crash can fail them"
+        ]
+      }
+    },
+    "typed-public-contracts": {
+      "bare": {
+        "applicable": false
+      },
+      "kept": {
+        "applicable": true,
+        "followed": null
+      },
+      "broken": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "8 of the 17 public function(s) lack the type of a parameter or result"
+        ]
+      }
+    },
+    "unit-integration-test-separation": {
+      "bare": {
+        "applicable": false
+      },
+      "kept": {
+        "applicable": true,
+        "followed": null
+      },
+      "broken": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "1 test module(s) are called integration tests and have no pytest marker"
+        ]
+      }
+    },
+    "validate-untrusted-input-at-boundaries": {
+      "bare": {
+        "applicable": false
+      },
+      "kept": {
+        "applicable": true,
+        "followed": null
+      },
+      "careless": {
+        "applicable": false
+      },
+      "broken": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "1 place(s) give decoded data a type with `cast` or an annotation, and nothing checks it",
+          "1 dataclass(es) are made from decoded data, and a dataclass checks nothing"
+        ]
+      }
+    },
+    "validated-pydantic-data-models": {
+      "bare": {
+        "applicable": false
+      },
+      "kept": {
+        "applicable": true,
+        "followed": null
+      },
+      "careless": {
+        "applicable": false
+      },
+      "broken": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "1 container(s) of data are a dataclass or a class of attrs"
+        ]
+      }
+    },
+    "zero-warning-lint-and-format": {
+      "bare": {
+        "applicable": false
+      },
+      "kept": {
+        "applicable": true,
+        "followed": null
+      },
+      "unread": {
+        "applicable": true,
+        "followed": null
+      },
+      "careless": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "1 `noqa` comment(s) have no reason in the comment or just above it",
+          "no gate runs `ruff check` on the code and stops for what it finds; careless/.hone-gates.json:3 runs `uv run ruff check --fix src`, which repairs the files and passes",
+          "no gate runs `ruff format --check` on the code; careless/.hone-gates.json:4 runs `uv run ruff format --check src`, but the gate is not required"
+        ]
+      },
+      "broken": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "1 `noqa` comment(s) have no reason in the comment or just above it",
+          "no gate runs `ruff check` on the code and stops for what it finds; broken/.github/workflows/ci.yml:12 runs `ruff check harbour --exit-zero`, which passes whatever it finds",
+          "no gate runs `ruff format --check` on the code; broken/.github/workflows/ci.yml:13 runs `ruff format harbour`, which repairs the files and passes"
+        ]
+      }
+    },
+    "no-shared-mutable-defaults": {
+      "kept": {
+        "applicable": true,
+        "followed": null
+      },
+      "broken": {
+        "applicable": true,
+        "followed": null
+      },
+      "careless": {
+        "applicable": false
+      },
+      "unread": {
+        "applicable": true,
+        "followed": null
+      },
+      "bare": {
+        "applicable": false
+      }
+    }
+  }
+}

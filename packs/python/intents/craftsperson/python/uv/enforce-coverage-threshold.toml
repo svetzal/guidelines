@@ -11,7 +11,10 @@ capability = "The exercised share of the codebase does not silently decline as b
 threat = "A green test suite can leave newly added paths entirely unexecuted."
 expectation = "Feature growth will continually add branches and modules that are easy to omit from tests."
 strategy = "Run pytest with coverage and require the configured threshold before completion."
-evidence = [{ type = "coverage_gate", description = "uv run pytest --cov succeeds and reports coverage at or above the repository threshold.", required = true }]
+evidence = [
+  { type = "coverage_gate", description = "uv run pytest --cov succeeds and reports coverage at or above the repository threshold.", required = true },
+  { type = "static-check", language = "uv", run = "packs/python/checks/coverage-gated-tests.py", description = "A gate runs pytest, measures the coverage and stops below a threshold: `--cov-fail-under`, or `fail_under` in the settings of coverage.", required = true },
+]
 tradeoff = "A numeric threshold can reward low-value execution and adds runtime without proving assertion quality."
 scope = { project = "guidelines", paths = ["plugins/python-ecosystem/agents/uv-python-craftsperson.md"] }
 sources = [{ type = "document", ref = "plugins/python-ecosystem/agents/uv-python-craftsperson.md#quality-assurance-process", summary = "Mandates pytest coverage above the project's threshold.", confidence = 1.0 }]

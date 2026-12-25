@@ -11,7 +11,10 @@ capability = "Behavior can be combined and substituted without inheriting unwant
 threat = "Inheritance for reuse couples subclasses to base implementation and makes evolution fragile."
 expectation = "Collaborator implementations and combinations will vary as the system grows."
 strategy = "Compose objects and pure functions, use protocols for structural polymorphism, and reserve ABCs for contracts rather than code reuse."
-evidence = [{ type = "review", description = "Polymorphic production paths depend on protocols or explicit contracts and delegation; ABC base classes contain no shared implementation used solely for reuse.", required = true }]
+evidence = [
+  { type = "review", description = "Polymorphic production paths depend on protocols or explicit contracts and delegation; ABC base classes contain no shared implementation used solely for reuse.", required = true },
+  { type = "lint", language = "python", tool = "ruff", rules = ["B024"], description = "Ruff refuses an abstract base class with no abstract method, which states no contract. It does not see a contract that also shares code.", required = true },
+]
 tradeoff = "Composition requires explicit delegation and protocols can make runtime relationships less discoverable than a class hierarchy."
 scope = { project = "guidelines", paths = ["plugins/python-ecosystem/agents/python-craftsperson.md"] }
 sources = [{ type = "document", ref = "plugins/python-ecosystem/agents/python-craftsperson.md#compose-over-inherit", summary = "The source favours composition and protocol-based polymorphism and limits ABCs to contracts.", confidence = 1.0 }]

@@ -1,0 +1,6 @@
+{
+  "gates": [
+    { "name": "all", "command": "make check", "required": true },
+    { "name": "more", "command": "uv run python scripts/check.py", "required": true }
+  ]
+}

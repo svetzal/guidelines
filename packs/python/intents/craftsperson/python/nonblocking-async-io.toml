@@ -13,7 +13,8 @@ expectation = "The service will handle concurrent I/O-bound workloads and may ne
 strategy = "Use async functions for I/O-bound operations and move unavoidable blocking calls through an executor."
 evidence = [
   { type = "test", description = "A concurrency test shows an unrelated coroutine continues to make progress while each I/O path waits, including paths backed by blocking libraries.", required = true },
-  { type = "static-check", language = "python", run = "packs/python/checks/nonblocking-async-io.py", description = "No configured blocking call runs inside an async function unless it is delegated to an executor.", required = true },
+  { type = "lint", language = "python", tool = "ruff", rules = ["ASYNC210", "ASYNC221", "ASYNC222", "ASYNC230", "ASYNC250", "ASYNC251"], description = "Ruff refuses a request, a process, a file, a question to the user or a sleep in an async function that stops the event loop.", required = true },
+  { type = "static-check", language = "python", run = "packs/python/checks/nonblocking-async-io.py", description = "No async function calls a function of its own module that sleeps, sends a request or runs a process, or itself reads or writes with a `Path`, copies files or opens a socket, in a way that stops the event loop. A call that goes to a thread does not count.", required = true },
 ]
 tradeoff = "Executor boundaries add thread-management overhead and asynchronous APIs increase control-flow complexity."
 scope = { project = "guidelines", paths = ["plugins/python-ecosystem/agents/python-craftsperson.md"] }

@@ -11,7 +11,10 @@ capability = "Async tests remain isolated and leave the event loop in a known st
 threat = "Background tasks survive a test, emit late failures, or interfere with subsequent tests."
 expectation = "Tests of concurrent components will sometimes create tasks explicitly."
 strategy = "Use create_task sparingly in tests and always await completion or cancellation during teardown."
-evidence = [{ type = "test_gate", description = "The async test suite exits with no pending-task warnings, unobserved task exceptions, or work crossing test boundaries.", required = true }]
+evidence = [
+  { type = "test_gate", description = "The async test suite exits with no pending-task warnings, unobserved task exceptions, or work crossing test boundaries.", required = true },
+  { type = "static-check", language = "uv", run = "packs/python/checks/clean-up-test-tasks.py", description = "Every task that a test starts is awaited or handed to code that can wait for it.", required = true },
+]
 tradeoff = "Explicit teardown makes concurrency tests longer and can mask production lifecycle design that should be structured instead."
 scope = { project = "guidelines", paths = ["plugins/python-ecosystem/agents/uv-python-craftsperson.md"] }
 sources = [{ type = "document", ref = "plugins/python-ecosystem/agents/uv-python-craftsperson.md#testing-async-code", summary = "Warns that tasks created in tests must be cleaned up.", confidence = 1.0 }]

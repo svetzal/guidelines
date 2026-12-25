@@ -11,7 +11,10 @@ capability = "Data containers validate inputs and expose consistent serializatio
 threat = "A mix of unvalidated containers and modeling frameworks produces inconsistent construction, conversion, and validation semantics."
 expectation = "Internal and external data shapes will evolve and cross multiple boundaries."
 strategy = "Represent data containers with Pydantic 2 models rather than dataclasses."
-evidence = [{ type = "static-analysis", description = "Production data-container classes inherit from Pydantic 2 BaseModel and no project dataclass is used as a data model.", required = true }]
+evidence = [
+  { type = "static-analysis", description = "Production data-container classes inherit from Pydantic 2 BaseModel and no project dataclass is used as a data model.", required = true },
+  { type = "static-check", language = "python", run = "packs/python/checks/validated-pydantic-data-models.py", description = "No dataclass or class of attrs in production code only holds data, and nothing is imported from version 1 of Pydantic. A dataclass with methods of its own is a question.", required = true },
+]
 tradeoff = "Pydantic adds a runtime dependency, construction overhead, and framework-specific APIs even for simple internal values."
 scope = { project = "guidelines", paths = ["plugins/python-ecosystem/agents/python-craftsperson.md"] }
 sources = [{ type = "document", ref = "plugins/python-ecosystem/agents/python-craftsperson.md#data-structures", summary = "The source mandates Pydantic 2 for data containers and rejects dataclasses to obtain consistent validation, serialization, and schemas.", confidence = 1.0 }]

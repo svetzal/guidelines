@@ -22,11 +22,11 @@ from .predicates import MissingSetting
 from .workspace import Workspace
 
 
-def main(intent):
-    """Parse the protocol arguments, run `intent`'s check, print the verdict."""
+def main(name):
+    """Parse the protocol arguments, run the check with this name, print the verdict."""
     parser = argparse.ArgumentParser(
-        prog=f"packs/python/checks/{intent.rsplit('/', 1)[-1]}.py",
-        description=f"Deterministic python validator for {intent}.",
+        prog=f"packs/python/checks/{name}.py",
+        description=f"The Python check {name}.",
     )
     parser.add_argument("--workspace", required=True, type=pathlib.Path, help="project root")
     parser.add_argument(
@@ -37,12 +37,12 @@ def main(intent):
     arguments = parser.parse_args()
 
     try:
-        verdict = run(intent, arguments.workspace, arguments.config)
+        verdict = run(name, arguments.workspace, arguments.config)
     except MissingSetting as error:
         sys.stderr.write(f"{error}\n")
         return 1
     except Exception as error:  # the process boundary: any failure is "no verdict"
-        sys.stderr.write(f"{intent}: {type(error).__name__}: {error}\n")
+        sys.stderr.write(f"{name}: {type(error).__name__}: {error}\n")
         return 1
 
     json.dump(verdict, sys.stdout, sort_keys=True)
@@ -50,15 +50,15 @@ def main(intent):
     return 0
 
 
-def run(intent, root, config_path):
-    """The verdict for one intent over one workspace."""
-    check = CHECKS.get(intent)
+def run(name, root, config_path):
+    """The verdict of one check over one workspace."""
+    check = CHECKS.get(name)
     if check is None:
-        raise LookupError(f"no python check implements {intent}")
+        raise LookupError(f"no Python check is named {name}")
     if not root.is_dir():
         raise NotADirectoryError(f"workspace {root} is not a directory")
     config = load_config(config_path)
-    return check(Workspace(root), config)
+    return check(Workspace(root.resolve()), config)
 
 
 def load_config(path):

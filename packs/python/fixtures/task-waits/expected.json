@@ -1,0 +1,22 @@
+{
+  "check_config": {},
+  "validators": {
+    "structured-concurrent-lifetimes": {
+      "one-at-a-time": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "3 place(s) start tasks outside a group and wait for them one at a time, so when one fails, the others are left behind"
+        ]
+      },
+      "gathered": {
+        "applicable": true,
+        "followed": null
+      },
+      "kept": {
+        "applicable": true,
+        "followed": null
+      }
+    }
+  }
+}

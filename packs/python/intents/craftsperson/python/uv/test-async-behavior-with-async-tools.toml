@@ -11,7 +11,10 @@ capability = "Tests exercise coroutine scheduling and await contracts rather tha
 threat = "Synchronous tests or ordinary mocks can miss missing awaits and return values that do not behave like coroutines."
 expectation = "Async interfaces will grow and be substituted at gateway boundaries."
 strategy = "Run coroutine tests with pytest-asyncio and represent substituted async functions with AsyncMock."
-evidence = [{ type = "test_review", description = "Async tests execute under the asyncio pytest marker and assert awaited calls on AsyncMock-based collaborators.", required = true }]
+evidence = [
+  { type = "test_review", description = "Async tests execute under the asyncio pytest marker and assert awaited calls on AsyncMock-based collaborators.", required = true },
+  { type = "static-check", language = "uv", run = "packs/python/checks/isolated-async-tests.py", description = "Async tests have an asyncio mode or marker, and the project declares a plugin that runs them.", required = true },
+]
 tradeoff = "Async test plugins and doubles add event-loop configuration and can still hide real scheduling races."
 scope = { project = "guidelines", paths = ["plugins/python-ecosystem/agents/uv-python-craftsperson.md"] }
 sources = [{ type = "document", ref = "plugins/python-ecosystem/agents/uv-python-craftsperson.md#testing-async-code", summary = "Requires pytest-asyncio markers and AsyncMock for async function tests.", confidence = 1.0 }]

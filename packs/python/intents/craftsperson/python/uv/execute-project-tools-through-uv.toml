@@ -11,7 +11,10 @@ capability = "Project commands consistently see the project's installed code, in
 threat = "Direct command execution accidentally uses a global executable or the wrong virtual environment."
 expectation = "Contributors will have different tools and Python environments installed globally."
 strategy = "Run tests, linters, type checkers, applications, and project scripts through uv run without manually activating the virtual environment."
-evidence = [{ type = "workflow_gate", description = "Project scripts, documentation, and CI invoke project-aware tools with uv run and do not depend on an activated shell environment.", required = true }]
+evidence = [
+  { type = "workflow_gate", description = "Project scripts, documentation, and CI invoke project-aware tools with uv run and do not depend on an activated shell environment.", required = true },
+  { type = "static-check", language = "uv", run = "packs/python/checks/execute-project-tools-through-uv.py", description = "Every tool of the project that a gate or a Markdown file runs starts with `uv run` or `uvx`, and none in an environment that was activated by hand.", required = true },
+]
 tradeoff = "Every invocation gains a uv prefix and workflows cannot rely on generic direct executable commands."
 scope = { project = "guidelines", paths = ["plugins/python-ecosystem/agents/uv-python-craftsperson.md"] }
 sources = [{ type = "document", ref = "plugins/python-ecosystem/agents/uv-python-craftsperson.md#running-project-tools", summary = "Requires uv run for tools that need project code and rejects manual virtual-environment activation.", confidence = 1.0 }]

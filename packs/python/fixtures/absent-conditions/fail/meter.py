@@ -1,9 +1,10 @@
 """Reads meters, and has one fault for each check."""
 
+from __future__ import annotations
+
 import asyncio
 import time
 from dataclasses import dataclass
-from typing import List
 
 import httpx
 
@@ -15,22 +16,26 @@ class Reading:
     units: int
 
 
-def cost(units, seen=[]):
-    seen.append(units)
+def cost(units):
     if units < 0:
         raise Exception("a meter does not count down")
     return units * (LOW if units < 100 else HIGH)
 
 
-async def read(url) -> List[Reading]:
-    client = httpx.AsyncClient()
+def rest():
     time.sleep(1)
+
+
+async def read(url) -> list[Reading]:
+    client = httpx.AsyncClient()
+    rest()
     try:
         response = await client.get(url)
-    except:
+    except ValueError:
         return []
     return [Reading(units) for units in response.json()]
 
 
 async def read_soon(url):
-    asyncio.create_task(read(url))
+    task = asyncio.create_task(read(url))
+    print(task.get_name())

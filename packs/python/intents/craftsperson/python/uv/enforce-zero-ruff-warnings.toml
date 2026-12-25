@@ -11,7 +11,10 @@ capability = "Static quality findings remain actionable instead of accumulating 
 threat = { claim = "comprehensibility/warning-backlog-hides-defects" }
 expectation = "The codebase and Ruff rules will evolve, continually producing new opportunities for drift."
 strategy = "Run Ruff checks on source code and require zero warnings before completion."
-evidence = [{ type = "lint_gate", description = "uv run ruff check src exits successfully with no diagnostics.", required = true }]
+evidence = [
+  { type = "lint_gate", description = "uv run ruff check src exits successfully with no diagnostics.", required = true },
+  { type = "static-check", language = "uv", run = "packs/python/checks/enforce-zero-ruff-warnings.py", description = "A gate runs `ruff check` on the code and stops for every finding: not with `--exit-zero`, and not with repairs that pass.", required = true },
+]
 tradeoff = "Strict lint cleanliness can block delivery on low-risk style findings and creates work when rule sets change."
 scope = { project = "guidelines", paths = ["plugins/python-ecosystem/agents/uv-python-craftsperson.md"] }
 sources = [{ type = "document", ref = "plugins/python-ecosystem/agents/uv-python-craftsperson.md#quality-assurance-process", summary = "Mandates Ruff with zero warnings and calls that standard non-negotiable.", confidence = 1.0 }]

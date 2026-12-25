@@ -2,11 +2,31 @@
   "check_config": {},
   "validators": {
     "interface-checked-mocks": {
-      "pass": { "applicable": true, "followed": true },
+      "pass": {
+        "applicable": true,
+        "followed": true
+      },
       "fail": {
         "applicable": true,
         "followed": false,
-        "evidence": ["1 Mock construction(s) with no interface spec"]
+        "evidence": [
+          "1 Mock construction(s) with no interface spec"
+        ]
+      },
+      "async-object": {
+        "applicable": true,
+        "followed": false,
+        "evidence": [
+          "2 AsyncMock(s) stand for an object and name no interface"
+        ]
+      },
+      "async-function": {
+        "applicable": true,
+        "followed": true
+      },
+      "async-unsure": {
+        "applicable": true,
+        "followed": null
       }
     }
   }

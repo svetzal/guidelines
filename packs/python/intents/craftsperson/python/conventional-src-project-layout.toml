@@ -12,7 +12,10 @@ threat = "Ad hoc layout blurs architectural responsibilities and can accidentall
 threat_case_of = ["comprehensibility/place"]
 expectation = "The project will grow into multiple domain, integration, and command-line modules."
 strategy = "Use a src-based package with explicit core, adapter, and delivery modules plus standard pyproject, docs, and README locations."
-evidence = [{ type = "review", description = "The package installs from `src/`, core modules do not live under adapters, and CLI and documentation entry points occupy the documented standard locations.", required = true }]
+evidence = [
+  { type = "review", description = "The package installs from `src/`, core modules do not live under adapters, and CLI and documentation entry points occupy the documented standard locations.", required = true },
+  { type = "static-check", language = "python", run = "packs/python/checks/conventional-src-project-layout.py", description = "The package that the project builds is in src/, and there is a README beside pyproject.toml. A project without docs/ is told so.", required = true },
+]
 tradeoff = "A prescribed layout adds directories and may be excessive for a small single-module package."
 scope = { project = "guidelines", paths = ["plugins/python-ecosystem/agents/python-craftsperson.md"] }
 sources = [{ type = "document", ref = "plugins/python-ecosystem/agents/python-craftsperson.md#project-structure", summary = "The source provides a standard src layout separating core, adapters, CLI, docs, and project metadata.", confidence = 0.96 }]

@@ -11,7 +11,10 @@ capability = "Releases avoid dependency versions with publicly known exploitable
 threat = "Transitive or direct packages can acquire disclosed vulnerabilities without code changes in the project."
 expectation = "Advisory databases and dependency releases will continue to change after dependencies are selected."
 strategy = "Run pip-audit through uvx as a mandatory completion gate."
-evidence = [{ type = "security_gate", description = "uvx pip-audit completes and reports no unaddressed vulnerability prohibited by policy.", required = true }]
+evidence = [
+  { type = "security_gate", description = "uvx pip-audit completes and reports no unaddressed vulnerability prohibited by policy.", required = true },
+  { type = "static-check", language = "uv", run = "packs/python/checks/dependency-vulnerability-audits.py", description = "A gate audits the dependencies of the project and stops for a known vulnerability. `uvx pip-audit` alone looks at its own environment and does not count. A finding that the audit passes over, and that no Markdown file names, is a question.", required = true },
+]
 tradeoff = "Audit databases can lag, produce false positives, or report findings with no immediately compatible fix."
 scope = { project = "guidelines", paths = ["plugins/python-ecosystem/agents/uv-python-craftsperson.md"] }
 sources = [{ type = "document", ref = "plugins/python-ecosystem/agents/uv-python-craftsperson.md#quality-assurance-process", summary = "Mandates pip-audit to detect known dependency vulnerabilities.", confidence = 1.0 }]

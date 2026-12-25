@@ -1,0 +1,20 @@
+# The settings of Ruff and pytest for the checks of this pack. The pack is no package: its
+# checks run with the standard library of Python alone.
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+extend-exclude = ["fixtures"]
+
+[tool.ruff.lint]
+select = ["B", "C4", "C90", "E", "F", "I", "RUF100", "SIM", "UP", "W"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
+
+[tool.pytest.ini_options]
+testpaths = ["checks"]
+pythonpath = ["checks/lib"]
+python_files = ["*_spec.py"]
+python_classes = ["Describe*"]
+python_functions = ["should_*"]

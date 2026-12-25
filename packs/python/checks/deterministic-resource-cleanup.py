@@ -1,28 +1,27 @@
 #!/usr/bin/env python3
-"""Validator for craftsperson/python/deterministic-resource-cleanup.
+"""The program of the check `deterministic-resource-cleanup`.
 
-Every acquisition of a configured resource symbol (HTTP clients, sessions,
-files, sockets) happens under a `with` block, a `try`/`finally`, or a context-
-manager function, and none is left unmanaged.
+Every file that production code opens with `path.open()` or inside a `return`, and every
+socket and HTTP client, is closed by `with`, by `finally` or in a context manager. One
+that is kept in an object, returned or handed to other code is a question.
 
-A thin entry point: the check itself lives in lib/adherence/checks.py and
-the invocation protocol in ../../../checks/README.md.
+A thin entry point: lib/adherence/checks.py names the function that does the check, and
+../../../checks/README.md describes how it is called.
 """
 
 import pathlib
 import sys
-
-INTENT = "craftsperson/python/deterministic-resource-cleanup"
 
 
 def main():
     # Never write bytecode into the knowledge-base tree: a verifier may run
     # this from a scratch copy of a pinned revision.
     sys.dont_write_bytecode = True
-    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / "lib"))
+    here = pathlib.Path(__file__).resolve()
+    sys.path.insert(0, str(here.parent / "lib"))
     from adherence import runner
 
-    return runner.main(INTENT)
+    return runner.main(here.stem)
 
 
 if __name__ == "__main__":

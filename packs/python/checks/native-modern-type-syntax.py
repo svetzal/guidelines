@@ -1,28 +1,27 @@
 #!/usr/bin/env python3
-"""Validator for craftsperson/python/native-modern-type-syntax.
+"""The program of the check `native-modern-type-syntax`.
 
-Type annotations are present, no module imports `annotations` from
-`__future__`, and no module references a legacy `typing` alias such as `List`,
-`Dict`, `Tuple`, or `Optional`.
+No module has `from __future__ import annotations`, and no old alias of `typing` is there
+that Ruff passes over: one with a quoted name in it, or in a project for Python 3.9 or
+older.
 
-A thin entry point: the check itself lives in lib/adherence/checks.py and
-the invocation protocol in ../../../checks/README.md.
+A thin entry point: lib/adherence/checks.py names the function that does the check, and
+../../../checks/README.md describes how it is called.
 """
 
 import pathlib
 import sys
-
-INTENT = "craftsperson/python/native-modern-type-syntax"
 
 
 def main():
     # Never write bytecode into the knowledge-base tree: a verifier may run
     # this from a scratch copy of a pinned revision.
     sys.dont_write_bytecode = True
-    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / "lib"))
+    here = pathlib.Path(__file__).resolve()
+    sys.path.insert(0, str(here.parent / "lib"))
     from adherence import runner
 
-    return runner.main(INTENT)
+    return runner.main(here.stem)
 
 
 if __name__ == "__main__":

@@ -1,27 +1,26 @@
 #!/usr/bin/env python3
-"""Validator for craftsperson/python/no-shared-mutable-defaults.
+"""The program of the check `no-shared-mutable-defaults`.
 
-Functions declare default arguments, and none of those defaults is a mutable
-literal or a mutable constructor call.
+No default value is a `bytearray()`, or a list, dict or set behind a read-only type such
+as `Sequence`, both of which Ruff passes over.
 
-A thin entry point: the check itself lives in lib/adherence/checks.py and
-the invocation protocol in ../../../checks/README.md.
+A thin entry point: lib/adherence/checks.py names the function that does the check, and
+../../../checks/README.md describes how it is called.
 """
 
 import pathlib
 import sys
-
-INTENT = "craftsperson/python/no-shared-mutable-defaults"
 
 
 def main():
     # Never write bytecode into the knowledge-base tree: a verifier may run
     # this from a scratch copy of a pinned revision.
     sys.dont_write_bytecode = True
-    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / "lib"))
+    here = pathlib.Path(__file__).resolve()
+    sys.path.insert(0, str(here.parent / "lib"))
     from adherence import runner
 
-    return runner.main(INTENT)
+    return runner.main(here.stem)
 
 
 if __name__ == "__main__":

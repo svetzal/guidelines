@@ -11,7 +11,10 @@ capability = "Published artifacts and local workflows include only the dependenc
 threat = "Undifferentiated dependencies leak development tooling into consumers or leave required tooling implicit."
 expectation = "Projects will have runtime requirements, publishable library extras, and local test, lint, and documentation tools with different distribution semantics."
 strategy = "Keep runtime dependencies under project metadata, published extras under optional dependencies, and local tooling in explicit dev or named dependency groups."
-evidence = [{ type = "manifest_review", description = "Every declared dependency is in the group matching whether it is required at runtime, exposed as a published extra, or used only for local development.", required = true }]
+evidence = [
+  { type = "manifest_review", description = "Every declared dependency is in the group matching whether it is required at runtime, exposed as a published extra, or used only for local development.", required = true },
+  { type = "static-check", language = "uv", run = "packs/python/checks/classify-dependencies-by-role.py", description = "No common tool for development is in `project.dependencies` or in a published extra, unless production code imports it, and every such tool that a gate starts with `uv run` is declared.", required = true },
+]
 tradeoff = "Multiple dependency groups add manifest structure and require contributors to understand which groups are synchronized."
 scope = { project = "guidelines", paths = ["plugins/python-ecosystem/agents/uv-python-craftsperson.md"] }
 sources = [{ type = "document", ref = "plugins/python-ecosystem/agents/uv-python-craftsperson.md#pyprojecttoml-structure", summary = "Separates project dependencies, published optional extras, and local development groups.", confidence = 1.0 }]

@@ -11,7 +11,10 @@ capability = "Developers and automation can select rapid local feedback or broad
 threat = "An undifferentiated suite becomes slow, environment-dependent, and difficult to run at the right cadence."
 expectation = "Integration coverage and external dependencies will grow while a fast edit-test loop remains necessary."
 strategy = "Keep unit tests isolated and label integration tests with pytest markers."
-evidence = [{ type = "gate", description = "The unit-test marker selection runs without external services, while the integration selection is independently discoverable and exercised in its configured environment.", required = true }]
+evidence = [
+  { type = "gate", description = "The unit-test marker selection runs without external services, while the integration selection is independently discoverable and exercised in its configured environment.", required = true },
+  { type = "static-check", language = "python", run = "packs/python/checks/unit-integration-test-separation.py", description = "Every test module that is called an integration test, by its name or folder, has a pytest marker of its own.", required = true },
+]
 tradeoff = "Markers and suite boundaries require upkeep and can hide failures if CI omits one selection."
 scope = { project = "guidelines", paths = ["plugins/python-ecosystem/agents/python-craftsperson.md"] }
 sources = [{ type = "document", ref = "plugins/python-ecosystem/agents/python-craftsperson.md#testing-patterns", summary = "The source directs separation of fast isolated unit tests from integration tests through pytest markers.", confidence = 1.0 }]

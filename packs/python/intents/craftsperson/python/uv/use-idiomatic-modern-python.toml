@@ -11,7 +11,10 @@ capability = "Python code remains concise, recognizable, and natural for maintai
 threat = { claim = "comprehensibility/foreign-patterns-obscure-intent" }
 expectation = "The codebase will evolve with Python-literate contributors and modern supported interpreters."
 strategy = "Use duck typing, comprehensions, generators, context managers, decorators, unpacking, protocols, async syntax, and pattern matching where each improves the design, while applying functional techniques pragmatically."
-evidence = [{ type = "review", description = "Changed code uses language-native constructs where they make behavior clearer and avoids ceremonial substitutes without an explicit reason.", required = true }]
+evidence = [
+  { type = "review", description = "Changed code uses language-native constructs where they make behavior clearer and avoids ceremonial substitutes without an explicit reason.", required = true },
+  { type = "lint", language = "uv", tool = "ruff", rules = ["C400", "C401", "C402", "C403", "C404", "C411", "C414", "C416", "C417", "SIM110", "SIM113", "SIM118"], description = "Ruff refuses some detours around an idiom: a comprehension or call that does nothing, and a loop that is `any`, `all` or `enumerate`. The rest of the intent is for a person.", required = true },
+]
 tradeoff = "Idiomatic modern constructs can be unfamiliar to contributors from other languages and may narrow compatibility with older Python versions."
 scope = { project = "guidelines", paths = ["plugins/python-ecosystem/agents/uv-python-craftsperson.md"] }
 sources = [{ type = "document", ref = "plugins/python-ecosystem/agents/uv-python-craftsperson.md#core-identity--expertise", summary = "Directs the craftsperson to use Python strengths, idiomatic constructs, modern syntax, and nondogmatic functional principles.", confidence = 1.0 }]

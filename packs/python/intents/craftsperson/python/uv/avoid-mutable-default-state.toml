@@ -11,7 +11,11 @@ capability = "Each function call receives independent mutable state unless shari
 threat = "A mutable default is allocated once and silently carries data between calls."
 expectation = "Functions with collection defaults will be invoked repeatedly within long-lived processes and tests."
 strategy = "Use an immutable sentinel such as None and allocate the mutable object inside each call."
-evidence = [{ type = "test", description = "Repeated calls without the optional collection do not observe mutations made by earlier calls, and static checks flag mutable defaults.", required = true }]
+evidence = [
+  { type = "test", description = "Repeated calls without the optional collection do not observe mutations made by earlier calls, and static checks flag mutable defaults.", required = true },
+  { type = "lint", language = "uv", tool = "ruff", rules = ["B006"], description = "Ruff refuses a default value that calls would share.", required = true },
+  { type = "static-check", language = "uv", run = "packs/python/checks/no-shared-mutable-defaults.py", description = "No default value is a `bytearray()`, or a list, dict or set behind a read-only type such as `Sequence`, both of which Ruff passes over.", required = true },
+]
 tradeoff = "Sentinel handling adds a branch and requires distinguishing omission from an explicit null-like value."
 scope = { project = "guidelines", paths = ["plugins/python-ecosystem/agents/uv-python-craftsperson.md"] }
 sources = [{ type = "document", ref = "plugins/python-ecosystem/agents/uv-python-craftsperson.md#common-mistakes-to-avoid", summary = "Shows the shared-list default bug and prescribes a None sentinel with per-call allocation.", confidence = 1.0 }]

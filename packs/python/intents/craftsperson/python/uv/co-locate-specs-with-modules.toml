@@ -11,7 +11,10 @@ capability = "Maintainers can immediately find a module's behavioral specificati
 threat = { claim = "comprehensibility/distant-tests-drift-from-code" }
 expectation = "The package will gain modules and contributors who navigate by source feature rather than test taxonomy."
 strategy = "Place one *_spec.py file beside each tested module and configure pytest to discover that convention."
-evidence = [{ type = "structure_gate", description = "Each behavior-bearing module has its colocated spec where applicable, and pytest collects *_spec.py files under the configured pattern.", required = true }]
+evidence = [
+  { type = "structure_gate", description = "Each behavior-bearing module has its colocated spec where applicable, and pytest collects *_spec.py files under the configured pattern.", required = true },
+  { type = "static-check", language = "uv", run = "packs/python/checks/colocated-module-specifications.py", description = "Every test module is named `*_spec.py` and is in the folder of a module, none is in a separate tests directory, and pytest is configured to find `*_spec.py`.", required = true },
+]
 tradeoff = "Production package directories contain test files, which can complicate packaging and differs from common Python repository layouts."
 scope = { project = "guidelines", paths = ["plugins/python-ecosystem/agents/uv-python-craftsperson.md"] }
 sources = [{ type = "document", ref = "plugins/python-ecosystem/agents/uv-python-craftsperson.md#project-structure", summary = "Mandates colocated *_spec.py files and no separate tests directory so missing tests are visible.", confidence = 1.0 }]

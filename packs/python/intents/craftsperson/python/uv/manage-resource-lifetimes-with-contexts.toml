@@ -11,7 +11,11 @@ capability = "Files, connections, locks, and dynamically acquired resources are 
 threat = "Manual cleanup is skipped by exceptions, returns, cancellation, or future control-flow changes."
 expectation = "Resource-using functions will gain more exit paths and may acquire a dynamic set of resources."
 strategy = "Use with blocks, custom context managers, and ExitStack to make acquisition and cleanup one lexical lifetime."
-evidence = [{ type = "test", description = "Resource tests show cleanup occurs on success and exceptional exit, and review finds no manual lifetime that a context manager should own.", required = true }]
+evidence = [
+  { type = "test", description = "Resource tests show cleanup occurs on success and exceptional exit, and review finds no manual lifetime that a context manager should own.", required = true },
+  { type = "lint", language = "uv", tool = "ruff", rules = ["SIM115"], description = "Ruff refuses a file that is opened without a context manager.", required = true },
+  { type = "static-check", language = "uv", run = "packs/python/checks/deterministic-resource-cleanup.py", description = "Every file that production code opens with `path.open()` or inside a `return`, and every socket and HTTP client, is closed by `with`, by `finally` or in a context manager. One that is kept in an object, returned or handed to other code is a question.", required = true },
+]
 tradeoff = "Custom context managers and ExitStack introduce protocol ceremony and can hide cleanup ordering from casual readers."
 scope = { project = "guidelines", paths = ["plugins/python-ecosystem/agents/uv-python-craftsperson.md"] }
 sources = [{ type = "document", ref = "plugins/python-ecosystem/agents/uv-python-craftsperson.md#context-managers", summary = "Requires with for resource management and recommends custom context managers and ExitStack.", confidence = 1.0 }]

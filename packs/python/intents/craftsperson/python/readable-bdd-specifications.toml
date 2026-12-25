@@ -13,7 +13,7 @@ expectation = "The test corpus will become a primary source for understanding es
 strategy = "Use Describe classes, `should_*` methods, nested behavior groupings, and blank-line Arrange-Act-Assert separation without phase comments."
 evidence = [
   { type = "gate", description = "Pytest discovers the configured Describe and should naming patterns, and review finds each test name states one expected behavior with phase separation visible from blank lines.", required = true },
-  { type = "static-check", language = "python", run = "packs/python/checks/readable-bdd-specifications.py", description = "Test modules group behaviors in `Describe*` classes and name each case `should_*`.", required = true },
+  { type = "static-check", language = "python", run = "packs/python/checks/readable-bdd-specifications.py", description = "Every test is named `should_...` and is in a `Describe...` class, pytest is configured to collect them, and no comment names a phase of a test.", required = true },
 ]
 tradeoff = "Custom naming differs from pytest defaults and nested classes can add visual and collection complexity."
 scope = { project = "guidelines", paths = ["plugins/python-ecosystem/agents/python-craftsperson.md"] }

@@ -11,7 +11,10 @@ capability = "Users and maintainers can rely on documentation and examples as ac
 threat = "Implementation changes leave examples, docstrings, and generated documentation stale or broken."
 expectation = "Public and internal behavior will change more frequently than documentation is manually revisited."
 strategy = "Review docs and docstrings with each change, update examples to current behavior, and verify the MkDocs build."
-evidence = [{ type = "gate", description = "`mkdocs build` succeeds and scoped review confirms changed APIs have matching examples and documented contracts.", required = true }]
+evidence = [
+  { type = "gate", description = "`mkdocs build` succeeds and scoped review confirms changed APIs have matching examples and documented contracts.", required = true },
+  { type = "static-check", language = "python", run = "packs/python/checks/synchronized-buildable-documentation.py", description = "When the project has pages for MkDocs, a gate runs `mkdocs build`.", required = true },
+]
 tradeoff = "Documentation synchronization adds work to every behavior change and can delay completion of otherwise working code."
 scope = { project = "guidelines", paths = ["plugins/python-ecosystem/agents/python-craftsperson.md"] }
 sources = [{ type = "document", ref = "plugins/python-ecosystem/agents/python-craftsperson.md#quality-assurance-process", summary = "The source requires reviewing docs, updating docstrings and examples, and building MkDocs before completion.", confidence = 1.0 }]

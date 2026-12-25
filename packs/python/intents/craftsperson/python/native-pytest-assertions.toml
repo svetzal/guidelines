@@ -14,7 +14,7 @@ expectation = "The suite will grow across many contributors and behavior types."
 strategy = "Prefer plain pytest assertion expressions over custom assertion wrappers or matcher DSLs."
 evidence = [
   { type = "review", description = "Behavior specifications use plain `assert` expressions unless a specialized helper provides demonstrably clearer failure output for a repeated domain assertion.", required = true },
-  { type = "static-check", language = "python", run = "packs/python/checks/native-pytest-assertions.py", description = "Test modules use plain `assert` statements, import nothing from `unittest`, and call no `self.assert*` method.", required = true },
+  { type = "static-check", language = "python", run = "packs/python/checks/native-pytest-assertions.py", description = "No test uses a `TestCase` class or its `self.assert...` methods.", required = true },
 ]
 tradeoff = "Plain assertions can duplicate complex domain checks and may be less expressive than a carefully designed matcher."
 scope = { project = "guidelines", paths = ["plugins/python-ecosystem/agents/python-craftsperson.md"] }

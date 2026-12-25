@@ -14,7 +14,7 @@ expectation = "Boundary values and representative examples will grow as requirem
 strategy = "Use pytest parametrization when cases share the same setup, action, and assertion."
 evidence = [
   { type = "review", description = "Tests with identical procedure and only varying inputs or expected values are represented by one parametrized specification with readable case data.", required = true },
-  { type = "static-check", language = "python", run = "packs/python/checks/parametrized-behavior-cases.py", description = "No five or more tests beside each other differ only in their literal values. Such cases are one test with a `pytest.mark.parametrize` decorator that supplies their data.", required = true },
+  { type = "static-check", language = "python", run = "packs/python/checks/parametrized-behavior-cases.py", description = "No five tests side by side differ only in their literal values.", required = true },
 ]
 tradeoff = "Large parameter tables can make individual failures less descriptive and discourage case-specific setup when it becomes necessary."
 scope = { project = "guidelines", paths = ["plugins/python-ecosystem/agents/python-craftsperson.md"] }

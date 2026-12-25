@@ -11,7 +11,10 @@ capability = "Users and maintainers can rely on guides, examples, and docstrings
 threat = "Behavior changes leave separately maintained documentation describing obsolete APIs or workflows."
 expectation = "Implementation and public contracts will evolve while documentation remains a separate artifact."
 strategy = "Review docs with code changes, update examples and docstrings, and require a successful MkDocs build."
-evidence = [{ type = "documentation_gate", description = "uv run mkdocs build succeeds and changed behavior has current examples and docstrings.", required = true }]
+evidence = [
+  { type = "documentation_gate", description = "uv run mkdocs build succeeds and changed behavior has current examples and docstrings.", required = true },
+  { type = "static-check", language = "uv", run = "packs/python/checks/synchronized-buildable-documentation.py", description = "When the project has pages for MkDocs, a gate runs `mkdocs build`.", required = true },
+]
 tradeoff = "Every behavior change carries documentation work and another build gate."
 scope = { project = "guidelines", paths = ["plugins/python-ecosystem/agents/uv-python-craftsperson.md"] }
 sources = [{ type = "document", ref = "plugins/python-ecosystem/agents/uv-python-craftsperson.md#quality-assurance-process", summary = "Requires review of docs, synchronized examples and docstrings, and a successful MkDocs build.", confidence = 1.0 }]

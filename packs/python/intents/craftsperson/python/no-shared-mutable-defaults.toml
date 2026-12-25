@@ -13,7 +13,8 @@ expectation = "Functions with optional collections will be called repeatedly ove
 strategy = "Use an immutable sentinel such as None and allocate the mutable value inside the function."
 evidence = [
   { type = "test", description = "Two calls that omit the mutable argument return or mutate independent objects, and linting reports no mutable defaults.", required = true },
-  { type = "static-check", language = "python", run = "packs/python/checks/no-shared-mutable-defaults.py", description = "No default argument of a function is a mutable literal or a mutable constructor call.", required = true },
+  { type = "lint", language = "python", tool = "ruff", rules = ["B006"], description = "Ruff refuses a default value that calls would share.", required = true },
+  { type = "static-check", language = "python", run = "packs/python/checks/no-shared-mutable-defaults.py", description = "No default value is a `bytearray()`, or a list, dict or set behind a read-only type such as `Sequence`, both of which Ruff passes over.", required = true },
 ]
 tradeoff = "Sentinel handling adds a branch and can blur the semantic difference between an omitted value and an explicit None."
 scope = { project = "guidelines", paths = ["plugins/python-ecosystem/agents/python-craftsperson.md"] }

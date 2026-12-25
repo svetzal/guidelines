@@ -11,7 +11,10 @@ capability = "Async operations release resources and preserve cancellation seman
 threat = "Cancelled tasks swallow cancellation, leave partial state, or leak resources."
 expectation = "Timeouts, client disconnects, shutdowns, and sibling failures will cancel in-flight work."
 strategy = "Treat cancellation as a normal lifecycle path: clean up in finally or contexts and re-propagate cancellation after only necessary local handling."
-evidence = [{ type = "test", description = "Cancellation tests show resources are released, partial writes obey the documented atomicity policy, and cancellation reaches the awaiting caller.", required = true }]
+evidence = [
+  { type = "test", description = "Cancellation tests show resources are released, partial writes obey the documented atomicity policy, and cancellation reaches the awaiting caller.", required = true },
+  { type = "static-check", language = "uv", run = "packs/python/checks/handle-task-cancellation.py", description = "No handler in an async function ends a cancellation without raising it again, unless that function cancelled the task itself.", required = true },
+]
 tradeoff = "Cancellation-safe cleanup and rollback paths add code that can be difficult to exercise deterministically."
 scope = { project = "guidelines", paths = ["plugins/python-ecosystem/agents/uv-python-craftsperson.md"] }
 sources = [{ type = "document", ref = "plugins/python-ecosystem/agents/uv-python-craftsperson.md#asyncawait-best-practices", summary = "Explicitly requires graceful handling of task cancellation.", confidence = 1.0 }]

@@ -1,0 +1,12 @@
+[project]
+name = "harbour"
+version = "0.3.0"
+requires-python = ">=3.9"
+dependencies = ["httpx", "pytest>=8.0"]
+
+[project.optional-dependencies]
+dev = ["ruff>=0.6"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
