@@ -10,7 +10,7 @@ confidence = 0.97
 capability = "Workspace members share one coherent dependency policy and can be upgraded together."
 threat = "Repeated per-crate version declarations drift and encode the same version decision in multiple places."
 expectation = "Multi-crate workspaces will grow and update shared dependencies over time."
-strategy = "Declare versions in workspace.dependencies and have members opt in with dep.workspace = true."
+strategy = "Declare versions in workspace.dependencies and have members opt in with dep.workspace = true. Put only the features that every member needs in the workspace entry, because a member can add features to it and cannot take any away. Each member names the rest."
 evidence = [
   { type = "manifest_review", description = "Shared workspace dependencies have a single version declaration at the workspace root.", required = true },
   { type = "static-check", language = "rust", run = "packs/rust/checks/centralize-workspace-dependencies.sh", description = "A dependency that two crates of the workspace use has its version in [workspace.dependencies], and each crate takes it from there with workspace = true.", required = true },
