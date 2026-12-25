@@ -1,5 +1,5 @@
 id = "guidelines.intent.preserve-msrv"
-title = "Preserve the minimum supported Rust version"
+title = "Build on the current stable Rust"
 category = "delivery"
 tags = ["rust", "security", "dependencies", "build-and-delivery", "compatibility", "runtime-versions"]
 relations = [
@@ -7,14 +7,14 @@ relations = [
 ]
 status = "hypothesized"
 confidence = 0.99
-capability = "Downstream users can continue building the crate with the project's promised minimum Rust toolchain."
-threat = "New syntax, dependency resolution, or toolchain changes raise the effective MSRV without notice."
-expectation = "Published libraries may be consumed in environments that upgrade Rust more slowly than the project itself."
-strategy = "Detect package.rust-version, preserve it during ordinary work, recommend declaring it when absent, and require authorization before raising it."
+capability = "Everyone who builds the project uses one known Rust version, with the language, the lints and the fixes of today."
+threat = "The declared version, the toolchain and CI drift apart, or a promise to support an older Rust that nobody needs holds the language and the dependencies back."
+expectation = "A new stable Rust comes out every few weeks, and most projects have no user who must build them with an older one."
+strategy = "Declare the current stable Rust in rust-version. When a new one comes out, raise rust-version, any pinned toolchain and CI together, in a change of its own. Only a library that promises its users an older Rust keeps to that version, and its maintainers decide when to raise it."
 evidence = [
-  { type = "ci_gate", description = "The project builds and tests on its declared minimum supported Rust version.", required = true },
+  { type = "ci_gate", description = "The project builds and tests on the Rust version that it declares.", required = true },
   { type = "static-check", language = "rust", run = "packs/rust/checks/preserve-msrv.sh", description = "The gates build and test the project on the Rust version that each rust-version declares, and no rust-toolchain.toml puts another in its place.", required = true },
 ]
-tradeoff = "Supporting an older compiler can restrict language features and dependency upgrades."
+tradeoff = "Each new Rust brings some work, and nobody can build the project with an older compiler."
 scope = { project = "guidelines", paths = ["plugins/rust-ecosystem/agents/rust-craftsperson.md"] }
-sources = [{ type = "document", ref = "plugins/rust-ecosystem/agents/rust-craftsperson.md#detect--preserve-invariants-mandatory", summary = "Requires preserving a declared MSRV and escalating before raising it.", confidence = 1.0 }]
+sources = [{ type = "document", ref = "plugins/rust-ecosystem/agents/rust-craftsperson.md#detect--preserve-invariants-mandatory", summary = "Asks for the current stable Rust, and for a decision by the maintainers before a library raises the version that it promises.", confidence = 1.0 }]

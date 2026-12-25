@@ -75,8 +75,8 @@ pub fn check(workspace: &Workspace, gates: &Gates, pinned: Option<&str>) -> Verd
     }
     answer.into_verdict(
         signals,
-        "A check cannot tell whether the build passes, or whether somebody agreed to a \
-         rust-version that was raised.",
+        "A check cannot tell whether the build passes, or whether the declared rust-version is \
+         the current stable Rust or an older one that a library promises its users.",
     )
 }
 
