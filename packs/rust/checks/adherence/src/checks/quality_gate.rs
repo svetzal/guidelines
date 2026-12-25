@@ -37,10 +37,6 @@ const COVERAGE: Part = Part {
     what: "cargo llvm-cov",
     words: &["llvm-cov", "tarpaulin", "coverage"],
 };
-const AUDIT: Part = Part {
-    what: "cargo audit",
-    words: &["cargo audit", "cargo-audit"],
-};
 const DENY: Part = Part {
     what: "cargo deny check",
     words: &["cargo deny", "cargo-deny"],
@@ -96,7 +92,6 @@ pub fn check(workspace: &Workspace, gates: &Gates, prose: &[Prose]) -> Verdict {
     look(&COVERAGE, has_tests, &|run| {
         by(&is("llvm-cov"), run) || by(&is("tarpaulin"), run)
     });
-    look(&AUDIT, depends, &|run| by(&is("audit"), run));
     look(&DENY, depends, &|run| by(&is("deny"), run));
 
     let signals = json!({"gates": gates.signals(), "left_out": left_out});
@@ -115,13 +110,12 @@ mod tests {
     use crate::testing::{gates, read};
     use crate::verdict::Place;
 
-    const ALL: [&str; 7] = [
+    const ALL: [&str; 6] = [
         "cargo fmt --check",
         "cargo clippy -- -D warnings",
         "cargo test",
         "cargo doc",
         "cargo llvm-cov",
-        "cargo audit",
         "cargo deny check",
     ];
 
@@ -160,7 +154,7 @@ mod tests {
 
     #[test]
     fn a_command_that_the_project_writes_about_is_for_a_person() {
-        let verdict = judged(TESTED, &ALL[..6], "we do not run cargo deny, because");
+        let verdict = judged(TESTED, &ALL[..5], "we do not run cargo deny, because");
         assert_eq!(verdict["followed"], json!(null));
         assert_eq!(
             verdict["to_judge"][0]["locations"],
@@ -170,7 +164,7 @@ mod tests {
 
     #[test]
     fn a_program_without_tests_needs_no_documentation_and_no_coverage() {
-        let commands = [ALL[0], ALL[1], ALL[2], ALL[5], ALL[6]];
+        let commands = [ALL[0], ALL[1], ALL[2], ALL[5]];
         let verdict = judged(("src/main.rs", "fn main() {}"), &commands, "");
         assert_eq!(verdict["followed"], json!(null));
     }

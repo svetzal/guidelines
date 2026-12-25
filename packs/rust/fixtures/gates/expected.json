@@ -58,6 +58,30 @@
           }
         ]
       },
+      "default-settings": {
+        "applicable": true,
+        "followed": false,
+        "locations": [
+          {
+            "line": 3,
+            "path": "deny.toml"
+          }
+        ]
+      },
+      "ignored-without-a-reason": {
+        "applicable": true,
+        "followed": false,
+        "locations": [
+          {
+            "line": 7,
+            "path": "deny.toml"
+          },
+          {
+            "line": 9,
+            "path": "deny.toml"
+          }
+        ]
+      },
       "no-dependencies": {
         "applicable": false
       },

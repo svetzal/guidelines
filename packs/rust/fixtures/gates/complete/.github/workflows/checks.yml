@@ -13,5 +13,4 @@ jobs:
       - run: cargo test --doc
       - run: cargo doc --no-deps
       - run: cargo llvm-cov --fail-under-lines 80
-      - run: cargo audit
       - run: cargo deny check

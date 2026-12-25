@@ -21,6 +21,7 @@ use serde_json::{json, Value};
 use toml::Table;
 
 pub use cargo::Cargo;
+pub use read::is_dynamic;
 pub use shell::Force;
 
 use crate::verdict::Place;
@@ -78,6 +79,9 @@ pub struct Run {
     /// The folder that it is about, from the one of the repository. `None` when nobody can
     /// tell.
     pub folder: Option<String>,
+    /// The folder that it is started in, from the one of the repository. `None` when nobody
+    /// can tell.
+    pub started_in: Option<String>,
     /// Where and when.
     pub at: Setting,
 }

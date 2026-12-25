@@ -5,5 +5,4 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: cargo audit
-      - run: cargo deny check advisories
+      - run: cargo deny check bans licenses sources

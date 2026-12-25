@@ -167,25 +167,27 @@ impl Cargo {
         None
     }
 
-    /// The folder that it is told to work in, or that has the `Cargo.toml` or the
-    /// `Cargo.lock` it is given.
+    /// The value of an option in front of the subcommand.
+    fn front(&self, option: &str) -> Option<&str> {
+        let at = self.in_front.iter().position(|word| word == option)?;
+        self.in_front.get(at + 1).map(String::as_str)
+    }
+
+    /// The folder that it is told to work in.
+    pub fn started_in(&self) -> Option<&str> {
+        self.front("-C")
+    }
+
+    /// The folder that it is told to work in, or that has the `Cargo.toml` it is given.
     pub fn folder(&self) -> Option<&str> {
-        let front = |option: &str| {
-            let at = self.in_front.iter().position(|word| word == option)?;
-            self.in_front.get(at + 1).map(String::as_str)
-        };
         let of_file = |path| match str::rsplit_once(path, '/') {
             Some((folder, _)) => folder,
             None => crate::folder::HERE,
         };
         let file = self
             .value("--manifest-path")
-            .or_else(|| front("--manifest-path"));
-        let lock = || {
-            let lock = self.value("--file").or_else(|| self.value("-f"));
-            lock.filter(|_| self.is("audit"))
-        };
-        file.or_else(lock).map(of_file).or_else(|| front("-C"))
+            .or_else(|| self.front("--manifest-path"));
+        file.map(of_file).or_else(|| self.started_in())
     }
 
     /// Does this module know what the subcommand does? It does not know one that the
@@ -320,7 +322,6 @@ mod tests {
             ),
             ("cargo deny --manifest-path=Cargo.toml check", Some(".")),
             ("cargo -C apps/a test", Some("apps/a")),
-            ("cargo audit --file apps/a/Cargo.lock", Some("apps/a")),
             ("cargo test", None),
         ] {
             assert_eq!(read(command).unwrap().folder(), folder, "{command}");

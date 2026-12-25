@@ -1,8 +1,9 @@
 #!/bin/sh
 # Validator for craftsperson/rust/audit-dependencies-and-policy.
 #
-# A gate runs cargo audit, and gates run cargo deny check on bans, licenses and
-# sources. Each of them can stop a change, or runs on a timetable.
+# The gates run cargo deny check on advisories, bans, licenses and sources. They can stop
+# a change, or run on a timetable. The deny.toml that they use finds every unmaintained
+# crate, and gives a reason for each advisory that it ignores.
 #
 # The check is in adherence/src/checks/dependency_audit.rs, and the invocation protocol in
 # ../../../checks/README.md.

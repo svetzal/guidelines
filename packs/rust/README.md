@@ -273,7 +273,7 @@ they are now. None knows what a change did.
 
 | Check | What refutes the intent |
 | --- | --- |
-| `audit-dependencies-and-policy` | No gate runs `cargo audit`, or `cargo deny check` with its parts on bans, licenses and sources. A timetable counts as a gate. |
+| `audit-dependencies-and-policy` | No gate runs `cargo deny check` with its parts on advisories, bans, licenses and sources, or its `deny.toml` does not have `unmaintained = "all"`, or ignores an advisory without a reason. A timetable counts as a gate. |
 | `avoid-new-async-std-usage` | A package here depends on `async-std`. The check cannot tell since when, and its evidence says so. |
 | `cache-rust-ci-artifacts` | A workflow compiles the code for a change, and no job has a cache. |
 | `centralize-workspace-dependencies` | Two crates of the workspace use a dependency, and one of them states its version. |
@@ -354,7 +354,37 @@ each run any command. When a command is not found and one of these is there, the
 `null`, and `to_judge` says which. A script or an image in the folder of another app is not one
 of them.
 
-**What the checks do not see:**
+### How the settings of cargo deny are read
+
+`audit-dependencies-and-policy` reads the settings of each gate that runs `cargo deny check`
+on advisories. `cargo audit` is not asked for, and changes nothing. It reads the same
+advisories, and only warns of an unmaintained crate.
+
+**Which file it is.** The check looks where `cargo deny` 0.22 does. With `--config` it is that
+file, from the folder that the command is started in. Without it, the search starts in the
+folder of the `Cargo.toml`, which `--manifest-path` can name, and goes up to the top of the
+repository. In each folder it tries `deny.toml`, `.deny.toml`, `.cargo/deny.toml` and
+`.config/deny.toml`, in that order. For `cargo-deny-action`, the inputs `command`, `arguments`,
+`command-arguments` and `manifest-path` are read.
+
+**Unmaintained crates.** `[advisories]` needs `unmaintained = "all"`. Without it, `cargo deny`
+0.22 looks only at the crates that the workspace itself depends on. Any other value is a fault,
+and so is no file at all, because the default settings hold then.
+
+**Reasons.** Each entry of `ignore` needs a `reason` in its table, or a comment behind it on the
+same line or on the line directly above. A comment above several entries is about the first one
+only. An empty comment and an entry that is commented out give no reason.
+
+**What a person decides.** These are in `to_judge`, and are never faults: a `--config` that is
+worked out when the gate runs, or that names a file that is not in the repository, parts that are
+worked out when the gate runs, and a file that is not TOML. When no gate is seen to check the
+advisories and something cannot be followed, what is wrong in the file is a question too. When
+every gate can be followed, it is a fault, also when no gate uses the file yet.
+
+The check does not see whether `-A` or `-W` on the command makes `cargo deny` let an advisory
+through.
+
+### What the checks on gates do not see
 
 - Which crates a command is about. The folder of a command is compared with that of the
   project, and `--exclude` and `-p` are not compared with its crates. So a gate at the top of a
@@ -517,7 +547,10 @@ context-mixer benchmark exercise. The others each pin one behaviour of the check
   `echo`, in a step that is off, and ones whose failure stops nothing. In
   `a-script-out-of-sight/` and `a-workflow-from-elsewhere/`, gates that cannot be followed. In
   `tasks/`, a Makefile and an alias of cargo that can. In `a-gate-file/`, a
-  `.hone-gates.json`.
+  `.hone-gates.json`. In `part-of-the-policy/`, `cargo deny check` without its part on
+  advisories. In `default-settings/`, a `deny.toml` that says nothing of unmaintained crates. In
+  `ignored-without-a-reason/`, one that ignores advisories and does not say why. The one of
+  `complete/` is in `.cargo/`, and gives its reasons in each of the ways that count.
 - `denied-warnings/`: the ways to deny warnings, and the runs of Clippy that see only a part.
 - `oldest-rust/`: the ways a gate can use the declared Rust version, and a
   `rust-toolchain.toml` that puts another in its place.

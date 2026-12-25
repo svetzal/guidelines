@@ -9,6 +9,7 @@ pub mod async_runtime;
 pub mod async_std;
 pub mod blocking_calls;
 pub mod ci_cache;
+mod deny_settings;
 pub mod dependency_audit;
 pub mod doctests;
 pub mod edition_resolver;
@@ -84,7 +85,7 @@ fn verdict_on_files(
     let text = |name: &str| repository.text(&folder::join(&repository.project, name));
     Ok(Some(match intent {
         "craftsperson/rust/audit-dependencies-and-policy" => {
-            dependency_audit::check(workspace, &gates()?)
+            dependency_audit::check(workspace, &gates()?, &repository)?
         }
         "craftsperson/rust/avoid-new-async-std-usage" => {
             let lock = match text("Cargo.lock")? {

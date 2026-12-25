@@ -50,7 +50,6 @@ jobs:
       - run: cargo test --doc
       - run: cargo doc --no-deps
       - run: cargo llvm-cov
-      - run: cargo audit
       - run: cargo deny check
 ";
 
@@ -65,6 +64,7 @@ fn project() -> Memory {
                     (".github", Folder),
                     ("Cargo.toml", File),
                     ("Makefile", File),
+                    ("deny.toml", File),
                     ("src", Folder),
                     ("tests", Folder),
                 ],
@@ -81,6 +81,7 @@ fn project() -> Memory {
                  [lints.clippy]\npanic = \"deny\"",
             ),
             ("/p/.github/workflows/ci.yml", WORKFLOW),
+            ("/p/deny.toml", "[advisories]\nunmaintained = \"all\""),
             ("/p/Makefile", "docs:\n\tcargo doc --no-deps\n"),
             (
                 "/p/src/lib.rs",

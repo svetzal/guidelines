@@ -1,0 +1,7 @@
+# What `cargo deny check` reads.
+
+[advisories]
+unmaintained = "all"
+
+[licenses]
+allow = ["Apache-2.0", "MIT", "Unicode-3.0"]

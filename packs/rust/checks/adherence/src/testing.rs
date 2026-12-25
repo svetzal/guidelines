@@ -91,10 +91,14 @@ pub fn gates(commands: &[&str]) -> Gates {
 
 /// The gates of a project with one workflow of one job. `on` is the top of the workflow.
 pub fn gated(on: &str, steps: &str) -> Gates {
+    gates_in(&[(".github/workflows/ci.yml", &workflow(on, steps))])
+}
+
+/// A workflow of one job. `on` is its top.
+pub fn workflow(on: &str, steps: &str) -> String {
     let steps: Vec<String> = steps.lines().map(|line| format!("      {line}")).collect();
     let steps = steps.join("\n");
-    let workflow = format!("{on}\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n{steps}\n");
-    gates_in(&[(".github/workflows/ci.yml", &workflow)])
+    format!("{on}\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n{steps}\n")
 }
 
 /// The files of a project with this text, unless it is empty.

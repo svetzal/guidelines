@@ -646,16 +646,22 @@ impl Reader<'_> {
                 }
             }
             "embarkstudios/cargo-deny-action" => {
-                let what = Some(input("command")).filter(|word| !word.is_empty());
+                let manifest = match &*input("manifest-path") {
+                    "" => String::new(),
+                    path => format!("--manifest-path {path}"),
+                };
+                let what = match &*input("command") {
+                    "" => "check".to_string(),
+                    what => what.to_string(),
+                };
                 command = Some(format!(
-                    "cargo deny {} {}",
-                    what.unwrap_or_else(|| "check".to_string()),
+                    "cargo deny {manifest} {} {what} {}",
+                    input("arguments"),
                     input("command-arguments")
                 ));
             }
-            "rustsec/audit-check" | "actions-rs/audit-check" | "actions-rust-lang/audit" => {
-                command = Some("cargo audit".to_string());
-            }
+            // They run `cargo audit` and nothing else, and no check asks for that.
+            "rustsec/audit-check" | "actions-rs/audit-check" | "actions-rust-lang/audit" => {}
             "actions-rs/clippy-check" | "actions-rs-plus/clippy-check" => {
                 command = Some(format!("cargo clippy {}", input("args")));
             }
@@ -796,7 +802,11 @@ impl Reader<'_> {
         cargo: Option<Cargo>,
         mut around: Around,
     ) -> Result<(), Refusal> {
+        let mut started_in = around.folder.clone();
         if let Some(cargo) = &cargo {
+            if let Some(path) = cargo.started_in() {
+                started_in = around.folder_at(path);
+            }
             if let Some(path) = cargo.folder() {
                 around.folder = around.folder_at(path);
             }
@@ -825,6 +835,7 @@ impl Reader<'_> {
             named_toolchain: toolchain.or(from_env).or(around.named_toolchain),
             default_toolchain: around.default_toolchain,
             folder: around.folder,
+            started_in,
             at: around.at,
         };
         if !self.gates.runs.contains(&run) {
@@ -1151,7 +1162,7 @@ fn may_run_checks(name: &str) -> bool {
 }
 
 /// Is a part of it worked out when it runs?
-fn is_dynamic(word: &str) -> bool {
+pub fn is_dynamic(word: &str) -> bool {
     word.contains(['$', '`']) || word.contains("{{")
 }
 
@@ -1464,13 +1475,7 @@ mod tests {
              - uses: rustsec/audit-check@v2\n- uses: taiki-e/install-action@cargo-deny",
         );
         let gates = read(&[(CI, &workflow)]);
-        assert_eq!(
-            sure(&gates),
-            [
-                format!("{CI}:6 cargo deny check bans"),
-                format!("{CI}:9 cargo audit")
-            ]
-        );
+        assert_eq!(sure(&gates), [format!("{CI}:6 cargo deny check bans")]);
         assert_eq!(gates.unseen(), None);
         let other = read(&[(CI, &steps("- uses: someone/clippy-action@v1"))]);
         assert!(other.unseen().is_some());

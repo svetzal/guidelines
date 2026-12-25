@@ -1,0 +1,13 @@
+# What `cargo deny check` reads.
+
+[advisories]
+unmaintained = "all"
+ignore = [
+    { id = "RUSTSEC-2020-0001", reason = "only the tests use it" },
+    "RUSTSEC-2020-0002", # the function that it is about is never called
+    # The next release of the crate that brings it in no longer needs it.
+    "RUSTSEC-2020-0003",
+]
+
+[licenses]
+allow = ["Apache-2.0", "MIT", "Unicode-3.0"]

@@ -5,8 +5,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      # - run: cargo audit
-      - run: echo "cargo audit and cargo deny check run elsewhere"
+      # - run: cargo deny check
+      - run: echo "cargo deny check runs elsewhere"
       - run: |
           # cargo clippy --all-targets -- -D warnings
           cargo test

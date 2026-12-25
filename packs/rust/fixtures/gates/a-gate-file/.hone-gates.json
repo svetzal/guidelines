@@ -16,11 +16,6 @@
       "required": true
     },
     {
-      "name": "audit",
-      "command": "cargo audit",
-      "required": true
-    },
-    {
       "name": "policy",
       "command": "cargo deny check",
       "required": true

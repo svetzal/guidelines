@@ -76,7 +76,16 @@ impl<'t> Repository<'t> {
 
     /// The nearest of these files, from the folder of the project up, with its text.
     pub fn nearest(&self, names: &[&str]) -> Result<Option<(String, String)>, Refusal> {
-        for folder in folder::with_parents(&self.project) {
+        self.nearest_to(&self.project, names)
+    }
+
+    /// The same, from another folder up.
+    pub fn nearest_to(
+        &self,
+        folder: &str,
+        names: &[&str],
+    ) -> Result<Option<(String, String)>, Refusal> {
+        for folder in folder::with_parents(folder) {
             for name in names {
                 let path = folder::join(folder, name);
                 if let Some(text) = self.text(&path)? {

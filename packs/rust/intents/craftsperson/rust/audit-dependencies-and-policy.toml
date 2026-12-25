@@ -10,10 +10,10 @@ confidence = 0.99
 capability = "The dependency graph remains free of known advisories and complies with license, source, ban, and duplication policy."
 threat = "Transitive dependencies introduce known vulnerabilities, malicious packages, prohibited licenses, or disallowed sources."
 expectation = "The Rust dependency ecosystem and advisory database will change independently of application code."
-strategy = "Run cargo audit and cargo deny check as the minimum dependency-security and policy baseline."
+strategy = "Run cargo deny check with all its parts: advisories, bans, licenses and sources. Set unmaintained = \"all\" under [advisories] in deny.toml, because by default it says nothing of an unmaintained crate that another crate brings in. Give a reason for each advisory that you ignore."
 evidence = [
-  { type = "security_gate", description = "cargo audit and cargo deny check complete successfully against the committed dependency graph.", required = true },
-  { type = "static-check", language = "rust", run = "packs/rust/checks/audit-dependencies-and-policy.sh", description = "The gates run cargo audit and cargo deny check, with its parts on bans, licenses and sources, for a change or on a timetable, and a failure stops them.", required = true },
+  { type = "security_gate", description = "cargo deny check completes successfully against the committed dependency graph, and the reason for each ignored advisory still holds.", required = true },
+  { type = "static-check", language = "rust", run = "packs/rust/checks/audit-dependencies-and-policy.sh", description = "The gates run cargo deny check with its parts on advisories, bans, licenses and sources, for a change or on a timetable, and a failure stops them. Its deny.toml has unmaintained = \"all\", and a reason for each advisory that it ignores.", required = true },
 ]
 tradeoff = "Policy gates can block delivery on upstream issues outside the project's direct control."
 scope = { project = "guidelines", paths = ["plugins/rust-ecosystem/agents/rust-craftsperson.md"] }
