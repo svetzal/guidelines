@@ -36,7 +36,7 @@ packs/<ecosystem>/
 The [Rust pack](../packs/rust/README.md), the [Elixir pack](../packs/elixir/README.md),
 which has Phoenix too, the [Python pack](../packs/python/README.md), which has uv too, and
 the [TypeScript pack](../packs/typescript/README.md), which has Bun too, have checks. A pack
-that checks no general intent has no `pack.toml`, such as the one for Python. The packs of
+that checks no general intent has no `pack.toml`, such as the one for TypeScript. The packs of
 the other languages have only `intents/` so far. This folder has what the packs share:
 
 ```
@@ -109,7 +109,8 @@ write a validator for it:
 ```
 
 `assay` then reads the settings of the project to see whether they switch the rules
-on. It does not run the linter. It can read the settings of `clippy` and `credo`. A
+on. It does not run the linter. It can read the settings of `biome`, `clippy`, `credo`, `ruff`
+and `rustc`. A
 record can have both kinds of entry, and a validator then looks only for what no rule
 covers. When a rule makes a part of a validator redundant, take that part out in the
 same commit.
@@ -245,9 +246,8 @@ and TypeScript checks read none): `business_rule_pattern` and
 `business_rule_minimum_matches` (which literals mark a project's business rules,
 for the functional-core checks and the Python gateway-mocking check, which give
 no verdict without the pattern), `package` (the project's package name),
-`blocking_symbols` (the calls that block, for the check on async I/O, which gives
-no verdict on async code without them), `bounded_operations` (the awaited calls that
-need a timeout) and `resource_symbols` (what has to be closed, besides the files,
+`blocking_symbols` (more calls that block, for the check on async I/O),
+`bounded_operations` (more awaited calls that need a timeout) and `resource_symbols` (what has to be closed, besides the files,
 sockets and HTTP clients that the check knows). One more is a harness affordance:
 `baseline_root`, a workspace whose public items the Rust check on documentation leaves
 out, so only new work is scored. The benchmark passes the untouched scenario skeleton. It
@@ -315,8 +315,8 @@ other fixtures.
 1. Write the check with only the toolchain of the language it judges.
    - Elixir and Phoenix: a module in `packs/elixir/checks/lib/` with `check(workspace, config)`, which
      returns what one of the functions of `Adherence.Verdict` gives.
-   - Python: `check_<name>(workspace, config)` in
-     `packs/python/checks/lib/adherence/checks.py`, which returns `result(...)`,
+   - Python: `check_<name>(workspace, config)` in a module of
+     `packs/python/checks/lib/adherence/`, with its `*_spec.py` beside it, which returns `result(...)`,
      `unproven(...)` or `not_applicable(...)`. Map the intent key to it in `CHECKS`.
    - Rust: a module in `packs/rust/checks/adherence/src/checks/` with a function `check` that takes the
      workspace and returns a `Verdict`. Map the intent key to it in `judge` in `mod.rs`
