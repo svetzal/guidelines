@@ -3,7 +3,7 @@ title = "Make public Python contracts statically explicit"
 category = "documentation"
 tags = ["python", "public-api", "contracts", "consumer-guidance"]
 relations = [
-  { type = "specializes", target = "craftsperson/document-public-contracts" },
+  { type = "related-to", target = "craftsperson/document-public-contracts" },
 ]
 status = "hypothesized"
 confidence = 0.99

@@ -3,7 +3,7 @@ title = "Document FFI memory and concurrency assumptions"
 category = "documentation"
 tags = ["rust", "concurrency", "documentation", "public-api", "contracts", "consumer-guidance"]
 relations = [
-  { type = "specializes", target = "craftsperson/document-public-contracts" },
+  { type = "related-to", target = "craftsperson/document-public-contracts" },
 ]
 status = "hypothesized"
 confidence = 0.97
