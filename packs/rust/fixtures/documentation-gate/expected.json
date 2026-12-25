@@ -10,25 +10,34 @@
         "applicable": true,
         "followed": true
       },
-      "no-gate": {
+      "lints": {
         "applicable": true,
-        "followed": null
+        "followed": true
       },
-      "gate-in-a-comment": {
-        "applicable": true,
-        "followed": null
-      },
-      "undocumented": {
+      "not-denied": {
         "applicable": true,
         "followed": false,
         "locations": [
           {
-            "path": "src/lib.rs",
-            "line": 3
+            "path": ".github/workflows/checks.yml",
+            "line": 9
           }
         ]
       },
-      "nothing-public": {
+      "no-gate": {
+        "applicable": true,
+        "followed": false,
+        "locations": [
+          {
+            "path": ".github/workflows/checks.yml"
+          }
+        ]
+      },
+      "gate-in-a-comment": {
+        "applicable": true,
+        "followed": false
+      },
+      "only-a-program": {
         "applicable": false
       }
     }

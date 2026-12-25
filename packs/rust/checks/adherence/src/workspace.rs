@@ -4,7 +4,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
 use crate::crates::{below, crate_folders, manifest_text, members, Listing};
-use crate::facts::{file_facts, resolve, FileFacts, Files, Modules, Visibility};
+use crate::facts::{file_facts, resolve, FileFacts, Files, Modules};
 use crate::folder::{self, HERE};
 use crate::manifest::Manifests;
 use crate::module::{Module, Unread};
@@ -116,24 +116,6 @@ impl Workspace {
     }
 }
 
-/// The public items of every Rust source below a folder, as `path::name`.
-///
-/// A skeleton that a benchmark hands out has had its documentation taken off. A check
-/// that knows what was in it can judge the new work only.
-pub fn public_items(tree: &dyn SourceTree, root: &Path) -> Result<BTreeSet<String>, Refusal> {
-    let listing = Listing::of(tree, root);
-    let sources = Sources::read(tree, root, &listing)?;
-    let labels = listing.sources.iter().flat_map(|path| {
-        let public = sources
-            .facts(path)
-            .items
-            .into_iter()
-            .filter(|item| item.visibility == Visibility::Public);
-        public.map(move |item| format!("{path}::{}", item.name))
-    });
-    Ok(labels.collect())
-}
-
 /// The innermost crate that a file is in, and the path of the file in it. `None` when
 /// it is in no crate, or in a part of one that the checks do not read.
 fn place(crates: &[String], path: &str) -> Option<(String, String)> {
@@ -222,11 +204,8 @@ fn with_plain_line_ends(text: &[u8]) -> String {
 
 #[cfg(test)]
 mod tests {
-    use std::path::Path;
-
-    use super::public_items;
     use crate::refusal::Refusal;
-    use crate::testing::{krate, read, Written, ROOT};
+    use crate::testing::{krate, read};
 
     #[test]
     fn a_file_belongs_to_the_innermost_crate_it_is_in() {
@@ -281,12 +260,5 @@ mod tests {
                 fault: "workspace must be a table",
             })
         );
-    }
-
-    #[test]
-    fn the_public_items_of_a_folder_need_no_crate() {
-        let tree = Written::new(&[("src/a.rs", "pub struct A; struct B; pub(crate) fn c() {}")]);
-        let found = public_items(&tree, Path::new(ROOT)).unwrap();
-        assert_eq!(Vec::from_iter(found), ["src/a.rs::A"]);
     }
 }

@@ -5,22 +5,6 @@
     "package": "tariff"
   },
   "validators": {
-    "compile-public-documentation": {
-      "pass": {
-        "applicable": true,
-        "followed": null
-      },
-      "fail": {
-        "applicable": true,
-        "followed": false,
-        "locations": [
-          {
-            "path": "tariff/src/lib.rs",
-            "line": 5
-          }
-        ]
-      }
-    },
     "isolate-functional-core-from-effects": {
       "pass": {
         "applicable": true,

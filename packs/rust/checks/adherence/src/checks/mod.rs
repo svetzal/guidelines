@@ -40,7 +40,6 @@ pub mod tests_assert;
 pub mod tracing;
 pub mod zero_warnings;
 
-use std::collections::BTreeSet;
 use std::path::Path;
 
 use serde_json::{json, Value};
@@ -54,7 +53,7 @@ use crate::refusal::Refusal;
 use crate::repository::Repository;
 use crate::tree::SourceTree;
 use crate::verdict::{Place, Verdict};
-use crate::workspace::{public_items, Workspace};
+use crate::workspace::Workspace;
 
 /// Judge the project in a folder on one intent.
 pub fn judge(
@@ -70,7 +69,7 @@ pub fn judge(
         return Ok(verdict);
     }
     let unread = workspace.unread()?;
-    let verdict = verdict(intent, &workspace, tree, root, config)?;
+    let verdict = verdict(intent, &workspace, config)?;
     Ok(verdict.with_unread_files(&unread))
 }
 
@@ -97,6 +96,9 @@ fn verdict_on_files(
         "craftsperson/rust/cache-rust-ci-artifacts" => ci_cache::check(workspace, &gates()?),
         "craftsperson/rust/centralize-curated-lint-policy" => lint_policy::check(workspace)?,
         "craftsperson/rust/centralize-workspace-dependencies" => shared_versions::check(workspace),
+        "craftsperson/rust/compile-public-documentation" => {
+            public_docs::check(workspace, &gates()?)
+        }
         "craftsperson/rust/detect-memory-and-race-faults-with-sanitizers" => {
             let gates = gates()?;
             sanitizers::check(workspace, &gates, &prose::prose(&repository, &gates)?)
@@ -157,29 +159,12 @@ fn table(path: &str, text: &str) -> Result<toml::Table, Refusal> {
     })
 }
 
-fn verdict(
-    intent: &str,
-    workspace: &Workspace,
-    tree: &dyn SourceTree,
-    root: &Path,
-    config: &Config,
-) -> Result<Verdict, Refusal> {
+fn verdict(intent: &str, workspace: &Workspace, config: &Config) -> Result<Verdict, Refusal> {
     match intent {
         "craftsperson/cover-edge-cases-and-failure-paths" => Ok(failures_named::check(workspace)),
         "craftsperson/test-observable-behavior" => Ok(tests_assert::check(workspace)),
         "craftsperson/rust/aggregate-errors-only-at-boundaries" => {
             Ok(general_errors::check(workspace))
-        }
-        "craftsperson/rust/compile-public-documentation" => {
-            let mut gates = public_docs::gate_files(tree, root)?;
-            let followed = Gates::read(&Repository::around(tree, root), workspace)?;
-            gates.extend(public_docs::gates_above(&followed));
-            let inherited = match config.baseline_root()? {
-                // A baseline that cannot be read takes nothing away.
-                Some(root) => public_items(tree, &root).unwrap_or_default(),
-                None => BTreeSet::new(),
-            };
-            Ok(public_docs::check(workspace, &gates, &inherited))
         }
         "craftsperson/rust/document-ffi-assumptions" => Ok(ffi_docs::check(workspace)),
         "craftsperson/rust/encapsulate-unsafe-behind-safe-apis" => Ok(safe_apis::check(workspace)),

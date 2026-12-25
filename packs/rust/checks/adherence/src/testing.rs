@@ -111,7 +111,8 @@ pub fn written_about(text: &str) -> Vec<Prose> {
     Vec::from_iter((!text.is_empty()).then_some(prose))
 }
 
-fn gates_in(files: &[(&str, &str)]) -> Gates {
+/// The gates that these files of a project have.
+pub fn gates_in(files: &[(&str, &str)]) -> Gates {
     let tree = Written::new(files);
     let workspace = Workspace::read(&tree, Path::new(ROOT)).unwrap();
     let repository = Repository::around(&tree, Path::new(ROOT));

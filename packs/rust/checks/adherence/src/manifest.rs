@@ -152,21 +152,27 @@ impl Manifests {
             .unwrap_or(alias)
     }
 
+    /// The `[lints]` that hold for a package: its own, or those of the workspace around it.
+    pub fn lints_in_force<'n>(&'n self, package: &'n str) -> Result<&'n Table, Refusal> {
+        let manifest = self.of(package);
+        if !manifest.inherits_lints()? {
+            return manifest.lints();
+        }
+        for holder in folder::with_parents(package) {
+            let lints = self.of(holder).workspace_lints()?;
+            if !lints.is_empty() {
+                return Ok(lints);
+            }
+        }
+        Ok(&NO_TABLE)
+    }
+
     /// Does this crate, which the workspace does not list, state its lints?
     ///
     /// It cannot inherit the lints of a workspace it is not in. It can have its own
     /// `[lints]`, or be in a workspace of its own, whose lints it inherits.
     pub fn has_own_lint_policy(&self, package: &str) -> Result<bool, Refusal> {
-        let manifest = self.of(package);
-        if !manifest.inherits_lints()? {
-            return Ok(!manifest.lints()?.is_empty());
-        }
-        for holder in folder::with_parents(package) {
-            if !self.of(holder).workspace_lints()?.is_empty() {
-                return Ok(true);
-            }
-        }
-        Ok(false)
+        Ok(!self.lints_in_force(package)?.is_empty())
     }
 }
 

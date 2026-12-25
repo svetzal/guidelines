@@ -27,8 +27,6 @@ pub struct FileFacts {
     /// First and last line of each test-gated item, attributes included, in a
     /// file that is not in test scope itself.
     pub test_spans: Vec<[usize; 2]>,
-    /// The `//!` text at the top of the file.
-    pub crate_doc: String,
     /// The `#![..]` attributes at the top of the file, without the documentation.
     pub crate_attrs: Vec<String>,
     /// Does the file hide its module with `#![doc(hidden)]`?

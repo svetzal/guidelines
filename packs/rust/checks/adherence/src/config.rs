@@ -1,7 +1,6 @@
 //! The settings a project has for an intent.
 
 use std::collections::HashSet;
-use std::path::PathBuf;
 
 use fancy_regex::{Captures, Regex, RegexBuilder};
 use serde_json::{Map, Value};
@@ -10,7 +9,6 @@ use crate::refusal::Refusal;
 
 const RULE_PATTERN: &str = "business_rule_pattern";
 const RULE_MINIMUM: &str = "business_rule_minimum_matches";
-const BASELINE: &str = "baseline_root";
 
 /// The JSON object of the project's settings for the intent.
 #[derive(Default)]
@@ -45,19 +43,6 @@ impl Config {
                 .ok_or_else(|| Refusal::BadSetting(RULE_MINIMUM, "must be a number".to_string()))?,
         };
         BusinessRules::new(pattern, minimum)
-    }
-
-    /// A workspace whose public items are not scored, when there is one.
-    pub fn baseline_root(&self) -> Result<Option<PathBuf>, Refusal> {
-        match self.0.get(BASELINE) {
-            None | Some(Value::Null) => Ok(None),
-            Some(Value::String(path)) if path.is_empty() => Ok(None),
-            Some(Value::String(path)) => Ok(Some(PathBuf::from(path))),
-            Some(_) => Err(Refusal::BadSetting(
-                BASELINE,
-                "must be the path of a folder".to_string(),
-            )),
-        }
     }
 }
 

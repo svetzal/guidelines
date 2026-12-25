@@ -19,7 +19,6 @@ use super::{
 /// The facts of one parsed file.
 pub fn file_facts(path: &str, file: &syn::File, modules: &Modules) -> FileFacts {
     let mut collector = Collector::new(path, modules);
-    collector.facts.crate_doc = doc_string(&file.attrs);
     collector.facts.crate_attrs = attribute_strings(&file.attrs);
     collector.facts.hidden = is_hidden(&file.attrs);
     collector.visit_file(file);

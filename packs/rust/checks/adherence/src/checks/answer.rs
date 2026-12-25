@@ -94,6 +94,15 @@ impl Answer {
         }
     }
 
+    /// The verdict of a check that can see all that its intent asks. The project holds it
+    /// when there is no fault and no question.
+    pub fn into_settled_verdict(self, signals: Value, limit: &str) -> Verdict {
+        if self.faults.is_empty() && self.questions.is_empty() && self.unseen.is_none() {
+            return Verdict::decided(true, signals, self.found, Vec::new());
+        }
+        self.into_verdict(signals, limit)
+    }
+
     /// The verdict. `limit` says what the check cannot judge, for when it finds no fault.
     pub fn into_verdict(mut self, signals: Value, limit: &str) -> Verdict {
         if let Some((commands, why, places)) = self.unseen.take() {

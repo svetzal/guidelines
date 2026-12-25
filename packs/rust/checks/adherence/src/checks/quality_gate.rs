@@ -7,6 +7,7 @@ use super::answer::Answer;
 use super::prose::{mentions, Prose};
 use super::zero_warnings::denies_warnings;
 use crate::gates::{Cargo, Gates, Run};
+use crate::libraries::libraries;
 use crate::verdict::Verdict;
 use crate::workspace::Workspace;
 
@@ -45,10 +46,7 @@ const DENY: Part = Part {
 /// Judge the project.
 pub fn check(workspace: &Workspace, gates: &Gates, prose: &[Prose]) -> Verdict {
     let manifests = &workspace.manifests;
-    let has_library = workspace.production().any(|module| {
-        let declared = manifests.of(&module.package).library_path();
-        module.path_in_package == declared.unwrap_or("src/lib.rs")
-    });
+    let has_library = !libraries(workspace).is_empty();
     let has_tests = workspace.modules.iter().any(|module| {
         module.path_in_package.starts_with("tests/") || !module.facts.test_spans.is_empty()
     });

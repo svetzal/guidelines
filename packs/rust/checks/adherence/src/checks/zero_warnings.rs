@@ -3,7 +3,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use serde_json::json;
-use toml::Value;
+use toml::{Table, Value};
 
 use super::answer::{places, Answer};
 use crate::gates::{Cargo, Gates, Run, Search};
@@ -112,55 +112,49 @@ fn faults(run: &Run, workspace: &Workspace, gates: &Gates, needed: &Needed) -> V
 
 /// Does a warning make this run of Clippy fail?
 pub(super) fn denies_warnings(run: &Run, workspace: &Workspace, gates: &Gates) -> bool {
-    let after = run.cargo.as_ref().is_some_and(|cargo| denies(&cargo.rest));
-    let flags = |text: &str| {
-        denies(
-            &text
-                .split_whitespace()
-                .map(str::to_string)
-                .collect::<Vec<_>>(),
-        )
-    };
-    let from_env = ["RUSTFLAGS", "CARGO_BUILD_RUSTFLAGS", "CLIPPY_ARGS"]
-        .iter()
-        .find_map(|name| run.env.get(*name));
-    let by_env = match from_env {
-        Some(text) => flags(text),
-        None => match gates
-            .cargo_config
-            .get("build")
-            .and_then(|build| build.get("rustflags"))
-        {
-            Some(Value::String(text)) => flags(text),
-            Some(Value::Array(words)) => {
-                let words = words.iter().filter_map(Value::as_str).map(str::to_string);
-                denies(&words.collect::<Vec<_>>())
-            }
-            _ => false,
-        },
-    };
-    let build_warnings = run
-        .env
-        .get("CARGO_BUILD_WARNINGS")
-        .map(String::as_str)
-        .or_else(|| gates.cargo_config.get("build")?.get("warnings")?.as_str());
-    after || by_env || build_warnings == Some("deny") || denied_in_manifests(workspace)
+    let denies = |words: &[String]| denied_lints(words).any(|lint| lint == "warnings");
+    let variables = ["RUSTFLAGS", "CARGO_BUILD_RUSTFLAGS", "CLIPPY_ARGS"];
+    run.cargo.as_ref().is_some_and(|cargo| denies(&cargo.rest))
+        || denies(&flags(run, gates, &variables, "rustflags"))
+        || build_denies_warnings(run, gates)
+        || denied_in_manifests(workspace)
 }
 
-/// `-D warnings`, in each way that rustc takes it.
-fn denies(words: &[String]) -> bool {
+/// The flags that a run hands to the compiler or to rustdoc: those in the first of these
+/// variables that is set, or else those under this key of `[build]` in the settings of Cargo.
+pub(super) fn flags(run: &Run, gates: &Gates, variables: &[&str], key: &str) -> Vec<String> {
+    let split = |text: &str| text.split_whitespace().map(str::to_string).collect();
+    if let Some(text) = variables.iter().find_map(|name| run.env.get(*name)) {
+        return split(text);
+    }
+    let build = gates.cargo_config.get("build");
+    match build.and_then(|build| build.get(key)) {
+        Some(Value::String(text)) => split(text),
+        Some(Value::Array(words)) => {
+            let words = words.iter().filter_map(Value::as_str);
+            words.map(str::to_string).collect()
+        }
+        _ => Vec::new(),
+    }
+}
+
+/// Does Cargo itself make an error of each warning in the code of the project?
+pub(super) fn build_denies_warnings(run: &Run, gates: &Gates) -> bool {
+    let from_env = run.env.get("CARGO_BUILD_WARNINGS").map(String::as_str);
+    let setting = from_env.or_else(|| gates.cargo_config.get("build")?.get("warnings")?.as_str());
+    setting == Some("deny")
+}
+
+/// The lints that flags deny or forbid, in each way that rustc takes them: `-D warnings`,
+/// `-Dwarnings` and `--deny=warnings`.
+pub(super) fn denied_lints(words: &[String]) -> impl Iterator<Item = &str> {
     let is_level = |word: &str| matches!(word, "-D" | "--deny" | "-F" | "--forbid");
-    words.iter().any(|word| {
-        [
-            "-Dwarnings",
-            "--deny=warnings",
-            "-Fwarnings",
-            "--forbid=warnings",
-        ]
-        .contains(&&**word)
-    }) || words
-        .windows(2)
-        .any(|pair| is_level(&pair[0]) && pair[1] == "warnings")
+    let joined = words.iter().filter_map(|word| {
+        let mut levels = ["--deny=", "--forbid=", "-D", "-F"].into_iter();
+        levels.find_map(|level| word.strip_prefix(level))
+    });
+    let apart = words.windows(2).filter(move |pair| is_level(&pair[0]));
+    joined.chain(apart.map(|pair| pair[1].as_str()))
 }
 
 /// Does every package have `warnings = "deny"` in its lints for rustc?
@@ -169,18 +163,21 @@ fn denied_in_manifests(workspace: &Workspace) -> bool {
     let mut packages = workspace.packages().peekable();
     packages.peek().is_some()
         && packages.all(|package| {
-            let manifest = manifests.of(package);
-            let lints = if manifest.inherits_lints().unwrap_or_default() {
-                manifests.of(crate::folder::HERE).workspace_lints()
-            } else {
-                manifest.lints()
-            };
-            let level = lints.ok().and_then(|lints| {
-                let level = lints.get("rust")?.get("warnings")?;
-                level.get("level").unwrap_or(level).as_str()
-            });
-            matches!(level, Some("deny" | "forbid"))
+            let lints = manifests.lints_in_force(package);
+            lints.is_ok_and(rustc_denies_warnings)
         })
+}
+
+/// Do these `[lints]` have `warnings = "deny"` for rustc?
+pub(super) fn rustc_denies_warnings(lints: &Table) -> bool {
+    let rule = lints.get("rust").and_then(|rules| rules.get("warnings"));
+    rule.is_some_and(is_denied)
+}
+
+/// Is the level of this entry of `[lints]` one that stops a build?
+pub(super) fn is_denied(rule: &Value) -> bool {
+    let level = rule.get("level").unwrap_or(rule).as_str();
+    matches!(level, Some("deny" | "forbid"))
 }
 
 fn denies_in_source(workspace: &Workspace) -> bool {

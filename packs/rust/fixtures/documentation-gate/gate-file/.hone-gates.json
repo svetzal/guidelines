@@ -1,5 +1,5 @@
 {
   "gates": [
-    { "name": "docs", "command": "cargo doc --no-deps", "required": true }
+    { "name": "docs", "command": "RUSTDOCFLAGS='-D warnings' cargo doc --no-deps", "required": true }
   ]
 }

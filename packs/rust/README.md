@@ -276,6 +276,7 @@ they are now. None knows what a change did.
 | `audit-dependencies-and-policy` | No gate runs `cargo deny check` with its parts on advisories, bans, licenses and sources, or its `deny.toml` does not have `unmaintained = "all"`, or ignores an advisory without a reason. A timetable counts as a gate. |
 | `avoid-new-async-std-usage` | A package here depends on `async-std`. The check cannot tell since when, and its evidence says so. |
 | `cache-rust-ci-artifacts` | A workflow compiles the code for a change, and no job has a cache. |
+| `compile-public-documentation` | The project has a library, and no gate runs `cargo doc`, or none that does has the warnings of rustdoc denied. |
 | `centralize-workspace-dependencies` | Two crates of the workspace use a dependency, and one of them states its version. |
 | `detect-memory-and-race-faults-with-sanitizers` | A package builds native code, calls it and has tests, and no gate runs them with a sanitizer. |
 | `detect-undefined-behavior-with-miri` | A package has unsafe code and tests, and no gate runs `cargo miri test`. |
@@ -291,9 +292,10 @@ they are now. None knows what a change did.
 | `run-doctests-alongside-nextest` | The gates run `cargo nextest` for a library, and no command runs its doctests. |
 | `use-lockfiles-and-semver-ranges-by-artifact` | A program has no `Cargo.lock` or git ignores it, or a published library asks for one exact version of a package that is not its own. |
 
-Only `centralize-workspace-dependencies` and `avoid-new-async-std-usage` can answer `true`,
-because the files say all that these two intents ask. The others answer `null` when they find
-no fault: a file says that a gate runs a command, and not that the command passes.
+Only `centralize-workspace-dependencies`, `avoid-new-async-std-usage` and
+`compile-public-documentation` can answer `true`. The files say all that the first two intents
+ask, and the third asks for a gate that stops on a warning. The others answer `null` when they
+find no fault: a file says that a gate runs a command, and not that the command passes.
 
 A person judges the rest, in `to_judge`:
 
@@ -384,6 +386,28 @@ every gate can be followed, it is a fault, also when no gate uses the file yet.
 The check does not see whether `-A` or `-W` on the command makes `cargo deny` let an advisory
 through.
 
+### How the warnings of rustdoc are denied
+
+`compile-public-documentation` looks at the gate, and not at the comments in the code. An item
+needs no comment when its name says enough. Any of these denies the warnings:
+
+- `-D warnings` in `RUSTDOCFLAGS` or `CARGO_BUILD_RUSTDOCFLAGS`, in `build.rustdocflags` of the
+  settings of cargo, or after `cargo rustdoc --`. A variable goes over the settings.
+- `CARGO_BUILD_WARNINGS=deny`, or `build.warnings = "deny"` in the settings of cargo.
+- `all` or `broken_intra_doc_links` at `deny` or `forbid` in `[lints.rustdoc]`, or
+  `warnings = "deny"` in `[lints.rust]`, which cargo hands to rustdoc too. Each library needs
+  this, in its own lints or in those of the workspace.
+- `#![deny(rustdoc::all)]`, or the same for `rustdoc::broken_intra_doc_links` or `warnings`, at
+  the top of each library.
+
+`-D` with one of the two rustdoc lints counts as a flag too. A broken link is the least that the
+gate has to find, so a lint such as `bare_urls` alone is not enough. `RUSTFLAGS` does not reach
+rustdoc, and `cargo doc` takes no flags after a `--`.
+
+A person judges these, in `to_judge`: flags that are worked out when the gate runs, in a
+`--config` or for one target, a `cfg_attr` that denies the lints, only some libraries that deny
+them, and a run that may leave a library out. The check does not see an `allow` in the source.
+
 ### What the checks on gates do not see
 
 - Which crates a command is about. The folder of a command is compared with that of the
@@ -438,6 +462,9 @@ The check does not see a native function that a `pub use` exports from a private
 `document-every-unsafe-contract` has no check here. Its record names the Clippy rule
 `undocumented_unsafe_blocks`. The rule wants a comment, and a person judges what it says.
 
+The general intent `document-public-contracts` names the Clippy rule `missing_panics_doc`, in
+`pack.toml`. A signature never shows a panic, so the documentation has to.
+
 `follow-rust-2024-unsafe-rules` names three rules of rustc: `missing_unsafe_on_extern`,
 `unsafe_attr_outside_unsafe` and `unsafe_op_in_unsafe_fn`. `assay` looks for them in
 `[lints.rust]`, and knows from which edition on they need no setting.
@@ -447,6 +474,8 @@ These rules look right for an intent, and are not:
 | Rule | Why not |
 | --- | --- |
 | `missing_safety_doc` | It looks at public unsafe functions, and not at the place of a call or at `extern` blocks. |
+| `missing_docs` | It also wants a comment where the name says enough. |
+| `missing_errors_doc` | It wants a text for each `Result`. An error type with named variants says it in the signature. |
 | `unsafe_code` | It refuses unsafe code that is needed and well wrapped. |
 | `multiple_unsafe_ops_per_block` | It fires on one block with one good comment. |
 | `not_unsafe_ptr_arg_deref` | It finds a small part of the ways to leak unsafe code, and Clippy denies it without being asked. |
@@ -506,8 +535,8 @@ found the answer is `null`: a check cannot tell which operations are worth traci
 `rate-card/` is the reference solution (`pass/`) and the untouched skeleton (`fail/`) of a
 context-mixer benchmark exercise. The others each pin one behaviour of the checks.
 
-- `rate-card/` — 10 Rust validators; `pass/` 4 of 10 followed, and
-  the other 6 look only for faults and find none. `fail/` 0 of 6 followed, the
+- `rate-card/`: 9 Rust validators; `pass/` 3 of 9 followed, and
+  the other 6 look only for faults and find none. `fail/` 0 of 5 followed, the
   check on tracing finds nothing to judge, and the 3 checks that need tests to
   read are not applicable.
 - `workspace-lints/`: a lint policy shared by a Cargo workspace.
@@ -552,6 +581,10 @@ context-mixer benchmark exercise. The others each pin one behaviour of the check
   `ignored-without-a-reason/`, one that ignores advisories and does not say why. The one of
   `complete/` is in `.cargo/`, and gives its reasons in each of the ways that count.
 - `denied-warnings/`: the ways to deny warnings, and the runs of Clippy that see only a part.
+- `documentation-gate/`: gates that build the documentation. The warnings are denied in the
+  environment in `workflow/` and `gate-file/`, and by a lint in `lints/`. In `workflow/` a public
+  function has no comment, and needs none. In `not-denied/`, nothing stops on a warning. In
+  `no-gate/` and `gate-in-a-comment/`, no gate builds it. `only-a-program/` has no library.
 - `oldest-rust/`: the ways a gate can use the declared Rust version, and a
   `rust-toolchain.toml` that puts another in its place.
 - `workspace-versions/`, `edition-resolver/`, `format-style/`, `lock-files/` and

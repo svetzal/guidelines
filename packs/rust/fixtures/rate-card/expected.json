@@ -15,16 +15,6 @@
         "followed": false
       }
     },
-    "compile-public-documentation": {
-      "pass": {
-        "applicable": true,
-        "followed": null
-      },
-      "fail": {
-        "applicable": true,
-        "followed": false
-      }
-    },
     "cover-edge-cases-and-failure-paths": {
       "pass": {
         "applicable": true,

@@ -248,10 +248,7 @@ for the functional-core checks and the Python gateway-mocking check, which give
 no verdict without the pattern), `package` (the project's package name),
 `blocking_symbols` (more calls that block, for the check on async I/O),
 `bounded_operations` (more awaited calls that need a timeout) and `resource_symbols` (what has to be closed, besides the files,
-sockets and HTTP clients that the check knows). One more is a harness affordance:
-`baseline_root`, a workspace whose public items the Rust check on documentation leaves
-out, so only new work is scored. The benchmark passes the untouched scenario skeleton. It
-does nothing when absent.
+sockets and HTTP clients that the check knows).
 
 A Python check reads `business_rule_pattern` as Python's `re` does. A Rust check reads it
 with the syntax of the `regex` crate, and look-around and back-references work too. Write

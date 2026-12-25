@@ -4,6 +4,7 @@ use serde_json::json;
 
 use super::answer::Answer;
 use crate::gates::{Cargo, Gates, Run};
+use crate::libraries::libraries;
 use crate::verdict::Verdict;
 use crate::workspace::Workspace;
 
@@ -24,11 +25,7 @@ const PICKS_TARGETS: [&str; 11] = [
 
 /// Judge the project.
 pub fn check(workspace: &Workspace, gates: &Gates) -> Verdict {
-    let manifests = &workspace.manifests;
-    let has_library = workspace.production().any(|module| {
-        let declared = manifests.of(&module.package).library_path();
-        module.path_in_package == declared.unwrap_or("src/lib.rs")
-    });
+    let has_library = !libraries(workspace).is_empty();
     let nextest: Vec<&Run> = gates.runs.iter().filter(|run| runs_nextest(run)).collect();
     let signals = json!({"gates": gates.signals(), "has_a_library": has_library});
     if !has_library {
