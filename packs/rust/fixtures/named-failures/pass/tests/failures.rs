@@ -1,8 +1,9 @@
-//! Each test of a failure says which failure it expects, or could not say more.
+//! Each test of a failure says which failure it expects, or could not say more. Whether
+//! a parser could say more is for a person to judge.
 
 use std::sync::mpsc;
 
-use rates::{open, rate, share, RateError};
+use rates::{open, rate, share, RateError, Zone};
 
 #[test]
 fn the_error_is_taken_out_and_compared() {
@@ -73,4 +74,11 @@ fn nothing_received_is_the_outcome() {
 #[should_panic(expected = "nobody to share with")]
 fn the_panic_is_named() {
     share(100, 0);
+}
+
+#[test]
+fn a_parser_refuses_a_name_it_does_not_know() {
+    assert!("moon".parse::<Zone>().is_err());
+    let zone = <Zone as std::str::FromStr>::from_str("sun");
+    assert!(zone.is_err());
 }

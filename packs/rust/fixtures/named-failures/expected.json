@@ -4,37 +4,117 @@
     "cover-edge-cases-and-failure-paths": {
       "pass": {
         "applicable": true,
-        "followed": null
+        "followed": null,
+        "to_judge": [
+          {
+            "locations": [
+              {
+                "line": 81,
+                "path": "tests/failures.rs"
+              },
+              {
+                "line": 83,
+                "path": "tests/failures.rs"
+              }
+            ],
+            "text": "2 assertion(s) say only that a parser refuses a text: can it refuse that text for more than one reason? Then the test should say which. (tests/failures.rs:81, tests/failures.rs:83)"
+          }
+        ],
+        "signals": {
+          "failures_not_named": [],
+          "parsers_that_only_refuse": [
+            {
+              "claim": "\"moon\".parse::<Zone>()",
+              "where": "tests/failures.rs:81"
+            },
+            {
+              "claim": "zone",
+              "where": "tests/failures.rs:83"
+            }
+          ],
+          "tests": 12
+        }
       },
       "fail": {
         "applicable": true,
         "followed": false,
         "locations": [
           {
-            "path": "tests/failures.rs",
-            "line": 7
+            "line": 8,
+            "path": "tests/failures.rs"
           },
           {
-            "path": "tests/failures.rs",
-            "line": 13
+            "line": 14,
+            "path": "tests/failures.rs"
           },
           {
-            "path": "tests/failures.rs",
-            "line": 18
+            "line": 19,
+            "path": "tests/failures.rs"
           },
           {
-            "path": "tests/failures.rs",
-            "line": 23
+            "line": 24,
+            "path": "tests/failures.rs"
           },
           {
-            "path": "tests/failures.rs",
-            "line": 30
+            "line": 31,
+            "path": "tests/failures.rs"
           },
           {
-            "path": "tests/failures.rs",
-            "line": 36
+            "line": 37,
+            "path": "tests/failures.rs"
+          },
+          {
+            "line": 43,
+            "path": "tests/failures.rs"
+          },
+          {
+            "line": 48,
+            "path": "tests/failures.rs"
           }
-        ]
+        ],
+        "signals": {
+          "failures_not_named": [
+            {
+              "claim": "rate(\"\")",
+              "where": "tests/failures.rs:8"
+            },
+            {
+              "claim": "result",
+              "where": "tests/failures.rs:14"
+            },
+            {
+              "claim": "rate(\"\")",
+              "where": "tests/failures.rs:19"
+            },
+            {
+              "claim": "rate(\"\")",
+              "where": "tests/failures.rs:24"
+            },
+            {
+              "claim": "rate(line)",
+              "where": "tests/failures.rs:31"
+            },
+            {
+              "claim": "#[should_panic]",
+              "where": "tests/failures.rs:37"
+            },
+            {
+              "claim": "allow_dispatch(20,10)",
+              "where": "tests/failures.rs:43"
+            },
+            {
+              "claim": "#[should_panic]",
+              "where": "tests/failures.rs:48"
+            }
+          ],
+          "parsers_that_only_refuse": [
+            {
+              "claim": "\"moon\".parse::<Zone>()",
+              "where": "tests/failures.rs:54"
+            }
+          ],
+          "tests": 9
+        }
       }
     }
   }

@@ -40,3 +40,24 @@ pub fn share(total: u32, people: u32) -> u32 {
     assert!(people > 0, "nobody to share with");
     total / people
 }
+
+/// A zone that has a rate.
+#[derive(Debug, PartialEq, Eq)]
+pub enum Zone {
+    /// Inside the city.
+    Near,
+    /// Everywhere else.
+    Far,
+}
+
+impl std::str::FromStr for Zone {
+    type Err = String;
+
+    fn from_str(name: &str) -> Result<Self, Self::Err> {
+        match name {
+            "near" => Ok(Self::Near),
+            "far" => Ok(Self::Far),
+            _ => Err(format!("no zone is called {name}")),
+        }
+    }
+}

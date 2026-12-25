@@ -127,7 +127,13 @@ they report nothing.
 - `cover-edge-cases-and-failure-paths`: an assertion that accepts any failure. A
   custom message does not count as a look at the error. An error type of `()` has
   nothing to look at. Neither has an `Err` that only says that something is not
-  there, such as the one from `try_recv`.
+  there, such as the one from `try_recv`. For a parser, that it refuses a text is often
+  the whole outcome. So an error that comes straight from a call to `parse`, `parse_*` or
+  `from_str` is a question in `to_judge`, and not a fault: can the parser refuse that text
+  for more than one reason? Then the test should say which. These are in
+  `signals.parsers_that_only_refuse`. No other name counts, so an assertion about
+  `try_from`, `validate` or a guard stays a fault. So does `#[should_panic]` without an
+  expected text, also around a parser.
 - `use-purpose-specific-test-layers`: a call from a test under `src` that reaches
   outside its own process. The call counts when its full path, read through the
   imports, is one of the paths in `src/reach.rs`: an I/O module, a tool such as `tempfile`, the
@@ -489,7 +495,9 @@ context-mixer benchmark exercise. The others each pin one behaviour of the check
 - `test-outcomes/`: the ways a test can fail, in `pass/`. In `fail/`,
   tests that run the code and cannot fail.
 - `named-failures/`: the ways a test can say which failure it expects,
-  in `pass/`. In `fail/`, the ways it can accept any.
+  in `pass/`, with parsers that only refuse a text, which are for a person to judge. In
+  `fail/`, the ways it can accept any, a guard among them, next to a parser that is no
+  fault.
 - `fast-layer/`: in `pass/`, tests whose names and types sound like
   the outside world and reach none of it. In `fail/`, tests that do.
 - `build-suite/`: in `outside/`, tests in `tests/` that reach outside the process, one by

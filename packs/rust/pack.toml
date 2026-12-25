@@ -12,5 +12,5 @@ required = true
 intent = "craftsperson/cover-edge-cases-and-failure-paths"
 type = "static-check"
 run = "packs/rust/checks/cover-edge-cases-and-failure-paths.sh"
-description = "A test of a failure says which failure it expects: it compares the error, matches its variant or reads its message, and `#[should_panic]` names the expected text. `assert!(result.is_err())` alone accepts any failure."
+description = "A test of a failure says which failure it expects: it compares the error, matches its variant or reads its message, and `#[should_panic]` names the expected text. `assert!(result.is_err())` alone accepts any failure. When the result comes straight from `parse`, `parse_*` or `from_str`, a person judges whether the parser can refuse the text for more than one reason, and the test should then say which."
 required = true
