@@ -1,5 +1,5 @@
 id = "guidelines.intent.document-public-apis-with-docc"
-title = "Document every public API with decision-rich DocC"
+title = "Let Swift names and types carry the public contract"
 category = "documentation"
 tags = ["swift", "documentation", "error-handling", "public-api", "contracts", "consumer-guidance"]
 relations = [
@@ -8,11 +8,11 @@ relations = [
 status = "hypothesized"
 confidence = 1.0
 capability = "API consumers can use public Swift contracts correctly without reading their implementation."
-threat = "Undocumented rationale, failure modes, and complex usage force consumers to guess and misuse APIs."
+threat = "Vague names, and rationale and failure modes that no signature shows, force consumers to guess and misuse APIs."
 threat_case_of = ["comprehensibility/contract"]
 expectation = "Public APIs will gain consumers who lack the authors' context and cannot rely on informal explanations."
-strategy = "Give every public API DocC that explains why it exists, documents returned or thrown errors, and includes examples for complex usage."
-evidence = [{ type = "documentation_gate", description = "Public-declaration inspection finds DocC on every symbol, with rationale and error semantics present and a compiling example for each complex API.", required = true }]
-tradeoff = "Comprehensive API documentation takes ongoing effort and can become redundant for trivial declarations."
+strategy = "Make each public API read clearly at the place of use from its names, argument labels and types. Write DocC for what they cannot show: why a choice that surprises was made, which errors it throws, what traps, isolation and side effects, with an example for a complex use."
+evidence = [{ type = "api_review", description = "A person can use each public declaration correctly from its name, its types and its DocC. Error semantics are documented, each complex API has an example that compiles, and no comment only repeats the signature.", required = true }]
+tradeoff = "A clear name takes longer to find than a comment takes to write, and whether it says enough is a judgement."
 scope = { project = "guidelines", paths = ["plugins/swift-ecosystem/agents/swift-craftsperson.md"] }
 sources = [{ type = "document", ref = "plugins/swift-ecosystem/agents/swift-craftsperson.md#documentation-standards", summary = "Requires DocC for every public API, rationale rather than restatement, complex examples, and documented errors.", confidence = 1.0 }]

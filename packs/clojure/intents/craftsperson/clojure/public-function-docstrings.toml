@@ -1,5 +1,5 @@
 id = "guidelines.intent.public-function-docstrings"
-title = "Document every public function at its definition"
+title = "Let names and specs carry the contract of a public function"
 category = "documentation"
 tags = ["clojure", "documentation", "public-api", "contracts", "consumer-guidance"]
 relations = [
@@ -8,11 +8,11 @@ relations = [
 status = "hypothesized"
 confidence = 0.99
 capability = "Ability for callers to understand a public function's contract without reading its implementation"
-threat = "Undocumented parameters, return values, effects, and relationships become tribal knowledge and drift from behavior"
+threat = "The shape of inputs and results, and effects that no name shows, become tribal knowledge and drift from behavior"
 threat_case_of = ["comprehensibility/contract"]
 expectation = "Public functions will be used by maintainers who lack the original implementation context"
-strategy = "Maintain comprehensive docstrings describing inputs, return values, purity or side effects, examples, and relevant related functions"
-evidence = [{ type = "static-check", description = "Every public function has a non-empty docstring containing its input and result contract", required = true }, { type = "documentation", description = "Representative public functions include executable or manually verified usage examples and identify side effects when present", required = true }]
-tradeoff = "Detailed docstrings take time to maintain and can mislead callers when implementation changes are not reflected in them"
+strategy = "Make a public function usable from its name, the names of its arguments and a spec of its data, and end the name of an unsafe side effect with !. Write a docstring for what they cannot show, such as the keys of a map that has no spec, failures, side effects and units"
+evidence = [{ type = "api_review", description = "A person can call each public function correctly from its name, its arguments, its spec and its docstring, and no docstring only repeats the name", required = true }, { type = "documentation", description = "Public functions with a use that is not obvious have an executable or manually verified example, and side effects that the name does not show are identified", required = true }]
+tradeoff = "Clojure has no types in its signatures, so more is left to specs and docstrings than in a typed language, and both take time to maintain"
 scope = { project = "guidelines", paths = ["plugins/clojure-ecosystem/agents/clojure-craftsperson.md"] }
 sources = [{ type = "document", ref = "plugins/clojure-ecosystem/agents/clojure-craftsperson.md#quality-tools-you-wield", summary = "Codox guidance requires comprehensive docstrings with usage examples.", confidence = 1.0 }, { type = "document", ref = "plugins/clojure-ecosystem/agents/clojure-craftsperson.md#documentation-standards", summary = "Every public function is shown with contract, purity, example, and related-function documentation.", confidence = 1.0 }]

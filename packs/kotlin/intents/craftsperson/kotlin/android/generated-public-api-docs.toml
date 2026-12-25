@@ -8,10 +8,10 @@ relations = [
 status = "hypothesized"
 confidence = 0.99
 capability = "Ability for module consumers to understand public contracts and apply them correctly."
-threat = "Undocumented signatures omit lifecycle, failure, and usage semantics, increasing misuse."
+threat = "Signatures omit lifecycle, failure, and usage semantics, and without documentation of those a consumer misuses the API."
 expectation = "Public APIs and their consumers will multiply across modules."
-strategy = "Write KDoc with usage examples for every public API and generate Dokka documentation."
-evidence = [{ type = "gate", description = "./gradlew dokkaHtml succeeds and API review finds KDoc and a usable example for each public declaration.", required = true }]
+strategy = "Make each public API usable from its names and types, write KDoc for what they cannot show, such as lifecycle, threading and failure, with an example where the use is not obvious, and generate Dokka documentation."
+evidence = [{ type = "gate", description = "./gradlew dokkaHtml succeeds and API review finds that each public declaration can be used correctly from its name, its types and its KDoc.", required = true }]
 tradeoff = "Documentation generation and examples add maintenance and can drift from behavior."
 scope = { project = "guidelines", paths = ["plugins/jvm-ecosystem/agents/kotlin-android-craftsperson.md"] }
 sources = [{ type = "document", ref = "plugins/jvm-ecosystem/agents/kotlin-android-craftsperson.md#documentation-standards", summary = "The source requires Dokka generation, KDoc for all public APIs, and usage examples.", confidence = 1.0 }]

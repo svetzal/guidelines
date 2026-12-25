@@ -1,5 +1,5 @@
 id = "guidelines.intent.document-public-contracts"
-title = "Document public contracts"
+title = "Let names and types carry the contract"
 category = "documentation"
 tags = ["public-api", "contracts", "consumer-guidance"]
 relations = [
@@ -8,12 +8,12 @@ relations = [
 status = "hypothesized"
 confidence = 0.98
 capability = "Consumers can use a public interface correctly without reading its implementation."
-threat = "Inputs, outputs, failure modes, invariants, and compatibility expectations remain implicit or drift from behavior."
+threat = "A consumer has to guess what a name or type leaves open, or reads comments that repeat the signature and miss the fact that matters."
 threat_case_of = ["comprehensibility/contract"]
 expectation = "Public interfaces will be used and changed by people who do not share the implementer's local context."
-strategy = "Document the purpose, accepted inputs, returned outcomes, failures, invariants, and non-obvious rationale at the public boundary."
-evidence = [{ type = "api_review", description = "Each changed public contract documents the information a consumer needs and agrees with executable behavior.", required = true }]
-tradeoff = "Rich contract documentation increases maintenance cost and can repeat information already made obvious by a precise interface."
+strategy = "Make a public interface usable from its names and types alone. When it is not, first find a better name or a more precise type. Write documentation only for what a signature cannot show: when it panics or fails in a way that no type says, units and limits, side effects, the order of calls, what a missing value means, and a rationale that is not obvious."
+evidence = [{ type = "api_review", description = "A person can use each changed public item correctly from its name, its types and its documentation, without its implementation. No comment only repeats the signature.", required = true }]
+tradeoff = "A precise name or type takes longer to find than a comment takes to write, a language with fewer types leaves more to documentation, and whether a name says enough is a judgement."
 scope = { project = "guidelines", paths = ["plugins/dotnet-ecosystem/agents/csharp-craftsperson.md", "plugins/go-ecosystem/agents/go-craftsperson.md", "plugins/jvm-ecosystem/agents/java-craftsperson.md", "plugins/jvm-ecosystem/agents/kotlin-craftsperson.md"] }
 sources = [{ type = "document", ref = "plugins/dotnet-ecosystem/agents/csharp-craftsperson.md#documentation", summary = "Documents public API contracts for consumers.", confidence = 1.0 }, { type = "document", ref = "plugins/go-ecosystem/agents/go-craftsperson.md#engineering-principles-you-follow", summary = "Documents every exported contract.", confidence = 1.0 }, { type = "document", ref = "plugins/jvm-ecosystem/agents/java-craftsperson.md#documentation", summary = "Documents public contracts together with non-obvious rationale.", confidence = 1.0 }]
 
@@ -238,28 +238,28 @@ end
 
 [examples.rust]
 good = '''
-/// Reserves `qty` units of `sku` for the current order.
+/// Holds stock for [`HOLD_TIME`], and then releases it.
 ///
-/// Returns the reservation id on success.
-///
-/// # Errors
-/// - [`ReserveError::UnknownSku`] if `sku` is not in catalog
-/// - [`ReserveError::Insufficient`] with the available count
-///
-/// Reservations expire after [`RESERVE_TTL`] (15 minutes).
-pub fn reserve(&mut self, sku: &Sku, qty: u32)
-    -> Result<ReservationId, ReserveError> {
-    self.inventory.take(sku, qty).map(|_| self.next_id())
+/// A second call for the same order replaces its first hold.
+pub fn reserve(&mut self, order: OrderId, sku: &Sku, units: NonZeroU32)
+    -> Result<ReservationId, ReserveError>;
+
+// No comment: the names say it.
+pub enum ReserveError {
+    UnknownSku,
+    Insufficient { available: u32 },
 }
 '''
 bad = '''
 /// Reserves stock.
-pub fn reserve(&mut self, sku: &Sku, qty: u32)
-    -> Result<ReservationId, ReserveError> {
-    // failure modes, the 15-minute expiry, and what qty = 0
-    // means are discoverable only by reading this body
-    self.inventory.take(sku, qty).map(|_| self.next_id())
-}
+///
+/// `id` is the id of the order, `s` is the SKU and `n` is the
+/// quantity, which must not be 0. Returns the id of the
+/// reservation, or an error.
+pub fn reserve(&mut self, id: u64, s: &str, n: u32)
+    -> Result<u64, String>;
+// The comment stands in for names and types, and leaves out
+// what neither can show: the hold ends after 15 minutes.
 '''
 
 [examples.swift]
