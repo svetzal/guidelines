@@ -403,8 +403,8 @@ These are on LiveViews, processes and lists:
   test code, or of a module of the project that is one. A stand-in that is a process can start
   itself. A test that monitors, stops or kills the process, that traps exits, or that is in a
   `describe` about `start_link`, is listed.
-- `build-lists-by-prepending`: `list ++ [item]` on the accumulator of a loop, on a field of it, or
-  in a `Map.update` of it, and on what a function gives itself with the rest of a list. A loop
+- `build-lists-by-prepending`: `list ++ [item]` or `list ++ more` on the accumulator of a loop, on a
+  field of it, or in a `Map.update` of it, and on what a function gives itself with the rest of a list. A loop
   over a list that the code writes out is left out. So are a loop that ends itself at a length,
   and what `{:halt, ..}` ends it with. One append outside a loop is no fault.
 - `bound-concurrent-enumeration`: `Task.async` for each item of a collection, and an `async_stream`

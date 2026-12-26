@@ -3,7 +3,7 @@ defmodule Adherence.ListAppends do
   Does a loop build its list by adding at the end?
 
   `list ++ [item]` copies all of `list`, so a loop that does it for each item takes a time
-  that grows with the square of the length.
+  that grows with the square of the length. `list ++ more` copies as much.
   """
 
   @behaviour Adherence.Runner
@@ -50,7 +50,7 @@ defmodule Adherence.ListAppends do
       %{loops_with_an_accumulator: loops, lists_built_at_the_end: found},
       [{found, "place(s) in a loop add to the end of the list that the loop builds"}],
       "none of the #{loops} loop(s) with an accumulator visibly adds to the end of a list",
-      "Only a test with more and more items shows how the time grows."
+      "A check cannot see a list that another function adds to."
     )
   end
 
@@ -114,9 +114,10 @@ defmodule Adherence.ListAppends do
     own ++ Enum.flat_map(children, &appends(&1, names))
   end
 
-  # The list in `list ++ [item]`, or in `Map.update(map, key, [item], &(&1 ++ [item]))`.
-  defp appended(%Node{kind: :call, value: "++", children: [list, %Node{kind: :list} = added]}),
-    do: if(fixed?(added), do: list)
+  # The list in `list ++ [item]` or `list ++ more`, or in
+  # `Map.update(map, key, [item], &(&1 ++ [item]))`.
+  defp appended(%Node{kind: :call, value: "++", children: [list, added]}),
+    do: if(adds?(added), do: list)
 
   defp appended(%Node{kind: :call, value: name, children: [map | _]} = node)
        when name in @updates do
@@ -125,8 +126,11 @@ defmodule Adherence.ListAppends do
 
   defp appended(_node), do: nil
 
-  defp fixed?(%Node{children: items}),
+  # `before ++ [item | rest]` puts an item back in its place, and adds none at the end.
+  defp adds?(%Node{kind: :list, children: items}),
     do: items != [] and not Enum.any?(items, &Node.call?(&1, ["|"]))
+
+  defp adds?(%Node{}), do: true
 
   defp adds_to_its_argument?(%Node{kind: :fn, value: "&", children: [body]}),
     do: appended_name(body) == "&1"

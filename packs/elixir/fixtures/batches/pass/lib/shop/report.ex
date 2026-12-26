@@ -5,6 +5,13 @@ defmodule Shop.Report do
     |> Enum.reverse()
   end
 
+  # Each part goes in front, so only the part is copied.
+  def notes(orders) do
+    orders
+    |> Enum.reverse()
+    |> Enum.reduce([], fn order, notes -> order.notes ++ notes end)
+  end
+
   # One more at the end, one time.
   def with_total(lines, total), do: lines ++ [total]
 

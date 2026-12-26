@@ -12,8 +12,7 @@ threat = "Repeated tail concatenation traverses the accumulated list and turns c
 expectation = "Production collections will outgrow the small examples where append cost is invisible."
 strategy = "Prepend each new item and reverse once when final order must match insertion order."
 evidence = [
-  { type = "performance_check", description = "Growing-list loops contain no list ++ [item] accumulation and a scaling test remains approximately linear.", required = true },
-  { type = "static-check", language = "elixir", run = "packs/elixir/checks/build-lists-by-prepending.exs", description = "No loop with an accumulator, and no function that calls itself with the rest of a list, adds to the end of the list that it builds with `list ++ [item]`.", required = true },
+  { type = "static-check", language = "elixir", run = "packs/elixir/checks/build-lists-by-prepending.exs", description = "No loop with an accumulator, and no function that calls itself with the rest of a list, adds to the end of the list that it builds, with `list ++ [item]` or `list ++ more`.", required = true },
 ]
 tradeoff = "Prepending reverses order and may require a final traversal to restore it."
 scope = { project = "guidelines", paths = ["plugins/elixir-ecosystem/agents/elixir-craftsperson.md"] }

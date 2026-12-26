@@ -47,15 +47,15 @@
         "applicable": true,
         "followed": null,
         "evidence": [
-          "none of the 2 loop(s) with an accumulator visibly adds to the end of a list",
-          "Only a test with more and more items shows how the time grows."
+          "none of the 3 loop(s) with an accumulator visibly adds to the end of a list",
+          "A check cannot see a list that another function adds to."
         ]
       },
       "fail": {
         "applicable": true,
         "followed": false,
         "evidence": [
-          "3 place(s) in a loop add to the end of the list that the loop builds, at lib/shop/report.ex:3, lib/shop/report.ex:8, lib/shop/report.ex:13"
+          "5 place(s) in a loop add to the end of the list that the loop builds, at lib/shop/report.ex:3, lib/shop/report.ex:8, lib/shop/report.ex:13, lib/shop/report.ex:16, lib/shop/report.ex:20"
         ],
         "locations": [
           {
@@ -68,6 +68,14 @@
           },
           {
             "line": 13,
+            "path": "lib/shop/report.ex"
+          },
+          {
+            "line": 16,
+            "path": "lib/shop/report.ex"
+          },
+          {
+            "line": 20,
             "path": "lib/shop/report.ex"
           }
         ]
