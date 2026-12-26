@@ -10,11 +10,11 @@ confidence = 0.99
 capability = "Ability to establish trustworthy typed data before it enters application logic"
 threat = "Type assertions claim external values are valid without checking their runtime shape"
 expectation = "APIs, requests, and persisted data can violate compile-time assumptions"
-strategy = "Parse boundary data with a runtime schema such as Zod and derive TypeScript types from that schema"
+strategy = "Parse boundary data with a runtime schema such as Zod and derive the TypeScript type from it, or with a hand-written type guard that checks every field where the shapes are few and small"
 evidence = [
-  { type = "test", description = "Boundary tests show malformed payloads are rejected and valid parsed values enter the core with the inferred schema type", required = true },
+  { type = "test", description = "Boundary tests show malformed payloads are rejected and valid parsed values enter the core with the type that the schema or the guard gives", required = true },
   { type = "static-check", language = "typescript", run = "packs/typescript/checks/validate-untrusted-boundaries.sh", description = "No code gives decoded JSON a type that nothing has looked at, as `JSON.parse(text) as Config` and `(await response.json()) as Config` do. A schema or a type guard gives it.", required = true },
 ]
-tradeoff = "Runtime schemas add dependency, execution cost, and a validation layer that must evolve with contracts"
+tradeoff = "Runtime schemas add dependency, execution cost, and a validation layer that must evolve with contracts. A hand-written guard adds no dependency, but nothing keeps it in step with its type"
 scope = { project = "guidelines", paths = ["plugins/typescript-ecosystem/agents/typescript-craftsperson.md"] }
 sources = [{ type = "document", ref = "plugins/typescript-ecosystem/agents/typescript-craftsperson.md#type-system-patterns", summary = "The source rejects safety-bypassing assertions and prescribes Zod validation at API boundaries.", confidence = 1.0 }]
