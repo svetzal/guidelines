@@ -1,7 +1,7 @@
 {
   "name": "stacey-voice",
-  "version": "2.3.0",
-  "description": "Stacey Vetzal's writing and presentation voice guides",
+  "version": "2.4.0",
+  "description": "Stacey Vetzal's writing and presentation guides plus a standalone skill to remove AI ornamentation from any author's prose",
   "author": {
     "name": "Stacey Vetzal",
     "email": "stacey@vetzal.com"
