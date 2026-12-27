@@ -7,7 +7,7 @@ description: >
   or when any content needs to sound like Stacey wrote it. If you're writing prose that will be
   published under Stacey's name, this skill applies.
 metadata:
-  version: "1.7.0"
+  version: "1.7.1"
   author: Stacey Vetzal
 ---
 
@@ -66,7 +66,7 @@ Preserving agency is an accuracy constraint, not a requirement to announce
 intentionality. Describe what Stacey actually chose when the choice explains a
 result, constraint or tradeoff. Do not add a sentence merely asserting that she,
 a person or people made a decision. Do not replace invented surprise with
-repeated claims of deliberate design. See "Generic agency claims" in the [editing skill](../remove-agent-ornamentation/SKILL.md).
+repeated claims of deliberate design.
 
 Four failure modes, all correcting the same way:
 
@@ -182,7 +182,7 @@ These targets come from analysis of Stacey's existing writing and help keep the 
 
 ## After drafting
 
-Apply [remove-agent-ornamentation](../remove-agent-ornamentation/SKILL.md)
+Apply the `remove-agent-ornamentation` skill from `technical-writing`
 to the draft. Let the final claim stand, with a callback to the opening only
 when it adds something. Treat the style targets as a description of Stacey's
 rhythm. Never add a question, a story or a short line just to meet a count.

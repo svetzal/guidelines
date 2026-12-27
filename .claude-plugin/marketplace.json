@@ -6,7 +6,7 @@
   },
   "metadata": {
     "description": "Curated craftsperson agents and skills for software development",
-    "version": "2.19.0"
+    "version": "3.0.0"
   },
   "plugins": [
     {
@@ -101,13 +101,13 @@
     },
     {
       "name": "stacey-voice",
-      "description": "Stacey Vetzal's writing and presentation guides plus a standalone skill to remove AI ornamentation from any author's prose",
+      "description": "Stacey Vetzal's writing and presentation voice guides",
       "source": "./plugins/stacey-voice",
       "category": "personal"
     },
     {
       "name": "technical-writing",
-      "description": "Writing standards \u2014 ASD-STE100 Simplified Technical English for procedures and documentation, and persuasive reframing for outward-facing prose",
+      "description": "ASD-STE100 Simplified Technical English, persuasive reframing, and removal of agent ornamentation from prose in any voice",
       "source": "./plugins/technical-writing",
       "category": "functional"
     }

@@ -7,7 +7,7 @@ description: |
   review a post, email, report, or technical explanation for these patterns.
   Works with any author. Use the author's own guide for voice or drafting.
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
   author: Stacey Vetzal
 ---
 
@@ -44,6 +44,11 @@ gives, flag the gap instead of writing a plausible explanation yourself.
   changed. A prediction, a simulation and a measurement can all report the
   same number. Keep who observed what and in which order. Cut a label like
   "Predicted, and confirmed" when the account already shows both steps.
+  Watch for a verdict tacked onto a test report. "Every dot was right" adds
+  nothing once the comparison establishes a match. If the draft only says
+  what was tested, fold the outcome into the comparison. "Across 63 video
+  settings, the simulated images matched the reference pixel for pixel."
+  Cut the refrain wherever it recurs, keeping any new test conditions.
 - **The alliance.** "The four rules were quietly agreeing with him all along."
   Give the source credit for what they said. Separate the author's inference
   from the citation. Don't imply an endorsement.

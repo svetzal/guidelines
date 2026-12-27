@@ -7,7 +7,7 @@ description: >
   content Stacey will speak aloud. If you're writing words Stacey will say on stage or in a video,
   this skill applies. Complements the slidev skill for slide creation.
 metadata:
-  version: "1.4.1"
+  version: "1.4.2"
   author: Stacey Vetzal
 ---
 
@@ -112,7 +112,7 @@ When converting raw speaking into speaker notes or scripts:
 
 ## Ornament, Spoken
 
-Use [remove-agent-ornamentation](../remove-agent-ornamentation/SKILL.md)
+Use the `remove-agent-ornamentation` skill from `technical-writing`
 for the general editing tests. Apply them differently to speaker notes and
 slide copy. Check [borrowed witness](../writing-stacey-voice/SKILL.md#borrowed-witness--her-eyes-are-not-yours)
 in both.

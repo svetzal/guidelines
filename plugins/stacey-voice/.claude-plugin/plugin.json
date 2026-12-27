@@ -1,11 +1,12 @@
 {
   "name": "stacey-voice",
-  "version": "2.4.0",
-  "description": "Stacey Vetzal's writing and presentation guides plus a standalone skill to remove AI ornamentation from any author's prose",
+  "version": "3.0.0",
+  "description": "Stacey Vetzal's writing and presentation voice guides",
   "author": {
     "name": "Stacey Vetzal",
     "email": "stacey@vetzal.com"
   },
   "license": "MIT",
+  "dependencies": ["technical-writing"],
   "keywords": ["writing", "presentations", "voice", "stacey-vetzal"]
 }
