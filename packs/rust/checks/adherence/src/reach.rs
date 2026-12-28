@@ -83,7 +83,7 @@ static PLAIN_VALUES: LazyLock<Regex> = LazyLock::new(|| {
         r"|std::process::(ExitCode|ExitStatus|Stdio|id)",
         r"|std::(fs|os::unix::fs)::Permissions\w*",
         r"|std::env::(temp_dir|join_paths|split_paths)",
-        r"|(reqwest|ureq)::(\w+::)*(Url|StatusCode|Method|Header\w*))\b",
+        r"|(reqwest|ureq)::(\w+::)*(Url|StatusCode|Method|Header\w*|Request::new))\b",
     ))
 });
 
@@ -179,6 +179,7 @@ mod tests {
             "std::env::temp_dir",
             "std::env::VarError::NotUnicode",
             "reqwest::header::HeaderMap::new",
+            "reqwest::Request::new",
             "std::fs",
             "std::fsx::read",
             "my::Instant::now",

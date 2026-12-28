@@ -60,6 +60,13 @@ fn plain_values_reach_nothing() {
 }
 
 #[test]
+fn a_request_can_be_built_and_never_sent() {
+    let url = "http://unused.invalid/hours".parse().unwrap();
+    let request = reqwest::Request::new(reqwest::Method::GET, url);
+    assert_eq!(request.url().path(), "/hours");
+}
+
+#[test]
 fn a_command_can_be_read_and_never_started() {
     let mut command = Command::new("open-counter");
     command.arg("--now");
