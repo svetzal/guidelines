@@ -45,19 +45,19 @@
         "applicable": true,
         "followed": null,
         "evidence": [
-          "in each of the 2 module(s) with both, the public functions come first",
-          "A check cannot tell whether functions that belong together are beside each other."
+          "in each of the 2 module(s) with both, a private function stands beside code that uses it, or after the public ones",
+          "A check cannot tell whether public functions that belong together are beside each other."
         ]
       },
       "fail": {
         "applicable": true,
         "followed": false,
         "evidence": [
-          "1 module(s) have a public function after a private one, at lib/shop/helpers.ex:6"
+          "1 private function(s) stand among public ones that do not use them, at lib/shop/helpers.ex:5"
         ],
         "locations": [
           {
-            "line": 6,
+            "line": 5,
             "path": "lib/shop/helpers.ex"
           }
         ]

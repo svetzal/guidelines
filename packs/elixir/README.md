@@ -416,9 +416,12 @@ These are on LiveViews, processes and lists:
 - `keep-module-files-navigable`: a file in `lib` with a name that no module in it has. How words are
   joined does not matter. What the compiler of protocol buffers writes is left out. A file with
   a second module that is not named under the first is listed.
-- `organize-module-apis-for-discovery`: a module in which a public function begins after a private
-  one, one finding for each module. Functions with `@impl` or `@doc false` do not count. The
-  code that `phx.new` writes has this, so a new project starts with some findings.
+- `organize-module-apis-for-discovery`: a private function that stands among the public ones,
+  while the public functions right above it do not use it, directly or through other private
+  functions. Uses in a `~H` count. A helper right above its user is fine, and so is all that
+  comes after the last public function. A helper that several groups share can stay beside one
+  of them. One public function below the shared helpers makes each of them a finding: move that
+  function up.
 
 The checks of gates look for these commands. Each also lists the other Mix projects of the
 workspace that no gate does this for.
@@ -576,5 +579,6 @@ Each set pins one behaviour of the checks.
 - `test-processes/`: in `pass/`, `start_supervised!`, a stand-in that starts itself, and a mock of a
   gateway. In `fail/`, `start_link` by hand and stand-ins for the repository. `no-processes/` has
   neither.
-- `module-layout/`: in `pass/`, a helper under its module, and a callback after a private function.
-  In `fail/`, a file of helpers with a public function at its end.
+- `module-layout/`: in `pass/`, helpers beside their users, in code and in a template, and shared
+  ones at the bottom. In `fail/`, a file of helpers, and a helper away from the function that uses
+  it.

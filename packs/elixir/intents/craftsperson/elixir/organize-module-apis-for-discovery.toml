@@ -1,5 +1,5 @@
 id = "guidelines.intent.organize-module-apis-for-discovery"
-title = "Organize module APIs for discovery"
+title = "Keep a function's helpers beside it"
 category = "design"
 tags = ["elixir", "dependencies", "navigability", "module-boundaries", "project-structure"]
 relations = [
@@ -7,15 +7,15 @@ relations = [
 ]
 status = "hypothesized"
 confidence = 0.96
-capability = "Readers can find a module's public contract and supporting implementation quickly."
-threat = "Interleaved public and private functions obscure the supported API as modules grow."
+capability = "A reader who opens a public function finds the private code behind it without searching the module."
+threat = "As a module grows, helpers end up far from the functions that they serve, and a reader has to search for each one."
 threat_case_of = ["comprehensibility/place"]
 expectation = "Modules will acquire more entry points and helpers over time."
-strategy = "Place the public API at the top, group related functions, and keep private helpers at the bottom."
+strategy = "Group public functions by topic. Put a private helper right after the public function, or the group of them, that it serves, and put helpers that several groups share at the bottom of the module."
 evidence = [
-  { type = "structure_review", description = "A reader can identify all public entry points before encountering private helpers, with related functions adjacent.", required = true },
-  { type = "static-check", language = "elixir", run = "packs/elixir/checks/organize-module-apis-for-discovery.exs", description = "In each module, no public function begins after a private one. Functions with `@impl` or `@doc false` are left out.", required = true },
+  { type = "structure_review", description = "Public functions about one topic are adjacent, each helper that serves one of them or one group follows it, and shared helpers are at the bottom.", required = true },
+  { type = "static-check", language = "elixir", run = "packs/elixir/checks/organize-module-apis-for-discovery.exs", description = "No private function stands among public ones unless the public functions beside it use it, directly or through other private functions.", required = true },
 ]
-tradeoff = "API-first ordering can separate a private helper from the public function that uses it and creates reordering churn."
+tradeoff = "The public functions are not all in one place, so a reader who wants only the API needs the documentation or the editor's outline. A helper has to move when a second group starts to use it."
 scope = { project = "guidelines", paths = ["plugins/elixir-ecosystem/agents/elixir-craftsperson.md"] }
-sources = [{ type = "document", ref = "plugins/elixir-ecosystem/agents/elixir-craftsperson.md#code-structure--patterns", summary = "Prescribes public functions first, private functions last, and related functions grouped together.", confidence = 1.0 }]
+sources = [{ type = "document", ref = "plugins/elixir-ecosystem/agents/elixir-craftsperson.md#code-structure--patterns", summary = "Prescribes functions grouped by topic, helpers right after what they serve, and shared helpers at the bottom.", confidence = 1.0 }]

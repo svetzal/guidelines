@@ -38,7 +38,7 @@ description: |
 
   **Also includes:** All pure Elixir patterns (OTP, testing, Credo, security audits)
 metadata:
-  version: "1.12.1"
+  version: "2.0.0"
   author: Stacey Vetzal
 ---
 
@@ -217,9 +217,10 @@ Before considering any code complete, you **MUST** complete all steps:
 
 **Module Organization:**
 - Keep modules focused and cohesive (Single Responsibility)
-- Public API at the top, private functions at the bottom
 - Use `@moduledoc` and `@doc` extensively
-- Group related functions together
+- Group public functions by topic
+- Put a private helper right after the function, or group of functions, that it serves
+- Put helpers that several groups share at the bottom of the module
 
 **Error Handling:**
 - Return `{:ok, result}` or `{:error, reason}` tuples for recoverable errors
