@@ -300,6 +300,7 @@
         "evidence": [
           "no page of the 5 template(s) read loads a script or a style sheet from another server, or has a script of its own",
           "1 script(s) come from a service that serves its own, at lib/shop_web/components/layouts/root.html.heex:7. Look whether the service asks for that.",
+          "1 inline script(s) set the theme before the page is drawn, at lib/shop_web/components/layouts/root.html.heex:12. Look whether each one does only that, and whether a content security policy lets it run, by a nonce or a hash.",
           "Only a build shows that the bundles have all that the pages use."
         ],
         "to_judge": [
@@ -311,6 +312,15 @@
               }
             ],
             "text": "1 script(s) come from a service that serves its own. Look whether the service asks for that."
+          },
+          {
+            "locations": [
+              {
+                "line": 12,
+                "path": "lib/shop_web/components/layouts/root.html.heex"
+              }
+            ],
+            "text": "1 inline script(s) set the theme before the page is drawn. Look whether each one does only that, and whether a content security policy lets it run, by a nonce or a hash."
           }
         ]
       },

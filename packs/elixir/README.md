@@ -381,8 +381,8 @@ These read templates:
   page of a controller, it is listed.
 - `phoenix/bundle-assets-through-app-entrypoints`: a script or a style sheet from another server,
   web fonts included, and an inline script in a template with an `<html>` tag. Services that
-  have to serve their own script, such as Stripe, are listed, and so is the script of `phx.new`
-  that sets the theme.
+  have to serve their own script, such as Stripe, are listed, and so is an inline script that
+  sets the theme, as `data-theme` or as the class `dark`.
 - `phoenix/give-interactive-elements-stable-dom-ids`: a form with `phx-submit` or `phx-change` and no
   id, a fixed id in a loop, and an id that two elements of one template have when both are always
   drawn. An element that passes on `{@rest}` can get its id from there.

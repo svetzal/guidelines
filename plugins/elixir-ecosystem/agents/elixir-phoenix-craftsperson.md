@@ -38,7 +38,7 @@ description: |
 
   **Also includes:** All pure Elixir patterns (OTP, testing, Credo, security audits)
 metadata:
-  version: "2.0.0"
+  version: "2.1.0"
   author: Stacey Vetzal
 ---
 
@@ -861,7 +861,7 @@ Two types of hooks:
 2. **External hooks** (in `assets/js/`)
 
 **Colocated Inline Hooks:**
-- **Never** write raw `<script>` tags — incompatible with LiveView
+- **Never** write raw `<script>` tags in a LiveView or component — incompatible with LiveView
 - **Always** use colocated hook with `:type={Phoenix.LiveView.ColocatedHook}`:
   ```heex
   <input type="text" id="user-phone" phx-hook=".PhoneNumber" />
@@ -1125,7 +1125,10 @@ end
 - Out of the box: **only `app.js` and `app.css` bundles supported**
 - Cannot reference external vendor `src` or `href` in layouts
 - **Must import vendor deps into `app.js` and `app.css`**
-- **Never write inline `<script>custom js</script>` in templates**
+- **Never write inline `<script>custom js</script>` in templates**, with one exception:
+  a small script in the `<head>` of the root layout that sets the light or dark theme
+  before the first paint. A bundle loads too late to prevent a flash of the wrong theme.
+  With a content security policy, give that script a nonce or a hash.
 
 ### Static Assets and Digests (Build Output, Never Committed)
 

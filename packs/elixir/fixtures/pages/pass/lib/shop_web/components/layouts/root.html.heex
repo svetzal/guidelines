@@ -9,6 +9,9 @@
     <script type="application/ld+json">
       {"@type": "Store"}
     </script>
+    <script>
+      document.documentElement.setAttribute("data-theme", localStorage.getItem("theme") || "light")
+    </script>
   </head>
   <body>{@inner_content}</body>
 </html>

@@ -62,8 +62,8 @@ defmodule Adherence.BundledAssets do
       [
         {services, "script(s) come from a service that serves its own",
          "Look whether the service asks for that."},
-        {theme, "inline script(s) set the theme before the page is drawn, as `phx.new` writes it",
-         "Look whether the policy for content allows it."},
+        {theme, "inline script(s) set the theme before the page is drawn",
+         "Look whether each one does only that, and whether a content security policy lets it run, by a nonce or a hash."},
         Templates.unread_question(unread)
       ]
     )
@@ -77,5 +77,12 @@ defmodule Adherence.BundledAssets do
           {"#{template.path}:#{tag.line}", TemplateScripts.host(Templates.attribute(tag, "href"))}
   end
 
-  defp theme?(%{text: text}), do: text =~ ~r/phx:(?:set-)?theme/
+  # The script of `phx.new`, or one that puts a theme on the page: as `data-theme`, or as
+  # the class `dark` of Tailwind.
+  defp theme?(%{text: text}) do
+    text =~ ~r/phx:(?:set-)?theme/ or
+      text =~ ~r/setAttribute\(\s*["']data-theme["']/ or
+      text =~ ~r/\.dataset\.theme\s*=(?!=)/ or
+      text =~ ~r/\.classList\.(?:add|toggle)\(\s*["']dark["']/
+  end
 end
