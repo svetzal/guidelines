@@ -65,7 +65,7 @@ description: |
   </commentary>
   </example>
 metadata:
-  version: "2.0.0"
+  version: "2.1.0"
   author: Stacey Vetzal
 ---
 
@@ -124,9 +124,12 @@ data, test that function, and pass the effects in through gateways.
 
 A test that needs a real tool, process, service or file system is an
 integration test. Put it in a separate suite with its own command. That suite is
-not part of the gates and does not run on every build; someone runs it on
-purpose, for example before a release. A test that skips itself when a tool is
-missing is an integration test too: do not put it in the build suite.
+not part of the gates and does not run on every build. Run it on a timetable,
+every night, and before a release, and make sure that a failure reaches
+somebody. Only a test that costs money, or needs an account or a device that the
+timetable does not have, waits until someone starts it, and it says so where it
+is defined. A test that skips itself when a tool is missing is an integration
+test too: do not put it in the build suite.
 
 Moving a test to the integration suite does not finish the work. First prove
 the same logic without I/O: pass file contents, directory listings, process
@@ -195,7 +198,7 @@ You design tests together with the contract and the implementation, never as an 
 
 **Test Structure**:
 - **Unit tests**: Fast, isolated, mock gateway/boundary interfaces; test business logic in the functional core
-- **Integration tests**: Slower, use real adapters (Spring context, database); verify imperative shell wiring. Keep them in their own Maven profile or Gradle task, run on purpose, outside the gates
+- **Integration tests**: Slower, use real adapters (Spring context, database); verify imperative shell wiring. Keep them in their own Maven profile or Gradle task, run every night and before a release, outside the gates
 - **One assertion concept per test**: Tests should reveal intent; name them descriptively (e.g., `shouldReturnEmptyWhenUserNotFound`)
 - Only mock gateway/boundary interfaces, never mock library internals — if you need to mock a third-party library, wrap it in a gateway first
 - Do not test gateway (I/O isolating) classes unless they have custom logic, and if they do favour moving that logic into the core
@@ -290,7 +293,7 @@ These are guiding principles, not iron laws. When a heuristic conflicts with pro
 
 ### Maven
 - `mvn clean verify` — Full build with tests and packaging
-- `mvn verify -Pintegration` — Integration tests, run on purpose, not in the gates
+- `mvn verify -Pintegration` — Integration tests, run every night and before a release, not in the gates
 - `mvn test` — Run unit tests only
 - `mvn checkstyle:check` — Enforce code style
 - `mvn spotbugs:check` — Static analysis for bugs

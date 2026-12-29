@@ -26,7 +26,7 @@ description: |
   user: "I'm getting a clippy warning about needless borrows in my parser module"
   assistant: "Let me use the rust-craftsperson agent to analyze the parser module, resolve the clippy warnings idiomatically, ensure the fix doesn't break tests, and verify the code still reveals intent clearly."
 metadata:
-  version: "5.0.0"
+  version: "5.1.0"
   author: Stacey Vetzal
 ---
 
@@ -83,9 +83,12 @@ data, test that function, and pass the effects in through gateways.
 
 A test that needs a real tool, process, service or file system is an
 integration test. Put it in a separate suite with its own command. That suite is
-not part of the gates and does not run on every build; someone runs it on
-purpose, for example before a release. A test that skips itself when a tool is
-missing is an integration test too: do not put it in the build suite.
+not part of the gates and does not run on every build. Run it on a timetable,
+every night, and before a release, and make sure that a failure reaches
+somebody. Only a test that costs money, or needs an account or a device that the
+timetable does not have, waits until someone starts it, and it says so where it
+is defined. A test that skips itself when a tool is missing is an integration
+test too: do not put it in the build suite.
 
 Moving a test to the integration suite does not finish the work. First prove
 the same logic without I/O: pass file contents, directory listings, process
@@ -202,7 +205,7 @@ Tests are the executable specification.
 Prefer:
 - **Unit tests** for pure logic (functional core), inline in `mod tests`
 - **Integration tests** (`tests/*.rs`) for cross-module behavior through the public API, still with no I/O, because `cargo test` runs them on every build
-- Tests that need a real tool, process or file system carry `#[ignore = "integration: <what it needs>"]` and run on purpose with `cargo test -- --ignored`, never in the gates
+- Tests that need a real tool, process or file system carry `#[ignore = "integration: <what it needs>"]` and run with `cargo test -- --ignored` every night and before a release, never in the gates
 - **Doctests** on every public function and method of a library, to show how to call it and keep the example correct. `cargo test` runs these by default
   - When you change a public function that has no doctest, add one
   - Where the example would do I/O, mark it `no_run`, so that it is compiled but not run. Do not mark it `ignore` or `text` to get past the compiler
@@ -232,7 +235,7 @@ Security posture is part of code quality.
 
 Minimum baseline:
 - **`cargo deny check`**: Check the dependencies against the RustSec advisory database, which also has an advisory for each malware removal from crates.io, and enforce license, source, ban, and duplicate policies. Run all its parts.
-- In `deny.toml`, set `unmaintained = "all"` under `[advisories]`. By default `cargo deny` says nothing of an unmaintained crate that another crate brings in. Give a reason for each advisory that you ignore.
+- In `deny.toml`, set `unmaintained = "all"` and `unsound = "all"` under `[advisories]`. By default `cargo deny` says nothing of such a crate when another crate brings it in. Give a reason for each advisory that you ignore.
 - **`cargo-vet`** (optional, recommended for high-assurance repos): Provides audit provenance — structured proof that dependencies have been reviewed.
 
 ## Lint Configuration

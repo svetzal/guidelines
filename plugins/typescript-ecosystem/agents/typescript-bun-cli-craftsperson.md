@@ -21,7 +21,7 @@ description: |
     Assistant: "The typescript-bun-cli-craftsperson agent can help evaluate this design decision in context."
     [Agent analyzes the specific case and recommends approach with reasoning]
 metadata:
-  version: "1.9.0"
+  version: "1.10.0"
   author: Stacey Vetzal
 ---
 
@@ -80,9 +80,12 @@ data, test that function, and pass the effects in through gateways.
 
 A test that needs a real tool, process, service or file system is an
 integration test. Put it in a separate suite with its own command. That suite is
-not part of the gates and does not run on every build; someone runs it on
-purpose, for example before a release. A test that skips itself when a tool is
-missing is an integration test too: do not put it in the build suite.
+not part of the gates and does not run on every build. Run it on a timetable,
+every night, and before a release, and make sure that a failure reaches
+somebody. Only a test that costs money, or needs an account or a device that the
+timetable does not have, waits until someone starts it, and it says so where it
+is defined. A test that skips itself when a tool is missing is an integration
+test too: do not put it in the build suite.
 
 Moving a test to the integration suite does not finish the work. First prove
 the same logic without I/O: pass file contents, directory listings, process
