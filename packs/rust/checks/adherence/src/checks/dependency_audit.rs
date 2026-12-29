@@ -1,5 +1,5 @@
 //! Do the gates run the whole of `cargo deny check`, with settings that find every
-//! unmaintained crate and give a reason for each advisory that they ignore?
+//! unmaintained or unsound crate and give a reason for each advisory that they ignore?
 
 use std::collections::BTreeSet;
 
@@ -43,9 +43,10 @@ const WITH_VALUE: [&str; 22] = [
     "--feature-depth",
 ];
 
-/// What has to be in the settings, and why.
-const ADVICE: &str = "add unmaintained = \"all\" under [advisories], because without it cargo \
-                      deny says nothing of an unmaintained crate that another crate brings in";
+/// What has to be in settings that are not there yet, and why.
+const ADVICE: &str = "write one, and add unmaintained = \"all\" and unsound = \"all\" under \
+                      [advisories], because without them cargo deny says nothing of such a crate \
+                      when another crate brings it in";
 
 /// Judge the project.
 pub fn check(
@@ -272,15 +273,15 @@ impl Settings {
         let (path, text) = match self {
             Self::File { path, text } => (path, text),
             Self::Default(place) => {
-                let text = format!("cargo deny finds no deny.toml: write one, and {ADVICE}");
+                let text = format!("cargo deny finds no deny.toml: {ADVICE}");
                 say(text, vec![place]);
                 return None;
             }
             Self::Unknown(why, place) => {
                 let text = format!(
                     "the settings of cargo deny are not seen: {why}. Do they have \
-                     unmaintained = \"all\" under [advisories], and a reason for each entry of \
-                     ignore?"
+                     unmaintained = \"all\" and unsound = \"all\" under [advisories], and a \
+                     reason for each entry of ignore?"
                 );
                 answer.question(text, vec![place]);
                 return None;
@@ -294,13 +295,22 @@ impl Settings {
                 return None;
             }
         };
-        if !advisories.finds_every_unmaintained_crate() {
-            let place = repository.place(&path, advisories.line);
-            let has = match &advisories.unmaintained {
-                Some(value) => format!("has unmaintained = \"{value}\""),
-                None => "does not set unmaintained".to_string(),
+        for reach in &advisories.reaches {
+            if reach.is_whole_graph() {
+                continue;
+            }
+            let place = repository.place(&path, reach.line);
+            let kind = reach.kind;
+            let has = match &reach.value {
+                Some(value) => format!("has {kind} = \"{value}\""),
+                None => format!("does not set {kind}"),
             };
-            say(format!("{} {has}: {ADVICE}", place.label()), vec![place]);
+            let text = format!(
+                "{} {has}: add {kind} = \"all\" under [advisories], because without it cargo deny \
+                 says nothing of an {kind} crate that another crate brings in",
+                place.label()
+            );
+            say(text, vec![place]);
         }
         for (name, line) in &advisories.without_a_reason {
             let place = repository.place(&path, *line);
@@ -311,15 +321,18 @@ impl Settings {
             );
             say(text, vec![place]);
         }
-        if advisories.finds_every_unmaintained_crate() && advisories.without_a_reason.is_empty() {
+        if advisories.look_at_the_whole_graph() && advisories.without_a_reason.is_empty() {
             answer.found(format!(
-                "{path} has unmaintained = \"all\", and a reason for each entry of ignore"
+                "{path} has unmaintained = \"all\" and unsound = \"all\", and a reason for each \
+                 entry of ignore"
             ));
         }
         let ignored = advisories.without_a_reason.iter();
+        let [unmaintained, unsound] = &advisories.reaches;
         Some(json!({
             "file": path,
-            "unmaintained": advisories.unmaintained,
+            "unmaintained": unmaintained.value,
+            "unsound": unsound.value,
             "ignored_without_a_reason": ignored.map(|(name, _)| name).collect::<Vec<_>>(),
         }))
     }
@@ -341,7 +354,7 @@ mod tests {
     );
     const GIT: (&str, &str) = (".git/HEAD", "");
     const CI: &str = ".github/workflows/ci.yml";
-    const GOOD: &str = "[advisories]\nunmaintained = \"all\"";
+    const GOOD: &str = "[advisories]\nunmaintained = \"all\"\nunsound = \"all\"";
 
     /// The verdict on a crate with dependencies and these files.
     fn judged(files: &[(&str, &str)]) -> Value {
@@ -423,22 +436,33 @@ mod tests {
     const RUN: &str = "- run: cargo deny check";
 
     #[test]
-    fn the_settings_have_to_find_every_unmaintained_crate() {
-        for (settings, line) in [
-            ("", None),
-            ("[advisories]\nversion = 2", Some(1)),
-            ("[advisories]\nunmaintained = \"workspace\"", Some(2)),
+    fn the_settings_have_to_find_every_unmaintained_or_unsound_crate() {
+        for (settings, kind, line) in [
+            ("[advisories]\nunsound = \"all\"", "unmaintained", 1),
+            (
+                "[advisories]\nunsound = \"all\"\nunmaintained = \"workspace\"",
+                "unmaintained",
+                3,
+            ),
+            ("[advisories]\nunmaintained = \"all\"", "unsound", 1),
+            (
+                "[advisories]\nunmaintained = \"all\"\nunsound = \"workspace\"",
+                "unsound",
+                3,
+            ),
         ] {
             let verdict = gated(RUN, &[("deny.toml", settings)]);
             assert_eq!(verdict["followed"], json!(false), "{settings}");
-            let place = match line {
-                Some(line) => json!([{"path": "deny.toml", "line": line}]),
-                None => json!([{"path": "deny.toml"}]),
-            };
+            let place = json!([{"path": "deny.toml", "line": line}]);
             assert_eq!(verdict["locations"], place, "{settings}");
             let text = verdict["evidence"][0].as_str().unwrap();
-            assert!(text.contains("add unmaintained = \"all\" under [advisories]"));
+            let advice = format!("add {kind} = \"all\" under [advisories]");
+            assert!(text.contains(&advice), "{text}");
         }
+        // With neither setting there are two faults, and no line without `[advisories]`.
+        let verdict = gated(RUN, &[("deny.toml", "")]);
+        assert_eq!(verdict["followed"], json!(false));
+        assert_eq!(verdict["locations"], json!([{"path": "deny.toml"}]));
         // Without a file, the gate is the only place to point at.
         let verdict = gated(RUN, &[]);
         assert_eq!(verdict["locations"], json!([{"path": CI, "line": 6}]));
@@ -459,12 +483,13 @@ mod tests {
             "check on advisories",
             "check on bans",
             "deny.toml:1 does not set unmaintained",
+            "deny.toml:1 does not set unsound",
             "deny.toml:4 ignores R-2 without a reason",
             "deny.toml:5 ignores R-3 without a reason",
         ]) {
             assert!(text.contains(part), "{text}");
         }
-        assert_eq!(found.len(), 5);
+        assert_eq!(found.len(), 6);
         assert_eq!(verdict["locations"].as_array().unwrap().len(), 4);
     }
 

@@ -80,7 +80,10 @@ fn project() -> Memory {
                  [lints.clippy]\npanic = \"deny\"",
             ),
             ("/p/.github/workflows/ci.yml", WORKFLOW),
-            ("/p/deny.toml", "[advisories]\nunmaintained = \"all\""),
+            (
+                "/p/deny.toml",
+                "[advisories]\nunmaintained = \"all\"\nunsound = \"all\"",
+            ),
             (
                 "/p/src/lib.rs",
                 "//! Rates.

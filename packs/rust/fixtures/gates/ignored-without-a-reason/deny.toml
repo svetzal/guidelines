@@ -2,6 +2,7 @@
 
 [advisories]
 unmaintained = "all"
+unsound = "all"
 ignore = [
     { id = "RUSTSEC-2020-0001", reason = "only the tests use it" },
     { id = "RUSTSEC-2020-0002" },

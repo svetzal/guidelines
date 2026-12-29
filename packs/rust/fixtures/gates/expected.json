@@ -73,11 +73,11 @@
         "followed": false,
         "locations": [
           {
-            "line": 7,
+            "line": 8,
             "path": "deny.toml"
           },
           {
-            "line": 9,
+            "line": 10,
             "path": "deny.toml"
           }
         ]

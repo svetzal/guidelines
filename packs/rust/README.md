@@ -273,7 +273,7 @@ they are now. None knows what a change did.
 
 | Check | What refutes the intent |
 | --- | --- |
-| `audit-dependencies-and-policy` | No gate runs `cargo deny check` with its parts on advisories, bans, licenses and sources, or its `deny.toml` does not have `unmaintained = "all"`, or ignores an advisory without a reason. A timetable counts as a gate. |
+| `audit-dependencies-and-policy` | No gate runs `cargo deny check` with its parts on advisories, bans, licenses and sources, or its `deny.toml` does not have `unmaintained = "all"` and `unsound = "all"`, or ignores an advisory without a reason. A timetable counts as a gate. |
 | `avoid-new-async-std-usage` | A package here depends on `async-std`. The check cannot tell since when, and its evidence says so. |
 | `cache-rust-ci-artifacts` | A workflow compiles the code for a change, and no job has a cache. |
 | `compile-public-documentation` | The project has a library, and no gate runs `cargo doc`, or none that does has the warnings of rustdoc denied. |
@@ -360,7 +360,7 @@ of them.
 
 `audit-dependencies-and-policy` reads the settings of each gate that runs `cargo deny check`
 on advisories. `cargo audit` is not asked for, and changes nothing. It reads the same
-advisories, and only warns of an unmaintained crate.
+advisories, and only warns of an unmaintained or an unsound crate.
 
 **Which file it is.** The check looks where `cargo deny` 0.22 does. With `--config` it is that
 file, from the folder that the command is started in. Without it, the search starts in the
@@ -369,8 +369,9 @@ repository. In each folder it tries `deny.toml`, `.deny.toml`, `.cargo/deny.toml
 `.config/deny.toml`, in that order. For `cargo-deny-action`, the inputs `command`, `arguments`,
 `command-arguments` and `manifest-path` are read.
 
-**Unmaintained crates.** `[advisories]` needs `unmaintained = "all"`. Without it, `cargo deny`
-0.22 looks only at the crates that the workspace itself depends on. Any other value is a fault,
+**Unmaintained and unsound crates.** `[advisories]` needs `unmaintained = "all"` and
+`unsound = "all"`. Without them, `cargo deny` 0.22 looks for each kind only among the crates
+that the workspace itself depends on. Any other value is a fault,
 and so is no file at all, because the default settings hold then.
 
 **Reasons.** Each entry of `ignore` needs a `reason` in its table, or a comment behind it on the
@@ -577,7 +578,7 @@ context-mixer benchmark exercise. The others each pin one behaviour of the check
   `a-script-out-of-sight/` and `a-workflow-from-elsewhere/`, gates that cannot be followed. In
   `tasks/`, a Makefile and an alias of cargo that can. In `a-gate-file/`, a
   `.hone-gates.json`. In `part-of-the-policy/`, `cargo deny check` without its part on
-  advisories. In `default-settings/`, a `deny.toml` that says nothing of unmaintained crates. In
+  advisories. In `default-settings/`, a `deny.toml` that says nothing of unmaintained or unsound crates. In
   `ignored-without-a-reason/`, one that ignores advisories and does not say why. The one of
   `complete/` is in `.cargo/`, and gives its reasons in each of the ways that count.
 - `denied-warnings/`: the ways to deny warnings, and the runs of Clippy that see only a part.

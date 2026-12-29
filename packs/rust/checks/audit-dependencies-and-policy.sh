@@ -3,7 +3,7 @@
 #
 # The gates run cargo deny check on advisories, bans, licenses and sources. They can stop
 # a change, or run on a timetable. The deny.toml that they use finds every unmaintained
-# crate, and gives a reason for each advisory that it ignores.
+# or unsound crate, and gives a reason for each advisory that it ignores.
 #
 # The check is in adherence/src/checks/dependency_audit.rs, and the invocation protocol in
 # ../../../checks/README.md.

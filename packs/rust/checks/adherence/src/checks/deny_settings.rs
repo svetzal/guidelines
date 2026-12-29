@@ -12,13 +12,32 @@ pub const NAMES: [&str; 4] = [
     ".config/deny.toml",
 ];
 
+/// The kinds of advisory that `cargo deny` looks for only in the direct dependencies, unless
+/// the setting of the same name is `all`.
+pub const KINDS: [&str; 2] = ["unmaintained", "unsound"];
+
+/// How far `cargo deny` looks for one kind of advisory.
+#[derive(Debug, PartialEq, Eq)]
+pub struct Reach {
+    pub kind: &'static str,
+    /// What the setting is, if it is there.
+    pub value: Option<String>,
+    /// The line of the setting, or else of `[advisories]`. Zero when neither is there.
+    pub line: usize,
+}
+
+impl Reach {
+    /// Does such a crate count, wherever it is in the graph?
+    pub fn is_whole_graph(&self) -> bool {
+        self.value.as_deref() == Some("all")
+    }
+}
+
 /// The `[advisories]` of one file. Every line is one-based.
 #[derive(Debug, PartialEq, Eq)]
 pub struct Advisories {
-    /// What `unmaintained` is set to, if it is.
-    pub unmaintained: Option<String>,
-    /// The line of `unmaintained`, or else of `[advisories]`. Zero when neither is there.
-    pub line: usize,
+    /// One for each of `KINDS`, in that order.
+    pub reaches: [Reach; 2],
     /// The entries of `ignore` that give no reason, each with its line.
     pub without_a_reason: Vec<(String, usize)>,
 }
@@ -29,22 +48,29 @@ impl Advisories {
         let document = DeTable::parse(text).map_err(|fault| fault.message().to_string())?;
         let line_of = |at: usize| 1 + text[..at].matches('\n').count();
         let mut found = Self {
-            unmaintained: None,
-            line: 0,
+            reaches: KINDS.map(|kind| Reach {
+                kind,
+                value: None,
+                line: 0,
+            }),
             without_a_reason: Vec::new(),
         };
         let Some((name, advisories)) = document.get_ref().get_key_value("advisories") else {
             return Ok(found);
         };
-        found.line = line_of(name.span().start);
+        for reach in &mut found.reaches {
+            reach.line = line_of(name.span().start);
+        }
         let Some(advisories) = advisories.get_ref().as_table() else {
             return Ok(found);
         };
-        if let Some((name, value)) = advisories.get_key_value("unmaintained") {
-            found.line = line_of(name.span().start);
-            let value = value.get_ref();
-            let value = value.as_str().unwrap_or(value.type_str());
-            found.unmaintained = Some(value.to_string());
+        for reach in &mut found.reaches {
+            if let Some((name, value)) = advisories.get_key_value(reach.kind) {
+                reach.line = line_of(name.span().start);
+                let value = value.get_ref();
+                let value = value.as_str().unwrap_or(value.type_str());
+                reach.value = Some(value.to_string());
+            }
         }
         let ignored = advisories
             .get("ignore")
@@ -60,9 +86,9 @@ impl Advisories {
         Ok(found)
     }
 
-    /// Does an unmaintained crate count, wherever it is in the graph?
-    pub fn finds_every_unmaintained_crate(&self) -> bool {
-        self.unmaintained.as_deref() == Some("all")
+    /// Does each kind of advisory count, wherever the crate is in the graph?
+    pub fn look_at_the_whole_graph(&self) -> bool {
+        self.reaches.iter().all(Reach::is_whole_graph)
     }
 }
 
@@ -118,8 +144,25 @@ mod tests {
     use super::Advisories;
 
     fn setting(text: &str) -> (Option<String>, usize) {
+        let [unmaintained, _] = Advisories::read(text).unwrap().reaches;
+        (unmaintained.value, unmaintained.line)
+    }
+
+    #[test]
+    fn each_kind_of_advisory_has_its_own_setting() {
+        let text = "[advisories]\nunsound = \"all\"\nunmaintained = \"none\"";
         let found = Advisories::read(text).unwrap();
-        (found.unmaintained, found.line)
+        let read = found.reaches.each_ref();
+        assert_eq!(
+            read.map(|reach| (reach.kind, reach.value.as_deref(), reach.line)),
+            [
+                ("unmaintained", Some("none"), 3),
+                ("unsound", Some("all"), 2)
+            ]
+        );
+        assert!(!found.look_at_the_whole_graph());
+        let both = "advisories = { unmaintained = \"all\", unsound = \"all\" }";
+        assert!(Advisories::read(both).unwrap().look_at_the_whole_graph());
     }
 
     #[test]
