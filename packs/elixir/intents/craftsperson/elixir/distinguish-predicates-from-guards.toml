@@ -17,4 +17,4 @@ evidence = [
 ]
 tradeoff = "Renaming an established predicate can break callers and compatibility even when behavior is unchanged."
 scope = { project = "guidelines", paths = ["plugins/elixir-ecosystem/agents/elixir-craftsperson.md"] }
-sources = [{ type = "document", ref = "plugins/elixir-ecosystem/agents/elixir-craftsperson.md#common-mistakes", summary = "Requires ? suffixes for regular predicates and reserves is_ names for guards.", confidence = 1.0 }]
+sources = [{ type = "document", ref = "plugins/elixir-ecosystem/agents/elixir-craftsperson.md#common-mistakes", summary = "Requires ? suffixes for regular predicates and reserves is_ names for guards.", confidence = 1.0 }, { type = "document", ref = "https://elixir.hexdocs.pm/naming-conventions.html", summary = "Official advice. A function that returns a boolean ends in ?, one that is allowed in guards starts with is_, and no name has both.", confidence = 1.0 }]

@@ -17,4 +17,4 @@ evidence = [
 ]
 tradeoff = "ID naming becomes a maintained public testing contract and requires coordination across reusable components."
 scope = { project = "guidelines", paths = ["plugins/elixir-ecosystem/agents/elixir-phoenix-craftsperson.md"] }
-sources = [{ type = "document", ref = "plugins/elixir-ecosystem/agents/elixir-phoenix-craftsperson.md#form-building", summary = "Repeatedly requires unique IDs on forms, hooks, streams, and key elements for testing and LiveView behavior.", confidence = 1.0 }]
+sources = [{ type = "document", ref = "plugins/elixir-ecosystem/agents/elixir-phoenix-craftsperson.md#form-building", summary = "Repeatedly requires unique IDs on forms, hooks, streams, and key elements for testing and LiveView behavior.", confidence = 1.0 }, { type = "document", ref = "https://phoenix-live-view.hexdocs.pm/form-bindings.html", summary = "Official advice. Strongly recommends a unique id on each form, because without one an element can be replaced and a field can lose focus. Recovery of a form after a lost connection needs both an id and phx-change.", confidence = 1.0 }]

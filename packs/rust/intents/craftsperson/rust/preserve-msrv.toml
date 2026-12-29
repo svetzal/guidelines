@@ -17,4 +17,4 @@ evidence = [
 ]
 tradeoff = "Each new Rust brings some work, and nobody can build the project with an older compiler."
 scope = { project = "guidelines", paths = ["plugins/rust-ecosystem/agents/rust-craftsperson.md"] }
-sources = [{ type = "document", ref = "plugins/rust-ecosystem/agents/rust-craftsperson.md#detect--preserve-invariants-mandatory", summary = "Asks for the current stable Rust, and for a decision by the maintainers before a library raises the version that it promises.", confidence = 1.0 }]
+sources = [{ type = "document", ref = "plugins/rust-ecosystem/agents/rust-craftsperson.md#detect--preserve-invariants-mandatory", summary = "Asks for the current stable Rust, and for a decision by the maintainers before a library raises the version that it promises.", confidence = 1.0 }, { type = "document", ref = "https://doc.rust-lang.org/cargo/reference/rust-version.html", summary = "Official advice. To use the latest Rust is the simplest policy, and only the latest version gets fixes for bugs and security. The reasons for an older version are about the users of a published package.", confidence = 1.0 }]

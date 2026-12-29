@@ -17,4 +17,4 @@ evidence = [
 ]
 tradeoff = "Policy gates can block delivery on upstream issues outside the project's direct control."
 scope = { project = "guidelines", paths = ["plugins/rust-ecosystem/agents/rust-craftsperson.md"] }
-sources = [{ type = "document", ref = "plugins/rust-ecosystem/agents/rust-craftsperson.md#security-and-supply-chain", summary = "Defines cargo deny as the minimum dependency-security and policy baseline.", confidence = 1.0 }]
+sources = [{ type = "document", ref = "plugins/rust-ecosystem/agents/rust-craftsperson.md#security-and-supply-chain", summary = "Defines cargo deny as the minimum dependency-security and policy baseline.", confidence = 1.0 }, { type = "document", ref = "https://embarkstudios.github.io/cargo-deny/checks/advisories/cfg.html", summary = "Official documentation. Reads the RustSec database, as cargo audit does. Every vulnerability is an error, and by default an unmaintained or unsound crate counts only as a direct dependency.", confidence = 1.0 }]
