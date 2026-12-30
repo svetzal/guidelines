@@ -7,14 +7,14 @@ relations = [
 ]
 status = "hypothesized"
 confidence = 0.96
-capability = "Common lookups and association joins remain responsive as tables grow."
-threat = "Unindexed foreign keys and frequently filtered columns degrade into full-table scans."
+capability = "Common lookups, association joins and deletes of a referenced row remain responsive as tables grow."
+threat = "Queries on frequently filtered columns without an index degrade into full-table scans. So does each delete of a referenced row, or change of its key, because the database looks for the rows that refer to it. That happens even where no query filters by the foreign key."
 expectation = "Production row counts and relationship traversals will increase over time."
-strategy = "Add database indexes for foreign keys and fields used frequently in query predicates."
+strategy = "Add database indexes for foreign keys, whether or not a query filters by them, and for fields used frequently in query predicates."
 evidence = [
   { type = "query_plan", description = "Representative high-volume queries use intended indexes and avoid full-table scans at production-like cardinality.", required = true },
   { type = "static-check", language = "phoenix", run = "packs/elixir/checks/index-query-critical-fields.exs", description = "Each foreign key that the migrations add with `references` has an index or a primary key that starts with it. Other fields that the queries filter by are for a person to judge.", required = true },
 ]
 tradeoff = "Indexes consume storage and slow writes, and unnecessary indexes add migration and maintenance cost."
 scope = { project = "guidelines", paths = ["plugins/elixir-ecosystem/agents/elixir-phoenix-craftsperson.md"] }
-sources = [{ type = "document", ref = "plugins/elixir-ecosystem/agents/elixir-phoenix-craftsperson.md#migrations", summary = "Requires indexes on foreign keys and frequently queried fields.", confidence = 1.0 }]
+sources = [{ type = "document", ref = "plugins/elixir-ecosystem/agents/elixir-phoenix-craftsperson.md#migrations", summary = "Requires indexes on foreign keys and frequently queried fields.", confidence = 1.0 }, { type = "document", ref = "https://www.postgresql.org/docs/current/ddl-constraints.html", summary = "Official advice, for and against. To index the referencing columns is often a good idea, because a delete of a referenced row scans the referencing table. PostgreSQL does not do it by itself, because it is not always needed.", confidence = 1.0 }, { type = "document", ref = "https://phoenix.hexdocs.pm/Mix.Tasks.Phx.Gen.Schema.html", summary = "Common practice. The generator of Phoenix adds an index for each field of the type references.", confidence = 1.0 }, { type = "document", ref = "https://www.postgresql.org/docs/current/indexes-intro.html", summary = "Official advice, against. Each index adds work to every write, and one that is seldom used should be removed.", confidence = 1.0 }, { type = "field_observation", ref = "Trial in PostgreSQL with temporary tables, 2026-12-29", summary = "Measured once, on made-up data. With 100,000 referencing rows, a cascading delete of 200 referenced rows took 415 ms without an index on the foreign key and 3 ms with one.", confidence = 1.0 }]
